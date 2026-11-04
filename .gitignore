@@ -114,3 +114,10 @@ trivy-image.txt
 # Which admin-panel colour is live. Written by scripts/__admin_panel_swap.sh and read by the
 # route renderer: it is this box's state, not a source file.
 /config/admin-panel-colour
+
+# Agent local overlays and per-repo agent memory — machine-specific, never published
+AGENTS.local.md
+CLAUDE.local.md
+.agents/
+# Keep the root agent rules trackable despite the global excludes file
+!/AGENTS.md
