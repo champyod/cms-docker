@@ -419,6 +419,60 @@ else
   no "a 429 read as '${limited}' — an unrunnable check must say unknown"
 fi
 
+# Report mode runs with `if: always()`, so it must survive exactly the runs that produced no
+# verdict — an incomplete scan writes no `state` file on purpose. It used to abort there instead:
+# `state=$(cat … | tr …)` under the inherited `set -e -o pipefail` exits 1 when the file is
+# absent, which made the "Publish the job summary" step fail with an empty log on every
+# incomplete night. Behaviour, not grep: the modes are run.
+printf '\n== report mode survives a run that produced no verdict ==\n'
+mkdir -p "$tmp/report-empty"
+out="$(bash "$SCAN" report --out "$tmp/report-empty" --run-url "https://example.invalid/run/1" 2>"$tmp/report-empty.err")"
+rc=$?
+if [ "$rc" -eq 0 ]; then
+  ok "report exits 0 on a directory with no state/total/fixable files"
+else
+  no "report exited ${rc} with no state file — the summary step dies silently on an incomplete night"
+fi
+if printf '%s' "$out" | grep -q 'No scan table'; then
+  ok "the summary says it has no table instead of rendering a stale one"
+else
+  no "the summary did not declare the missing table"
+fi
+issue="$(cat "$tmp/report-empty/issue.md" 2>/dev/null || true)"
+if printf '%s' "$issue" | grep -q 'INCOMPLETE RUN'; then
+  ok "the issue body for a run with no verdict is the INCOMPLETE notice"
+else
+  no "the issue body did not render the INCOMPLETE notice"
+fi
+if printf '%s' "$issue" | grep -q 'image-scan:state=incomplete refs=0'; then
+  ok "the hidden marker records state=incomplete and refs=0"
+else
+  no "the hidden marker does not record the incomplete state"
+fi
+if printf '%s' "$out" | grep -q '_drift check did not run_'; then
+  ok "a missing drift table says so instead of rendering an empty one"
+else
+  no "a missing drift table was not named"
+fi
+
+mkdir -p "$tmp/report-findings"
+printf 'a/b@sha256:%064d\t7\tsha256:deadbeef\tpkg-a, pkg-b\n' 0 > "$tmp/report-findings/total.tsv"
+printf 'a/b@sha256:%064d\t3\n' 0 > "$tmp/report-findings/fixable.tsv"
+printf '7' > "$tmp/report-findings/fixable-total"
+printf 'findings\n' > "$tmp/report-findings/state"
+out="$(bash "$SCAN" report --out "$tmp/report-findings" 2>/dev/null)"
+rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '\*\*1 pinned third-party refs scanned\*\*, 7 fixable'; then
+  ok "a findings run renders its counts and exits 0"
+else
+  no "a findings run did not render its counts (rc=${rc})"
+fi
+if printf '%s' "$out" | grep -q '| `a/b@sha256:'; then
+  ok "the findings table carries the scanned ref"
+else
+  no "the findings table lost its rows"
+fi
+
 printf '\n== every action is pinned to a commit ==\n'
 
 unpinned=0

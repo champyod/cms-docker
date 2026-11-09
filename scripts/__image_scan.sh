@@ -386,7 +386,6 @@ case "$mode" in
     ;;
 
   report)
-    set -x  # TEMPORARY diagnostic: the summary step exits 1 with an empty log in CI
     mkdir -p "$OUT_DIR"
     # LC_ALL=C: the default locale here is Thai Buddhist, so `%Y` would print 2569 for 2026 and
     # the issue would carry a year nobody can reconcile with the run it links to.
@@ -401,7 +400,14 @@ case "$mode" in
       refs_count="$(wc -l < "$OUT_DIR/total.tsv" | tr -d ' ')"
     fi
     fixable_total="$(cat "$OUT_DIR/fixable-total" 2>/dev/null || printf '?')"
-    state="$(cat "$OUT_DIR/state" 2>/dev/null | tr -d '[:space:]')"
+    # WHY the `|| true` inside the substitution, and not a bare `cat | tr`: this script inherits
+    # `set -e -o pipefail` from __lib/common.sh, so a failing `cat` makes the assignment itself exit
+    # 1 and aborts the reporter. An incomplete scan deliberately writes **no** `state` file (see the
+    # `log_die` in the scan branch), so the absent file is the normal signal for "no verdict" — the
+    # reporter must render INCOMPLETE, not die silently. Measured before the fix: `report` on an
+    # empty directory exited 1 with no output at all, which is exactly how the nightly workflow's
+    # "Publish the job summary" step failed (exit 1, empty log) on every incomplete run.
+    state="$( { cat "$OUT_DIR/state" 2>/dev/null || true; } | tr -d '[:space:]')"
     drift_drift=0; drift_unknown=0
     if [ -f "$OUT_DIR/drift.tsv" ]; then
       drift_drift="$(awk -F'\t' '$4=="drift"' "$OUT_DIR/drift.tsv" | wc -l | tr -d ' ')"
