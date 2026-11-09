@@ -304,6 +304,31 @@ else
   no "a clean run does not close the issue"
 fi
 
+# WHY this is shaped as "where the guard sits", not "the string 410 is present": the first attempt did
+# check for a 410 and still failed the job, because it wrapped `issues.listForRepo` — a read GitHub
+# answers with a list — while the 410 lands on the write. Comments are stripped first: a comment saying
+# `410` must not satisfy this, and the file is full of them.
+code="$(sed -E 's#^[[:space:]]*//.*$##' "$WF")"
+create_line="$(printf '%s\n' "$code" | grep -n 'issues\.create' | head -1 | cut -d: -f1)"
+create_line="${create_line:-0}"
+try_line="$(printf '%s\n' "$code" | awk -v n="$create_line" 'NR<n && /^[[:space:]]*try \{/ {l=NR} END{print l+0}')"
+catch_line="$(printf '%s\n' "$code" | awk -v n="$create_line" 'NR>n && /catch \(error\)/ {print NR; exit}')"
+if [ "$try_line" -gt 0 ] && [ -n "$catch_line" ]; then
+  ok "the issue write runs inside one try/catch (a disabled channel cannot fail the job)"
+else
+  no "issues.create is not wrapped — a 410 on the write fails the whole run"
+fi
+if printf '%s\n' "$code" | grep -qE 'Number\(error\.status \?\? error\.response\?\.status\) === 410'; then
+  ok "the catch reads 410 in either shape (numeric status or response.status)"
+else
+  no "the catch does not recognise the 410 a repository with Issues disabled returns"
+fi
+if printf '%s\n' "$code" | grep -qF 'issuesUnavailable(error)'; then
+  ok "anything that is not 410 is rethrown (a real API failure still fails the run)"
+else
+  no "the catch swallows every error — a genuine API failure would pass silently"
+fi
+
 if grep -qF 'Clean as of' "$SCAN" 2>/dev/null; then
   ok "the closed body is a one-line 'clean as of <date>'"
 else

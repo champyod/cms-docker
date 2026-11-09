@@ -162,60 +162,58 @@ jobs:
 
             const { owner, repo } = context.repo;
 
-            // WHY this early exit: a repository may have Issues disabled — this one does. The nightly
-            // signal must not die on a channel it cannot use, and it must not be silent either: the
-            // job summary already carries the whole table, so the run says here where the data is and
-            // returns success. Turning Issues back on needs no code change.
-            let issuesEnabled = true;
+            // WHY the guard wraps the WRITES instead of a pre-flight read: GitHub answers 410 on the
+            // call that needs Issues, not on every call. Measured in run 42539952253 —
+            // `issues.listForRepo` returned a list, then `issues.create` threw `410 Issues has been
+            // disabled in this repository.` — so a probe on the read path reported the channel as
+            // usable and the write failed the job. Probing the operation itself is the only check
+            // that cannot disagree with what happens, and a repository with Issues turned back on
+            // needs no code change.
+            const issuesUnavailable = (error) =>
+              Number(error.status ?? error.response?.status) === 410;
+
             try {
-              await github.rest.issues.listForRepo({ owner, repo, state: 'all', per_page: 1 });
+              const issues = await github.paginate(github.rest.issues.listForRepo, {
+                owner,
+                repo,
+                state: 'all',
+                per_page: 100,
+              });
+              const existing = issues.find((i) => i.title === title && !i.pull_request);
+
+              // Clean closes, anything else opens: a closed issue with a "clean as of <date>" body
+              // is the lowest-noise way to say "checked, nothing to do" without a second channel.
+              const nextState = state === 'clean' ? 'closed' : 'open';
+
+              if (existing) {
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: existing.number,
+                  title,
+                  body,
+                  state: nextState,
+                });
+                core.info(`updated issue #${existing.number} (${state} -> ${nextState})`);
+              } else {
+                const created = await github.rest.issues.create({ owner, repo, title, body });
+                core.info(`created issue #${created.data.number} (${state})`);
+                if (nextState === 'closed') {
+                  await github.rest.issues.update({
+                    owner,
+                    repo,
+                    issue_number: created.data.number,
+                    state: 'closed',
+                  });
+                }
+              }
             } catch (error) {
-              // WHY both shapes: octokit surfaces a 410 as `status` on some paths and only on
-              // `response.status` on others, and a probe that misses it turns "Issues are off" into
-              // "the nightly scan is broken" — which is what the first scheduled run reported.
-              const status = error.status ?? error.response?.status;
-              if (status !== 410) throw error;
-              issuesEnabled = false;
-            }
-            if (!issuesEnabled) {
+              if (!issuesUnavailable(error)) throw error;
+              // The nightly signal must not die on a channel it cannot use, and it must not be
+              // silent either: the job summary already carries the whole table, so the run says
+              // where the data is and succeeds.
               core.notice(
                 'Issues are disabled in this repository, so the tracking issue was not written. ' +
                   'The full scan table is in this run\'s job summary.',
               );
-              return;
-            }
-
-            const issues = await github.paginate(github.rest.issues.listForRepo, {
-              owner,
-              repo,
-              state: 'all',
-              per_page: 100,
-            });
-            const existing = issues.find((i) => i.title === title && !i.pull_request);
-
-            // Clean closes, anything else opens: a closed issue with a "clean as of <date>" body
-            // is the lowest-noise way to say "checked, nothing to do" without a second channel.
-            const nextState = state === 'clean' ? 'closed' : 'open';
-
-            if (existing) {
-              await github.rest.issues.update({
-                owner,
-                repo,
-                issue_number: existing.number,
-                title,
-                body,
-                state: nextState,
-              });
-              core.info(`updated issue #${existing.number} (${state} -> ${nextState})`);
-            } else {
-              const created = await github.rest.issues.create({ owner, repo, title, body });
-              core.info(`created issue #${created.data.number} (${state})`);
-              if (nextState === 'closed') {
-                await github.rest.issues.update({
-                  owner,
-                  repo,
-                  issue_number: created.data.number,
-                  state: 'closed',
-                });
-              }
             }
