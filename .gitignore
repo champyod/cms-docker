@@ -121,3 +121,6 @@ CLAUDE.local.md
 .agents/
 # Keep the root agent rules trackable despite the global excludes file
 !/AGENTS.md
+
+# AgentTeams local state — machine-specific, never published
+.agent-teams/
