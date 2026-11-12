@@ -19,6 +19,8 @@ cd "$CMS_ROOT"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 source "${SCRIPT_DIR}/__lib/common.sh"
+# shellcheck source=/dev/null
+source "${SCRIPT_DIR}/__lib/config_spec.sh"
 declare -F is_default_secret >/dev/null 2>&1 || is_default_secret() {
   local v="${1:-}"
   [ -z "$v" ] && return 0
@@ -243,12 +245,14 @@ show_vars_table() {
     if declare -F tui::tty_ok >/dev/null 2>&1 && tui::tty_ok 2>/dev/null; then use_tui=1; fi
     local header="Var\tCurrent\tDefault\tStatus\tSection"
     local rows=""
-    local spec group section key type required default_cur current defval status cur_disp def_disp
+    local spec decision group section key type required default_cur generator swap why reader writer
+    local current defval status cur_disp def_disp
     for spec in "${VAR_SPECS[@]}"; do
-        IFS='|' read -r group section key type required default_cur <<<"$spec"
+        IFS=$'\037' read -r decision group section key type required default_cur generator swap why reader writer <<<"$spec"
         current=$(get_var "$section" "$key")
         defval=$(get_default_for "$section" "$key")
         [ -z "$defval" ] && defval="$default_cur"
+        [ "$generator" != "none" ] && defval="<generated:$generator>"
         status=$(get_status "$key" "$current" "$defval")
         cur_disp=$(mask_show "$key" "$current")
         def_disp=$(mask_show "$key" "$defval")
@@ -267,35 +271,42 @@ show_vars_table() {
 }
 
 ask_var() {
-    local section=$1 key=$2 type=$3 required=$4 default_spec=$5 fresh=$6
+    local section=$1 key=$2 type=$3 required=$4 default_spec=$5 generator=$6 why=$7 fresh=$8
     local current default_val status cur_disp def_disp
     current=$(get_var "$section" "$key")
     default_val=$(get_default_for "$section" "$key")
     [ -z "$default_val" ] && default_val="$default_spec"
+    [ "$generator" != "none" ] && default_val="<generated:$generator>"
     status=$(get_status "$key" "$current" "$default_val")
     cur_disp=$(mask_show "$key" "$current")
     def_disp=$(mask_show "$key" "$default_val")
     if [ "$MODE" = "fix" ]; then
         needs_fix "$section" "$key" "$type" "$required" || { echo "$current"; return; }
-        local gen=$(generate_for "$key" "$default_spec")
+        local gen=$(generate_for "$key" "$generator")
         [ -z "$gen" ] && gen="$default_val"
         echo "$gen"
         return
     fi
     if [ "$ASSUME_YES" = "1" ] || [ "${CMS_YES:-0}" = "1" ] || [ "$DRY_RUN" = "true" ]; then
         if [ -n "$current" ] && ! is_default_secret "$current"; then echo "$current"; return; fi
-        local gen2=$(generate_for "$key" "$default_spec")
+        local gen2=$(generate_for "$key" "$generator")
         echo "${gen2:-$default_val}"
         return
     fi
     local use_tui=0
     if declare -F tui::tty_ok >/dev/null 2>&1 && tui::tty_ok 2>/dev/null; then use_tui=1; fi
     if [ "$use_tui" = "1" ]; then
-        tui::panel "$key" "Current: $cur_disp" "Default: $def_disp" "Status: $status" "Section: $section"
+        # WHY >&2 on every display line here: ask_var's stdout is the value the caller captures.
+        tui::panel "$key" "$why" "Current: $cur_disp" "Default: $def_disp" "Status: $status" "Section: $section" >&2
     else
-        echo "  $key [current: $cur_disp] (default: $def_disp) Status: $status"
+        # WHY the why line is printed before the prompt: the old walk asked "KEY [default]:" and left
+        # the operator to guess what the key did. The sentence is the spec's, not a second copy.
+        # WHY stderr: ask_var's stdout is the answer the caller captures, so a hint printed there
+        # would become the value written into config.toml.
+        [ -n "$why" ] && echo "  ↳ $why" >&2
+        echo "  $key [current: $cur_disp] (default: $def_disp) Status: $status" >&2
     fi
-    prompt_var "$section" "$key" "$type" "$required" "$default_spec" "$fresh"
+    prompt_var "$section" "$key" "$type" "$required" "$default_spec" "$generator" "$fresh"
 }
 
 
@@ -316,7 +327,7 @@ select_services() {
 filter_specs() {
   ACTIVE_SPECS=()
   for spec in "${VAR_SPECS[@]}"; do
-    IFS='|' read -r group section key type required default <<<"$spec"
+    IFS=$'\037' read -r decision group section key type required default generator swap why reader writer <<<"$spec"
     case "$group" in
       "Core & Network") service="core" ;;
       "Admin Panel")    service="admin" ;;
@@ -342,14 +353,14 @@ run_tui_vars_wizard() {
     declare -A __pending
     local spec group section key type required default
     for spec in "${ACTIVE_SPECS[@]}"; do
-        IFS='|' read -r group section key type required default <<<"$spec"
+        IFS=$'\037' read -r decision group section key type required default generator swap why reader writer <<<"$spec"
         __pending["$key"]=$(get_var "$section" "$key")
     done
     while true; do
         echo ""
         local options=()
         for spec in "${ACTIVE_SPECS[@]}"; do
-            IFS='|' read -r group section key type required default <<<"$spec"
+            IFS=$'\037' read -r decision group section key type required default generator swap why reader writer <<<"$spec"
             local cur; cur=$(get_var "$section" "$key")
             local def; def=$(get_default_for "$section" "$key"); [ -z "$def" ] && def="$default"
             local st; st=$(get_status "$key" "$cur" "$def")
@@ -378,7 +389,7 @@ run_tui_vars_wizard() {
                 local sel_key
                 sel_key=$(echo "$choice" | awk '{print $1}')
                 for spec in "${ACTIVE_SPECS[@]}"; do
-                    IFS='|' read -r group section key type required default <<<"$spec"
+                    IFS=$'\037' read -r decision group section key type required default generator swap why reader writer <<<"$spec"
                     if [ "$key" = "$sel_key" ]; then
                         CURRENT_GROUP="$group"
                         ensure_config_toml "$section"
@@ -387,7 +398,7 @@ run_tui_vars_wizard() {
                         case "$act" in
                             e* )
                                 local newval
-                                newval=$(prompt_var "$section" "$key" "$type" "$required" "$default" "$FRESH")
+                                newval=$(prompt_var "$section" "$key" "$type" "$required" "$default" "$generator" "$FRESH")
                                 __pending["$key"]="$newval"
                                 local cur0
                                 cur0=$(get_var "$section" "$key")
@@ -404,7 +415,7 @@ run_tui_vars_wizard() {
                                 local def2
                                 def2=$(get_default_for "$section" "$key"); [ -z "$def2" ] && def2="$default"
                                 local gen
-                                gen=$(generate_for "$key" "$default"); [ -z "$gen" ] && gen="$def2"
+                                gen=$(generate_for "$key" "$generator"); [ -z "$gen" ] && gen="$def2"
                                 if [ -n "$gen" ]; then
                                     __pending["$key"]="$gen"
                                     apply_var "$section" "$key" "$gen" changed
@@ -496,11 +507,12 @@ validate_value() {
 }
 
 prompt_var() {
-    local section=$1 key=$2 type=$3 required=$4 default=$5 fresh=$6
+    local section=$1 key=$2 type=$3 required=$4 default=$5 generator=$6 fresh=$7
     local current
     current=$(get_var "$section" "$key")
-    local label
+    local label hint="$default"
     label=$(mask_show "$key" "$current")
+    [ "$generator" != "none" ] && hint="<generated:$generator>"
     local ans chosen gen_out eof=0
     pwarn() { print_warning "$1" >&2; }
 
@@ -515,10 +527,10 @@ prompt_var() {
                 "") if [ "$fresh" != "1" ] && [ -n "$current" ] && ! is_default_secret "$current"; then
                         echo "$current"; return
                     fi
-                    gen_out=$(generate_for "$key" "$default")
+                    gen_out=$(generate_for "$key" "$generator")
                     echo "${gen_out:-$default}"
                     return ;;
-                g|G) gen_out=$(generate_for "$key" "$default"); echo "${gen_out:-$default}"; return ;;
+                g|G) gen_out=$(generate_for "$key" "$generator"); echo "${gen_out:-$default}"; return ;;
                 t|T) read -r -s -p "  value: " typed; echo ""; echo "$typed" ;;
                 *) pwarn "invalid choice"; continue ;;
             esac
@@ -526,7 +538,7 @@ prompt_var() {
         fi
 
         if [ "$fresh" = "1" ]; then
-            read -r -p "  ${key} [${default:-required}]: " ans || { ans=""; eof=1; }
+            read -r -p "  ${key} [${hint:-required}]: " ans || { ans=""; eof=1; }
         else
             read -r -p "  ${key} current: ${label} — [Enter=keep | new value]: " ans || { ans=""; eof=1; }
         fi
@@ -534,8 +546,8 @@ prompt_var() {
         if [ "$fresh" = "1" ] && [ -z "$ans" ]; then chosen="$default"; fi
         if [ -z "$chosen" ] && [ "$required" = "R" ]; then
             pwarn "$key is required — cannot be empty."
-            if [ -n "$default" ]; then
-                gen_out=$(generate_for "$key" "$default")
+            if [ -n "$default" ] || [ "$generator" != "none" ]; then
+                gen_out=$(generate_for "$key" "$generator")
                 chosen="${gen_out:-$default}"
             fi
             if [ -z "$chosen" ]; then
@@ -583,295 +595,37 @@ sizing_context() {
 }
 
 walk_section() {
-    local group=$1 section=$2
+    local decision=$1 group=$2 section=$3
     CURRENT_GROUP="$group"
     echo ""
-    print_step "$group  ($section)"
+    print_step "${decision} — ${group}  ($section)"
     if [[ "$group" == "Infra & Monitoring" ]] && [[ "$SIZING_SHOWN" -eq 0 ]]; then sizing_context; SIZING_SHOWN=1; fi
     ensure_config_toml "$section"
 }
 
-VAR_SPECS=(
-  "Core & Network|[core]|COMPOSE_PROJECT_NAME|str||cms-docker"
-  "Core & Network|[core]|PUBLIC_IP|str||live_ip"
-  "Core & Network|[core]|INNER_IP|str||"
-  "Core & Network|[core]|REMOTE_WORKERS_ENABLED|bool||false"
-  "Core & Network|[core]|ACTIVE_DATABASE|str||default"
-  "Database|[db_default]|POSTGRES_PORT_EXTERNAL|port||5432"
-  "Database|[db_default]|POSTGRES_PORT|port||5432"
-  "Database|[db_default]|POSTGRES_HOST|str||database"
-  "Database|[db_default]|POSTGRES_HOST_AUTH_METHOD|str||md5"
-  "Database|[db_default]|POSTGRES_DB|str||cmsdb"
-  "Database|[db_default]|POSTGRES_USER|str||cmsuser"
-  "Database|[db_default]|POSTGRES_PASSWORD|secret||rand_pw"
-  "Database|[db_default]|POSTGRES_BACKUP_PASSWORD|secret||rand_pw"
-  "Core & Network|[core]|CMS_SECRET_KEY|secret||hex32"
-  "Core & Network|[core]|CMS_DOMAIN|str||cms.local"
-  "Core & Network|[core]|CMS_SOURCE_URL|url||https://github.com/champyod/cms-docker"
-  "Core & Network|[core]|CMS_CONFIG|str||/usr/local/etc/cms.toml"
-  "Core & Network|[core]|CMS_RANKING_URL|str||"
-  "Core & Network|[core]|CMS_LOG_DIR|str||/var/local/log/cms"
-  "Core & Network|[core]|CMS_CACHE_DIR|str||/var/local/cache/cms"
-  "Core & Network|[core]|CMS_DATA_DIR|str||/var/local/lib/cms"
-  "Core & Network|[core]|APT_MIRROR|str||archive.ubuntu.com"
-  "Core & Network|[core]|IMG_TAG|str||major-admin-panel"
-  "Core & Network|[core]|LOG_SERVICE_SHARD|num||0"
-  "Core & Network|[core]|RESOURCE_SERVICE_SHARD|num||0"
-  "Core & Network|[core]|SCORING_SERVICE_SHARD|num||0"
-  "Core & Network|[core]|EVALUATION_SERVICE_SHARD|num||0"
-  "Core & Network|[core]|PROXY_SERVICE_SHARD|num||0"
-  "Core & Network|[core]|CHECKER_SERVICE_SHARD|num||0"
-  "Core & Network|[core]|APT_PORTS_MIRROR|str||ports.ubuntu.com"
-  "Core & Network|[core]|BASE_IMAGE|str||ubuntu:noble"
-  "Core & Network|[core]|DB_BIND_IP|str||127.0.0.1"
-  "Core & Network|[core]|CERT_EMAIL|str||"
-  "Core & Network|[core]|ACME_CERTBOT_IMAGE|str||certbot/certbot"
-  "Core & Network|[core]|TLS_CERTRESOLVER|str||letsencrypt"
-  "Admin Panel|[admin]|DEPLOYMENT_TYPE|enum:img,src||img"
-  "Admin Panel|[admin]|ADMIN_NEXT_PORT_EXTERNAL|port||8891"
-  "Admin Panel|[admin]|ADMIN_PORT_EXTERNAL|port||8889"
-  "Admin Panel|[admin]|ADMIN_BIND_IP|str||127.0.0.1"
-  "Admin Panel|[admin]|ADMIN_NEXT_BIND_IP|str||127.0.0.1"
-  "Admin Panel|[admin]|ADMIN_LISTEN_PORT|port||8889"
-  "Admin Panel|[admin]|ADMIN_DOMAIN|str||admin.cms.local"
-  "Admin Panel|[admin]|ADMIN_NEXT_DOMAIN|str||admin-next.cms.local"
-  "Admin Panel|[admin]|RANKING_PORT_EXTERNAL|port||8890"
-  "Admin Panel|[admin]|RANKING_BIND_IP|str||127.0.0.1"
-  "Admin Panel|[admin]|RANKING_LISTEN_PORT|port||8890"
-  "Admin Panel|[admin]|RANKING_BIND_ADDRESS|str||0.0.0.0"
-  "Admin Panel|[admin]|RANKING_SHARD|num||0"
-  "Admin Panel|[admin]|RANKING_DOMAIN|str||ranking.cms.local"
-  "Admin Panel|[admin]|RANKING_SESSION_SECRET|secret||hex32"
-  "Admin Panel|[admin]|ADMIN_COOKIE_DURATION|num||36000"
-  "Admin Panel|[admin]|AUTH_SECRET|secret||hex32"
-  "Admin Panel|[admin]|COOKIE_SECURE|bool||false"
-  "Admin Panel|[admin]|CAPTCHA_ENABLED|enum:0,1||0"
-  "Admin Panel|[admin]|CAPTCHA_PROVIDER|enum:turnstile,hcaptcha||turnstile"
-  "Admin Panel|[admin]|CAPTCHA_SITE_KEY|str||"
-  "Admin Panel|[admin]|CAPTCHA_SECRET_KEY|secret||"
-  "Admin Panel|[admin]|CAPTCHA_PROVIDERS|str||"
-  "Admin Panel|[admin]|CAPTCHA_TURNSTILE_SITE_KEY|str||"
-  "Admin Panel|[admin]|CAPTCHA_TURNSTILE_SECRET_KEY|secret||"
-  "Admin Panel|[admin]|CAPTCHA_HCAPTCHA_SITE_KEY|str||"
-  "Admin Panel|[admin]|CAPTCHA_HCAPTCHA_SECRET_KEY|secret||"
-  "Admin Panel|[admin]|CAPTCHA_RECAPTCHA_SITE_KEY|str||"
-  "Admin Panel|[admin]|CAPTCHA_RECAPTCHA_SECRET_KEY|secret||"
-  "Admin Panel|[admin]|CAPTCHA_THRESHOLD|num||3"
-  "Admin Panel|[admin]|CAPTCHA_BAN_THRESHOLD|num||5"
-  # Login counters in the shared redis-rate-limit instance. Named apart from
-  # REDIS_HOST/REDIS_RATE_LIMIT (the nginx limit_req store) so turning the nginx
-  # layer on cannot drag the Python login counters into the same switch: they
-  # answer different requests and nginx's limit_req is deliberately untouched.
-  "Admin Panel|[admin]|LOGIN_RATE_LIMIT_REDIS_ENABLED|enum:0,1||0"
-  "Admin Panel|[admin]|LOGIN_RATE_LIMIT_REDIS_HOST|str||redis-rate-limit"
-  "Admin Panel|[admin]|LOGIN_RATE_LIMIT_REDIS_PORT|port||6379"
-  "Admin Panel|[admin]|PER_USER_LIMIT|num||1"
-  "Admin Panel|[admin]|REDIS_HOST|str||redis-rate-limit"
-  "Admin Panel|[admin]|REDIS_PORT|port||6379"
-  "Admin Panel|[admin]|REDIS_RATE_LIMIT|num||0"
-  "Admin Panel|[admin]|SOCKET_PROXY|enum:0,1||0"
-  "Admin Panel|[admin]|MONITOR_ENHANCED|enum:0,1||0"
-  "Admin Panel|[admin]|RANKING_LOGO_PATH|str||"
-  "Admin Panel|[admin]|CMS_RANKING_LIB_DIR|str||/var/local/lib/cms/ranking"
-  "Admin Panel|[admin]|DOMAIN_NGINX_HTTP_PORT|port||80"
-  "Admin Panel|[admin]|DOMAIN_NGINX_HTTPS_PORT|port||443"
-  "Admin Panel|[admin]|RANKING_AUTH_DIRECTIVES|str||"
-  "Admin Panel|[admin]|CONTEST_ROUTE_PATH|str||/"
-  "Admin Panel|[admin]|ADMIN_ROUTE_PATH|str||/admin"
-  "Admin Panel|[admin]|ADMIN_CLASSIC_ROUTE_PATH|str||/classic"
-  "Admin Panel|[admin]|PRIMARY_CLASSIC_ROUTE_PATH|str||"
-  "Admin Panel|[admin]|RANKING_ROUTE_PATH|str||/ranking"
-  "Admin Panel|[admin]|OJ_ROUTE_PATH|str||"
-  "Admin Panel|[admin]|OJ_UPSTREAM|str||"
-  "Admin Panel|[admin]|CONTEST_UPSTREAM|str||cms-contest-web-server"
-  "Admin Panel|[admin]|ADMIN_UPSTREAM|str||cms-admin-panel-next"
-  "Admin Panel|[admin]|ADMIN_CLASSIC_UPSTREAM|str||cms-admin-web-server"
-  "Admin Panel|[admin]|RANKING_UPSTREAM|str||cms-ranking-web-server"
-  "Admin Panel|[admin]|ADMIN_NEXT_LISTEN_PORT|port||3000"
-  "Contest|[contest]|CONTEST_ID|num||1"
-  "Contest|[contest]|CONTEST_DOMAIN|str||cms.local"
-  "Contest|[contest]|CONTEST_LISTEN_PORT|port||8888"
-  "Contest|[contest]|CONTEST_BIND_IP|str||127.0.0.1"
-  "Contest|[contest]|ACTIVE_CONTEST_PORT|port||8888"
-  "Contest|[contest]|SECRET_KEY|secret||hex32"
-  "Contest|[contest]|COOKIE_DURATION|num||10800"
-  "Contest|[contest]|NUM_PROXIES_USED|num||1"
-  "Contest|[contest]|MAX_SUBMISSION_LENGTH|num||100000"
-  "Contest|[contest]|MAX_INPUT_LENGTH|num||5000000"
-  "Contest|[contest]|SUBMIT_LOCAL_COPY|bool||true"
-  "Contest|[contest]|TESTS_LOCAL_COPY|bool||true"
-  "Contest|[contest]|CONTEST_WEB_CPU_LIMIT|str||2"
-  "Contest|[contest]|CONTEST_WEB_MEMORY_LIMIT|str||2G"
-  "Contest|[contest]|ENABLE_TLS|bool||false"
-  "Contest|[contest]|CONTEST_PORT_EXTERNAL|port||8888"
-  "Contest|[contest]|CONTEST_WEB_SERVER_SHARD|num||0"
-  "Contest|[contest]|CONTEST_WEB_CPU_RESERVATION|str||0.1"
-  "Contest|[contest]|CONTEST_WEB_MEMORY_RESERVATION|str||256M"
-  "Contest|[contest]|NGINX_BIND_IP|str||"
-  "Contest|[contest]|NGINX_HTTP_PORT|port||80"
-  "Contest|[contest]|NGINX_HTTPS_PORT|port||443"
-  "Contest|[contest]|NGINX_EXTERNAL_PORT|port||80"
-  "Contest|[contest]|OJ_DOMAIN|str||"
-  "Contest|[contest]|OJ_BACKEND_PORT|port||9000"
-  "Worker|[worker]|CORE_SERVICES_HOST|str||mirror_public_ip"
-  "Worker|[worker]|WORKER_SHARD|num||0"
-  "Worker|[worker]|WORKER_NAME|str||worker-0"
-  "Worker|[worker]|WORKER_PORT|port||26000"
-  "Worker|[worker]|WORKER_BIND_ADDR|str||0.0.0.0"
-  "Worker|[worker]|WORKER_REPLICAS|num||1"
-  "Worker|[worker]|WORKER_CPU_LIMIT|str||2"
-  "Worker|[worker]|WORKER_MEMORY_LIMIT|str||2G"
-  "Worker|[worker]|WORKER_CPU_RESERVATION|str||1"
-  "Worker|[worker]|WORKER_MEMORY_RESERVATION|str||1G"
-  "Worker|[worker]|ISOLATE_CGROUP_CONTROL|enum:0,1||1"
-  "Worker|[worker]|ISOLATE_CGROUP_PATH|str||/sys/fs/cgroup/cms-isolate"
-  "Worker|[worker]|KEEP_SANDBOX|bool||false"
-  "Worker|[worker]|MAX_FILE_SIZE|num||1048576"
-  "Infra & Monitoring|[infra]|DISCORD_WEBHOOK_URL|url||"
-  "Infra & Monitoring|[infra]|DISCORD_ROLE_ID|str||"
-  "Infra & Monitoring|[infra]|MONITOR_CPU_THRESHOLD|num||80"
-  "Infra & Monitoring|[infra]|MONITOR_MEM_THRESHOLD|num||80"
-  "Infra & Monitoring|[infra]|MONITOR_DISK_THRESHOLD|num||80"
-  "Infra & Monitoring|[infra]|MONITOR_INTERVAL|num||10"
-  "Infra & Monitoring|[infra]|DOCKER_GID|num||docker_gid"
-  "Infra & Monitoring|[infra]|DOCKER_UID|num||1000"
-  "Infra & Monitoring|[infra]|DISK_PATH|str||/host"
-  "Infra & Monitoring|[infra]|BACKUP_INTERVAL_MINS|num||1440"
-  "Infra & Monitoring|[infra]|BACKUP_MAX_COUNT|num||50"
-  "Infra & Monitoring|[infra]|BACKUP_MAX_AGE_DAYS|num||10"
-  "Infra & Monitoring|[infra]|BACKUP_MAX_SIZE_GB|num||5"
-  "Admin Panel|[admin]|BACKUP_DIR|str||/app/backups"
-  "Admin Panel|[admin]|DOMAIN_NAME|str||cms.local"
-  "Admin Panel|[admin]|CERT_LINEAGE_DOMAIN|str||"
-  "Admin Panel|[admin]|DOMAIN_NGINX_BIND_IP|str||"
-  "Admin Panel|[admin]|DOMAIN_CERT_METHOD|str||letsencrypt"
-  "Admin Panel|[admin]|AUTO_RETRY|enum:0,1||0"
-  "Admin Panel|[admin]|CERT_RETRY_ATTEMPTS|num||8"
-  "Admin Panel|[admin]|CERT_RETRY_INTERVAL|num||15"
-  "Admin Panel|[admin]|CERT_RETRY_FOREVER|enum:0,1||0"
-  "Admin Panel|[admin]|EXTRA_DOMAINS|str||"
-  "Admin Panel|[admin]|DEPLOY_HOOK|str||"
-  "Admin Panel|[admin]|LE_STAGING|enum:0,1||0"
-  "Admin Panel|[admin]|FORCE_RENEWAL|enum:0,1||0"
-  "Admin Panel|[admin]|WAIT_PORT80_TIMEOUT|num||0"
-  "Admin Panel|[admin]|BACKUP_CERTS|enum:0,1||0"
-  "Admin Panel|[admin]|USE_LOCK|enum:0,1||0"
-  "Admin Panel|[admin]|AUTO_RENEW|enum:0,1||0"
-  "Admin Panel|[admin]|CERT_RETRY_INTERVAL_CAP|num||120"
-  "Admin Panel|[admin]|ACME_CHALLENGE|enum:http-01,dns-01,tls-alpn-01||http-01"
-  "Admin Panel|[admin]|ACME_CLIENT|enum:certbot,lego||certbot"
-  "Admin Panel|[admin]|ACME_CA|enum:letsencrypt,letsencrypt-staging,zerossl,buypass,custom||letsencrypt"
-  "Admin Panel|[admin]|ACME_DIRECTORY_URL|str||"
-  "Admin Panel|[admin]|ACME_DNS_PROVIDER|str||"
-  "Admin Panel|[admin]|ACME_DNS_CREDENTIALS_FILE|str||"
-  "Admin Panel|[admin]|ACME_TLS_ALPN_ADDRESS|str||:443"
-  "Admin Panel|[admin]|ACME_LEGO_IMAGE|str||goacme/lego:v5.5.2"
-  "Admin Panel|[admin]|ACME_HTTP01_ON_443|enum:0,1||0"
-  "Admin Panel|[admin]|ACME_HANDOVER_TIMEOUT|num||60"
-  "Admin Panel|[admin]|ACME_RENEW_AT_UTC|str||03:00"
-  "Admin Panel|[admin]|ACME_RENEW_BEFORE_DAYS|num||7"
-  "Admin Panel|[admin]|CERT_NOTIFY_ENABLED|enum:0,1||1"
-  "Admin Panel|[admin]|HSTS_MAX_AGE|num||31536000"
-  "Admin Panel|[admin]|MAX_TESTCASE_UPLOAD_BYTES|num||52428800"
-  "Admin Panel|[admin]|MAX_TESTCASE_FILE_BYTES|num||2097152"
-  "Admin Panel|[admin]|MAX_LOGO_UPLOAD_BYTES|num||5242880"
-  "Admin Panel|[admin]|MAX_AVATAR_UPLOAD_BYTES|num||2097152"
-  "Admin Panel|[admin]|MAX_STATEMENT_UPLOAD_BYTES|num||10485760"
-  "Admin Panel|[admin]|MAX_ATTACHMENT_UPLOAD_BYTES|num||10485760"
-  "Admin Panel|[admin]|NEXT_PUBLIC_BASE_PATH|str||"
-  "Admin Panel|[admin]|SESSION_COOKIE_NAME|str||session"
-  "Admin Panel|[admin]|EVALUATION_RPC_TARGET|str||"
-  "Infra & Monitoring|[infra]|OFFSITE_TAILNET_NODE|str||"
-  "Infra & Monitoring|[infra]|OFFSITE_ENCRYPT_KEY|secret||"
-  "Infra & Monitoring|[infra]|OFFSITE_BACKUP_PATH|str||/var/local/backups/cms"
-  "Infra & Monitoring|[infra]|BACKUP_STALE_HOURS|num||26"
-  "Infra & Monitoring|[infra]|PROMETHEUS_URL|url||http://prometheus:9090"
-  "Infra & Monitoring|[infra]|SECURITY_SIGNAL_INTERVAL_SECONDS|num||30"
-  "Infra & Monitoring|[infra]|SECURITY_SIGNAL_PROMETHEUS_TIMEOUT_MS|num||1500"
-  "Infra & Monitoring|[infra]|SECURITY_STALENESS_CACHE_MS|num||15000"
-  "Infra & Monitoring|[infra]|AUDIT_RETENTION_INTERVAL_SECS|num||86400"
-  "Infra & Monitoring|[infra]|EXPOSURE_RECONCILE_INTERVAL_SECS|num||60"
-  "Infra & Monitoring|[infra]|MONITORING_ENABLED|enum:0,1||0"
-  "Infra & Monitoring|[infra]|PROMETHEUS_PORT|port||9090"
-  "Infra & Monitoring|[infra]|PROMETHEUS_BIND_IP|str||127.0.0.1"
-  "Infra & Monitoring|[infra]|GRAFANA_PORT|port||3001"
-  "Infra & Monitoring|[infra]|GRAFANA_BIND_IP|str||127.0.0.1"
-  "Infra & Monitoring|[infra]|FUNNEL_BIND_IP|str||127.0.0.1"
-  "Infra & Monitoring|[infra]|GRAFANA_ADMIN_USER|str||admin"
-  "Infra & Monitoring|[infra]|GRAFANA_PASSWORD|secret||admin"
-  "Infra & Monitoring|[infra]|GRAFANA_ROOT_URL|url||http://localhost:3001/"
-  "Infra & Monitoring|[infra]|SECURITY_ENABLED|enum:0,1||0"
-  "Infra & Monitoring|[infra]|SECURITY_HOST|str||"
-  "Infra & Monitoring|[infra]|PANEL_URL|url||http://admin-panel-next:3000"
-  "Infra & Monitoring|[infra]|SECURITY_FEED_TOKEN|secret||"
-  "Infra & Monitoring|[infra]|SECURITY_SCAN_SCHEDULE|str||0 3 * * *"
-  "Infra & Monitoring|[infra]|DIUN_WATCH_SCHEDULE|str||0 */6 * * *"
-  "Infra & Monitoring|[infra]|SECURITY_BRIDGE_PORT|port||8099"
-  "Infra & Monitoring|[infra]|SECURITY_BRIDGE_BIND_IP|str||127.0.0.1"
-  "Infra & Monitoring|[infra]|RENOVATE_TOKEN|secret||"
-  "Infra & Monitoring|[infra]|RENOVATE_REPOSITORIES|str||"
-  "Infra & Monitoring|[infra]|RENOVATE_INTERVAL_SECONDS|num||86400"
-  "Infra & Monitoring|[infra]|RENOVATE_LOG_LEVEL|enum:debug,info,warn,error||info"
-  
-  "Infra & Monitoring|[infra]|CAA_ENABLED|enum:0,1||0"
-  "Infra & Monitoring|[infra]|CAA_ISSUER|str||letsencrypt.org"
-  "Infra & Monitoring|[infra]|DNSSEC_ENABLED|enum:0,1||0"
-  "Infra & Monitoring|[infra]|CLOUDFLARE_API_TOKEN|secret||"
-  "Infra & Monitoring|[infra]|HSM_ENABLED|enum:0,1||0"
-  "Infra & Monitoring|[infra]|HSM_KEY_LABEL|str||grader-privkey"
-  "Infra & Monitoring|[infra]|HSM_MODULE|str||softhsm"
-  "Infra & Monitoring|[infra]|HSM_PIN|secret||"
-  "Core & Network|[core]|MTLS_WORKERS_ENABLED|enum:0,1||0"
-  "Core & Network|[core]|MTLS_CA_CERT|str||config/mtls/ca.pem"
-  "Core & Network|[core]|MTLS_WORKER_CERT|str||config/mtls/worker.pem"
-  "Core & Network|[core]|MTLS_WORKER_KEY|str||config/mtls/worker-key.pem"
-  "RPC|[rpc]|RPC_SECRET|secret||hex32"
-  "RPC|[rpc]|RPC_ALLOW_BACKDOOR|bool||false"
-  "Infra & Monitoring|[infra]|VAULT_ADDR|url||http://vault:8200"
-  "Infra & Monitoring|[infra]|VAULT_ENABLED|enum:0,1||0"
-  "Infra & Monitoring|[infra]|VAULT_PATH|str||secret/cms"
-  "Infra & Monitoring|[infra]|VAULT_TOKEN|secret||"
-  "Infra & Monitoring|[infra]|WAF_ANOMALY_INBOUND|num||5"
-  "Infra & Monitoring|[infra]|WAF_ANOMALY_OUTBOUND|num||4"
-  "Infra & Monitoring|[infra]|WAF_BIND_IP|str||127.0.0.1"
-  "Infra & Monitoring|[infra]|WAF_BACKEND|str||http://grader-nginx-proxy:80"
-  "Infra & Monitoring|[infra]|PROXY_MAX_BODY_SIZE|str||100M"
-  "Infra & Monitoring|[infra]|SERVER_TOKENS_OFF|enum:0,1||1"
-  "Infra & Monitoring|[infra]|OCSP_STAPLING|enum:0,1||1"
-  "Infra & Monitoring|[infra]|CSP_ENABLED|enum:0,1||0"
-  "Infra & Monitoring|[infra]|CSP_MODE|enum:report-only,enforce||report-only"
-  "Infra & Monitoring|[infra]|CSP_REPORT_URI|str||"
-  "Infra & Monitoring|[infra]|CSP_DEFAULT_SRC|str||'self'"
-  "Infra & Monitoring|[infra]|CSP_SCRIPT_SRC|str||'self'"
-  "Infra & Monitoring|[infra]|CSP_STYLE_SRC|str||'self' 'unsafe-inline'"
-  "Infra & Monitoring|[infra]|CSP_IMG_SRC|str||'self' data:"
-  "Infra & Monitoring|[infra]|CSP_FONT_SRC|str||'self'"
-  "Infra & Monitoring|[infra]|CSP_CONNECT_SRC|str||'self'"
-  "Infra & Monitoring|[infra]|CSP_OBJECT_SRC|str||'none'"
-  "Infra & Monitoring|[infra]|CSP_BASE_URI|str||'self'"
-  "Infra & Monitoring|[infra]|CSP_FORM_ACTION|str||'self'"
-  "Infra & Monitoring|[infra]|CSP_FRAME_ANCESTORS|str||'self'"
-  "Infra & Monitoring|[infra]|WAF_ENABLED|enum:0,1||0"
-  "Infra & Monitoring|[infra]|WAF_PARANOIA|num||1"
-  "Infra & Monitoring|[infra]|WAF_PORT|port||8080"
-  "Infra & Monitoring|[infra]|WAF_RULE_ENGINE|str||DetectionOnly"
-  "Infra & Monitoring|[infra]|WAF_RESP_BODY_ACCESS|enum:Off,On,Force,Rejected||Off"
-    "Infra & Monitoring|[infra]|CMS_LOG_MAX_AGE_DAYS|num||7"
-  "Infra & Monitoring|[infra]|CMS_LOG_MAX_SIZE_GB|num||5"
-  "Infra & Monitoring|[infra]|CMS_LOG_PRUNE_INTERVAL_MINS|num||60"
-  "Infra & Monitoring|[infra]|FUNNEL_ENABLED|bool||false"
-  "Infra & Monitoring|[infra]|FUNNEL_REALM|str||CMS restricted"
-  "Infra & Monitoring|[infra]|FUNNEL_CONTEST_LISTEN|port||8443"
-  "Infra & Monitoring|[infra]|FUNNEL_PANEL_LISTEN|port||8892"
-  "Infra & Monitoring|[infra]|FUNNEL_RANKING_LISTEN|port||8893"
-  "Infra & Monitoring|[infra]|VAULT_BIND_IP|str||127.0.0.1"
-  "Infra & Monitoring|[infra]|VAULT_PORT|port||8200"
-  "Tailscale|[tailscale]|TAILSCALE_AUTHKEY|secret||"
-  "Tailscale|[tailscale]|TAILSCALE_HOSTNAME|str||cms-contest"
-  "Tailscale|[tailscale]|TS_HTTPS_PANEL|port||8843"
-  "Tailscale|[tailscale]|TS_HTTPS_CLASSIC|port||8844"
-  "Tailscale|[tailscale]|TS_HTTPS_RANKING|port||8845"
-)
+# WHY the list is loaded and not written here: config/config-spec.tsv is the one place a key is
+# declared. This array is that file's rows, verbatim, so the prompt text, the validation type and
+# the writer all come from one record instead of a copy that can drift.
+VAR_SPECS=()
+load_var_specs() {
+    local row
+    while IFS= read -r row; do
+        [ -n "$row" ] && VAR_SPECS+=("$row")
+    done < <(config_spec_rows)
+}
+load_var_specs
+
+# The fresh walk asks one operator decision at a time (network, database, admin panel, contest,
+# worker, tls-domain, security, schedules, tailscale, rpc) instead of walking six [toml] sections in
+# file order: a first run is a series of questions a person answers, and the decision is the unit
+# they think in. Rows keep their file order inside a decision.
+order_specs_by_decision() {
+    local d
+    while IFS= read -r d; do
+        printf '%s\n' "${VAR_SPECS[@]}" | awk -F'\037' -v d="$d" '$1 == d'
+    done < <(config_spec_decisions)
+}
+
 
 needs_fix() {
     local section=$1 key=$2 type=$3 required=$4
@@ -890,7 +644,7 @@ run_fix_mode() {
     print_step "Fix Mode (non-interactive)"
     local unfixable=0 last_group=""
     for spec in "${VAR_SPECS[@]}"; do
-        IFS='|' read -r group section key type required default <<<"$spec"
+        IFS=$'\037' read -r decision group section key type required default generator swap why reader writer <<<"$spec"
         if [[ "$group" != "$last_group" ]]; then
             echo ""
             print_step "$group  ($section)"
@@ -899,7 +653,7 @@ run_fix_mode() {
         fi
         needs_fix "$section" "$key" "$type" "$required" || { record_stat "$group" kept; continue; }
         local newval
-        newval=$(generate_for "$key" "$default")
+        newval=$(generate_for "$key" "$generator")
         if [ -z "$newval" ]; then
             newval="$default"
         fi
@@ -983,13 +737,17 @@ else
         echo ""
     fi
     LAST_GROUP=""
-    for spec in "${VAR_SPECS[@]}"; do
-        IFS='|' read -r group section key type required default <<<"$spec"
-        if [[ "$group" != "$LAST_GROUP" ]]; then
-            walk_section "$group" "$section"
-            LAST_GROUP="$group"
+    WALK_SPECS=("${VAR_SPECS[@]}")
+    if [ "$FRESH" -eq 1 ]; then
+        mapfile -t WALK_SPECS < <(order_specs_by_decision)
+    fi
+    for spec in "${WALK_SPECS[@]}"; do
+        IFS=$'\037' read -r decision group section key type required default generator swap why reader writer <<<"$spec"
+        if [[ "$group|$decision" != "$LAST_GROUP" ]]; then
+            walk_section "$decision" "$group" "$section"
+            LAST_GROUP="$group|$decision"
         fi
-        newval=$(ask_var "$section" "$key" "$type" "$required" "$default" "$FRESH")
+        newval=$(ask_var "$section" "$key" "$type" "$required" "$default" "$generator" "$why" "$FRESH")
         cur_val=$(get_var "$section" "$key")
         if [ "$newval" = "$cur_val" ] && [ "$FRESH" -eq 0 ]; then
             record_stat "$group" kept

@@ -5,39 +5,81 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 # shellcheck source=/dev/null
 source "${SCRIPT_DIR}/__lib/common.sh"
-# WHY: every sort below runs under LC_ALL=C because the resulting sets are compared with comm —
-# collation is machine-dependent, and a locale-ordered sort would report phantom differences.
+# shellcheck source=/dev/null
+source "${SCRIPT_DIR}/__lib/config_spec.sh"
+
+# The config spec gate.
+#
+# WHY this checks one file and its one projection instead of comparing two key lists: the spec is
+# now the only place a key is declared, so the failure modes are internal to it (a duplicate, a
+# typo'd swap class, a reader path that no longer exists) plus the comment it renders into
+# config.toml.example. Checking spec-against-DBs-own-vocabulary is what makes those detectable.
+#
+# WHY every sort below runs under LC_ALL=C: the resulting sets are compared with comm, and
+# collation is machine-dependent — a locale-ordered sort would report phantom differences.
 EXAMPLE="${REPO_ROOT}/config.toml.example"
-ENGINE="${REPO_ROOT}/scripts/__update_engine.sh"
+[ -f "$CONFIG_SPEC_FILE" ] || log_die "missing $CONFIG_SPEC_FILE" 1
 [ -f "$EXAMPLE" ] || log_die "missing $EXAMPLE" 1
-[ -f "$ENGINE" ] || log_die "missing $ENGINE" 1
-tmp_ex=$(mktemp); tmp_sp=$(mktemp); tmp_sp_u=$(mktemp); tmp_dup=$(mktemp)
-trap 'rm -f "$tmp_ex" "$tmp_sp" "$tmp_sp_u" "$tmp_dup"' EXIT
+
+rc=0
+fail() { printf '[FAIL] %s\n' "$*" >&2; rc=1; }
+
+# 1. shape: twelve columns on every row, no blank cell in a column that drives behaviour.
+bad_shape=$(config_spec_rows | awk -F'\037' '
+  NF != 12 { print "columns=" NF " key=" $4; next }
+  $1 == "" || $2 == "" || $3 == "" || $4 == "" || $5 == "" || $9 == "" || $10 == "" { print "empty cell: " $4 }
+')
+[ -z "$bad_shape" ] || fail "malformed spec rows: $(printf '%s' "$bad_shape" | tr '\n' ' ')"
+
+# 2. one row per key.
+dups=$(config_spec_rows | awk -F'\037' '{ print $3 "." $4 }' | LC_ALL=C sort | uniq -d)
+[ -z "$dups" ] || fail "duplicate keys: $(printf '%s' "$dups" | tr '\n' ' ')"
+
+# 3. closed vocabularies. An unknown swap class would read as "not hot" everywhere, so a typo has
+#    to stop here instead of silently downgrading a key to recreate.
+bad_vocab=$(config_spec_rows | awk -F'\037' '
+  $1 !~ /^(network|database|admin-panel|contest|worker|tls-domain|security|schedules|tailscale|rpc)$/ { print "decision " $4 ": " $1 }
+  $5 !~ /^(str|bool|num|port|secret|url|csv|enum:[a-zA-Z0-9.,_:-]+)$/ { print "type " $4 ": " $5 }
+  $8 !~ /^(none|hex32|rand_pw|live_ip|docker_gid|mirror_public_ip)$/ { print "generator " $4 ": " $8 }
+  $9 !~ /^(hot|recreate|render)$/ { print "swap " $4 ": " $9 }
+  $7 == "" && $8 == "none" && $6 == "R" { print "required key with no default and no generator: " $4 }
+  $6 != "" && $6 != "R" { print "required " $4 ": " $6 }
+')
+[ -z "$bad_vocab" ] || fail "bad vocabulary: $(printf '%s' "$bad_vocab" | tr '\n' ';')"
+
+# 4. every reader/writer named is a file that exists ('none' = nothing consumes the key yet).
+bad_path=$(config_spec_rows | awk -F'\037' '{ print $11 "\n" $12 }' | LC_ALL=C sort -u |
+  while IFS= read -r f; do
+    [ "$f" = "none" ] && continue
+    [ -f "${REPO_ROOT}/${f}" ] || printf 'missing %s\n' "$f"
+  done)
+[ -z "$bad_path" ] || fail "spec names a file that does not exist: $(printf '%s' "$bad_path" | tr '\n' ' ')"
+
+# 5. parity with config.toml.example, in both directions.
+tmp_ex=$(mktemp); tmp_sp=$(mktemp)
+trap 'rm -f "$tmp_ex" "$tmp_sp"' EXIT
 awk '{
   line=$0; sub(/^[ \t]+/,"",line)
   if (line ~ /^\[[^]]+\]/) {sec=line; sub(/[#;].*/,"",sec); gsub(/^[ \t]+|[ \t\r]+$/,"",sec); cur=sec; next}
   if (line ~ /^[A-Z0-9_]+[ \t]*=/) {k=$1; gsub(/[^A-Z0-9_]/,"",k); if(cur!="") print cur"|"k}
 }' "$EXAMPLE" | LC_ALL=C sort -u > "$tmp_ex"
-grep -E '"[^"]+\|\[[^]]+\]\|[A-Z0-9_]+\|' "$ENGINE" | awk -F'|' '{gsub(/"/,"",$2); gsub(/"/,"",$3); gsub(/^[ \t]+|[ \t]+$/,"",$2); gsub(/^[ \t]+|[ \t]+$/,"",$3); print $2"|"$3}' | LC_ALL=C sort > "$tmp_sp"
-LC_ALL=C sort -u "$tmp_sp" > "$tmp_sp_u"
-if LC_ALL=C sort "$tmp_sp" | uniq -d | grep -q .; then
-  log_warn "duplicate VAR_SPEC entries (mirrors):"
-  LC_ALL=C sort "$tmp_sp" | uniq -d | while IFS= read -r d; do log_warn "  dup $d"; done
-fi
-missing=$(comm -23 "$tmp_ex" "$tmp_sp_u" || true)
-unknown=$(comm -13 "$tmp_ex" "$tmp_sp_u" || true)
-rc=0
+config_spec_rows | awk -F'\037' '{ print "[" $3 "]|" $4 }' | LC_ALL=C sort -u > "$tmp_sp"
+
+missing=$(LC_ALL=C comm -23 "$tmp_ex" "$tmp_sp" || true)
+unknown=$(LC_ALL=C comm -13 "$tmp_ex" "$tmp_sp" || true)
 if [ -n "$missing" ]; then
-  log_warn "keys in config.toml.example with no VAR_SPEC:"
-  printf '%s\n' "$missing" | while IFS= read -r m; do log_warn "  missing $m"; done
-  rc=1
+  fail "keys in config.toml.example with no spec row: $(printf '%s' "$missing" | tr '\n' ' ')"
 fi
 if [ -n "$unknown" ]; then
-  log_warn "keys in VAR_SPECS not in config.toml.example:"
-  printf '%s\n' "$unknown" | while IFS= read -r u; do log_warn "  unknown $u"; done
-  rc=1
+  fail "keys in the spec that config.toml.example does not declare: $(printf '%s' "$unknown" | tr '\n' ' ')"
 fi
+
+# 6. the example's per-key comment is a projection of the spec, so it cannot drift.
+if ! bash "${SCRIPT_DIR}/__render_config_example.sh" --check >/dev/null 2>&1; then
+  fail "config.toml.example comments drifted from the spec — run: bash scripts/__render_config_example.sh --write"
+fi
+
 if [ "$rc" -eq 0 ]; then
-  log_info "spec parity OK: $(wc -l < "$tmp_ex") keys matched"
+  log_info "spec OK: $(config_spec_count) keys · $(config_spec_decisions | wc -l | tr -d ' ') decisions · config.toml.example in sync"
 fi
 exit "$rc"

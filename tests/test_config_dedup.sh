@@ -5,7 +5,9 @@ set -uo pipefail
 
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 EXAMPLE="${REPO_ROOT}/config.toml.example"
-SPEC="${REPO_ROOT}/scripts/__update_engine.sh"
+# WHY the keys are read from config/config-spec.tsv: that file is the one place a key is declared
+# now, so a duplicate or a missing row is a spec defect, not an engine-literal one.
+SPEC="${REPO_ROOT}/config/config-spec.tsv"
 
 pass=0
 fail=0
@@ -26,8 +28,8 @@ else
 fi
 
 echo "no key occupies two VAR_SPECS slots"
-duplicated="$(grep -oE '"[^"|]+\|[a-z_]+\|[A-Z0-9_]+\|' "$SPEC" \
-  | cut -d'|' -f3 | tr -d '"' | sort | uniq -d)"
+duplicated="$(awk -F'\t' 'NF == 12 && $1 !~ /^#/ && $1 != "decision" { print $3 "." $4 }' "$SPEC" \
+  | sort | uniq -d)"
 if [[ -z "$duplicated" ]]; then
   ok "VAR_SPECS maps each key exactly once"
 else
@@ -36,13 +38,13 @@ else
 fi
 
 echo "both copy switches are keys the admin panel can edit"
-# VAR_SPECS is what puts a key in front of an operator; a key the example
-# declares but VAR_SPECS omits is configurable only by hand-editing config.toml.
-for row in 'SUBMIT_LOCAL_COPY|bool||true' 'TESTS_LOCAL_COPY|bool||true'; do
-  if grep -qF "\"Contest|[contest]|${row}\"" "$SPEC"; then
-    ok "VAR_SPECS maps ${row%%|*} in [contest] with default true"
+# The spec is what puts a key in front of an operator; a key the example
+# declares but the spec omits is configurable only by hand-editing config.toml.
+for key in SUBMIT_LOCAL_COPY TESTS_LOCAL_COPY; do
+  if awk -F'\t' -v k="$key" 'NF == 12 && $3 == "contest" && $4 == k && $5 == "bool" && $7 == "true" { found = 1 } END { exit !found }' "$SPEC"; then
+    ok "the spec maps ${key} in [contest] as a bool defaulting to true"
   else
-    no "VAR_SPECS maps ${row%%|*} in [contest] with default true"
+    no "the spec maps ${key} in [contest] as a bool defaulting to true"
   fi
 done
 

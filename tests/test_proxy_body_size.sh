@@ -20,7 +20,8 @@ GRADER_TEMPLATE="${REPO_ROOT}/config/grader.nginx.conf.template"
 FUNNEL_TEMPLATE="${REPO_ROOT}/config/funnel-mirror.nginx.conf.template"
 RENDER_SH="${REPO_ROOT}/scripts/__nginx-proxy-render.sh"
 DOMAIN_SH="${REPO_ROOT}/scripts/__domain.sh"
-UPDATE_ENGINE="${REPO_ROOT}/scripts/__update_engine.sh"
+# The declared keys live in config/config-spec.tsv; the engine loads that file at start-up.
+CONFIG_SPEC="${REPO_ROOT}/config/config-spec.tsv"
 PREFLIGHT="${REPO_ROOT}/scripts/__preflight.sh"
 PANEL_LIMITS="${REPO_ROOT}/admin-panel/src/lib/testcase-limits.ts"
 
@@ -100,16 +101,12 @@ else
 fi
 
 echo "the key is registered so config.toml can set it"
-if grep -qE '^[[:space:]]*"[^"]*\|\[infra\]\|PROXY_MAX_BODY_SIZE\|[^|]*\|[^|]*\|[^"]*"$' "${UPDATE_ENGINE}"; then
-  ok "__update_engine.sh registers PROXY_MAX_BODY_SIZE under [infra]"
+if awk -F'\t' '$3 == "infra" && $4 == "PROXY_MAX_BODY_SIZE" { found = 1 } END { exit !found }' "${CONFIG_SPEC}"; then
+  ok "the config spec registers PROXY_MAX_BODY_SIZE under [infra]"
 else
-  no "__update_engine.sh registers PROXY_MAX_BODY_SIZE under [infra]"
+  no "the config spec registers PROXY_MAX_BODY_SIZE under [infra]"
 fi
-# WHY the optional trailing fields: a row is "Group|[section]|KEY|type|placeholder|default",
-# and the placeholder is often empty — the shipped WAF_PORT row reads `|port||8080`, so the
-# pattern has to allow the empty field between the type and the default.
-if grep -qF "\"Infra & Monitoring|[infra]|PROXY_MAX_BODY_SIZE|" "${UPDATE_ENGINE}" \
-  && grep -qE "\|${PROXY_DEFAULT}\"$" <<<"$(grep 'PROXY_MAX_BODY_SIZE' "${UPDATE_ENGINE}")"; then
+if awk -F'\t' -v d="${PROXY_DEFAULT}" '$4 == "PROXY_MAX_BODY_SIZE" && $7 == d { found = 1 } END { exit !found }' "${CONFIG_SPEC}"; then
   ok "the registered default is ${PROXY_DEFAULT}"
 else
   no "the registered default is ${PROXY_DEFAULT}"
@@ -400,7 +397,7 @@ done
 #
 # WHY the section is not named: asserting one would demand a second registration of a key that already has one elsewhere — a duplicate key, the exact failure the TOML write gate catches. Any section is correct so long as there is exactly one.
 for var in MAX_TESTCASE_UPLOAD_BYTES MAX_TESTCASE_FILE_BYTES MAX_LOGO_UPLOAD_BYTES MAX_AVATAR_UPLOAD_BYTES MAX_STATEMENT_UPLOAD_BYTES MAX_ATTACHMENT_UPLOAD_BYTES; do
-  if grep -qE "\|\[[a-z_]+\]\|${var}\|" "${UPDATE_ENGINE}"; then
+  if awk -F'\t' -v v="${var}" '$4 == v { found = 1 } END { exit !found }' "${CONFIG_SPEC}"; then
     ok "${var} is registered under some section"
   else
     no "${var} is delivered to the panel but no [admin] key writes it"

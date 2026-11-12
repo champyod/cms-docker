@@ -5,7 +5,8 @@ set -uo pipefail
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSE="${REPO_ROOT}/docker-compose.waf.yml"
 EXAMPLE="${REPO_ROOT}/config.toml.example"
-SPEC="${REPO_ROOT}/scripts/__update_engine.sh"
+# The declared keys live in config/config-spec.tsv; the engine reads that file at start-up.
+SPEC="${REPO_ROOT}/config/config-spec.tsv"
 DOCS="${REPO_ROOT}/docs/waf-tuning.md"
 
 pass=0
@@ -37,10 +38,10 @@ else
   no "config.toml.example defines WAF_BACKEND"
 fi
 
-if grep -q '\[infra\]|WAF_BACKEND|' "$SPEC"; then
-  ok "VAR_SPECS declares WAF_BACKEND"
+if awk -F'\t' '$3 == "infra" && $4 == "WAF_BACKEND" { found = 1 } END { exit !found }' "$SPEC"; then
+  ok "the config spec declares WAF_BACKEND"
 else
-  no "VAR_SPECS declares WAF_BACKEND"
+  no "the config spec declares WAF_BACKEND"
 fi
 
 echo "no documented path points at a redirect-only port"
