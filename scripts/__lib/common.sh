@@ -281,6 +281,61 @@ can_escalate() {
 }
 
 # ---------------------------------------------------------------------------
+# toml_scalar <file> <section> <key>
+# ---------------------------------------------------------------------------
+# The value of one scalar key inside one [section] of a TOML file, or empty when the
+# key or the section is absent. Comment stripped, trimmed, one level of quotes removed,
+# and a # inside a quoted value left alone.
+#
+# WHY one reader in the shared lib: config.toml is read by the update engine (its
+# prompts), the database seed (which copies the file into config_entries) and the
+# duplicate-key checks. Each of those needs the same answer to "what is this key set
+# to", and TOML is subtle enough (quoted #, trailing comment, CRLF from a Windows
+# editor) that a second reading is a second set of bugs.
+#
+# WHY it is not a full TOML parser: config.toml is a flat file of scalar keys in
+# sections, written by update_toml_var in scripts/__update_engine.sh. Arrays and
+# inline tables do not appear in it, so a parser for them would be untested surface.
+toml_scalar() {
+  local file="$1" section="$2" key="$3"
+  [ -f "$file" ] || return 0
+  awk -v want_section="[$section]" -v want_key="$key" '
+    { line = $0; sub(/[ \t\r]+$/, "", line) }
+    line == want_section { inside = 1; next }
+    /^[ \t]*\[/ { inside = 0 }
+    inside {
+      trimmed = line
+      sub(/^[ \t]+/, "", trimmed)
+      if (trimmed !~ ("^" want_key "[ \t]*=")) next
+      value = trimmed
+      sub(/^[^=]*=[ \t]*/, "", value)
+      # A quoted value may hold a # : strip the comment only outside the quotes.
+      if (value ~ /^"/) {
+        value = substr(value, 2)
+        out = ""
+        escaped = 0
+        for (i = 1; i <= length(value); i++) {
+          ch = substr(value, i, 1)
+          if (escaped) { out = out ch; escaped = 0; continue }
+          if (ch == "\\") { out = out ch; escaped = 1; continue }
+          if (ch == "\"") break
+          out = out ch
+        }
+        value = out
+      } else if (value ~ /^'\''/) {
+        value = substr(value, 2)
+        sub(/'\''.*$/, "", value)
+      } else {
+        sub(/[ \t]*#.*$/, "", value)
+      }
+      gsub(/^[ \t]+|[ \t]+$/, "", value)
+      print value
+      exit
+    }
+  ' "$file" 2>/dev/null | tr -d '\r' || true
+}
+
+# ---------------------------------------------------------------------------
 # backup_dir_writable_by_container
 # ---------------------------------------------------------------------------
 # <owner_uid> <group_gid> <mode> <container_uid> <container_gid> — returns 0 when

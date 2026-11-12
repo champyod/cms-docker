@@ -574,6 +574,38 @@ model backup_schedules {
   @@map("backup_schedules")
 }
 
+/// The flat long tail of configuration: one row per scalar setting that has no typed table.
+///
+/// WHY a key/value table beside the structured ones (services, wirings, contest_exposures,
+/// backup_schedules, monitor_targets): those describe a fact several rows or columns make up — a
+/// shard's binding, a backup's table list — and are queried by their columns. A scalar setting is
+/// read by name, and one table keyed by (section, key) is what lets the panel write it, audit it and
+/// reject a bad type without a migration per setting. A key lives in exactly one of the two places,
+/// never both; the declared set is config/config-spec.tsv.
+///
+/// WHY value is text with value_type beside it: the spec knows a key is a port or a bool and the
+/// writer validates against it before the row exists, so a row that is here has already passed its
+/// declared type. Keeping the type on the row makes it readable on its own, with no spec load.
+///
+/// WHY updated_by and revision: a configuration change is an operator action, so the row names who
+/// last wrote it — `admin:<id>` or `system:<name>`, the spelling the RLS GUC carries — and revision
+/// lets a 5-second cache tell the entry it holds from the one now stored.
+model config_entries {
+  id        String   @id @default(cuid())
+  section   String
+  key       String
+  value     String
+  valueType String   @map("value_type")
+  swapClass String   @map("swap_class")
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  revision  Int      @default(1)
+
+  @@unique([section, key], map: "ux_config_entries_section_key")
+  @@index([section], map: "ix_config_entries_section")
+  @@map("config_entries")
+}
+
 model users {
   id                  Int              @id @default(autoincrement())
   first_name          String           @db.VarChar

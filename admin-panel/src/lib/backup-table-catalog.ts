@@ -102,6 +102,9 @@ const CATALOG = [
   { name: 'monitor_targets', label: 'Monitor Targets', pk: ['id'] },
   { name: 'backup_schedules', label: 'Backup Schedules', pk: ['id'] },
   { name: 'backup_runs', label: 'Backup Runs', pk: ['id'] },
+  // Runtime configuration: the panel owns these rows, nothing references them, and a restore
+  // that omitted them would bring back a database whose own credentials and tokens are gone.
+  { name: 'config_entries', label: 'Configuration', pk: ['id'] },
   // Ranking control tables. Nothing references them and they reference nothing,
   // so their place among the roots is free; they are selected because the
   // appearance, override and shown-set rows exist only in the panel.
