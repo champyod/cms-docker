@@ -16,6 +16,7 @@ import {
   saveExposure,
   saveService,
   saveWiring,
+  setConfigValue,
   showConfigTarget,
   type ExposureInput,
   type ServiceInput,
@@ -84,6 +85,13 @@ The registry (roles, pull policies and ports are the panel's own vocabulary):
         Create an exposure, or correct the one --id names. An omitted path is the root location.
   registry exposure remove <id>
 
+Runtime configuration:
+  setting set --section <section> --key <key> --value <text> --reason <text>
+        Write one configuration value. The key must be declared in config/config-spec.tsv (its row
+        is seeded by ./cms config sync); the declared type and swap class decide whether the value
+        is accepted and whether it is live at once or needs the reported deploy. '--value ""' sets
+        an empty value, which is a real setting rather than an omission.
+
 The board:
   config show <contest-id> --reason <text>
         Put a contest on the ranking board.
@@ -132,6 +140,14 @@ export type PanelCommand =
   | { readonly area: 'registry'; readonly verb: 'exposure-remove'; readonly id: number }
   | { readonly area: 'config'; readonly verb: 'show'; readonly contestId: string; readonly reason: string }
   | { readonly area: 'config'; readonly verb: 'end'; readonly configIds: readonly string[]; readonly reason: string }
+  | {
+      readonly area: 'setting';
+      readonly verb: 'set';
+      readonly section: string;
+      readonly key: string;
+      readonly value: string;
+      readonly reason: string;
+    }
   | {
       readonly area: 'override';
       readonly verb: 'add';
@@ -192,6 +208,7 @@ export const PANEL_WRITE_VERBS: readonly PanelVerbWrite[] = [
   { write: 'rotateContestAccounts', verb: ['accounts', 'rotate'] },
   { write: 'createWaiver', verb: ['waiver', 'create'] },
   { write: 'endWaiver', verb: ['waiver', 'end'] },
+  { write: 'setConfigValue', verb: ['setting', 'set'] },
 ];
 
 /**
@@ -560,6 +577,23 @@ export function parsePanelCommand(argv: readonly string[]): PanelCommand {
       },
     };
   }
+  if (area === 'setting') {
+    if (verb !== 'set') {
+      throw new PanelUsageError(`setting takes set, not ${JSON.stringify(verb)}`);
+    }
+    const flags = readFlags(argv.slice(2), { values: ['section', 'key', 'value', 'reason'] });
+    // WHY `required` and not a non-empty check on --value: an empty string is a real setting
+    // (CMS_RANKING_URL=""), so presence of the flag is the test, and its content is the caller's
+    // business — `readFlags` has already refused `--value` with no argument after it.
+    return {
+      area: 'setting',
+      verb,
+      section: required(flags, 'section'),
+      key: required(flags, 'key'),
+      value: required(flags, 'value'),
+      reason: required(flags, 'reason'),
+    };
+  }
   throw new PanelUsageError(`unknown area ${JSON.stringify(area)}`);
 }
 
@@ -680,6 +714,23 @@ export async function runPanelCommand(command: PanelCommand): Promise<string> {
     }
     const detached = await detachContestTasks(actorId, selection);
     return `detached ${counted(detached, 'task')} from contest ${command.contestId}.`;
+  }
+  if (command.area === 'setting') {
+    const actorId = await resolveRootActorId();
+    const result = await setConfigValue({
+      section: command.section,
+      key: command.key,
+      value: command.value,
+      actorId,
+      reason: command.reason,
+    });
+    const named = `${command.section} ${command.key}`;
+    if (!result.changed) return `${named} already holds that value; nothing was written.`;
+    // WHY the deploy command is printed rather than a bare "done": the row is written in both
+    // cases, but a recreate/render value is not live until that command runs, and a CLI that said
+    // "done" would be reporting a change the running service has not picked up.
+    if (result.effect.effect === 'live') return `${named} set; live on the next read.`;
+    return `${named} set, but not live until: ${result.effect.command}`;
   }
   const actorId = await resolveRootActorId();
   if (command.area === 'waiver') {

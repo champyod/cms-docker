@@ -61,3 +61,59 @@ config_spec_swap() {
     [ -n "$row" ] || { echo "recreate"; return 0; }
     printf '%s\n' "$row" | cut -f9
 }
+
+# Whether a TOML file declares a key at all, as opposed to setting it to the empty string.
+# A `[section]` line only counts when it is exactly the header, so a key named like a section
+# cannot satisfy a lookup, and the scan stops at the next header like a TOML parser would.
+#
+# WHY this is here and not inline at each caller: the seed has to tell "absent" from "empty"
+# (an empty string is a real setting) and so does the validation pass in front of it — two
+# inline copies of this scan are two chances to disagree about which keys the file declares.
+config_toml_declares() {
+    local file="$1" section="$2" key="$3"
+    [ -f "$file" ] || return 1
+    awk -v sec="[$section]" -v k="$key" '
+        { line = $0; sub(/[ \t\r]+$/, "", line) }
+        line == sec { inside = 1; next }
+        /^[ \t]*\[/ { inside = 0 }
+        inside { t = line; sub(/^[ \t]+/, "", t); if (t ~ ("^" k "[ \t]*=")) { found = 1; exit } }
+        END { exit !found }
+      ' "$file"
+}
+
+# Validate a value against its spec type. ONE implementation: the setup walk checks a typed value
+# before it writes config.toml, and the seed checks the same value before it becomes the row the
+# runtime reads — so a value the walk accepted cannot fail at the row, and a hand-edited file cannot
+# smuggle one past the prompt.
+#
+# WHY a port is bounded to 1..65535 rather than "a positive number": 70000 is numeric and no
+# service can bind it, and the seed is the last place a bad number can be refused.
+config_spec_validate() {
+    local type="$1" value="$2"
+    case "$type" in
+        port)
+            case "$value" in ''|*[!0-9]*) return 1 ;; esac
+            [ "$value" -ge 1 ] && [ "$value" -le 65535 ]
+            ;;
+        num)
+            case "$value" in ''|*[!0-9]*) return 1 ;; *) return 0 ;; esac
+            ;;
+        bool)
+            [ "$value" = "true" ] || [ "$value" = "false" ]
+            ;;
+        url)
+            [ -z "$value" ] || [ "${value#http://}" != "$value" ] || [ "${value#https://}" != "$value" ]
+            ;;
+        enum:*)
+            local opts="${type#enum:}"
+            case ",$opts," in *",$value,"*) return 0 ;; *) return 1 ;; esac
+            ;;
+        *)
+            return 0
+            ;;
+    esac
+}
+
+# Every spec type a value can declare. The renderer and the panel's validator both switch on this
+# vocabulary, so a new type prefix has to be added here first — the parity test reads this line.
+CONFIG_SPEC_TYPES="str port num bool url enum"

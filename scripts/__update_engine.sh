@@ -495,15 +495,9 @@ generate_for() {
 }
 
 validate_value() {
-    local type=$1 value=$2
-    case "$type" in
-        port)     is_positive_int "$value" ;;
-        num)      case "$value" in ''|*[!0-9]*) return 1 ;; *) return 0 ;; esac ;;
-        bool)     [[ "$value" == "true" || "$value" == "false" ]] ;;
-        enum:*)   local opts="${type#enum:}"; [[ ",$opts," == *",$value,"* ]] ;;
-        url)      [[ -z "$value" || "$value" == https://* || "$value" == http://* ]] ;;
-        *)        return 0 ;;
-    esac
+    # WHY the rule lives in __lib/config_spec.sh: the seed refuses the same values before they
+    # become rows, and two copies of "what a port is" would drift the moment one is tightened.
+    config_spec_validate "$1" "$2"
 }
 
 prompt_var() {

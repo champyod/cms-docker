@@ -78,15 +78,9 @@ build_sql() {
   printf "SET LOCAL cms.actor = 'system:migration';\n"
   while IFS= read -r row; do
     IFS=$'\037' read -r decision group section key type required default generator swap why reader writer <<<"$row"
-    # toml_scalar cannot tell "absent" from "empty", so the presence test is a separate grep: an
-    # empty string is a real setting (CMS_RANKING_URL="") and must be seeded as one.
-    if ! awk -v sec="[$section]" -v k="$key" '
-        { line = $0; sub(/[ \t\r]+$/, "", line) }
-        line == sec { inside = 1; next }
-        /^[ \t]*\[/ { inside = 0 }
-        inside { t = line; sub(/^[ \t]+/, "", t); if (t ~ ("^" k "[ \t]*=")) { found = 1; exit } }
-        END { exit !found }
-      ' "$TOML_FILE"; then
+    # toml_scalar cannot tell "absent" from "empty", so presence is its own test: an empty string is
+    # a real setting (CMS_RANKING_URL="") and must be seeded as one.
+    if ! config_toml_declares "$TOML_FILE" "$section" "$key"; then
       skipped=$((skipped + 1))
       continue
     fi
@@ -102,6 +96,27 @@ build_sql() {
   printf '%s %s\n' "$declared" "$skipped" >&2
   return 0
 }
+
+# Every declared value must satisfy its spec type before it can become a row. WHY here and not only
+# in the wizard: the wizard is a prompt, not a gate — an operator can carry a config.toml from
+# another host or hand-edit one, and the row is what the runtime reads from then on. The check runs
+# in every mode, so `--print-sql` cannot hand out SQL the script itself would refuse.
+validate_declared_values() {
+  local row section key type value bad=0
+  while IFS= read -r row; do
+    IFS=$'\037' read -r _ _ section key type _ _ _ _ _ _ _ <<<"$row"
+    config_toml_declares "$TOML_FILE" "$section" "$key" || continue
+    value="$(toml_scalar "$TOML_FILE" "$section" "$key")"
+    if ! config_spec_validate "$type" "$value"; then
+      log_warn "refusing to seed [$section] $key = '$value' — not a valid $type"
+      bad=1
+    fi
+  done < <(config_spec_rows)
+  return "$bad"
+}
+
+validate_declared_values \
+  || log_die "the seed file has values that fail their declared type (above); fix config.toml or re-run './cms setup' — nothing was written." 1
 
 if [ "$PRINT_SQL" -eq 1 ]; then
   build_sql 2>/dev/null

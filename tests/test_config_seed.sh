@@ -86,10 +86,26 @@ else
 fi
 
 echo "the statement count is reported, not guessed"
-if bash "$REPO_ROOT/scripts/__config_seed_db.sh" --dry-run >"$WORK/dry.log" 2>&1; then
+if CMS_CONFIG_TOML="$WORK/config.toml" bash "$REPO_ROOT/scripts/__config_seed_db.sh" --dry-run >"$WORK/dry.log" 2>&1; then
   ok "dry run exits 0 without a database"
 else
   no "dry run exits 0 without a database"
+fi
+
+echo "a value that fails its declared type is refused before it can become a row"
+cat > "$WORK/badport.toml" <<'TOML'
+[admin]
+ADMIN_PORT_EXTERNAL = "70000"
+TOML
+if CMS_CONFIG_TOML="$WORK/badport.toml" bash "$REPO_ROOT/scripts/__config_seed_db.sh" --print-sql >"$WORK/bad.log" 2>&1; then
+  no "an out-of-range port is refused"
+else
+  if grep -q "ADMIN_PORT_EXTERNAL" "$WORK/bad.log" && grep -q "not a valid port" "$WORK/bad.log"; then
+    ok "an out-of-range port is refused, naming the key"
+  else
+    no "the refusal names the key and the type"
+  fi
+  if grep -q '^INSERT' "$WORK/bad.log"; then no "no SQL is handed out for a refused file"; else ok "no SQL is handed out for a refused file"; fi
 fi
 
 echo "a missing seed file is refused with the command that writes one"

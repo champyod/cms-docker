@@ -44,6 +44,7 @@ export {
   type WaiverWriteResult,
 } from './patching-waivers';
 export { resolveRootActorId } from './root-actor';
+export { setConfigValue, type SetConfigValueInput, type SetConfigValueResult } from './config-entries';
 
 // WHY the input shapes are re-exported here and not only where they are declared: a caller outside
 // the panel — the CLI, and any script that reaches this module — builds the same inputs the panel's

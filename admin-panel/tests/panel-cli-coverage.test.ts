@@ -46,6 +46,7 @@ const mocks = vi.hoisted(() => {
     'saveExposure',
     'saveService',
     'saveWiring',
+    'setConfigValue',
     'showConfigTarget',
     'validateExposure',
     'validateService',
@@ -180,6 +181,12 @@ const SAMPLES: readonly Sample[] = [
   },
   { verb: 'config end', write: 'endConfigTargets', argv: ['config', 'end', '4', '--reason', 'over'], args: [ACTOR, ['4'], 'over'] },
   {
+    verb: 'setting set',
+    write: 'setConfigValue',
+    argv: ['setting', 'set', '--section', 'admin', '--key', 'ADMIN_PORT_EXTERNAL', '--value', '8890', '--reason', 'move the panel'],
+    args: [{ section: 'admin', key: 'ADMIN_PORT_EXTERNAL', value: '8890', actorId: ACTOR, reason: 'move the panel' }],
+  },
+  {
     verb: 'override add',
     write: 'addOverride',
     argv: ['override', 'add', '--contest', '9', '--kind', 'task', '--key', 'Day_1/A', '--action', 'hide', '--reason', 'withdrawn'],
@@ -248,6 +255,14 @@ function resetSpies(): void {
   mocks.endConfigTargets.mockResolvedValue(1);
   mocks.endOverrides.mockResolvedValue(1);
   mocks.addOverrides.mockResolvedValue(2);
+  // The config writer reports whether the value is live; the dispatch prints that, so the stub has
+  // to answer the same shape a real write does.
+  mocks.setConfigValue.mockResolvedValue({
+    entry: { section: 'admin', key: 'ADMIN_PORT_EXTERNAL', value: '8890', valueType: 'port', swapClass: 'recreate', revision: 2 },
+    previous: '8889',
+    changed: true,
+    effect: { effect: 'needs-deploy', command: './cms config sync && ./cms deploy all' },
+  });
   mocks.attachContestTasks.mockResolvedValue(2);
   mocks.detachContestTasks.mockResolvedValue(2);
   mocks.rotateContestAccounts.mockResolvedValue({ rotated: 2, assigned: 2 });
