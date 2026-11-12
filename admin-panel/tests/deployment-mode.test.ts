@@ -6,6 +6,7 @@ import {
   FALLBACK_DEPLOYMENT_MODE,
   deploymentModeCopyKey,
   parseDeploymentMode,
+  parseDeploymentModeValue,
 } from '@/lib/deployment-mode';
 
 // Shaped like config.toml: DEPLOYMENT_TYPE only exists in [admin], so a section-agnostic read
@@ -97,5 +98,20 @@ describe('deploymentModeCopyKey', () => {
       expect(en.settings.deploymentMode[key].length).toBeGreaterThan(0);
       expect(/[\u0E00-\u0E7F]/.test(th.settings.deploymentMode[key])).toBe(true);
     }
+  });
+});
+
+describe('parseDeploymentModeValue', () => {
+  // The runtime path: the store hands over a bare value, not a document, so this is the parser a
+  // deploy, a restart and a rebuild all decide from.
+  it('reads the mode from a stored value', () => {
+    expect(parseDeploymentModeValue('src')).toEqual({ mode: 'src', resolved: true });
+    expect(parseDeploymentModeValue('"img"')).toEqual({ mode: 'img', resolved: true });
+    expect(parseDeploymentModeValue('  SRC  ')).toEqual({ mode: 'src', resolved: true });
+  });
+
+  it('answers unresolved for an absent value or one it does not know', () => {
+    expect(parseDeploymentModeValue(null)).toEqual({ mode: FALLBACK_DEPLOYMENT_MODE, resolved: false });
+    expect(parseDeploymentModeValue('docker')).toEqual({ mode: FALLBACK_DEPLOYMENT_MODE, resolved: false });
   });
 });

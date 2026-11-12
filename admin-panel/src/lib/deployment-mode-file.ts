@@ -1,25 +1,17 @@
-import fs from 'fs/promises';
-import path from 'path';
-import { getRepoRoot } from '@/lib/repo-root';
-import { CONFIG_TOML_FILE } from '@/lib/config-toml';
-import { parseDeploymentMode, type DeploymentModeSetting } from '@/lib/deployment-mode';
+import { readConfigValue } from '@/lib/config-store';
+import { parseDeploymentModeValue, type DeploymentModeSetting } from '@/lib/deployment-mode';
 
 /**
- * The mode the deployment runs in, read from config.toml — the source of truth the settings screens
- * read — and not from process.env, which only carries the value a previous `./cms config sync` copied
- * into .env and can therefore lag an edit. A missing file is the same "cannot be determined" case as
- * an unknown value; both fall back to img, the mode that does not rebuild (see deployment-mode.ts).
+ * The mode the deployment runs in, read from the runtime configuration store.
  *
- * Why this sits beside deployment-mode.ts instead of in it: that module's parser is imported by a
- * client component, and this one reads the filesystem. Keep it out of the bundler's `server-only`
- * marker as well, so the restart, deploy and rebuild paths can share one reader without every test
- * having to mock the marker.
+ * WHY not process.env: that carries only the value a previous `./cms config sync` copied into .env,
+ * so it lags an edit by a deploy. WHY not config.toml any more: the file is the seed and the store is
+ * what the runtime reads, so a screen answering from the file would keep showing the value the
+ * operator typed before a panel write replaced it.
  *
- * `root` is a parameter so the reader is testable without writing into the repository.
+ * WHY the unused `root` parameter stays: every restart, deploy and rebuild path already passes it,
+ * and the store is process-wide, so the value no longer depends on which checkout asked.
  */
-export async function readDeploymentModeSetting(root: string = getRepoRoot()): Promise<DeploymentModeSetting> {
-  const content = await fs
-    .readFile(path.join(root, CONFIG_TOML_FILE), 'utf-8')
-    .catch(() => null);
-  return parseDeploymentMode(content);
+export async function readDeploymentModeSetting(_root?: string): Promise<DeploymentModeSetting> {
+  return parseDeploymentModeValue(await readConfigValue('admin', 'DEPLOYMENT_TYPE'));
 }

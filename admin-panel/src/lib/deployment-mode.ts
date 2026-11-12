@@ -55,9 +55,20 @@ export function parseDeploymentMode(content: string | null): DeploymentModeSetti
   const raw = content === null
     ? ''
     : extractConfigTomlValues(content, [DEPLOYMENT_TYPE_KEY])[DEPLOYMENT_TYPE_KEY.key];
-  const value = decodeTomlScalar(raw ?? '').toLowerCase();
-  if (value === 'img' || value === 'src') {
-    return { mode: value, resolved: true };
+  return parseDeploymentModeValue(raw ?? null);
+}
+
+/**
+ * The same decision applied to a value rather than to a file's text.
+ *
+ * WHY both entry points: the runtime reads the declared value from the configuration store, while
+ * the advanced editor and the older tests read a config.toml document; two spellings of "img, src or
+ * unresolved" would drift the first time one of them learned a new word.
+ */
+export function parseDeploymentModeValue(value: string | null): DeploymentModeSetting {
+  const decoded = decodeTomlScalar(value ?? '').toLowerCase();
+  if (decoded === 'img' || decoded === 'src') {
+    return { mode: decoded, resolved: true };
   }
   return { mode: FALLBACK_DEPLOYMENT_MODE, resolved: false };
 }
