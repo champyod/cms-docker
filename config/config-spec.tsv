@@ -40,8 +40,8 @@ network	Core & Network	core	CMS_SOURCE_URL	url		https://github.com/champyod/cms-
 network	Core & Network	core	CMS_CONFIG	str		/usr/local/etc/cms.toml	none	recreate	container path of the generated cms.toml every CMS service reads at startup	docker-compose.yml	scripts/__update_engine.sh
 admin-panel	Core & Network	core	CMS_RANKING_URL	str			none	hot	public address of the ranking scoreboard the contest sign-in links to; empty leaves the link out	scripts/__inject_config.sh	scripts/__update_engine.sh
 network	Core & Network	core	CMS_LOG_DIR	str		/var/local/log/cms	none	recreate	container path of the cms-logs volume; services write <epoch>.log here and the monitor prunes it — must match the compose mount	docker-compose.yml	scripts/__update_engine.sh
-network	Core & Network	core	CMS_CACHE_DIR	str		/var/local/cache/cms	none	recreate	container path of the cms-cache volume; read by the update engine's disk sizing — must match the compose mount	none	scripts/__update_engine.sh
-network	Core & Network	core	CMS_DATA_DIR	str		/var/local/lib/cms	none	recreate	container path of the cms-data volume (submissions and service state); read by the update engine's disk sizing — must match the compose mount	none	scripts/__update_engine.sh
+network	Core & Network	core	CMS_CACHE_DIR	str		/var/local/cache/cms	none	recreate	container path of the cms-cache volume; read by the update engine's disk sizing — must match the compose mount	scripts/__update_engine.sh	scripts/__update_engine.sh
+network	Core & Network	core	CMS_DATA_DIR	str		/var/local/lib/cms	none	recreate	container path of the cms-data volume (submissions and service state); read by the update engine's disk sizing — must match the compose mount	scripts/__update_engine.sh	scripts/__update_engine.sh
 network	Core & Network	core	APT_MIRROR	str		archive.ubuntu.com	none	recreate	Ubuntu apt mirror baked into image builds (Dockerfile build-arg); set a nearby mirror for faster builds	docker-compose.yml	scripts/__update_engine.sh
 network	Core & Network	core	IMG_TAG	str		major-admin-panel	none	recreate	tag of the ghcr.io/champyod/cms-docker-* images to pull and run — pin it to the deployed release	docker-compose.security.yml	scripts/__update_engine.sh
 network	Core & Network	core	LOG_SERVICE_SHARD	num		0	none	recreate	shard index handed to cmsLogService; 0 = single instance — raise only when running multiple shards	docker-compose.yml	scripts/__update_engine.sh
@@ -79,12 +79,12 @@ admin-panel	Admin Panel	admin	CAPTCHA_PROVIDER	enum:turnstile,hcaptcha,recaptcha
 admin-panel	Admin Panel	admin	CAPTCHA_SITE_KEY	str			none	hot	legacy public key, used only when CAPTCHA_PROVIDERS is empty	docker-compose.yml	scripts/__update_engine.sh
 admin-panel	Admin Panel	admin	CAPTCHA_SECRET_KEY	secret			none	hot	legacy secret, used only when CAPTCHA_PROVIDERS is empty	docker-compose.yml	scripts/__update_engine.sh
 admin-panel	Admin Panel	admin	CAPTCHA_PROVIDERS	str			none	hot	comma list in priority order, e.g. "hcaptcha,turnstile"; each names CAPTCHA_<NAME>_SITE_KEY/_SECRET_KEY. Empty falls back to CAPTCHA_PROVIDER	docker-compose.yml	scripts/__update_engine.sh
-admin-panel	Admin Panel	admin	CAPTCHA_TURNSTILE_SITE_KEY	str			none	hot	Turnstile public key — free, a checkmark/invisible challenge	none	scripts/__update_engine.sh
-admin-panel	Admin Panel	admin	CAPTCHA_TURNSTILE_SECRET_KEY	secret			none	hot	Turnstile secret — issued by the dashboard, never auto-generated	none	scripts/__update_engine.sh
-admin-panel	Admin Panel	admin	CAPTCHA_HCAPTCHA_SITE_KEY	str			none	hot	hCaptcha public key — presents a real image puzzle	none	scripts/__update_engine.sh
-admin-panel	Admin Panel	admin	CAPTCHA_HCAPTCHA_SECRET_KEY	secret			none	hot	hCaptcha secret — issued by the dashboard, never auto-generated	none	scripts/__update_engine.sh
-admin-panel	Admin Panel	admin	CAPTCHA_RECAPTCHA_SITE_KEY	str			none	hot	reCAPTCHA v2 public key — checkbox plus image puzzle	none	scripts/__update_engine.sh
-admin-panel	Admin Panel	admin	CAPTCHA_RECAPTCHA_SECRET_KEY	secret			none	hot	reCAPTCHA secret — issued by the dashboard, never auto-generated	none	scripts/__update_engine.sh
+admin-panel	Admin Panel	admin	CAPTCHA_TURNSTILE_SITE_KEY	str			none	hot	Turnstile public key — free, a checkmark/invisible challenge	admin-panel/src/lib/captcha.ts	scripts/__update_engine.sh
+admin-panel	Admin Panel	admin	CAPTCHA_TURNSTILE_SECRET_KEY	secret			none	hot	Turnstile secret — issued by the dashboard, never auto-generated	admin-panel/src/lib/captcha.ts	scripts/__update_engine.sh
+admin-panel	Admin Panel	admin	CAPTCHA_HCAPTCHA_SITE_KEY	str			none	hot	hCaptcha public key — presents a real image puzzle	admin-panel/src/lib/captcha.ts	scripts/__update_engine.sh
+admin-panel	Admin Panel	admin	CAPTCHA_HCAPTCHA_SECRET_KEY	secret			none	hot	hCaptcha secret — issued by the dashboard, never auto-generated	admin-panel/src/lib/captcha.ts	scripts/__update_engine.sh
+admin-panel	Admin Panel	admin	CAPTCHA_RECAPTCHA_SITE_KEY	str			none	hot	reCAPTCHA v2 public key — checkbox plus image puzzle	admin-panel/src/lib/captcha.ts	scripts/__update_engine.sh
+admin-panel	Admin Panel	admin	CAPTCHA_RECAPTCHA_SECRET_KEY	secret			none	hot	reCAPTCHA secret — issued by the dashboard, never auto-generated	admin-panel/src/lib/captcha.ts	scripts/__update_engine.sh
 admin-panel	Admin Panel	admin	CAPTCHA_THRESHOLD	num		3	none	hot	failed logins on one account or address before the login form demands a solved challenge	docker-compose.yml	scripts/__update_engine.sh
 admin-panel	Admin Panel	admin	CAPTCHA_BAN_THRESHOLD	num		5	none	hot	lockout threshold enforced by the classic/contest Python servers — the Next.js panel's own lockout is hardcoded (5 fails, 15 min)	docker-compose.yml	scripts/__update_engine.sh
 admin-panel	Admin Panel	admin	LOGIN_RATE_LIMIT_REDIS_ENABLED	enum:0,1		0	none	hot	effect: keeps the login failure counters in a shared Redis so a lockout survives a web server restart	scripts/__inject_config.sh	scripts/__update_engine.sh
