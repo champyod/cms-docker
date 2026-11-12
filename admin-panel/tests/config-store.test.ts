@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // WHY the mocks: these assert what a read costs and what a write files, not that Postgres stores a
@@ -29,6 +32,8 @@ import {
   maskConfigValue,
   readConfigEntry,
   readConfigSection,
+  readConfigValue,
+  specDefault,
   swapEffect,
 } from '@/lib/config-store';
 import { setConfigValue } from '@/lib/panel-actions/config-entries';
@@ -150,6 +155,51 @@ describe('type validation', () => {
 
   it('accepts any string for str', () => {
     expect(() => assertConfigValue('str', 'anything at all')).not.toThrow();
+  });
+
+  it('refuses a declared type it has no validator for', () => {
+    expect(() => assertConfigValue('duration', '5m')).toThrow(/no validator for declared type/);
+  });
+
+  it('knows every type the spec actually declares', () => {
+    // WHY read the spec here: the vocabulary lives in two languages (bash for the seed, TypeScript
+    // for the panel), so this is the test that a type added to the file is not validated by one side
+    // and waved through by the other. The path is relative to the panel package, the cwd the suite
+    // runs in.
+    const spec = readFileSync(path.join('..', 'config', 'config-spec.tsv'), 'utf-8');
+    const kinds = new Set(
+      spec
+        .split('\n')
+        .filter((line) => !line.startsWith('#') && !line.startsWith('decision'))
+        .map((line) => line.split('\t'))
+        .filter((cols) => cols.length === 12)
+        .map((cols) => cols[4].split(':')[0]),
+    );
+    const sample: Record<string, string> = { str: 'x', secret: 'x', port: '80', num: '1', bool: 'true', url: '', enum: '0' };
+    for (const kind of kinds) {
+      // A declared type with no sample here is the failure: the set is closed on purpose.
+      expect(sample[kind], `no sample for declared type ${kind}`).toBeDefined();
+      expect(() => assertConfigValue(kind === 'enum' ? 'enum:0,1' : kind, sample[kind] ?? '')).not.toThrow();
+    }
+  });
+});
+
+describe('spec defaults', () => {
+  it('answers the declared default for a literal key', () => {
+    expect(specDefault('admin', 'ADMIN_PORT_EXTERNAL')).toBe('8889');
+  });
+
+  it('answers null for a key whose value is generated, so no blank credential is invented', () => {
+    expect(specDefault('db_default', 'POSTGRES_PASSWORD')).toBeNull();
+  });
+
+  it('answers null for a key the spec does not declare', () => {
+    expect(specDefault('admin', 'NOT_DECLARED')).toBeNull();
+  });
+
+  it('is what readConfigValue falls back to when the row is absent', async () => {
+    mocks.findEntry.mockResolvedValue(null);
+    expect(await readConfigValue('admin', 'ADMIN_PORT_EXTERNAL')).toBe('8889');
   });
 });
 

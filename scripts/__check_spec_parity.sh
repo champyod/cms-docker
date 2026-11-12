@@ -79,7 +79,31 @@ if ! bash "${SCRIPT_DIR}/__render_config_example.sh" --check >/dev/null 2>&1; th
   fail "config.toml.example comments drifted from the spec — run: bash scripts/__render_config_example.sh --write"
 fi
 
+# 7. the panel's typed view of the spec is generated from it, so a key added in one and not the
+# other is what this catches — before a form offers a key no reader knows, or a writer accepts one
+# the spec does not declare.
+if ! bash "${SCRIPT_DIR}/__render_config_spec_ts.sh" --check >/dev/null 2>&1; then
+  fail "admin-panel/src/lib/config-spec.generated.ts drifted from the spec — run: bash scripts/__render_config_spec_ts.sh --write"
+fi
+
+# 8. every declared type and swap class is one the validators know: an unknown type would read as
+# "anything goes" in whichever validator forgot it, which is how a bad value reaches a row.
+_declared_types="$(awk -F'\t' 'NF == 12 && $1 !~ /^#/ && $1 != "decision" { print $5 }' "$CONFIG_SPEC_FILE" | sed 's/:.*//' | LC_ALL=C sort -u)"
+_unknown_types=""
+for _t in $_declared_types; do
+  case " $CONFIG_SPEC_TYPES " in *" $_t "*) ;; *) _unknown_types="$_unknown_types $_t" ;; esac
+done
+[ -z "$_unknown_types" ] || fail "spec types no validator knows:$_unknown_types (add them to CONFIG_SPEC_TYPES in scripts/__lib/config_spec.sh)"
+
+_declared_swaps="$(awk -F'\t' 'NF == 12 && $1 !~ /^#/ && $1 != "decision" { print $9 }' "$CONFIG_SPEC_FILE" | LC_ALL=C sort -u)"
+_bad_swaps=""
+while IFS= read -r _s; do
+  [ -z "$_s" ] && continue
+  case "$_s" in hot|recreate|render) ;; *) _bad_swaps="$_bad_swaps $_s" ;; esac
+done <<<"$_declared_swaps"
+[ -z "$_bad_swaps" ] || fail "spec swap classes outside hot|recreate|render:$_bad_swaps"
+
 if [ "$rc" -eq 0 ]; then
-  log_info "spec OK: $(config_spec_count) keys · $(config_spec_decisions | wc -l | tr -d ' ') decisions · config.toml.example in sync"
+  log_info "spec OK: $(config_spec_count) keys · $(config_spec_decisions | wc -l | tr -d ' ') decisions · config.toml.example in sync · panel TS in sync"
 fi
 exit "$rc"

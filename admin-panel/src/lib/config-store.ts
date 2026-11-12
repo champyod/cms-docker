@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { configSpecRow } from '@/lib/config-spec.generated';
 import { PANEL_READ_TIMEOUT_MS, withTimeout } from './with-timeout';
 
 /**
@@ -98,7 +99,7 @@ export function maskConfigValue(key: string, value: string): string {
  * structural. The bounds are the type's own meaning (a port is 1..65535), not a per-key policy.
  */
 export function assertConfigValue(type: string, value: string): void {
-  if (type === 'str') return;
+  if (type === 'str' || type === 'secret') return;
   if (type === 'port') {
     if (!/^[0-9]+$/.test(value)) throw new ConfigValueError(`not a port: ${value}`);
     const port = Number(value);
@@ -124,7 +125,26 @@ export function assertConfigValue(type: string, value: string): void {
     if (!options.includes(value)) {
       throw new ConfigValueError(`${value} is not one of: ${options.join(', ')}`);
     }
+    return;
   }
+  // WHY a refusal instead of a pass: the parity gate holds the spec's type vocabulary to
+  // CONFIG_SPEC_TYPES, so a type reaching here is one this function was never taught. Accepting it
+  // would make "validated" mean "validated only for the types someone remembered".
+  throw new ConfigValueError(`no validator for declared type ${type}`);
+}
+
+/**
+ * The default the spec declares for a key, or null when it declares none.
+ *
+ * WHY a generated key answers null and not an empty string: `rand_pw` and `hex32` describe a secret
+ * the setup walk generates, so there is no default value to fall back on — inventing an empty one
+ * would let a caller store a blank credential in place of a generated one.
+ */
+export function specDefault(section: string, key: string): string | null {
+  const row = configSpecRow(section, key);
+  if (row === undefined) return null;
+  if (row.generator !== 'none') return null;
+  return row.default;
 }
 
 /** What a change to a value in this class costs before the runtime acts on it. */
@@ -153,10 +173,14 @@ export async function readConfigEntry(section: string, key: string): Promise<Con
   return entry;
 }
 
-/** The value of one key, or null when the key has no row. */
+/** The value of one key: the row when there is one, otherwise the spec's declared default. */
 export async function readConfigValue(section: string, key: string): Promise<string | null> {
   const entry = await readConfigEntry(section, key);
-  return entry === null ? null : entry.value;
+  if (entry !== null) return entry.value;
+  // WHY the spec default and not the file: config.toml is the seed, so a key with no row was never
+  // seeded — the declared default is what the deployment runs. Reading the file here would make it a
+  // second runtime source exactly in the case where the seed has not run yet.
+  return specDefault(section, key);
 }
 
 /**

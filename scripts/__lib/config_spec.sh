@@ -115,5 +115,6 @@ config_spec_validate() {
 }
 
 # Every spec type a value can declare. The renderer and the panel's validator both switch on this
-# vocabulary, so a new type prefix has to be added here first — the parity test reads this line.
-CONFIG_SPEC_TYPES="str port num bool url enum"
+# vocabulary, so a new type prefix has to be added here first — the parity gate refuses a spec row
+# whose type is not in this list.
+CONFIG_SPEC_TYPES="str secret port num bool url enum"
