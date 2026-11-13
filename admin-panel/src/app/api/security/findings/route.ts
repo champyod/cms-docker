@@ -5,6 +5,7 @@ import { SYSTEM_IDENTITIES, withActor } from '@/lib/db-actor';
 import { prisma } from '@/lib/prisma';
 import { resolveRootActorId } from '@/lib/panel-actions/root-actor';
 import { applyFeedPush } from '@/lib/security/patching-ingest';
+import { reconcileFlips } from '@/lib/security/verdict-flip';
 import {
   consumeFeedRateLimit,
   feedTokenMatches,
@@ -126,6 +127,18 @@ async function handlePush(request: NextRequest): Promise<NextResponse> {
       },
       result: 'success',
     });
+    // The flips no ingest can see: a waiver written after the row was already reachable, or a
+    // restore that brought one back. Only a completed run reconciles, so a half-pushed scan cannot
+    // record a row it has not finished judging. A failure here must not fail the producer's push:
+    // the findings are committed, the next completed run reconciles again, and the push would
+    // otherwise look refused while its data landed.
+    if (push.complete) {
+      try {
+        await reconcileFlips(prisma, push.source, new Date());
+      } catch (error) {
+        console.error('security feed: the flip reconcile did not run:', error);
+      }
+    }
     // Nothing is sent from here: the message is composed by the poller once this run falls quiet,
     // so a slow or refused webhook cannot hold a producer's push open.
     return json(

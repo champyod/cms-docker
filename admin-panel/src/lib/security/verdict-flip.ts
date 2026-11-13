@@ -2,7 +2,7 @@ import type { Prisma, security_waivers } from '@prisma/client';
 
 import type { Reachability } from '@/lib/security/kernel-reachability';
 import { waiverCovers, type PatchingSeverity } from '@/lib/security/patching';
-import { readLiveWaivers } from '@/lib/security/patching-read-flips';
+import { readLiveWaivers, readUnrecordedFlips } from '@/lib/security/patching-read-flips';
 
 /**
  * The flip a waiver cannot follow.
@@ -143,4 +143,69 @@ export async function clearResolvedFlips(
     where: { cleared_at: null, finding: { source, resolved_at: { not: null } } },
     data: { cleared_at: now },
   });
+}
+
+/**
+ * Opens the flips no ingest could see, and clears the ones that stopped holding.
+ *
+ * WHY this exists beside `recordFlips`: detection at ingest needs a *transition*, and three real
+ * cases never produce one — a waiver written after the row was already reachable, a restore that
+ * brings back rows resolved when the waiver was written, and a detector that landed after the fact.
+ * In all three the row is hidden and nothing records it, so the page read "0 flipped" while fifteen
+ * rows sat reachable under live waivers on como-main (measured 2026-11-13).
+ *
+ * WHY `from_verdict: 'unknown'`: the transition was never observed, and inventing one would be the
+ * same lie in the other direction. `unknown` is already a verdict value, so the row says which of
+ * the two it is. Waivers written through the panel's bulk tool refuse a reachable row, so for those
+ * a reachable row under the waiver is a flip in the sense that matters — the label keeps the
+ * distinction visible instead of asserting it.
+ *
+ * WHY one statement per set and not one per row: 881 live waivers cover 65k findings, and this runs
+ * on every completed push, not once.
+ */
+export async function reconcileFlips(
+  client: Prisma.TransactionClient,
+  source: string,
+  now: Date,
+): Promise<{ opened: number; cleared: number }> {
+  const waivers = await readLiveWaivers(client, source);
+  // No live waiver means no row can be hidden by one — an empty set, never an unrestricted one.
+  if (waivers.length === 0) return { opened: 0, cleared: 0 };
+
+  const rows = await readUnrecordedFlips(client, waivers);
+
+  // The SQL predicate only narrows; the shared rule decides, so this cannot cover a row the page
+  // would not call hidden.
+  const create = rows.flatMap((row) => {
+    const waiver = waivers.find((candidate) =>
+      waiverCovers(candidate, { source, key: row.key, title: row.title }),
+    );
+    if (waiver === undefined) return [];
+    return [
+      {
+        finding_id: row.id,
+        host: row.host,
+        severity: row.severity,
+        finding_key: row.key,
+        from_verdict: 'unknown',
+        waiver_id: waiver.id,
+        flipped_at: now,
+        cleared_at: null,
+      },
+    ];
+  });
+  if (create.length > 0) {
+    await client.security_finding_flips.createMany({ data: create, skipDuplicates: true });
+  }
+
+  // A row that left 'reachable', or resolved, stops holding whatever a waiver still says.
+  const cleared = await client.security_finding_flips.updateMany({
+    where: {
+      cleared_at: null,
+      finding: { source, OR: [{ reachability: { not: 'reachable' } }, { resolved_at: { not: null } }] },
+    },
+    data: { cleared_at: now },
+  });
+
+  return { opened: create.length, cleared: cleared.count };
 }

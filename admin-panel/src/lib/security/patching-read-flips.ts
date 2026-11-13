@@ -1,9 +1,10 @@
-import type { Prisma } from '@prisma/client';
+import type { Prisma, security_waivers } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 import { isPatchingSeverity, PATCHING_SEVERITIES, type PatchingSeverity } from '@/lib/security/patching';
 import type { WaiverRow } from '@/lib/security/patching-read-types';
 import { flippedRowsWhere } from '@/lib/security/patching-read-where';
+import { waiverCoverWhere } from '@/lib/security/waiver-cover';
 import type { FlipLead, LiveWaiver, StoredVerdict, WaivedReachable } from '@/lib/security/verdict-flip';
 
 /** The row shape the lead is chosen from; `flip` is the open episode, which the predicate guarantees. */
@@ -84,6 +85,36 @@ export function readLiveWaivers(client: Prisma.TransactionClient, source: string
   return client.security_waivers.findMany({
     where: { ended_at: null, source },
     select: { id: true, source: true, match: true, ended_at: true },
+  });
+}
+
+/** A row a live waiver hides although it is reachable, with no flip row recording it. */
+export interface UnrecordedFlip {
+  readonly id: number;
+  readonly key: string;
+  readonly title: string | null;
+  readonly host: string | null;
+  readonly severity: string | null;
+}
+
+/**
+ * The rows the flip table is missing.
+ *
+ * WHY this is not `flippedRowsWhere`: that predicate asks the flip table what it already holds, so it
+ * can never find a row the table never recorded — the exact case a reconcile exists for. Same cover
+ * predicate, without the clause that requires the row to exist first.
+ */
+export function readUnrecordedFlips(
+  client: Prisma.TransactionClient,
+  waivers: readonly Pick<security_waivers, 'source' | 'match'>[],
+): Promise<readonly UnrecordedFlip[]> {
+  const cover = waiverCoverWhere(waivers);
+  if (cover === null) return Promise.resolve([]);
+  return client.security_findings.findMany({
+    where: {
+      AND: [cover, { reachability: 'reachable' }, { resolved_at: null }, { flip: { is: null } }],
+    },
+    select: { id: true, key: true, title: true, host: true, severity: true },
   });
 }
 
