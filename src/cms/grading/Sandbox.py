@@ -177,6 +177,35 @@ class Truncator(io.RawIOBase):
         raise io.UnsupportedOperation('write')
 
 
+def _sandbox_relative_path(root: str, path: str) -> str:
+    """Join a path supplied for use inside the sandbox onto its root.
+
+    A path that names a file in the sandbox comes from a task or a job
+    file and is not trusted: an absolute path or a '..' component would
+    place the resulting file outside the root, where a submission could
+    read or overwrite host files. Refuse it before any file operation.
+
+    root: the directory the file must stay inside.
+    path: the path inside the sandbox.
+
+    return: the path joined onto root, unchanged for legitimate input.
+
+    raise (ValueError): if path is absolute or leaves root through '..'.
+
+    """
+    if os.path.isabs(path):
+        raise ValueError(
+            "Sandbox path %r must be relative to the sandbox root" % (path,))
+    # A path may contain '..' as long as normalisation keeps it inside the
+    # root ('a/../b' is fine, 'a/../../escape' is not), so decide on the
+    # normalised form. The returned path keeps the caller's own spelling.
+    normalised = os.path.normpath(path)
+    if os.path.isabs(normalised) or os.pardir in normalised.split(os.sep):
+        raise ValueError(
+            "Sandbox path %r escapes the sandbox root" % (path,))
+    return os.path.join(root, path)
+
+
 class SandboxBase(metaclass=ABCMeta):
     """A base class for all sandboxes, meant to contain common
     resources.
@@ -334,8 +363,10 @@ class SandboxBase(metaclass=ABCMeta):
 
         return: the absolute path.
 
+        raise (ValueError): if path is absolute or escapes the sandbox root.
+
         """
-        return os.path.join(self.get_root_path(), path)
+        return _sandbox_relative_path(self.get_root_path(), path)
 
     def create_file(self, path: str, executable: bool = False) -> typing.BinaryIO:
         """Create an empty file in the sandbox and open it in write
@@ -1097,8 +1128,10 @@ class IsolateSandbox(SandboxBase):
 
         return: the absolute path.
 
+        raise (ValueError): if path is absolute or escapes the sandbox home.
+
         """
-        return os.path.join(self._home, path)
+        return _sandbox_relative_path(self._home, path)
 
     def detect_box_executable(self) -> str:
         """Try to find an isolate executable. It first looks in
