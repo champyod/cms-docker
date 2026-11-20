@@ -23,7 +23,11 @@ function archiveDownloadResponse(blob: Blob, name: string): Response {
 }
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ name: string }> }): Promise<Response> {
-  const { authorized, response } = await verifyApiPermission('backup:list');
+  // WHY `backup:create` and not `backup:list`: this response is a complete database
+  // dump, and the export route serves the same dump under `backup:create`. The list
+  // key only reads archive metadata (names, sizes, timestamps); admitting it here
+  // would let the lighter key fetch the bytes the heavier key exists to guard.
+  const { authorized, response } = await verifyApiPermission('backup:create');
   if (!authorized) return response;
 
   const { name } = await params;
