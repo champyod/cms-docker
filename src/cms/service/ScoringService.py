@@ -180,6 +180,8 @@ class ScoringService(TriggeredService[ScoringOperation, ScoringExecutor]):
         participation_id: int | None = None,
         task_id: int | None = None,
         contest_id: int | None = None,
+        *,
+        all_submissions: bool = False,
     ):
         """Invalidate (and re-score) some submission results.
 
@@ -192,6 +194,10 @@ class ScoringService(TriggeredService[ScoringOperation, ScoringExecutor]):
           or, if None, to any dataset of contest_id or, if None, to any
           dataset in the database.
 
+        A call that carries none of the five selectors is refused with
+        ValueError unless all_submissions is True: it would invalidate
+        every submission result in the database.
+
         submission_id: id of the submission whose results
             should be invalidated, or None.
         dataset_id: id of the dataset whose results should
@@ -202,9 +208,25 @@ class ScoringService(TriggeredService[ScoringOperation, ScoringExecutor]):
             invalidated, or None.
         contest_id: id of the contest whose results should
             be invalidated, or None.
+        all_submissions: must be True to invalidate every submission
+            result in the database, which is what a call with no
+            selector would otherwise do.
 
         """
         logger.info("Invalidation request received.")
+
+        # WHY: with every selector None, get_submission_results() reads the
+        # whole database, so a caller that lost its selector would silently
+        # inherit the widest possible invalidation. A full invalidation has to
+        # be asked for.
+        if (submission_id is None and dataset_id is None
+                and participation_id is None and task_id is None
+                and contest_id is None
+                and all_submissions is not True):
+            raise ValueError(
+                "invalidate_submission() with no selector would invalidate "
+                "every submission result in the database; pass "
+                "all_submissions=True to confirm a full invalidation.")
 
         # We can put results in the scorer queue only after they have
         # been invalidated (and committed to the database). Therefore
