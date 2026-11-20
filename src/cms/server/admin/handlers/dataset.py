@@ -575,7 +575,9 @@ class DownloadTestcasesHandler(BaseHandler):
     """Download all testcases in a zip file.
 
     """
-    @require_permission(BaseHandler.AUTHENTICATED)
+    # WHY: the archive carries the hidden inputs and expected outputs, so it
+    # needs the testcase read key, not just a session.
+    @require_permission("testcase:read")
     def get(self, dataset_id):
         dataset = self.safe_get_item(Dataset, dataset_id)
         task = dataset.task
@@ -586,7 +588,7 @@ class DownloadTestcasesHandler(BaseHandler):
         self.r_params["dataset"] = dataset
         self.render("download_testcases.html", **self.r_params)
 
-    @require_permission(BaseHandler.AUTHENTICATED)
+    @require_permission("testcase:read")
     def post(self, dataset_id):
         fallback_page = \
             self.url("dataset", dataset_id, "testcases", "download")
