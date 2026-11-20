@@ -30,6 +30,7 @@ import atexit
 import io
 import logging
 import os
+import re
 import tempfile
 import fcntl
 from abc import ABCMeta, abstractmethod
@@ -47,6 +48,39 @@ if typing.TYPE_CHECKING:
 
 
 logger = logging.getLogger(__name__)
+
+
+# A digest is the lowercase hex SHA-1 (40 characters) or SHA-256 (64
+# characters) sum of a file's content. Anything else — a separator, '..', an
+# absolute path, an empty string — is not a digest and must never be joined
+# into a storage path.
+_DIGEST_RE = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
+
+# create_file() stages the content under this prefix until commit_file()
+# renames it to its digest. Such a name is not part of the store, so list()
+# must not hand it to callers that treat every entry as a stored file.
+_TEMP_PREFIX = ".tmp."
+
+
+def _validate_digest(digest: str) -> str:
+    """Refuse a digest that could name something other than a stored file.
+
+    The filesystem backend names each file after its digest, so the digest
+    becomes a path component. Validate it against the only shape the digest
+    format produces before any path is built.
+
+    digest: the digest supplied by a caller.
+
+    return: the digest, unchanged.
+
+    raise (ValueError): if digest is not a lowercase hex SHA-1/SHA-256 sum.
+
+    """
+    if not isinstance(digest, str) or _DIGEST_RE.fullmatch(digest) is None:
+        raise ValueError(
+            "Invalid file digest %r: expected 40 or 64 lowercase hexadecimal "
+            "characters (SHA-1 or SHA-256)" % (digest,))
+    return digest
 
 
 def copyfileobj(source_fobj: typing.IO, destination_fobj: typing.IO,
@@ -218,8 +252,10 @@ class FSBackend(FileCacherBackend):
     def get_file(self, digest):
         """See FileCacherBackend.get_file().
 
+        raise (ValueError): if digest is not a valid file digest.
+
         """
-        file_path = os.path.join(self.path, digest)
+        file_path = os.path.join(self.path, _validate_digest(digest))
 
         if not os.path.exists(file_path):
             raise KeyError("File not found.")
@@ -229,7 +265,11 @@ class FSBackend(FileCacherBackend):
     def create_file(self, digest):
         """See FileCacherBackend.create_file().
 
+        raise (ValueError): if digest is not a valid file digest.
+
         """
+        digest = _validate_digest(digest)
+
         # Check if the file already exists. Return None if so, to inform the
         # caller they don't need to store the file.
         file_path = os.path.join(self.path, digest)
@@ -239,7 +279,7 @@ class FSBackend(FileCacherBackend):
 
         # Create a temporary file in the same directory
         temp_file = tempfile.NamedTemporaryFile('wb', delete=False,
-                                                prefix=".tmp.",
+                                                prefix=_TEMP_PREFIX,
                                                 suffix=digest,
                                                 dir=self.path)
         return temp_file
@@ -247,7 +287,10 @@ class FSBackend(FileCacherBackend):
     def commit_file(self, fobj, digest, desc=""):
         """See FileCacherBackend.commit_file().
 
+        raise (ValueError): if digest is not a valid file digest.
+
         """
+        digest = _validate_digest(digest)
         fobj.close()
 
         file_path = os.path.join(self.path, digest)
@@ -267,8 +310,10 @@ class FSBackend(FileCacherBackend):
     def describe(self, digest):
         """See FileCacherBackend.describe().
 
+        raise (ValueError): if digest is not a valid file digest.
+
         """
-        file_path = os.path.join(self.path, digest)
+        file_path = os.path.join(self.path, _validate_digest(digest))
 
         if not os.path.exists(file_path):
             raise KeyError("File not found.")
@@ -278,8 +323,10 @@ class FSBackend(FileCacherBackend):
     def get_size(self, digest):
         """See FileCacherBackend.get_size().
 
+        raise (ValueError): if digest is not a valid file digest.
+
         """
-        file_path = os.path.join(self.path, digest)
+        file_path = os.path.join(self.path, _validate_digest(digest))
 
         if not os.path.exists(file_path):
             raise KeyError("File not found.")
@@ -289,8 +336,10 @@ class FSBackend(FileCacherBackend):
     def delete(self, digest):
         """See FileCacherBackend.delete().
 
+        raise (ValueError): if digest is not a valid file digest.
+
         """
-        file_path = os.path.join(self.path, digest)
+        file_path = os.path.join(self.path, _validate_digest(digest))
 
         try:
             os.unlink(file_path)
@@ -300,8 +349,15 @@ class FSBackend(FileCacherBackend):
     def list(self):
         """See FileCacherBackend.list().
 
+        Names that create_file() is still staging are not listed: they are
+        not stored files yet and become one under a digest only when
+        commit_file() renames them. Any other name is reported as it is,
+        even when it is not a digest, so that it stays visible to callers
+        such as check_backend_integrity().
+
         """
-        return list((x, "") for x in os.listdir(self.path))
+        return list((x, "") for x in os.listdir(self.path)
+                    if not x.startswith(_TEMP_PREFIX))
 
 
 class DBBackend(FileCacherBackend):
@@ -592,8 +648,10 @@ class FileCacher:
             contents of the file, or None if cache_only is True.
 
         raise (KeyError): if the file cannot be found.
+        raise (ValueError): if digest is not a valid file digest.
 
         """
+        digest = _validate_digest(digest)
         cache_file_path = os.path.join(self.file_dir, digest)
 
         if cache_only:
@@ -644,6 +702,7 @@ class FileCacher:
 
         raise (KeyError): if the file cannot be found.
         raise (TombstoneError): if the digest is the tombstone
+        raise (ValueError): if digest is not a valid file digest
 
         """
         if digest == Digest.TOMBSTONE:
@@ -669,6 +728,7 @@ class FileCacher:
 
         raise (KeyError): if the file cannot be found.
         raise (TombstoneError): if the digest is the tombstone
+        raise (ValueError): if digest is not a valid file digest
 
         """
         if digest == Digest.TOMBSTONE:
@@ -867,6 +927,8 @@ class FileCacher:
 
         digest: the digest of the file to delete.
 
+        raise (ValueError): if digest is not a valid file digest.
+
         """
         if digest == Digest.TOMBSTONE:
             return
@@ -878,10 +940,12 @@ class FileCacher:
 
         digest: the file to delete.
 
+        raise (ValueError): if digest is not a valid file digest.
+
         """
         if digest == Digest.TOMBSTONE:
             return
-        cache_file_path = os.path.join(self.file_dir, digest)
+        cache_file_path = os.path.join(self.file_dir, _validate_digest(digest))
 
         try:
             os.unlink(cache_file_path)
@@ -932,13 +996,27 @@ class FileCacher:
         severity. The method returns False if at least a mismatch is
         found, True otherwise.
 
+        An entry whose name is not a digest is reported with ERROR
+        severity too: its content cannot be checked, and it cannot be
+        deleted by digest. The scan skips it and continues with the
+        remaining entries instead of aborting.
+
         delete: if True, files with wrong digest are deleted.
 
         """
         clean = True
         for digest, _ in self.list():
+            try:
+                fobj = self.backend.get_file(digest)
+            except ValueError:
+                logger.error("Entry %r in the backend is not a file digest; "
+                             "cannot check or delete it by digest, skipping "
+                             "it", digest)
+                clean = False
+                continue
+
             d = Digester()
-            with self.backend.get_file(digest) as fobj:
+            with fobj:
                 buf = fobj.read(self.CHUNK_SIZE)
                 while len(buf) > 0:
                     d.update(buf)
