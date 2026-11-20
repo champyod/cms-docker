@@ -80,6 +80,21 @@ class LoginHandler(SimpleHandler("login.html", authenticated=False)):
         password: str = self.get_argument("password", "")
         client_ip: str = self.request.remote_ip
 
+        # WHY the lockout is read before the captcha and before the account
+        # lookup: while it holds it is what refused the attempt, and asking the
+        # provider first would add a network round trip and could report an
+        # outage as the obstacle instead. is_locked is not gated on the captcha
+        # being configured, so a deployment with it off is still refused.
+        # WHY the refusal is not recorded as a failure: the count is retained
+        # while the window is live, so counting the refusal would slide the
+        # window on every attempt and turn "wait a few minutes" into "never".
+        if self.captcha.is_locked(username, client_ip):
+            logger.info("Login refused for admin %r from IP %s: locked out.",
+                        username, client_ip)
+            error_args["login_error"] = login_refusal.LOCKED_REASON
+            self.redirect(self.url("login", **error_args))
+            return
+
         # WHY check the captcha before the password: a wrong or forged answer
         # must not be worth anything to an attacker, so the credential is not
         # even examined until the captcha has passed.
