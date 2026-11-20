@@ -170,6 +170,52 @@ class ContestHandler(BaseHandler):
             self.contest = Contest.get_from_id(
                 self.service.contest_id, self.sql_session)
 
+    def _login_cookie_name(self) -> str | None:
+        """Return the "<contest>_login" cookie name for this request.
+
+        check_xsrf_cookie() runs before prepare(), so the contest has not
+        been chosen yet; the name then comes from the same source that
+        choose_contest() will read.
+
+        return: the cookie name, or None if the contest is not knowable
+            (in which case callers must act as if no signed value exists).
+
+        """
+        if self.contest is not None:
+            return self.contest.name + "_login"
+        contest_id = self.service.contest_id
+        if contest_id is None:
+            # The server serves every contest, so the URL names this one.
+            if not self.path_args:
+                return None
+            return self.path_args[0] + "_login"
+        contest = Contest.get_from_id(contest_id, self.sql_session)
+        if contest is None:
+            return None
+        return contest.name + "_login"
+
+    def _signed_authorization_header(self) -> bytes | None:
+        """Decode the X-CMS-Authorization header, or return None.
+
+        The header carries the value of the signed login cookie, which only
+        this server can mint. A header is set by whoever sends the request,
+        so only a value that decodes is evidence of an API client: that is
+        what lets such a client skip the XSRF check (see
+        check_xsrf_cookie()).
+
+        return: the decoded header value, or None if the header is absent,
+            the contest is unknown, or the value was not signed by us.
+
+        """
+        header_value = self.request.headers.get("X-CMS-Authorization")
+        cookie_name = self._login_cookie_name()
+        if header_value is None or cookie_name is None:
+            return None
+        return tornado.web.decode_signed_value(
+            self.application.settings["cookie_secret"],
+            cookie_name,
+            header_value)
+
     def get_current_user(self) -> Participation | None:
         """Return the currently logged in participation.
 
@@ -199,11 +245,7 @@ class ContestHandler(BaseHandler):
         """
         cookie_name = self.contest.name + "_login"
         cookie = self.get_secure_cookie(cookie_name)
-        authorization_header = self.request.headers.get(
-            "X-CMS-Authorization", None)
-        if authorization_header is not None:
-            authorization_header = tornado.web.decode_signed_value(self.application.settings["cookie_secret"],
-                                                                   cookie_name, authorization_header)
+        authorization_header = self._signed_authorization_header()
 
         try:
             ip_address = ipaddress.ip_address(self.request.remote_ip)
@@ -382,11 +424,11 @@ class ContestHandler(BaseHandler):
         self.write(json.dumps(data))
 
     def check_xsrf_cookie(self):
-        # We don't need to check for xsrf if the request came with a custom
-        # header, as those are not set by the browser.
-        if "X-CMS-Authorization" in self.request.headers:
-            pass
-        else:
+        # A custom header is not set by the browser, so a request carrying a
+        # server-minted one may skip the XSRF check. The signature is what
+        # makes it server-minted: any client can send a header, so a value we
+        # cannot decode still has to pass the regular check.
+        if self._signed_authorization_header() is None:
             super().check_xsrf_cookie()
 
 
