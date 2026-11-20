@@ -29,6 +29,12 @@ export interface ArchiveBrowserSectionProps {
     readonly refreshToken: number;
     /** Backup location to list; undefined keeps the legacy default tree. */
     readonly locationId?: string;
+    /**
+     * Downloading serves a full dump, so the server gates it on `backup:create`
+     * rather than the `backup:list` key that admits this browser. The anchor is
+     * hidden without that key so the UI does not offer a guaranteed 403.
+     */
+    readonly canDownload: boolean;
 }
 
 /** Bounded backoff: a selective dump is started detached, so the archive appears later. */
@@ -43,7 +49,7 @@ const BACKUP_WATCH_MESSAGE: Readonly<Record<Exclude<BackupWatchState, 'idle'>, s
     timedOut: 'Backup is still running in the background. It can take several minutes — use Refresh to check again.',
 };
 
-export function ArchiveBrowserSection({ refreshToken, locationId }: ArchiveBrowserSectionProps) {
+export function ArchiveBrowserSection({ refreshToken, locationId, canDownload }: ArchiveBrowserSectionProps) {
     const dict = useDictionary();
     const confirm = useConfirm();
     const { deleteArchiveConfirm } = useConfirmationCopy();
@@ -199,15 +205,25 @@ export function ArchiveBrowserSection({ refreshToken, locationId }: ArchiveBrows
                                         {formatBytes(archive.sizeBytes)} &middot; {archive.kind} &middot; {formatDate(archive.modifiedAt)}
                                     </p>
                                 </div>
-                                <a
-                                    href={withBasePath(`/api/backups/${encodeURIComponent(archive.name)}${locationId === undefined ? '' : `?location=${encodeURIComponent(locationId)}`}`)}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-sm font-medium text-primary hover:bg-primary/10 transition-colors shrink-0"
-                                >
-                                    <Download className="size-4 shrink-0" />
-                                    Download
-                                </a>
+                                {canDownload ? (
+                                    <a
+                                        href={withBasePath(`/api/backups/${encodeURIComponent(archive.name)}${locationId === undefined ? '' : `?location=${encodeURIComponent(locationId)}`}`)}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-sm font-medium text-primary hover:bg-primary/10 transition-colors shrink-0"
+                                    >
+                                        <Download className="size-4 shrink-0" />
+                                        Download
+                                    </a>
+                                ) : (
+                                    <Text
+                                        as="span"
+                                        variant="small"
+                                        className="inline-flex items-center h-8 px-3 text-muted-foreground shrink-0"
+                                    >
+                                        Downloading requires backup:create
+                                    </Text>
+                                )}
                                 <Button
                                     size="sm"
                                     variant="negativeOutline"

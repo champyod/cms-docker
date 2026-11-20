@@ -64,7 +64,11 @@ export function BackupRestoreClient({
             {activeTab.id === 'to-file' && <SaveToFileFlow />}
 
             {activeTab.id === 'from-dir' && (
-                <ArchiveBrowserSection refreshToken={archiveRefreshToken} locationId={activeLocationId} />
+                <ArchiveBrowserSection
+                    refreshToken={archiveRefreshToken}
+                    locationId={activeLocationId}
+                    canDownload={hasEffectivePermission(effective, 'backup:create')}
+                />
             )}
 
             {activeTab.id === 'to-dir' && (
