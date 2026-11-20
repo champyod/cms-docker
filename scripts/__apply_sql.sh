@@ -6,8 +6,9 @@ if (set -o pipefail 2>/dev/null); then
 fi
 
 # __apply_sql.sh — apply every .sql file under admin-panel/prisma/sql/ in filename order.
-# WHY: roles are limited to cmsuser (owner, NOBYPASSRLS) and cms_backup (BYPASSRLS, member of cmsuser)
-# for least privilege; post-restart schema sync runs prisma migrate deploy and re-applies roles/RLS.
+# WHY: roles are limited to cmsuser (owner, NOBYPASSRLS) and cms_backup (BYPASSRLS, SELECT-only, no
+# membership in cmsuser) for least privilege; post-restart schema sync runs prisma migrate deploy and
+# re-applies roles/RLS.
 # Safe to re-run: each SQL file is idempotent (DO $$ guards / IF NOT EXISTS).
 
 CMS_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -33,6 +34,14 @@ fi
 ENV_FILE=".env"
 SQL_DIR="admin-panel/prisma/sql"
 DB_CONTAINER="cms-database"
+
+# WHY this exact query, and why it lives here rather than in a migration: `GRANT cmsuser TO cms_backup`
+# made the backup role owner-equivalent, and only a superuser (or a role with ADMIN OPTION on cmsuser)
+# can take it back. `prisma migrate deploy` connects as the demoted owner, so a REVOKE in migration
+# history fails on every legacy database and a NOTICE-only one would record a fix that never happened.
+# The bootstrap is the superuser path (a fresh install still is one), so it applies the revoke and then
+# reads this catalog: the exit code of a skipped REVOKE proves nothing.
+BACKUP_MEMBERSHIP_SQL="SELECT count(*) FROM pg_auth_members am JOIN pg_roles granted ON granted.oid = am.roleid JOIN pg_roles member ON member.oid = am.member WHERE granted.rolname = 'cmsuser' AND member.rolname = 'cms_backup';"
 
 # Resolve DB credentials from .env (exact key match via awk — avoids regex metachars).
 # WHY env_unquote: __config_sync quotes a value that contains whitespace or a shell
@@ -65,15 +74,16 @@ if [[ -z "$CMS_BACKUP_PASSWORD" ]]; then
   log_warn "POSTGRES_BACKUP_PASSWORD empty — run './cms config sync' to generate it; continuing with available values"
 fi
 
-# Fail loudly if DB container not running (tolerant in --pre-push / --bootstrap-roles so the update still runs)
+# Fail loudly if the DB container is not running. --pre-push stays tolerant (its caller must still
+# run `prisma db push`); --bootstrap-roles does not: a skipped bootstrap leaves cms_backup unproven,
+# and `make prisma-sync` must stop before it migrates (WS-76). There is no later retry to defer to.
 if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$DB_CONTAINER"; then
   if [[ "$PRE_PUSH" -eq 1 ]]; then
     log_warn "database container '$DB_CONTAINER' is not running — skipping --pre-push capture (prisma db push will still run)"
     exit 0
   fi
   if [[ "$BOOTSTRAP_ROLES" -eq 1 ]]; then
-    log_warn "database container '$DB_CONTAINER' is not running — skipping --bootstrap-roles (prisma-sync will retry after the restart)"
-    exit 0
+    log_die "database container '$DB_CONTAINER' is not running — cannot bootstrap roles; start it with 'make core' and re-run (prisma-sync will not migrate without a proven cms_backup role)." 1
   fi
   log_die "database container '$DB_CONTAINER' is not running — start it with 'make core' first." 1
 fi
@@ -146,9 +156,24 @@ if [[ "$BOOTSTRAP_ROLES" -eq 1 ]]; then
       "$DB_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
       -v "cms_backup_password=$CMS_BACKUP_PASSWORD" \
       -f - < "$sql_file"; then
-      log_warn "failed to apply $sql_file — continuing (prisma-sync will retry after the restart)"
+      log_warn "failed to apply $sql_file — continuing; the pg_auth_members check below decides whether the bootstrap may report success"
     fi
   done
+  # WHY read pg_auth_members after the files instead of trusting the REVOKE: on a database installed before
+  # WS-76 the bootstrap connects as the demoted owner, where the revoke is refused (42501) and the file can
+  # only warn. A warning that scrolls past is how the owner-equivalent backup role survived, so the check
+  # reads the catalog and stops the bootstrap. It runs here, not in migration history, so `migrate deploy`
+  # as cmsuser stays green while a bootstrap that closed nothing refuses to report success.
+  if ! _membership="$(docker_exec_db "$DB_PASS" \
+      "$DB_CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -X -tA -v ON_ERROR_STOP=1 \
+      -c "$BACKUP_MEMBERSHIP_SQL" 2>&1)"; then
+    log_die "could not read pg_auth_members — cannot prove cms_backup is read-only: $_membership" 1
+  fi
+  _membership="$(printf '%s' "$_membership" | tr -d '[:space:]')"
+  if [[ "$_membership" != "0" ]]; then
+    log_die "cms_backup is still a member of cmsuser (WS-76): a member of the owner inherits its UPDATE and DDL on every object cmsuser owns. REVOKE needs a superuser or ADMIN OPTION on cmsuser — run the one-time revoke as a superuser (scripts/__db_admin.sh documents the postgres --single route) and re-run the bootstrap. Dumps are unaffected: cms_backup keeps BYPASSRLS and its SELECT grants." 1
+  fi
+  log_info "cms_backup holds no membership in cmsuser (WS-76: the backup role is SELECT-only)."
   log_info "role bootstrap complete."
   exit 0
 fi

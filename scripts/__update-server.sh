@@ -67,19 +67,20 @@ make env || log_die "make env failed."
 # WHY: cms_backup must exist with its password before the restart so backups
 # succeed; RLS and owner-hardening are deferred to the post-restart
 # prisma-sync so they land after the new code is running.
-# Tolerant on a fresh install where the database container is not up yet —
-# prisma-sync re-applies the roles afterwards.
+# Tolerant here on a fresh install where the database container is not up yet;
+# `make prisma-sync` runs the same bootstrap later and refuses to migrate if it
+# still fails, so the gate is downstream of this best-effort attempt.
 # ---------------------------------------------------------------------------
 APPLY_SQL_SCRIPT="scripts/__apply_sql.sh"
 if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "cms-database"; then
     if [ -x "$APPLY_SQL_SCRIPT" ]; then
         log "Bootstrapping database roles (idempotent)..."
-        "$APPLY_SQL_SCRIPT" --bootstrap-roles || warn "Role bootstrap failed — prisma-sync will retry after the restart."
+        "$APPLY_SQL_SCRIPT" --bootstrap-roles || warn "Role bootstrap failed — prisma-sync will refuse to continue until the roles are fixed."
     else
         warn "$APPLY_SQL_SCRIPT missing — roles will be created during prisma-sync."
     fi
 else
-    log "Database container not running yet; roles will be created during prisma-sync."
+    log "Database container not running yet; prisma-sync runs the role bootstrap and refuses to migrate without it."
 fi
 
 # Deployment type must be detected AFTER env regeneration (branch switch may change it)
