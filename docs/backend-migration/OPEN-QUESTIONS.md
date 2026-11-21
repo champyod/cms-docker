@@ -3,6 +3,22 @@
 Everything this analysis could not resolve from the repository, plus the claims that could not be
 verified. Each question names why it blocks a decision and who can answer it.
 
+## Closed — 2026-11-21
+
+Answered by the operator and proved against the tree the same day. Kept in place, not deleted, so
+that a later reader sees the answer next to the question it settles.
+
+| ID | Answer | Evidence |
+|---|---|---|
+| OQ-00 | The Rust backend is the end state; the panel becomes its client. Full replacement, not a Rust API beside Python. | operator, 2026-11-21 (`PLAN.md` D-1) |
+| OQ-01 | The canonical state is `origin/feat/backend-rust`; `cms-docker-rust`'s local branch is a rebased copy of it, not a second line. | `git cherry -v` marks four of five local commits as already upstream; the fifth is origin's `c7570973` under another SHA (`PLAN.md` D-4) |
+| OQ-09 | Scope is full replacement: every compose service, both web servers, the panel's server side, and the operator CLIs. `cmstestsuite` stays Python as the oracle. | operator, 2026-11-21; `PLAN.md` §1 and §6 |
+| OQ-11 | The workspace stays at `backend/` in this repository and deploys from this line, as one image. | `backend/Cargo.toml` exists on this branch with five crates; operator chose the trunk (`PLAN.md` D-2, D-3) |
+| OQ-13 | `utoipa` is the generator, and the panel's client is generated from the document rather than hand-written. | operator stack decision of 2026-10-16; `PLAN.md` D-6 context |
+
+Still open are OQ-02, OQ-03, OQ-04, OQ-05, OQ-06, OQ-07, OQ-08 and OQ-10. Each blocks its own
+slice, none blocks the plan.
+
 ## Questions that block design decisions
 
 | ID | Question | Why it blocks | Evidence in the repository | Who decides |
