@@ -1,18 +1,21 @@
 import { getContests } from '@/app/actions/contests';
 import { ContestList } from '@/components/contests/ContestList';
-import { PageSurface } from '@/components/core/PageSurface';
+import { ListPage } from '@/components/patterns/ListPage';
+import { EmptyState } from '@/components/core/EmptyState';
+import { ListSearch } from '@/components/core/ListSearch';
 import { getDictionary } from '@/i18n';
 import { readListSort } from '@/lib/list-sorting';
 import { checkPermission, getPermissions } from '@/lib/permissions';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
+import { Trophy } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
 export default async function ContestsPage({
   params,
   searchParams,
 }: {
-    params: Promise<{ locale: string }>;
-    searchParams: Promise<{ page?: string; search?: string; sort?: string; dir?: string }>;
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ page?: string; search?: string; sort?: string; dir?: string }>;
 }): Promise<React.JSX.Element> {
   const { locale } = await params;
   const dict = await getDictionary(locale);
@@ -26,18 +29,40 @@ export default async function ContestsPage({
   const permissions = await getPermissions();
   const sParams = await searchParams;
   const page = Number(sParams.page) || 1;
-  const search = sParams.search || '';
+  const search = sParams.search ?? '';
   const sort = readListSort({ sort: sParams.sort, dir: sParams.dir });
 
-  const { contests, totalPages } = await getContests({ page, search, sort });
+  const { contests, totalPages, total } = await getContests({ page, search, sort });
+  const copy = dict.contests.list;
+  const isFiltered = search.trim().length > 0;
 
   return (
-    <PageSurface
+    <ListPage
       breadcrumbs={listBreadcrumbs(locale, 'direct', 'contests.list', dict)}
       title={dict.contests.title}
       description={dict.contests.subtitle}
+      controls={
+        <ListSearch label={copy.searchLabel} placeholder={copy.searchPlaceholder} initial={search} />
+      }
+      count={copy.count.replace('{shown}', String(contests.length)).replace('{total}', String(total))}
+      isEmpty={contests.length === 0}
+      // The two empties mean different things, so they say different things: a filtered list that
+      // says "create your first contest" sends the reader to create a contest that already exists.
+      emptyState={
+        <EmptyState
+          icon={Trophy}
+          title={isFiltered ? copy.emptyFiltered : copy.emptyTitle}
+          description={isFiltered ? undefined : copy.emptyDescription}
+        />
+      }
     >
-      <ContestList initialContests={contests} totalPages={totalPages} permissionKeys={Array.from(permissions)} initialSort={sort} />
-    </PageSurface>
+      <ContestList
+        initialContests={contests}
+        totalPages={totalPages}
+        currentPage={page}
+        permissionKeys={Array.from(permissions)}
+        initialSort={sort}
+      />
+    </ListPage>
   );
 }

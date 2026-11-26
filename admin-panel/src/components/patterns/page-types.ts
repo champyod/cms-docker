@@ -66,8 +66,9 @@ export interface ListPageProps extends PageSlots {
   /** What the reader sees when the list is empty or the read failed. Required: a list with no
    * stated empty is a list a reader cannot tell apart from a broken one. */
   readonly emptyState: ReactNode;
-  /** True when the list shows a narrowed set. */
-  readonly filtered?: boolean;
+  /** True when there are no records to show. The archetype then renders `emptyState` in place of
+   * `children`, so a page never has to decide for itself whether an empty table is a state. */
+  readonly isEmpty?: boolean;
 }
 
 export interface DetailPageProps extends PageSlots {

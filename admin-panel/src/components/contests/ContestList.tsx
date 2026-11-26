@@ -7,6 +7,7 @@ import { Trophy } from 'lucide-react';
 import { useSyncedState } from '@/hooks/useSyncedState';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ResponsiveTable } from '@/components/core/ResponsiveTable';
+import { TablePaginationControls } from '@/components/core/TablePaginationControls';
 import { ContestModal } from './ContestModal';
 import { DeployConfirmModal } from './DeployConfirmModal';
 import { ContestListHeader } from './contest-list/ContestListHeader';
@@ -29,6 +30,7 @@ import type { ListSortInput } from '@/lib/list-sorting';
 interface ContestListProps {
   initialContests: ContestRowData[];
   totalPages: number;
+  currentPage: number;
   permissionKeys: readonly string[];
   initialSort?: ListSortInput;
 }
@@ -50,8 +52,7 @@ function resolveContestPermissions(permissionKeys: readonly string[]): ContestPe
   };
 }
 
-export function ContestList({ initialContests, totalPages, permissionKeys, initialSort }: ContestListProps): React.JSX.Element {
-  void totalPages;
+export function ContestList({ initialContests, totalPages, currentPage, permissionKeys, initialSort }: ContestListProps): React.JSX.Element {
   const [contests] = useSyncedState(initialContests);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditWindowOpen, setIsEditWindowOpen] = useState(false);
@@ -75,9 +76,9 @@ export function ContestList({ initialContests, totalPages, permissionKeys, initi
       setSelectedContest(contest);
       setIsModalOpen(true);
     } else {
-      toast.error('Failed to load contest: ' + result.error);
+      toast.error(dict.contests.list.loadFailed.replace('{reason}', result.error ?? ''));
     }
-  }, [permissions.canUpdate]);
+  }, [permissions.canUpdate, dict.contests.list]);
   const handleClose = () => { setIsModalOpen(false); setSelectedContest(null); };
   const handleSuccess = () => router.refresh();
   const handleOpenContest = useCallback((id: number) => {
@@ -93,14 +94,14 @@ export function ContestList({ initialContests, totalPages, permissionKeys, initi
         selectedIds: selection.selectedIds,
         allSelected: selection.allSelected,
         partlyChecked: selection.someSelected,
-        selectAllLabel: 'Select all contests',
-        selectRowLabel: (contest) => `Select contest ${contest.id}`,
+        selectAllLabel: dict.contests.list.selectAll,
+        selectRowLabel: (contest) => dict.contests.list.selectOne.replace('{id}', String(contest.id)),
         onToggleAll: selection.toggleAll,
         onToggleOne: selection.toggleOne,
       }),
       ...buildContestColumns(handleOpenContest),
     ],
-    [handleOpenContest, selection],
+    [handleOpenContest, selection, dict.contests.list],
   );
 
   const renderRowActions = useCallback((contest: ContestRowData) => (
@@ -120,12 +121,24 @@ export function ContestList({ initialContests, totalPages, permissionKeys, initi
     router.replace(query.length > 0 ? `?${query}` : pathname);
   };
 
+  // Paging is a URL change, not a fetch: the server owns the page and the address bar keeps the
+  // reader's position, so a refresh or a shared link lands on the same rows.
+  const goToPage = (next: number): void => {
+    const target = Math.min(Math.max(next, 1), Math.max(totalPages, 1));
+    if (target === currentPage) return;
+    const params = new URLSearchParams(window.location.search);
+    if (target > 1) params.set('page', String(target));
+    else params.delete('page');
+    const query = params.toString();
+    router.replace(query.length > 0 ? `${pathname}?${query}` : pathname);
+  };
+
   return (
     <div className="space-y-6">
       <ContestListHeader locale={locale} canManage={permissions.canCreate} onCreate={handleCreate} />
       {permissions.canUpdate && (
         <BulkActionBar selectedCount={selection.selectedCount} countLabel={dict.states.selection.count} clearLabel={dict.states.selection.clear} onClear={selection.clear}>
-          <Button variant="secondary" onClick={() => setIsEditWindowOpen(true)}>Edit window</Button>
+          <Button variant="secondary" onClick={() => setIsEditWindowOpen(true)}>{dict.contests.list.editWindow}</Button>
           {/* Why both kinds, and why nothing starts applied: the checked rows seed this list's own
               kind and Q4 lets the operator add the other kind in the same picker, so this is the
               "edit limits" entry — the operator sets what to change before anything is written. */}
@@ -149,11 +162,26 @@ export function ContestList({ initialContests, totalPages, permissionKeys, initi
         sort={initialSort}
         onSortChange={applySort}
         emptyState={
-          <EmptyState icon={Trophy} title="No contests found" description="Create your first contest to get started." />
+          // The archetype states the empty above the table, so this one is only reached if the rows
+          // vanish between render and paint; saying the same thing twice would be noise.
+          <EmptyState icon={Trophy} title={dict.contests.list.emptyTitle} />
         }
       />
+      {totalPages > 1 && (
+        <TablePaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          pageInput={String(currentPage)}
+          onPageInputChange={() => { /* the input is uncontrolled by this list; paging is buttons */ }}
+          onPageGo={() => { /* same: the reader pages with the arrows */ }}
+          perPage={contests.length}
+          onPerPageChange={() => { /* the page size is the server's constant */ }}
+          onPrev={() => goToPage(currentPage - 1)}
+          onNext={() => goToPage(currentPage + 1)}
+        />
+      )}
       <ContestModal isOpen={isModalOpen} onClose={handleClose} contest={selectedContest} onSuccess={handleSuccess} permissionKeys={permissionKeys} />
-      <DeployConfirmModal isOpen={actions.deployTarget !== null} phase={actions.deployState.phase} targetLabel={`#${actions.deployTarget}`} extraNote="The previous active contest will be deactivated." onClose={actions.closeDeploy} onConfirm={actions.confirmDeploy} />
+      <DeployConfirmModal isOpen={actions.deployTarget !== null} phase={actions.deployState.phase} targetLabel={`#${actions.deployTarget}`} extraNote={dict.contests.list.deactivateNote} onClose={actions.closeDeploy} onConfirm={actions.confirmDeploy} />
       <ContestBulkEditDialog
         isOpen={isEditWindowOpen}
         onClose={() => setIsEditWindowOpen(false)}
