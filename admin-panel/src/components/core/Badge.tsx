@@ -1,5 +1,7 @@
 import { Badge as AdapterBadge, type BadgeVariantProps } from '@/components/ui/badge';
 
+export type BadgeVariant = NonNullable<BadgeVariantProps['variant']>;
+
 type BadgeProps = BadgeVariantProps & {
   children: React.ReactNode;
   className?: string;

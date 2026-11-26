@@ -12,6 +12,7 @@ import { Text } from '@/components/core/Typography';
 import { useFormatTimeOfDay, type TimestampFormatter } from '@/components/layout/TimezoneProvider';
 import { cn } from '@/lib/utils';
 import type { DeployState, DeployPhase } from '@/hooks/useDeployContest';
+import { Badge, type BadgeVariant } from '@/components/core/Badge';
 
 interface DeployStatusPanelProps {
   state: DeployState;
@@ -19,21 +20,14 @@ interface DeployStatusPanelProps {
   onReset: () => void;
 }
 
-interface PhaseMeta {
-  label: string;
-  icon: LucideIcon;
-  badgeClass: string;
-  barClass: string;
-}
-
-const PHASE_META: Record<DeployPhase, PhaseMeta> = {
-  idle: { label: 'Idle', icon: Activity, badgeClass: 'bg-muted text-muted-foreground border-border', barClass: 'bg-primary' },
-  deploying: { label: 'Starting', icon: Activity, badgeClass: 'bg-primary/15 text-primary border-primary/25', barClass: 'bg-primary' },
-  polling: { label: 'Running', icon: Activity, badgeClass: 'bg-primary/15 text-primary border-primary/25', barClass: 'bg-primary' },
-  completed: { label: 'Completed', icon: CheckCircle2, badgeClass: 'bg-success/15 text-success border-success/25', barClass: 'bg-success' },
-  failed: { label: 'Failed', icon: XCircle, badgeClass: 'bg-destructive/15 text-destructive border-destructive/25', barClass: 'bg-destructive' },
-  timeout: { label: 'Timed Out', icon: Clock3, badgeClass: 'bg-destructive/15 text-destructive border-destructive/25', barClass: 'bg-destructive' },
-  already_running: { label: 'Already Running', icon: OctagonAlert, badgeClass: 'bg-warning/15 text-warning border-warning/25', barClass: 'bg-warning' },
+const PHASE_META: Record<DeployPhase, { label: string; icon: LucideIcon; variant: BadgeVariant; barClass: string }> = {
+  idle: { label: 'Idle', icon: Clock3, variant: 'neutral', barClass: 'bg-muted-foreground' },
+  deploying: { label: 'Starting', icon: Activity, variant: 'info', barClass: 'bg-foreground' },
+  polling: { label: 'Running', icon: Activity, variant: 'info', barClass: 'bg-foreground' },
+  completed: { label: 'Completed', icon: CheckCircle2, variant: 'success', barClass: 'bg-success' },
+  failed: { label: 'Failed', icon: XCircle, variant: 'destructive', barClass: 'bg-destructive' },
+  timeout: { label: 'Timed Out', icon: Clock3, variant: 'destructive', barClass: 'bg-destructive' },
+  already_running: { label: 'Already Running', icon: OctagonAlert, variant: 'warning', barClass: 'bg-warning' },
 };
 
 function isActivePhase(phase: DeployPhase): boolean {
@@ -186,11 +180,9 @@ export function DeployStatusPanel({ state, onCancel, onReset }: DeployStatusPane
       <Stack gap={4}>
         <Stack direction="row" align="center" justify="between">
           <Stack direction="row" align="center" gap={3}>
-            <meta.icon className="h-5 w-5 text-primary" aria-hidden />
+            <meta.icon className="h-5 w-5 text-muted-foreground" aria-hidden />
             <Text variant="h3">Deployment Status</Text>
-            <span className={cn('rounded-full border px-2.5 py-0.5 text-xs font-semibold', meta.badgeClass)}>
-              {meta.label}
-            </span>
+            <Badge variant={meta.variant}>{meta.label}</Badge>
           </Stack>
           <Text variant="small" color="text-muted-foreground">{formatStartTime(state.startedAt, formatTimeOfDay)}</Text>
         </Stack>
