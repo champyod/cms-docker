@@ -161,7 +161,9 @@ describe('question row actions', () => {
     const reply = screen.getByRole('button', { name: 'Reply to Scoring' });
     expect(screen.getByRole('group', { name: en.rowActions.questions })).not.toBeNull();
     expectTouchTarget(reply);
-    expect(reply.className).toContain('text-primary');
+    // The affordance is hover, not a status tint: a reply action reports no state, and a colour
+    // spent here is one the panel's real states no longer own.
+    expect(reply.className).toContain('hover:bg-accent');
     fireEvent.click(reply);
     expect(onRowClick).not.toHaveBeenCalled();
   });

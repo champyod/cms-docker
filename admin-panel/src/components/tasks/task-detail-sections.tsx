@@ -89,7 +89,7 @@ function formatUploadDate(uploadedAt: string | null | undefined, formatDay: Time
 function renderStatementActions(stmt: StatementRow, onDelete: (statementId: number) => void): React.JSX.Element {
   return (
     <>
-      <a href={withBasePath(`/api/statements/${stmt.digest}`)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center px-2 text-xs text-primary hover:underline">Download</a>
+      <a href={withBasePath(`/api/statements/${stmt.digest}`)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center px-2 text-xs underline-offset-2 hover:underline">Download</a>
       <Button variant="ghost" size="sm" icon={Trash2} iconOnly tooltip="Delete statement" onClick={() => onDelete(stmt.id)} className="text-destructive" />
     </>
   );
@@ -155,9 +155,9 @@ export function StatementsSection({ statements, expanded, onToggle, onUpload, on
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setActiveLanguage(null)} className={cn('rounded-full px-3 py-1 text-xs font-medium border transition-colors', activeLanguage === null ? 'bg-primary text-primary-foreground border-primary' : 'bg-muted text-muted-foreground border-border hover:bg-accent')}>All</button>
+              <button type="button" onClick={() => setActiveLanguage(null)} className={cn('rounded-full px-3 py-1 text-xs font-medium border transition-colors', activeLanguage === null ? 'border-foreground bg-foreground text-background' : 'bg-muted text-muted-foreground border-border hover:bg-accent')}>All</button>
               {languages.map((lang) => (
-                <button key={lang} type="button" onClick={() => setActiveLanguage(lang)} className={cn('rounded-full px-3 py-1 text-xs font-mono border transition-colors', activeLanguage === lang ? 'bg-primary text-primary-foreground border-primary' : 'bg-muted text-muted-foreground border-border hover:bg-accent')}>{lang}</button>
+                <button key={lang} type="button" onClick={() => setActiveLanguage(lang)} className={cn('rounded-full px-3 py-1 text-xs font-mono border transition-colors', activeLanguage === lang ? 'border-foreground bg-foreground text-background' : 'bg-muted text-muted-foreground border-border hover:bg-accent')}>{lang}</button>
               ))}
             </div>
             <ResponsiveTable

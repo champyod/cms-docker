@@ -235,7 +235,7 @@ export function TaskModal({ isOpen, onClose, task, onSuccess, permissionKeys }: 
                   className={cn(
                     'flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:rounded-md max-sm:border max-sm:border-border max-sm:px-3 max-sm:py-2',
                     activeTab === tab.id
-                      ? 'bg-primary/10 text-primary ring-1 ring-ring/50'
+                      ? 'border-b-2 border-foreground text-foreground'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   )}
                 >

@@ -55,7 +55,7 @@ function buildQuestionActions(
 ): RowAction[] {
   const ignorePermission = question.ignored ? ACTION_PERMISSIONS.unignoreQuestion : ACTION_PERMISSIONS.ignoreQuestion;
   return [
-    { key: 'reply', label: 'Reply', ariaLabel: `Reply to ${question.subject}`, icon: Reply, onClick: () => onReplyingTo(replyingTo === question.id ? null : question.id), permission: ACTION_PERMISSIONS.replyToQuestion, showWhen: gates.showReply, className: 'shrink-0 rounded-lg text-primary hover:bg-primary/20' },
+    { key: 'reply', label: 'Reply', ariaLabel: `Reply to ${question.subject}`, icon: Reply, onClick: () => onReplyingTo(replyingTo === question.id ? null : question.id), permission: ACTION_PERMISSIONS.replyToQuestion, showWhen: gates.showReply, className: 'shrink-0 rounded-lg hover:bg-accent' },
     { key: 'ignore', label: question.ignored ? 'Unignore' : 'Ignore', ariaLabel: question.ignored ? 'Unignore question' : 'Ignore question', icon: question.ignored ? Eye : EyeOff, onClick: () => onIgnore(question.id, question.ignored), permission: ignorePermission, className: 'shrink-0 rounded-lg' },
   ];
 }
@@ -92,9 +92,9 @@ export function QuestionsPanel({ questions, replyingTo, replySubject, replyText,
               <div className="mt-1 text-sm text-muted-foreground">{q.text}</div>
               <div className="mt-2 text-xs text-muted-foreground">From: {q.participations?.users?.username} at {formatTime(q.question_timestamp)}</div>
               {q.reply_timestamp && (
-                <div className="mt-3 rounded-lg border-l-2 border-primary bg-primary/10 p-2">
+                <div className="mt-3 rounded-lg border-l-2 border-foreground bg-secondary p-2">
                   <div className="flex items-center gap-2">
-                    <div className="text-sm font-medium text-primary">{q.reply_subject}</div>
+                    <div className="text-sm font-medium text-secondary-foreground">{q.reply_subject}</div>
                     <ResolutionBadge kind={q.resolution_kind} dict={dict} />
                   </div>
                   <div className="text-sm text-muted-foreground">{q.reply_text}</div>
