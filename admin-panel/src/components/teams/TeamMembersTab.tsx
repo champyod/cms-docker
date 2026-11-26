@@ -62,7 +62,7 @@ function MemberRow({ member, locale, copy, selected, onToggle }: {
             aria-label={`${copy.members.selectRow} ${member.username ?? ''}`}
           />
         )}
-        <div className="w-8 h-8 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-xs font-bold text-primary">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">
           {(member.username ?? ', ').substring(0, 2).toUpperCase()}
         </div>
         <div>
@@ -72,7 +72,7 @@ function MemberRow({ member, locale, copy, selected, onToggle }: {
       </div>
       <div className="flex items-center gap-2">
         {member.contests.slice(0, 3).map((contest, index) => (
-          <span key={`${contest.id ?? contest.name ?? 'contest'}-${index}`} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">
+          <span key={`${contest.id ?? contest.name ?? 'contest'}-${index}`} className="rounded-full border border-border bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
             {contest.name ?? ', '}
           </span>
         ))}

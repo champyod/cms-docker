@@ -282,12 +282,12 @@ function BatchQueue({
       {pending.map((entry) => (
         <li
           key={pendingKey(entry)}
-          className="flex items-center gap-2 rounded-full bg-secondary text-secondary-foreground px-3 py-1 text-xs text-primary"
+          className="flex items-center gap-2 rounded-full border border-foreground bg-secondary px-3 py-1 text-xs text-secondary-foreground"
         >
           <span>{`${entry.targetKind} ${entry.targetKey}`}</span>
           <button
             type="button"
-            className="text-primary/70 hover:underline"
+            className="text-muted-foreground hover:underline"
             aria-label={`${copy.batchRemove} ${entry.targetKey}`}
             onClick={() => onRemove(pendingKey(entry))}
           >
