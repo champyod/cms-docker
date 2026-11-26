@@ -54,7 +54,9 @@ const undeclared = [];
  */
 const OWNED_BY_LAYOUT = [
 
-  { pattern: /<h[1-3][\s>]/, rule: 'renders its own heading (the layout owns the page heading levels)' },
+  // Only h1 and h2 belong to the layout: a page's own name is h1, and a module group above it
+  // already draws h2. An h3 is a section inside the page and is the page's to write.
+  { pattern: /<h[12][\s>]/, rule: 'renders the page heading the layout owns (h1/h2)' },
   {
     pattern: /(?:as|variant)="h[1-6]"/,
     rule: 'renders a heading through the text primitive (the layout owns the page heading levels)',

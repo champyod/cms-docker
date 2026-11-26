@@ -7,9 +7,7 @@ import {
   type RankingUserEntry,
 } from '@/app/actions/ranking';
 import { getRankingOverrides, type RankingOverride } from '@/app/actions/rankingOverrides';
-import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
-import { Grid, Stack } from '@/components/core/Layout';
 import {
   Table,
   TableBody,
@@ -18,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/core/Table';
-import { Text } from '@/components/core/Typography';
+import { DetailPage } from '@/components/patterns/DetailPage';
 import { RankingOverrideList } from '@/components/ranking/RankingOverrideList';
 import { RankingOverrideSurface } from '@/components/ranking/RankingOverrideSurface';
 import { getDictionary } from '@/i18n';
@@ -39,9 +37,9 @@ function taskScore(entry: RankingUserEntry, task: RankingTask): string {
 }
 
 /**
- * WHY the contest predicate is still here: the query is already scoped, but this helper also
- * filters by target kind and key, and keeping the contest predicate makes it correct on its own
- * rather than only when its caller has already narrowed the list.
+ * The contest predicate stays even though the query is already scoped: this helper also filters by
+ * target kind and key, and a predicate that relies on its caller narrowing the list breaks the
+ * first time the list spans two contests.
  */
 function userOverrides(
   overrides: readonly RankingOverride[],
@@ -55,42 +53,6 @@ function userOverrides(
   );
 }
 
-interface DetailFieldProps {
-  readonly term: string;
-  readonly value: string;
-}
-
-function DetailField({ term, value }: DetailFieldProps): React.JSX.Element {
-  return (
-    <div className="min-w-0">
-      <Text as="dt" variant="label" color={MUTED}>
-        {term}
-      </Text>
-      <Text as="dd" variant="small" className="text-foreground/80 truncate block" title={value}>
-        {value}
-      </Text>
-    </div>
-  );
-}
-
-function Identity({ entry, copy }: { readonly entry: RankingUserEntry; readonly copy: UsersCopy }): React.JSX.Element {
-  return (
-    <Card className="space-y-4">
-      <Text as="h2" variant="h3">
-        {copy.identity}
-      </Text>
-      <Grid as="dl" cols={2} gap={3} className="text-sm">
-        <DetailField term={copy.name} value={entry.displayName} />
-        <DetailField term={copy.username} value={entry.username} />
-        <DetailField term={copy.team} value={entry.teamName ?? EMPTY_VALUE} />
-        <DetailField term={copy.total} value={entry.totalScore.toFixed(TOTAL_SCORE_PRECISION)} />
-        <DetailField term={copy.rank} value={String(entry.rank)} />
-        <DetailField term={copy.hidden} value={entry.hidden ? copy.hiddenYes : copy.hiddenNo} />
-      </Grid>
-    </Card>
-  );
-}
-
 function TaskScores({
   entry,
   tasks,
@@ -101,10 +63,8 @@ function TaskScores({
   readonly copy: UsersCopy;
 }): React.JSX.Element {
   return (
-    <Card className="space-y-4">
-      <Text as="h2" variant="h3">
-        {copy.taskScores}
-      </Text>
+    <section className="space-y-2">
+      <h3 className="text-lg font-medium text-foreground">{copy.taskScores}</h3>
       {tasks.length === 0 ? (
         <EmptyState title={copy.scoresEmpty} />
       ) : (
@@ -127,11 +87,11 @@ function TaskScores({
           </TableBody>
         </Table>
       )}
-    </Card>
+    </section>
   );
 }
 
-interface OverrideCardProps {
+interface OverrideSectionProps {
   readonly copy: RankingCopy;
   readonly entry: RankingUserEntry;
   readonly options: OverrideOptions | null;
@@ -140,12 +100,10 @@ interface OverrideCardProps {
 }
 
 /** The same toolbar and diff as the list page, narrowed to the one user this page is about. */
-function OverrideCard({ copy, entry, options, overrides, canOverride }: OverrideCardProps): React.JSX.Element {
+function OverrideSection({ copy, entry, options, overrides, canOverride }: OverrideSectionProps): React.JSX.Element {
   return (
-    <Card className="space-y-4">
-      <Text as="h2" variant="h3">
-        {copy.users.activeOverrides}
-      </Text>
+    <section className="space-y-2">
+      <h3 className="text-lg font-medium text-foreground">{copy.users.activeOverrides}</h3>
       {canOverride && options !== null ? (
         <RankingOverrideSurface
           copy={copy.overrides}
@@ -159,7 +117,7 @@ function OverrideCard({ copy, entry, options, overrides, canOverride }: Override
         />
       ) : null}
       <RankingOverrideList copy={copy.overrides} rows={overrides} orphanContestIds={[]} canOverride={canOverride} />
-    </Card>
+    </section>
   );
 }
 
@@ -179,16 +137,26 @@ export default async function RankingUserDetailPage({
   const options = canOverride ? await getRankingOverrideOptions() : null;
   const overrides = userOverrides(await getRankingOverrides(detail.entry.contestId), detail.entry);
   return (
-    <Stack gap={6}>
-      <Identity entry={detail.entry} copy={copy.users} />
+    <DetailPage
+      ownsHeader={false}
+      // The identity is a fact strip, so the archetype draws it and each term is read with its value.
+      facts={[
+        { id: 'name', label: copy.users.name, value: detail.entry.displayName },
+        { id: 'username', label: copy.users.username, value: detail.entry.username },
+        { id: 'team', label: copy.users.team, value: detail.entry.teamName ?? EMPTY_VALUE },
+        { id: 'total', label: copy.users.total, value: detail.entry.totalScore.toFixed(TOTAL_SCORE_PRECISION) },
+        { id: 'rank', label: copy.users.rank, value: String(detail.entry.rank) },
+        { id: 'hidden', label: copy.users.hidden, value: detail.entry.hidden ? copy.users.hiddenYes : copy.users.hiddenNo },
+      ]}
+    >
       <TaskScores entry={detail.entry} tasks={detail.tasks} copy={copy.users} />
-      <OverrideCard
+      <OverrideSection
         copy={copy}
         entry={detail.entry}
         options={options}
         overrides={overrides}
         canOverride={canOverride}
       />
-    </Stack>
+    </DetailPage>
   );
 }
