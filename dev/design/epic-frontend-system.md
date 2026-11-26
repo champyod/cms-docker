@@ -219,3 +219,19 @@ Settled so far, by the operator, from rendered comparators:
 This amends the earlier "one survivor is built, not asked" rule: that rule holds for engineering
 choices and never held for visual ones. The correction came from the operator directly — "should we
 have multiple comparator to choose from for all? as this is design preference".
+
+## Why some list pages carry no `ListPage`
+
+A page is converted when the archetype removes a defect, not to make a count reach zero. Three
+shapes have been found so far, and only two of them need the archetype:
+
+| Shape | Example | Needs `ListPage`? |
+|---|---|---|
+| The page frames a list that owns its own toolbar and empty | `/people/users`, `/people/teams` | No: `ListPage` would add a frame the page does not need, and a `count` the service does not return |
+| The page frames a list and receives a total | `/contests`, `/tasks` | Yes: the total was being dropped |
+| The page is a few lines over a client component | `/infrastructure/containers` | No: fixed-cardinality set, nothing to page or narrow |
+
+`/people/teams` is the clearest case: `getTeams(sort)` returns the whole collection with no page or
+search, and `TeamListTable` already states its own empty from `dict.teams.tableEmptyTitle`. Wrapping
+it in `ListPage` would have added a `count` nothing can fill and left the archetype gate green while
+adding a control with no meaning.
