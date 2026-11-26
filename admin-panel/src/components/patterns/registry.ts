@@ -72,7 +72,7 @@ export const PAGE_ARCHETYPE_BY_ROUTE: Record<string, PageArchetype> = {
   '/ranking/users/:key': 'detail',
   '/resources': 'redirect',
   '/search': 'list',
-  '/security/blocks': 'list',
+  '/security/blocks': 'board',
   '/security/overview': 'dashboard',
   '/security/patching': 'list',
   '/security/tls': 'list',

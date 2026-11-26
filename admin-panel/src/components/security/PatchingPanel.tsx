@@ -330,7 +330,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
     return (
       <Card key={group.source}>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">{copy.sources[group.source]}</h2>
+          <h2 className="text-lg font-medium">{copy.sources[group.source]}</h2>
           <span className="font-mono text-sm text-muted-foreground">{group.findings.length}</span>
         </div>
         <ResponsiveTable
@@ -527,7 +527,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
 
       <Card>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold">{copy.waiversTitle}</h2>
+          <h2 className="text-lg font-medium">{copy.waiversTitle}</h2>
           <span className="font-mono text-sm text-muted-foreground">{state.waivers.length}</span>
         </div>
         {expired.length > 0 && (
