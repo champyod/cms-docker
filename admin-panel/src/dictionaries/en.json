@@ -656,7 +656,9 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
-    }
+    },
+    "emptyTitle": "No administrators yet",
+    "emptyDescription": "An administrator appears here once one is created."
   },
   "resources": {
     "title": "Resource Control",

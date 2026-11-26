@@ -115,15 +115,18 @@ for (const page of pages) {
     problems.push(`${page.route} passes an empty ${emptySlot[0].split('=')[0]} and no state to say why`);
   }
 
-  // A list whose service returns the whole collection has nothing to page and no total to state, so
-  // wrapping it in the archetype would add a count nothing can fill. It is a list all the same, and
-  // the registry still has to declare it as one.
+  // The defect is dropping a count the service handed over, not merely skipping the frame: a page
+  // that receives a total and passes none on is the page a reader cannot tell from a full list.
+  // A page that hands its list the count and the pager has stated it, whoever draws it.
   if (kind === 'list' && !/<ListPage[\s>]/.test(source)) {
-    const wholeCollection = /getTeams\(|listGroupsWithPermissions\(/.test(source);
-    if (wholeCollection) {
-      declared.push(`${page.route} -> list (whole collection)`);
+    const receivesACount = /\btotalPages\b|\btotal\b(?!\w)/.test(source);
+    const passesTheCount = /totalPages=|totalRows=|pageCount=/.test(source);
+    if (receivesACount && !passesTheCount) {
+      problems.push(`${page.route} receives a count from its service and drops it`);
       continue;
     }
+    declared.push(`${page.route} -> list (count stated by its own list)`);
+    continue;
   }
 
   // A page that calls redirect() is a redirect page, whatever the registry claims.

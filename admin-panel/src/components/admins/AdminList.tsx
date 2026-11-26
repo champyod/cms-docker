@@ -233,7 +233,7 @@ export function AdminList({
       )}
       sort={initialSort}
       onSortChange={applySort}
-      emptyState={<EmptyState icon={ShieldCheck} title="No administrators found." />}
+      emptyState={<EmptyState icon={ShieldCheck} title={dict.admins.emptyTitle} description={dict.admins.emptyDescription} />}
     />
   );
 
