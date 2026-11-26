@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { HelpCircle, Database, CheckCircle, Copy, Edit, ToggleLeft, ToggleRight, TestTube, Plus, Trash2, Upload, Paperclip, Settings2, Globe, Lock } from 'lucide-react';
 import { Card } from '@/components/core/Card';
+import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { RowActions, type RowAction } from '@/components/core/RowActions';
 import { SectionCard } from '@/components/core/SectionCard';
@@ -96,7 +97,7 @@ export function DatasetsSection({
     <SectionCard
       className="border-border"
       title="Datasets"
-      icon={<Database className="w-5 h-5 text-warning" />}
+      icon={<Database className="h-5 w-5 text-muted-foreground" />}
       count={datasets.length}
       expanded={expanded}
       onToggle={onToggle}
@@ -108,7 +109,7 @@ export function DatasetsSection({
     >
       <div className="p-4 pt-0">
         <div className="mb-4">
-          <button onClick={onCreate} className="flex items-center gap-2 px-3 py-1.5 bg-warning/10 text-warning rounded-lg text-sm hover:bg-warning/20 transition-colors">
+          <button onClick={onCreate} className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent">
             <Plus className="w-4 h-4" />
             {datasets.length === 0 ? 'Create Dataset' : 'New Dataset'}
           </button>
@@ -119,10 +120,10 @@ export function DatasetsSection({
             <div key={dataset.id} className="p-4 bg-muted/30 rounded-lg space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <Database className="w-4 h-4 text-warning" />
+                  <Database className="h-4 w-4 text-muted-foreground" />
                   <span className="font-medium text-foreground">{dataset.description}</span>
-                  {dataset.id === activeDatasetId && <span className="px-2 py-0.5 text-xs bg-success/10 text-success rounded-full">Active</span>}
-                  {dataset.autojudge && <span className="px-2 py-0.5 text-xs bg-info/10 text-info rounded-full">Autojudge</span>}
+                  {dataset.id === activeDatasetId && <Badge variant="success">Active</Badge>}
+                  {dataset.autojudge && <Badge variant="info">Autojudge</Badge>}
                 </div>
                 <RowActions
                   ariaLabel="Datasets"
@@ -137,8 +138,8 @@ export function DatasetsSection({
                 </div>
                 <div className="mt-3 pt-3 border-t border-border">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2"><TestTube className="w-4 h-4 text-info" /><span className="text-xs font-bold text-muted-foreground uppercase">Testcases ({dataset.testcases.length})</span></div>
-                    <Button variant="link" size="sm" icon={Plus} onClick={() => onOpenTestcaseUpload(dataset.id)} className="text-info">
+                    <div className="flex items-center gap-2"><TestTube className="h-4 w-4 text-muted-foreground" /><span className="text-xs font-bold text-muted-foreground uppercase">Testcases ({dataset.testcases.length})</span></div>
+                    <Button variant="link" size="sm" icon={Plus} onClick={() => onOpenTestcaseUpload(dataset.id)}>
                       Add Testcases (Bulk)
                     </Button>
                   </div>
@@ -196,14 +197,14 @@ export function AttachmentsSection({ attachments, onUpload, onDeleteAttachment }
   return (
     <Card className="border-border p-4">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3"><Paperclip className="w-5 h-5 text-info" /><span className="font-bold text-foreground">Attachments</span><span className="text-xs bg-accent px-2 py-0.5 rounded-full text-muted-foreground">{attachments.length}</span></div>
-        <button onClick={onUpload} className="flex items-center gap-2 px-3 py-1.5 bg-info/10 text-info rounded-lg text-sm hover:bg-info/20 transition-colors"><Upload className="w-4 h-4" />Upload</button>
+        <div className="flex items-center gap-3"><Paperclip className="h-5 w-5 text-muted-foreground" /><span className="font-bold text-foreground">Attachments</span><span className="text-xs bg-accent px-2 py-0.5 rounded-full text-muted-foreground">{attachments.length}</span></div>
+        <button onClick={onUpload} className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent"><Upload className="h-4 w-4" />Upload</button>
       </div>
       {attachments.length === 0 ? <p className="text-muted-foreground text-sm">No attachments.</p> : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {attachments.map((att) => (
             <div key={att.id} className="flex items-center gap-2 p-2 bg-muted/30 rounded-lg text-sm text-muted-foreground group">
-              <Paperclip className="w-3 h-3 text-info" /><span className="truncate flex-1">{att.filename}</span>
+              <Paperclip className="h-3 w-3 text-muted-foreground" /><span className="truncate flex-1">{att.filename}</span>
               <Button variant="ghost" size="sm" icon={Trash2} iconOnly tooltip="Delete attachment" onClick={() => { void deleteAttachment(att.id); }} className="text-destructive" />
             </div>
           ))}
