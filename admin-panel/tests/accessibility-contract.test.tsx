@@ -81,18 +81,18 @@ describe('MobileBottomBar touch targets', () => {
 
 describe('Button reduced motion', () => {
   const source = readFileSync('src/components/core/Button.tsx', 'utf8');
+  const variantSource = readFileSync('src/components/ui/button.tsx', 'utf8');
 
-  it('reads the reader motion preference through the motion library', () => {
-    // Why a source read: `whileHover` and `whileTap` only reach the DOM while a
-    // pointer is down, so a rendered assertion would prove nothing about which
-    // variant of them was passed.
-    expect(source).toContain('useReducedMotion');
+  it('drives its states from CSS, so a stylesheet can reach them', () => {
+    // Plain CSS with no runtime hook, so a rendered assertion cannot observe which rule wins.
+    expect(source).not.toContain('motion/react');
+    expect(variantSource).toContain('motion-reduce:transition-none');
+    expect(variantSource).toContain('motion-reduce:transform-none');
   });
 
-  it('omits the hover and tap scale when the reader asked for less motion', () => {
-    const motionGate = source.slice(source.indexOf('useReducedMotion'));
-    expect(motionGate).toMatch(/whileHover=\{[^}]*shouldReduceMotion\s*\?\s*undefined\s*:/);
-    expect(motionGate).toMatch(/whileTap=\{[^}]*shouldReduceMotion\s*\?\s*undefined\s*:/);
+  it('keeps the press transform out of the class list under reduced motion', () => {
+    const base = variantSource.slice(0, variantSource.indexOf('variants:'));
+    expect(base).toMatch(/motion-reduce:transform-none/);
   });
 });
 
@@ -100,8 +100,7 @@ describe('global reduced motion stylesheet', () => {
   const stylesheet = readFileSync('src/app/globals.css', 'utf8');
 
   it('cancels animation and transition for every element when motion is reduced', () => {
-    // Why a source read: the rule is plain CSS with no runtime hook, so a test
-    // that renders components can never observe it.
+    // Plain CSS with no runtime hook, so a rendering test can never observe this rule.
     expect(stylesheet).toContain('prefers-reduced-motion: reduce');
     const block = stylesheet.slice(stylesheet.indexOf('prefers-reduced-motion: reduce'));
     expect(block).toMatch(/animation-duration:\s*0\.01ms/);

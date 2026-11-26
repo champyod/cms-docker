@@ -22,9 +22,7 @@ import type { Dispatch, SetStateAction } from 'react';
 
 afterEach(() => cleanup());
 
-// Why never-settling clients: each dialog owns the loading flag that locks its own
-// footer, so a save that never resolves is how a test holds that flag open and can
-// observe the confirm lock and the cancel guard in the same pending state.
+// Never-settling clients hold each dialog's loading flag open, so both guards are observable.
 vi.mock('@/lib/apiClient', () => ({
   apiClient: {
     get: vi.fn(() => new Promise(() => undefined)),
@@ -59,10 +57,7 @@ function footerRow(): Element | null {
   return document.querySelector('[data-footer-layout]');
 }
 
-// Why the form-driven dialogs share one case: each owns a <form> the footer submits
-// into, so the contract under test is identical — confirm submits that form, locks
-// while the save is in flight, and cancel stops answering until it settles. Only the
-// labels, the form id, and whether a file must be attached first differ.
+// Both form dialogs share one contract: confirm submits and locks, cancel stops answering.
 const FORM_FOOTER_CASES = [
   {
     label: 'task',
@@ -117,8 +112,7 @@ describe('form-driven dialogs submit through the shared footer', () => {
     const pending = buttonNamed(confirm);
     fireEvent.submit(pending.form as HTMLFormElement);
     await vi.waitFor(() => expect(isLocked(pending)).toBe(true));
-    // Why the appearance too: the guard is what refuses the close, so only the
-    // disabled button is what tells the reader the dialog is mid-save.
+    // The guard refuses the close, so the disabled button is what tells the reader it is mid-save.
     expect(isLocked(buttonNamed('Cancel'))).toBe(true);
     fireEvent.click(buttonNamed('Cancel'));
     expect(onClose).not.toHaveBeenCalled();
@@ -135,8 +129,7 @@ describe('form-driven dialogs submit through the shared footer', () => {
 
 describe('the dataset footer offers confirm only on the tab that owns the form', () => {
   it('submits the general-tab form from confirm and keeps the save icon', () => {
-    // Why the dictionary: the general form now renders its two limit fields through the shared
-    // LimitField, whose labels and hints are translated, so the dialog needs a provider to mount.
+    // The two limit fields render through the translated LimitField, so the dialog needs a provider.
     render(withDictionary(<DatasetModal isOpen onClose={() => undefined} taskId={4} onSuccess={() => undefined} />));
     const confirm = buttonNamed('Create Dataset');
     expect(confirm.querySelector('svg')).not.toBeNull();
@@ -241,7 +234,8 @@ describe('the people dialogs keep their destructive-outline cancel', () => {
     expect(confirm.getAttribute('type')).toBe('submit');
     expect(confirm.getAttribute('form')).toBe('team-form');
     const cancel = buttonNamed('Cancel');
-    expect(cancel.className).toContain('border-destructive/50');
+    expect(cancel.className).toContain('text-destructive');
+    expect(cancel.className).toContain('border-[3px]');
     expect(cancel.className).not.toContain('hover:bg-accent');
   });
 
@@ -270,7 +264,8 @@ describe('the people dialogs keep their destructive-outline cancel', () => {
       />,
     );
     expect(buttonNamed('Create User').getAttribute('form')).toBe('user-form');
-    expect(buttonNamed('Cancel').className).toContain('border-destructive/50');
+    expect(buttonNamed('Cancel').className).toContain('text-destructive');
+    expect(buttonNamed('Cancel').className).toContain('border-[3px]');
   });
 });
 
@@ -322,8 +317,10 @@ describe('the bulk user dialogs lead with their hint and outline cancel', () => 
 
   it('outlines both controls in the bulk edit row', () => {
     openBulkEdit(() => undefined);
-    expect(buttonNamed('Done').className).toContain('border-primary/50');
-    expect(buttonNamed('Cancel').className).toContain('border-destructive/50');
+    expect(buttonNamed('Done').className).toContain('text-primary');
+    expect(buttonNamed('Done').className).toContain('border-[3px]');
+    expect(buttonNamed('Cancel').className).toContain('text-destructive');
+    expect(buttonNamed('Cancel').className).toContain('border-[3px]');
   });
 
   it('leads the bulk create row with the credential-template hint', () => {
@@ -403,8 +400,7 @@ describe('the password generator gates only the confirm it owns', () => {
   it('keeps Use Password locked until a password is generated', () => {
     const onChange = vi.fn();
     render(<PasswordFieldWithGenerator value="" onChange={onChange} />);
-    // The field's own refresh control opens the dialog; its footer Generate is the
-    // second control sharing that accessible name, hence the last match.
+    // The refresh control opens the dialog, so Generate is the second match of that name.
     fireEvent.click(screen.getByRole('button', { name: 'Generate' }));
     const footerGenerate = screen.getAllByRole('button', { name: 'Generate' }).at(-1);
     if (!(footerGenerate instanceof HTMLButtonElement)) throw new Error('footer Generate missing');

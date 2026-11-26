@@ -19,6 +19,9 @@ vi.mock('next/navigation', () => ({
   redirect: vi.fn(() => {
     throw new Error('NEXT_REDIRECT');
   }),
+  // The list search reads and writes the address bar, so the list pages cannot render without it.
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/en/tasks',
 }));
 
 vi.mock('@/i18n', () => ({
@@ -154,11 +157,7 @@ describe('direct page concealment', () => {
   });
 
   it('renders the dashboard for a reader without all:all', async () => {
-    // WHY this reversed: the dashboard is where login sends everyone, and the route registry
-    // declares `home` open to every signed-in admin (the sidebar renders Home from it). Concealing
-    // it put a 404 on the default destination for every admin without the wildcard grant — the
-    // defect the operator reported. Concealment still applies to the entity pages below, where
-    // "this record does not exist" is a legitimate denial.
+    // Home is open to every signed-in admin, so concealing it put a 404 on the default destination.
     vi.mocked(checkPermission).mockResolvedValue(false);
 
     const element = await DashboardPage({ params: Promise.resolve({ locale: 'en' }) });

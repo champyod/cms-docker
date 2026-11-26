@@ -33,8 +33,10 @@ describe('ModalFooter variant and slot contracts', () => {
     const { container } = render(<ModalFooter cancelLabel="Cancel" confirmLabel="Save" onCancel={() => undefined} onConfirm={() => undefined} />);
     const cancel = screen.getByRole('button', { name: 'Cancel' });
     const confirm = screen.getByRole('button', { name: 'Save' });
-    expect(cancel.className).toContain('hover:bg-accent');
-    expect(cancel.className).not.toContain('border-destructive');
+    // A ghost cancel: no fill until hover, and the edge stays transparent so it never reads destructive.
+    expect(cancel.className).toContain('bg-transparent');
+    expect(cancel.className).toContain('border-transparent');
+    expect(cancel.className).not.toContain('text-destructive');
     expect(confirm.className).toContain('bg-primary');
     expect(container.querySelectorAll('button')).toHaveLength(2);
   });
@@ -211,8 +213,7 @@ describe('RowActions primary marker contracts', () => {
     for (const action of EDIT_DELETE) expect(screen.getByRole('button', { name: action.label }).hasAttribute('data-shortcut-primary')).toBe(false);
   });
 
-  // Why the throw: a key matching nothing disables the j/k shortcut silently, so a typo has to
-  // surface at the call site instead of degrading the keyboard path.
+  // A key matching nothing would disable the shortcut silently, so the typo throws at the call site.
   it('fails loudly when the key names no action rather than marking nothing', () => {
     expect(() => render(<RowActions ariaLabel="User actions" primaryActionKey="archive" actions={EDIT_DELETE} />))
       .toThrow(/primaryActionKey "archive" matches no action/);
@@ -220,9 +221,7 @@ describe('RowActions primary marker contracts', () => {
 });
 
 describe('dictionary provider contract', () => {
-  // Why this rides on a core consumer: the throw belongs to the hook, and a consumer is the only
-  // way to call a hook under test, so the contract is pinned on whichever core component still
-  // reads the dictionary rather than on a fixture that could drift from real usage.
+  // The throw belongs to the hook, and a core consumer is the only way to call it under test.
   it('fails closed without a dictionary instead of falling back to English', () => {
     expect(() => render(<ConfirmDialog confirmation={null} onResolve={() => undefined} />)).toThrow(/DictionaryProvider/);
   });
@@ -243,8 +242,7 @@ describe('row freshness rule contracts', () => {
     expect(rowFreshness({ readAt: LATER, surfaceReadAt: LATER, streamStatus: 'live' })).toBe('fresh');
   });
 
-  // Why strictly older: a row can never be newer than the read its surface was told about, and reading
-  // that as stale would mark rows the moment a surface moved on to a newer read.
+  // A row is never newer than the read it was told about, or every refresh would mark rows stale.
   it('does not mark a row from a later read than the surface states', () => {
     expect(rowFreshness({ readAt: LATER, surfaceReadAt: EARLIER, streamStatus: 'live' })).toBe('fresh');
   });
@@ -253,15 +251,13 @@ describe('row freshness rule contracts', () => {
     expect(rowFreshness({ readAt: EARLIER, surfaceReadAt: LATER, streamStatus: 'live' })).toBe('stale');
   });
 
-  // Why the stream's own state is in the rule: a dropped stream and an unchanged one deliver exactly
-  // the same thing — nothing — so without it the two states could not be told apart at all.
+  // A dropped stream and an unchanged one both deliver nothing, so the stream's own state differs.
   it('marks a dated row while the stream is reconnecting, whatever the surface last stated', () => {
     expect(rowFreshness({ readAt: EARLIER, surfaceReadAt: LATER, streamStatus: 'reconnecting' })).toBe('stale');
     expect(rowFreshness({ readAt: EARLIER, surfaceReadAt: EARLIER, streamStatus: 'reconnecting' })).toBe('stale');
   });
 
-  // Why a paused channel does not mark: the panel stopped it on purpose while nobody was looking, and
-  // the reconnect restores a fresh snapshot. `connecting` has no rows of its own to date.
+  // A paused channel was stopped on purpose and reconnects fresh, so it marks no rows.
   it('leaves the rows alone while the tab is hidden or the channel has not opened', () => {
     expect(rowFreshness({ readAt: LATER, surfaceReadAt: LATER, streamStatus: 'paused' })).toBe('fresh');
     expect(rowFreshness({ readAt: LATER, surfaceReadAt: LATER, streamStatus: 'connecting' })).toBe('fresh');
@@ -301,11 +297,9 @@ describe('RowFreshness render contracts', () => {
     const row = renderCue({ readAt: EARLIER, surfaceReadAt: LATER, streamStatus: 'live' });
     expect(row.getAttribute('data-freshness')).toBe('stale');
     expect(row.className).toContain('border-l-2');
-    // Why the high-contrast class is pinned: the rule is the whole mark, and a low-contrast theme would
-    // otherwise leave it invisible.
+    // The rule is the whole mark, so a low-contrast theme would leave it invisible.
     expect(row.className).toContain('high-contrast:border-warning');
-    // Why no motion: the mark appears and clears as frames arrive, and a transition would put motion on
-    // a data table for no information.
+    // The mark appears and clears per frame, so a transition would add motion without information.
     expect(row.className).not.toMatch(/animate-|transition/);
     expect(row.getAttribute('title')?.startsWith('Read ')).toBe(true);
     expect(textOf(row.querySelector('.sr-only'))).toContain('newest read this page has');
@@ -324,8 +318,7 @@ describe('RowFreshness render contracts', () => {
     expect(row.getAttribute('title')).toBeNull();
   });
 
-  // Why this rides here: the cue's sentence is prose the same way an action label is, so it has to
-  // exist in both locales rather than only in the one the tests happen to read.
+  // The cue's sentence is prose like an action label, so it must exist in both locales.
   it('carries both sentences in both locales', () => {
     for (const dictionary of [en, th] as const) {
       expect(dictionary.live.rowBehind.trim()).not.toBe('');

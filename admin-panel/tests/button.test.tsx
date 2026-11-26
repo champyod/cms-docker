@@ -66,16 +66,24 @@ describe('rendered variants', () => {
 
   it('renders positiveOutline without fill', () => {
     const html = renderToStaticMarkup(<Button variant="positiveOutline">Approve</Button>);
-    expect(html).toContain('border-primary');
+    // The edge is the ink channel for every variant; the outline differs by its text colour only.
+    expect(html).toContain('border-[3px]');
     expect(html).toContain('text-primary');
     expect(html).toContain('bg-transparent');
   });
 
-  it('renders negativeOutline with red border, transparent bg, red text', () => {
+  it('renders negativeOutline with transparent bg and destructive text', () => {
     const html = renderToStaticMarkup(<Button variant="negativeOutline">Delete</Button>);
-    expect(html).toContain('border-destructive');
     expect(html).toContain('text-destructive');
     expect(html).toContain('bg-transparent');
+    expect(html).toContain('border-[3px]');
+  });
+
+  it('gives every filled variant the same ink edge, so the border channel never changes meaning', () => {
+    const filled = ['default', 'primaryOutline', 'destructive', 'destructiveOutline', 'secondary'] as const;
+    for (const variant of filled) {
+      expect(buttonVariants({ variant })).toContain('border-[var(--ink)]');
+    }
   });
 
   it('renders legacy danger as filled destructive', () => {
@@ -113,9 +121,7 @@ describe('icon support', () => {
 });
 
 describe('iconOnly mode', () => {
-  // Why the rendered button and not a console channel: the hazard being guarded is
-  // a glyph-only control that a screen reader announces as nothing, so the misuse
-  // is observable in the markup the caller actually receives.
+  // The misuse shows in the markup a caller receives, not in a console channel.
   function openingButtonTag(html: string): string {
     const match = html.match(/<button\b[^>]*>/);
     if (!match) throw new Error('No button rendered');
@@ -123,9 +129,7 @@ describe('iconOnly mode', () => {
   }
 
   it('renders a glyph-only button with no accessible name and no tooltip when neither is given', () => {
-    // Why the rendered name and not a console channel: the hazard this guards is
-    // a glyph-only control that a screen reader announces as nothing, so the
-    // guard is observable in the markup a caller actually receives.
+    // The hazard is a glyph-only control announced as nothing, so the guard reads the rendered name.
     const html = renderToStaticMarkup(<Button icon={Trash2} />);
     const tag = openingButtonTag(html);
     expect(tag).not.toContain('aria-label=');
