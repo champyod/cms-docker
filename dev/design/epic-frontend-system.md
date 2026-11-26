@@ -196,3 +196,26 @@ Evidence for the pattern, from the two pages converted so far:
 So the rule for the remaining list pages: **read the service's return shape first.** Where it already
 returns a total or already accepts a search term, the page is dropping a capability the backend has,
 and that is a defect in the page, not a feature request.
+
+## Working rule — design preferences are the operator's, engineering choices are mine
+
+A design decision has no objective winner, so choosing one was me deciding something that belongs
+to the operator. The split is now explicit:
+
+| Kind | Who decides | Form |
+|---|---|---|
+| Engineering — one candidate survives a hard requirement | the agent | build it, show the render |
+| Design preference — several pass every requirement | **the operator** | 2-4 real comparators, then ask |
+
+Settled so far, by the operator, from rendered comparators:
+
+- **List page composition: A — toolbar above.** Search left, count right, table with its own header
+  row, pager centred below. Chosen over B (a bar fused to the table with the count as its footer)
+  and C (record cards with no column headers) on the ground that column alignment across rows is
+  what a list is for, and the count belongs next to the control that changes it.
+- **Asked thereafter only when a new component type first appears.** A second instance of a decided
+  component is built to the winner without a question.
+
+This amends the earlier "one survivor is built, not asked" rule: that rule holds for engineering
+choices and never held for visual ones. The correction came from the operator directly — "should we
+have multiple comparator to choose from for all? as this is design preference".
