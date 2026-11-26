@@ -5,8 +5,8 @@ import { useDictionary } from '@/hooks/useDictionary';
 import { IpAllowlistInput } from './IpAllowlistInput';
 import type { ContestOption } from './bulkEditActions';
 
-const CONTEST_SELECT_CLASS = 'bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/30 transition-colors';
-const TEXT_INPUT_CLASS = 'bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:ring-[3px] focus:ring-ring/30 transition-colors';
+const CONTEST_SELECT_CLASS = 'bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ink)] focus:ring-ring/30 transition-colors';
+const TEXT_INPUT_CLASS = 'bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ink)] focus:ring-ring/30 transition-colors';
 
 interface SectionBoxProps {
   title: string;

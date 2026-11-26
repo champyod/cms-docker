@@ -18,7 +18,9 @@ const CSS = readFileSync(join(ROOT, 'src/app/globals.css'), 'utf8');
 const CORE = join(ROOT, 'src/components/core');
 
 /** Colour utilities Tailwind generates from a token: bg-<token>, text-<token>, border-<token>, ... */
-const COLOUR_UTILITY = /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|divide|accent|caret|decoration)-(?!\[)([a-z][a-z0-9-]*)\b/g;
+// A bracket after the prefix is a value the component computes (`outline-[length:var(..)]`), not a
+// colour name, and `outline-offset-2` / `outline-none` are geometry and behaviour.
+const COLOUR_UTILITY = /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|divide|accent|caret|decoration)-(?!\[|offset-|none\b|width\b)([a-z][a-z0-9-]*)\b/g;
 /** Classes that are structure or state, not colour, and share the same prefix space. */
 const NOT_A_TOKEN = new Set([
   'left', 'right', 'center', 'justify', 'start', 'end', 'top', 'bottom', 'baseline', 'middle',

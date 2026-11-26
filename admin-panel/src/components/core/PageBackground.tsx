@@ -1,23 +1,33 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/utils';
 
-// Why the rest props: the authenticated shell needs a stable identity attribute
-// on this element so a test and a reader's own tooling can find the shell root
-// without matching on the gradient classes.
-export function PageBackground({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
-    return (
-        <div {...rest} className={cn("min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-neutral-900 via-black to-neutral-950 overflow-hidden relative", className)}>
-             <div className="absolute top-0 left-0 w-full h-96 bg-indigo-600/10 blur-3xl rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
-             <div className="absolute bottom-0 right-0 w-96 h-96 bg-cyan-600/5 blur-2xl rounded-full pointer-events-none translate-y-1/2" />
-             {children}
-        </div>
-    );
+/**
+ * The shell's backdrop.
+ *
+ * WHY it is painted from tokens rather than a fixed gradient: the panel serves light, dark, high
+ * contrast and both densities, and a fixed dark gradient made every one of them dark. A page that
+ * cannot be light is a mode the gate cannot measure.
+ */
+export function PageBackground({
+  className,
+  children,
+  ...rest
+}: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element {
+  // The rest props stay spread: the shell needs a stable identity attribute on this element.
+  return (
+    <div
+      {...rest}
+      className={cn('relative min-h-screen overflow-hidden bg-background text-foreground', className)}
+    >
+      {children}
+    </div>
+  );
 }
 
-export function AuthBackground({ children }: { children: React.ReactNode }) {
-    return (
-         <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-900/20 via-slate-950 to-slate-950 -z-10" />
-            {children}
-        </div>
-    )
+/** The signed-out backdrop: the same ground, without the shell's overflow guards. */
+export function AuthBackground({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
+  return (
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-4 text-foreground">
+      {children}
+    </div>
+  );
 }
