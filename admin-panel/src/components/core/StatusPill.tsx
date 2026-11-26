@@ -6,6 +6,7 @@ export type StatusTone = 'emerald' | 'amber' | 'blue' | 'red' | 'slate';
 export function statusTone(status: string): StatusTone {
   switch (status) {
     case 'healthy':
+    case 'ready':
     case 'running':
     case 'online':
     case 'connected':
