@@ -62,6 +62,17 @@ export interface ResponsiveTableProps<Row> {
 // differently spaced row depending on the viewport.
 const ROW_ACTIONS_CLASS = 'flex items-center justify-end gap-1';
 
+/**
+ * The one row height in the panel. Every list renders its rows through this constant, so a density
+ * change moves every table at once; a list that retypes its own padding is how two tables end up
+ * disagreeing about what a row is.
+ *
+ * WHY the class names and not a pixel value: comfortable and compact differ by the density token,
+ * and Tailwind resolves `density:` against the same `html.density-compact` rule the token layer
+ * writes, so the height follows the stored preference without JavaScript.
+ */
+export const ROW_HEIGHT_CLASS = 'h-10 density:h-8';
+
 function labelFor<Row>(column: ResponsiveColumn<Row>): string {
   if (column.mobileLabel) return column.mobileLabel;
   return typeof column.header === 'string' ? column.header : column.key;

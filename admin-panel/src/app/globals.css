@@ -20,109 +20,138 @@
 @custom-variant density (&:where(.density-compact, .density-compact *));
 @custom-variant high-contrast (&:where(.high-contrast, .high-contrast *));
 
-/* Design tokens: neutral SaaS zinc + single indigo accent, soft-medium radius.
-   :root carries the light tokens so first paint has values before .dark applies. */
+/* Neo-brutalism — chosen 2026-11-26 as the panel's design language, before any topic or value.
+   The language fixes: 3px ink strokes, a hard offset shadow with no blur, radius 0, heavy type,
+   bright flat fills. Later topics pick values inside that frame; none may remove the stroke,
+   because the stroke is the channel that survives high contrast and forced colours when a fill
+   cannot.
+
+   Status needs two names per role, not one. --success is the GRAPHIC stop measured against the
+   page (a dot, a rule, an icon stroke); --success-surface is the bright chip fill measured
+   against its label. One name cannot satisfy both: a fill bright enough to be this language's
+   chip measures 1.17:1 against a light page, and a stop dark enough for 3:1 stops being a fill.
+   The label is near-black in both modes, which is why the chip reads identically in light and
+   dark (light 14.72/13.38/8.78, dark 9.82/13.38/8.78). */
+
 :root,
 .light {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.511 0.262 276.966);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.596 0.145 163.225);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.666 0.179 58.318);
-  --warning-foreground: oklch(0.205 0.01 285);
-  --info: oklch(0.609 0.126 221.723);
-  --info-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.585 0.233 277.117);
-  --radius: 0.75rem;
-  color-scheme: light;
+  --background: #fdf3e3;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #6c90ba;
+  --primary-foreground: #111111;
+  --primary-surface: #93c5fd;
+  --secondary: #ffffff;
+  --secondary-foreground: #111111;
+  --muted: #f2f2f2;
+  --muted-foreground: #3d3d3d;
+  --accent: #ffd60a;
+  --accent-foreground: #111111;
+  --destructive: #ee5786;
+  --destructive-foreground: #111111;
+  --destructive-surface: #ff5d8f;
+  --success: #689782;
+  --success-foreground: #111111;
+  --success-surface: #a7f3d0;
+  --warning: #a68b07;
+  --warning-foreground: #111111;
+  --warning-surface: #ffd60a;
+  --info: #9286bc;
+  --info-foreground: #111111;
+  --info-surface: #c4b5fd;
+  --border: #111111;
+  --input: #111111;
+  --ring: #111111;
+  --motion-fast: 70ms;
+  --motion-moderate: 150ms;
+  --motion-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --radius: 0px;
+  --ink: #111111;
+  --stroke: 3px;
+  --shadow-hard: 6px 6px 0 var(--border);
+
+  /* Neo-brutalism's density scale. The 3px stroke is part of every row box and never shrinks;
+     density moves padding and gap only, on a 4px grid. A row is text + 2 x pad-y + stroke. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --row-pad-y: 10px;
+  --row-pad-x: 12px;
+  --row-gap: 8px;
 }
 
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.585 0.233 277.117);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.637 0.237 25.331);
-  --destructive-foreground: oklch(0.205 0.01 285);
-  --success: oklch(0.765 0.177 163.223);
-  --success-foreground: oklch(0.205 0.01 285);
-  --warning: oklch(0.828 0.189 84.429);
-  --warning-foreground: oklch(0.205 0.01 285);
-  --info: oklch(0.789 0.154 211.53);
-  --info-foreground: oklch(0.205 0.01 285);
-  --border: oklch(0.274 0.006 286.033);
-  --input: oklch(0.274 0.006 286.033);
-  --ring: oklch(0.585 0.233 277.117);
-  --radius: 0.75rem;
-  color-scheme: dark;
+  --background: #141414;
+  --foreground: #f5f5f5;
+  --card: #1f1f1f;
+  --card-foreground: #f5f5f5;
+  --popover: #1f1f1f;
+  --popover-foreground: #f5f5f5;
+  --primary: #93c5fd;
+  --primary-foreground: #111111;
+  --primary-surface: #93c5fd;
+  --secondary: #2a2a2a;
+  --secondary-foreground: #f5f5f5;
+  --muted: #2e2e2e;
+  --muted-foreground: #c4c4c4;
+  --accent: #ffd60a;
+  --accent-foreground: #111111;
+  --destructive: #ff5d8f;
+  --destructive-foreground: #111111;
+  --destructive-surface: #ff5d8f;
+  --success: #a7f3d0;
+  --success-foreground: #111111;
+  --success-surface: #a7f3d0;
+  --warning: #ffd60a;
+  --warning-foreground: #111111;
+  --warning-surface: #ffd60a;
+  --info: #c4b5fd;
+  --info-foreground: #111111;
+  --info-surface: #c4b5fd;
+  --border: #f5f5f5;
+  --input: #f5f5f5;
+  --ring: #f5f5f5;
+  --motion-fast: 70ms;
+  --motion-moderate: 150ms;
+  --motion-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --radius: 0px;
+  --ink: #111111;
+  --stroke: 3px;
+  --shadow-hard: 6px 6px 0 var(--border);
 }
 
-/* High contrast: the reader asked for separators and semantic colour that carry
-   without relying on a tint. Placed after .dark so it wins on <html>, which can
-   carry both classes; the more specific .dark.high-contrast pair below re-derives
-   every value that has to flip with the background. */
 .high-contrast {
-  --secondary: oklch(0.9 0.004 286.375);
-  --muted: oklch(0.9 0.004 286.375);
-  --accent: oklch(0.9 0.004 286.375);
-  --muted-foreground: oklch(0.32 0.014 285.938);
-  --primary: oklch(0.45 0.24 277);
-  --ring: oklch(0.45 0.24 277);
-  --border: oklch(0.42 0.012 286.32);
-  --input: oklch(0.42 0.012 286.32);
-  --success: oklch(0.47 0.16 163.225);
-  --warning: oklch(0.55 0.16 58.318);
-  --info: oklch(0.45 0.14 221.723);
-  --destructive: oklch(0.47 0.24 27.325);
-  --success-foreground: oklch(1 0 0);
-  --warning-foreground: oklch(0 0 0);
-  --info-foreground: oklch(1 0 0);
-  --destructive-foreground: oklch(1 0 0);
+  --foreground: #111111;
+  --primary: #6c90ba;
+  --muted-foreground: #111111;
+  --destructive: #ee5786;
+  --success: #689782;
+  --warning: #a68b07;
+  --info: #9286bc;
+  --border: #111111;
+  --input: #111111;
+  --ring: #111111;
 }
 
 .dark.high-contrast {
-  --secondary: oklch(0.32 0.006 286.033);
-  --muted: oklch(0.32 0.006 286.033);
-  --accent: oklch(0.32 0.006 286.033);
-  --muted-foreground: oklch(0.86 0.012 286.067);
-  --primary: oklch(0.72 0.2 277);
-  --ring: oklch(0.72 0.2 277);
-  --border: oklch(0.72 0.012 286.32);
-  --input: oklch(0.72 0.012 286.32);
-  --success: oklch(0.7 0.18 163.225);
-  --warning: oklch(0.82 0.18 84.429);
-  --info: oklch(0.72 0.15 211.53);
-  --destructive: oklch(0.68 0.24 25.331);
-  --success-foreground: oklch(0 0 0);
-  --warning-foreground: oklch(0 0 0);
-  --info-foreground: oklch(0 0 0);
-  --destructive-foreground: oklch(0 0 0);
+  --foreground: #f5f5f5;
+  --primary: #93c5fd;
+  --muted-foreground: #f5f5f5;
+  --destructive: #ff5d8f;
+  --success: #a7f3d0;
+  --warning: #ffd60a;
+  --info: #c4b5fd;
+  --border: #f5f5f5;
+  --input: #f5f5f5;
+  --ring: #f5f5f5;
 }
 
 @theme inline {
@@ -151,10 +180,24 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 0px;
+  --radius-xl: 4px;
+  /* Carbon's type ladder is the 12 x 1.2 chain in rem, so the reader's text-size preference
+     reaches every step. Six steps, no seventh. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.333;
+  --text-sm: 0.9rem;
+  --text-sm--line-height: 1.33;
+  --text-base: 1.08rem;
+  --text-base--line-height: 1.33;
+  --text-lg: 1.296rem;
+  --text-lg--line-height: 1.33;
+  --text-xl: 1.554rem;
+  --text-xl--line-height: 1.33;
+  --text-2xl: 1.866rem;
+  --text-2xl--line-height: 1.25;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Chakra Petch', 'Geist Sans', sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -182,7 +225,11 @@
    */
   html.density-compact {
     --spacing: 0.2rem; /* 20% tighter than the 0.25rem default */
+    --row-pad-y: 6px;
+    --row-pad-x: 8px;
+    --row-gap: 4px;
   }
+
 
   .text-size-small {
     font-size: 14px;
