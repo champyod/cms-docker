@@ -29,8 +29,8 @@ const CHIP_CLASSES = 'rounded-full px-2 py-0.5 text-xs';
 function ParticipationChips({ participation }: { participation: Participation }): React.JSX.Element {
   return (
     <>
-      {participation.teams && <span className={cn(CHIP_CLASSES, 'bg-primary/10 text-primary')}>{participation.teams.code}</span>}
-      {participation.unrestricted && <span className={cn(CHIP_CLASSES, 'bg-warning/10 text-warning')}>Unrestricted</span>}
+      {participation.teams && <span className={cn(CHIP_CLASSES, 'bg-secondary text-secondary-foreground')}>{participation.teams.code}</span>}
+      {participation.unrestricted && <span className={cn(CHIP_CLASSES, 'bg-secondary text-secondary-foreground')}>Unrestricted</span>}
       {participation.hidden && <span className={cn(CHIP_CLASSES, 'bg-muted text-muted-foreground')}>Hidden</span>}
     </>
   );
@@ -43,7 +43,7 @@ function ParticipationIdentity({ participation }: { participation: Participation
   const fullName = participation.users ? `${participation.users.first_name} ${participation.users.last_name}`.trim() : '';
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-success/10 text-xs font-bold text-success">{username.substring(0, 2).toUpperCase()}</div>
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">{username.substring(0, 2).toUpperCase()}</div>
       <div>
         <div className="font-medium text-foreground">{username}</div>
         {fullName && <div className="text-xs text-muted-foreground">{fullName}</div>}
@@ -72,7 +72,7 @@ export function ContestParticipantsSection({ participations, expanded, permissio
   return (
     <SectionCard
       title="Participants"
-      icon={<Users className="h-5 w-5 text-success" />}
+      icon={<Users className="h-5 w-5 text-muted-foreground" aria-hidden />}
       count={participations.length}
       expanded={expanded}
       onToggle={onToggle}

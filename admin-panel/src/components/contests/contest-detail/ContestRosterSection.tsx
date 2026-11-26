@@ -57,7 +57,7 @@ function ContestRosterRow({ row, copy, canManage, busy, onSet, onAdd, onRemove }
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-muted/50">
       <div className="flex items-center gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">{row.code.substring(0, 2).toUpperCase()}</div>
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">{row.code.substring(0, 2).toUpperCase()}</div>
         <div>
           <div className="font-medium text-foreground">{row.code}</div>
           <div className="text-xs text-muted-foreground">{row.name}</div>
@@ -137,7 +137,7 @@ export function ContestRosterSection({ contestId, permissionKeys }: ContestRoste
   return (
     <SectionCard
       title={copy.title}
-      icon={<ListChecks className="h-5 w-5 text-primary" />}
+      icon={<ListChecks className="h-5 w-5 text-muted-foreground" aria-hidden />}
       count={loaded ? rows.length : undefined}
       expanded={expanded}
       onToggle={() => setExpanded((previous) => !previous)}
