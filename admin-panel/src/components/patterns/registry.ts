@@ -83,7 +83,7 @@ export const PAGE_ARCHETYPE_BY_ROUTE: Record<string, PageArchetype> = {
   '/resources': 'redirect',
   '/search': 'list',
   '/security/blocks': 'list',
-  '/security/overview': 'board',
+  '/security/overview': 'dashboard',
   '/security/patching': 'list',
   '/security/tls': 'list',
   '/security/waf': 'list',

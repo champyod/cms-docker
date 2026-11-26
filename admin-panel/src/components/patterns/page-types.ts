@@ -42,7 +42,7 @@ export function surfaceProps(slots: PageHeaderSlots): {
   };
 }
 
-export interface DashboardPageProps extends PageSlots {
+export interface DashboardPageProps extends Omit<PageSlots, 'children'> {
   /**
    * The system's state, above every metric. Required here and optional elsewhere: a dashboard that
    * leads with numbers has stopped being a dashboard.
@@ -53,6 +53,9 @@ export interface DashboardPageProps extends PageSlots {
   readonly totals?: readonly StatCardProps[];
   /** Passed to the counts so they are grouped in the reader's language. */
   readonly locale?: string;
+  /** Anything below the counts. Optional: a dashboard whose body is its state and its totals has
+   * nothing left to add, and requiring a child would make the caller pass an empty wrapper. */
+  readonly children?: ReactNode;
 }
 
 export interface ListPageProps extends PageSlots {
@@ -102,7 +105,7 @@ export interface SettingsPageProps extends Omit<PageSlots, 'children'> {
   readonly children?: ReactNode;
 }
 
-export interface BoardPageProps extends PageSlots {
+export interface BoardPageProps extends Omit<PageSlots, 'children'> {
   /**
    * The sections of the board, in reading order. A board exists where one page carries several
    * kinds of record, so each section names its kind and carries its own empty meaning: one section
@@ -114,4 +117,6 @@ export interface BoardPageProps extends PageSlots {
     readonly empty: ReactNode;
     readonly rows: ReactNode;
   }[];
+  /** Anything below the sections. Optional: a board's body *is* its sections. */
+  readonly children?: ReactNode;
 }

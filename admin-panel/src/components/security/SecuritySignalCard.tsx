@@ -61,7 +61,7 @@ export function SecuritySignalCard({ digest, locale, copy }: SecuritySignalCardP
     <Card>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold">{copy.title}</h2>
+          <h2 className="text-lg font-medium">{copy.title}</h2>
           <Badge variant={TONE_VARIANT[digest.tone]}>{copy.tone[digest.tone]}</Badge>
         </div>
         <Link className="text-sm underline underline-offset-4" href={buildRoute(locale, 'security.patching')}>

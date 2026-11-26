@@ -1,4 +1,4 @@
-import { Stack } from '@/components/core/Layout';
+import { BoardPage } from '@/components/patterns/BoardPage';
 import {
   Table,
   TableBody,
@@ -15,7 +15,9 @@ import type { CreditsAsset } from '@/lib/credits';
 
 type AboutCopy = Dictionary['about'];
 
-const EXTERNAL_LINK = 'text-indigo-400 hover:text-indigo-300';
+// WHY a token and not a palette colour: indigo-400 is a fixed hue that ignores the four modes,
+// so the link kept its light-theme colour in dark and high contrast.
+const EXTERNAL_LINK = 'text-primary underline-offset-2 hover:underline';
 
 function ExternalLink({ href, children }: { readonly href: string; readonly children: string }) {
   return (
@@ -94,80 +96,88 @@ export default async function SystemAboutPage({
   const copy = dict.about;
   const { projectName, projectAuthor, sourceUrl, upstream, license, panel } = panelCredits();
   return (
-    <Stack gap={12} className="mx-auto max-w-5xl">
-      {/* The byline the scoreboard sidebar carries: project, author and lineage in
-          one line at body size, so the page opens on who built it. */}
-      <p className="text-base text-foreground">
-        {projectName}
-        {projectAuthor === null ? '' : ` by ${projectAuthor}`}
-        {panel.attribution.length > 0 ? ` · ${panel.attribution[0].text}` : ''}
-      </p>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <LabeledValue label={copy.project}>
-          <span className="font-medium">{projectName}</span>
-        </LabeledValue>
-        <LabeledValue label={copy.source}>
-          <ExternalLink href={sourceUrl}>{sourceUrl}</ExternalLink>
-        </LabeledValue>
-        <LabeledValue label={copy.upstream}>
-          <ExternalLink href={upstream.url}>{upstream.name}</ExternalLink>
-        </LabeledValue>
-        <LabeledValue label={copy.license}>
-          <span>{license.name}</span>
-          <span className="font-mono text-xs text-muted-foreground"> ({license.spdxId})</span>{' '}
-          <ExternalLink href={license.url}>{license.url}</ExternalLink>
-        </LabeledValue>
-      </div>
-      <section className="space-y-4">
-        <Text as="h2" variant="h2">{copy.contributors.title}</Text>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{copy.contributors.name}</TableHead>
-              <TableHead>{copy.contributors.contribution}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {projectAuthor !== null && (
-              <TableRow>
-                <TableCell><ExternalLink href={sourceUrl}>{projectAuthor}</ExternalLink></TableCell>
-                <TableCell>{copy.contributors.maintainer}</TableCell>
-              </TableRow>
-            )}
-            <TableRow>
-              <TableCell><ExternalLink href={upstream.url}>{upstream.name}</ExternalLink></TableCell>
-              <TableCell>{copy.contributors.upstream}</TableCell>
-            </TableRow>
-            {panel.attribution.map((entry) => (
-              <TableRow key={entry.url}>
-                <TableCell><ExternalLink href={entry.url}>{entry.text}</ExternalLink></TableCell>
-                <TableCell>{copy.attribution}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </section>
-      <section className="space-y-4">
-        <Text as="h2" variant="h2">{panel.title}</Text>
-        <div className="space-y-2">
-          <Text variant="label">{copy.firstParty}</Text>
-          <ul className="list-inside list-disc space-y-1 font-mono text-xs text-muted-foreground">
-            {panel.firstParty.map((path) => <li key={path} className="break-all">{path}</li>)}
-          </ul>
-        </div>
-        {panel.transitiveDependencies !== null && (
-          <div className="space-y-2">
-            <Text variant="label">{copy.transitiveDependencies}</Text>
-            <p className="text-sm text-muted-foreground">{panel.transitiveDependencies}</p>
-          </div>
-        )}
-      </section>
-      <section className="space-y-4">
-        <Text as="h2" variant="h2">
-          {copy.softwareCount.replace('{count}', String(panel.assets.length))}
-        </Text>
-        <AssetsTable assets={panel.assets} copy={copy} />
-      </section>
-    </Stack>
+    <BoardPage
+      breadcrumbs={[]}
+      ownsHeader={false}
+      sections={[
+        {
+          title: copy.project,
+          kind: 'credits',
+          empty: copy.source,
+          rows: (
+            <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2">
+              <LabeledValue label={copy.project}><span className="font-medium">{projectName}</span></LabeledValue>
+              <LabeledValue label={copy.source}><ExternalLink href={sourceUrl}>{sourceUrl}</ExternalLink></LabeledValue>
+              <LabeledValue label={copy.upstream}><ExternalLink href={upstream.url}>{upstream.name}</ExternalLink></LabeledValue>
+              <LabeledValue label={copy.license}>
+                <span>{license.name}</span>
+                <span className="font-mono text-xs text-muted-foreground"> ({license.spdxId})</span>{' '}
+                <ExternalLink href={license.url}>{license.url}</ExternalLink>
+              </LabeledValue>
+            </div>
+          ),
+        },
+        {
+          title: copy.contributors.title,
+          kind: 'contributors',
+          empty: copy.contributors.upstream,
+          rows: (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{copy.contributors.name}</TableHead>
+                  <TableHead>{copy.contributors.contribution}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {projectAuthor !== null && (
+                  <TableRow>
+                    <TableCell><ExternalLink href={sourceUrl}>{projectAuthor}</ExternalLink></TableCell>
+                    <TableCell>{copy.contributors.maintainer}</TableCell>
+                  </TableRow>
+                )}
+                <TableRow>
+                  <TableCell><ExternalLink href={upstream.url}>{upstream.name}</ExternalLink></TableCell>
+                  <TableCell>{copy.contributors.upstream}</TableCell>
+                </TableRow>
+                {panel.attribution.map((entry) => (
+                  <TableRow key={entry.url}>
+                    <TableCell><ExternalLink href={entry.url}>{entry.text}</ExternalLink></TableCell>
+                    <TableCell>{copy.attribution}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ),
+        },
+        {
+          title: panel.title,
+          kind: 'first-party',
+          empty: copy.transitiveDependencies,
+          rows: (
+            <div className="space-y-3 p-3">
+              <div className="space-y-2">
+                <Text variant="label">{copy.firstParty}</Text>
+                <ul className="list-inside list-disc space-y-1 font-mono text-xs text-muted-foreground">
+                  {panel.firstParty.map((path) => <li key={path} className="break-all">{path}</li>)}
+                </ul>
+              </div>
+              {panel.transitiveDependencies !== null && (
+                <div className="space-y-2">
+                  <Text variant="label">{copy.transitiveDependencies}</Text>
+                  <p className="text-sm text-muted-foreground">{panel.transitiveDependencies}</p>
+                </div>
+              )}
+            </div>
+          ),
+        },
+        {
+          title: copy.softwareCount.replace('{count}', String(panel.assets.length)),
+          kind: 'inventory',
+          empty: copy.columns.license,
+          rows: <AssetsTable assets={panel.assets} copy={copy} />,
+        },
+      ]}
+    />
   );
 }
