@@ -131,8 +131,16 @@
     "stats": {
       "totalUsers": "Total Users",
       "totalContests": "Total Contests",
-      "totalSubmissions": "Total Submissions"
-    }
+      "totalSubmissions": "Total Submissions",
+      "activeContesters": "{count} enrolled in running contests",
+      "activeContests": "{count} active now",
+      "pendingSubmissions": "{count} pending",
+      "services": "Services",
+      "servicesRunning": "{running} of {total} running"
+    },
+    "recentActivity": "Recent activity",
+    "activitySubmitted": "{user} submitted to {task}",
+    "emptyActivity": "Nothing has been submitted yet. Activity appears here as submissions arrive."
   },
   "errors": {
     "permissionDenied": "Permission Denied",

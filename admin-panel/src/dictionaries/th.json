@@ -131,8 +131,16 @@
     "stats": {
       "totalUsers": "ผู้ใช้งานทั้งหมด",
       "totalContests": "การแข่งขันทั้งหมด",
-      "totalSubmissions": "การส่งคำตอบทั้งหมด"
-    }
+      "totalSubmissions": "การส่งคำตอบทั้งหมด",
+      "activeContesters": "{count} คนลงทะเบียนในการแข่งขันที่กำลังดำเนินอยู่",
+      "activeContests": "{count} กำลังแข่งขัน",
+      "pendingSubmissions": "{count} รอตรวจ",
+      "services": "บริการ",
+      "servicesRunning": "ทำงาน {running} จาก {total}"
+    },
+    "recentActivity": "ความเคลื่อนไหวล่าสุด",
+    "activitySubmitted": "{user} ส่งคำตอบใน {task}",
+    "emptyActivity": "ยังไม่มีการส่งคำตอบ ความเคลื่อนไหวจะปรากฏที่นี่เมื่อมีการส่งเข้ามา"
   },
   "errors": {
     "permissionDenied": "ไม่มีสิทธิ์เข้าถึง",
