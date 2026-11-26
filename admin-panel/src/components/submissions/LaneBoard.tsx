@@ -39,7 +39,7 @@ export function LaneBoard({ board, permissionKeys }: LaneBoardProps) {
   // the same Set on every render without reading different data.
   const effective = useMemo(() => new Set(permissionKeys), [permissionKeys]);
   // Why lane_move, not lane_assign: every card already has a lane, so any
-  // placement change is a move — matching how SubmissionList gates its modal.
+  // placement change is a move, matching how SubmissionList gates its modal.
   const canMove = hasEffectivePermission(effective, 'evaluation:lane_move');
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [pending, setPending] = useState<PendingDrop | null>(null);
@@ -160,7 +160,7 @@ function LaneCard({ item, laneNames, canMove, expanded, pending, onToggle, onDon
           <Badge variant={item.waitingCount > 0 ? 'warning' : 'neutral'}>Waiting {item.waitingCount}</Badge>
         </div>
         <p className="text-sm font-medium">{item.username}</p>
-        <p className="text-xs text-muted-foreground">{item.taskName} · {LANE_TIME_FORMAT.format(new Date(item.timestamp))}</p>
+        <p className="text-xs text-muted-foreground">{item.taskName}, {LANE_TIME_FORMAT.format(new Date(item.timestamp))}</p>
         {item.reason && <p className="text-xs text-muted-foreground italic truncate" title={item.reason}>Last: {item.reason}</p>}
       </div>
       {canMove && (

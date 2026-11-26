@@ -25,7 +25,7 @@ interface ActiveContestCardProps {
  * The contests this deployment serves, per shard, from the service registry.
  *
  * WHY there is no control here: a shard is moved to another contest by writing its registry row,
- * which a running instance re-reads within seconds — so a lever that activated a contest by
+ * which a running instance re-reads within seconds, so a lever that activated a contest by
  * recreating the contest stack was the one path that could restart the board mid-contest. The
  * registry screen owns that write; this card states the result.
  */
@@ -59,7 +59,7 @@ export function ActiveContestCard({
                         <AlertTriangle className="w-4 h-4 text-muted-foreground shrink-0" />
                         <Text variant="small" color="text-muted-foreground">
                             {activeContestId
-                                ? `Deployment default (contests.is_active): #${activeContestId}${activeContestName ? ` — ${activeContestName}` : ''}. Applies only to an instance no registry row names.`
+                                ? `Deployment default (contests.is_active): #${activeContestId}${activeContestName ? `, ${activeContestName}` : ''}. Applies only to an instance no registry row names.`
                                 : 'No deployment default (contests.is_active) is set; an instance no registry row names serves no contest.'}
                         </Text>
                     </Stack>

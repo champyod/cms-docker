@@ -51,7 +51,7 @@ async function audit(label: string, result: ExposureApplyResult, entityId?: numb
     entity: 'contest_exposures',
     entityId: entityId === undefined ? undefined : String(entityId),
     result: result.success ? 'success' : 'failure',
-    reason: `${label}: ${result.outcome}${result.error === undefined ? '' : ` — ${result.error}`}`,
+    reason: `${label}: ${result.outcome}${result.error === undefined ? '' : `, ${result.error}`}`,
   });
 }
 
@@ -59,7 +59,7 @@ async function audit(label: string, result: ExposureApplyResult, entityId?: numb
  * Saves one exposure and applies it to the running front.
  *
  * WHY the row is written before the render: the panel's editor owns what a row means, so the render
- * reads back from the database exactly what a later sync would — a save that rendered from the posted
+ * reads back from the database exactly what a later sync would, a save that rendered from the posted
  * form could apply something the writer refused.
  *
  * WHY the staged swap lives in `exposure-apply`: the same guard has to serve the reconciler, and a
@@ -87,7 +87,7 @@ export async function saveExposureApplyAction(input: ExposureInput): Promise<Exp
   let result: ExposureApplyResult;
   const container = await discoverFrontContainer().catch(() => null);
   if (container === null) {
-    // Nothing was staged, so this is the front being absent — not nginx refusing a config.
+    // Nothing was staged, so this is the front being absent, not nginx refusing a config.
     const refused: ExposureApplyResult = {
       success: false,
       outcome: 'refused-nginx',

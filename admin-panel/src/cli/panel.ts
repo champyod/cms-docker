@@ -38,7 +38,7 @@ import {
  *
  * WHY every shared write has a verb and not only the ones the operator asked for first: a write
  * that exists only behind a form is a write a script cannot reach, so the panel becomes the only
- * way to perform it — which is the situation `lib/panel-actions` was extracted to end. The list
+ * way to perform it, which is the situation `lib/panel-actions` was extracted to end. The list
  * below is therefore the module's write surface, and `PANEL_WRITE_VERBS` beside it says which
  * verb drives which write. `tests/panel-cli-coverage.test.ts` holds the two together: a write
  * exported without a verb fails the suite instead of waiting for an operator to notice.
@@ -107,7 +107,7 @@ A contest's roster and its accounts:
         Take tasks off a contest. A task not on it refuses the whole selection.
   contest accounts rotate <contest-id> --user <id>[,<id>...] [--team <id>] --reason <text>
         Rotate the display usernames of the selected accounts and, when --team is given, set that
-        team on the same participations — one transaction, as the panel's day-two action runs it.
+        team on the same participations, one transaction, as the panel's day-two action runs it.
 
 The patching surface's decisions:
   waiver create --source <diun|rootfs|osv> --match <finding-key|cve> --review-by <date> --reason <text>
@@ -170,7 +170,7 @@ export type PanelCommand =
  * place for the two to disagree. Every write `lib/panel-actions` publishes appears here once.
  *
  * WHY a write can carry one verb that files several rows: `addOverrides` is the panel's bulk
- * surface, and `override add` with several `--key`s is that same write — one selection, one
+ * surface, and `override add` with several `--key`s is that same write, one selection, one
  * transaction, one audit row. The verb states the shape, not the row count.
  */
 export interface PanelVerbWrite {
@@ -256,7 +256,7 @@ function isTaskVerb(value: string | undefined): value is (typeof TASK_VERBS)[num
 /** Which flags a verb accepts, and which of them take no value. */
 interface FlagSpec {
   readonly values?: readonly string[];
-  /** Flags that are present or absent, never valued — `--disabled`, `--no-tls`. */
+  /** Flags that are present or absent, never valued, `--disabled`, `--no-tls`. */
   readonly switches?: readonly string[];
 }
 
@@ -429,7 +429,7 @@ function parseExposureSet(args: readonly string[]): ExposureInput {
     service_id: readRequiredInt(flags, 'service', 'the service the exposure fronts'),
     hostname: one(flags, 'hostname') ?? '',
     // WHY the root location when no path is given: the panel's blank draft starts at '/', and an
-    // exposure with no path is the root one — stated here so the omission means that, not nothing.
+    // exposure with no path is the root one, stated here so the omission means that, not nothing.
     path: one(flags, 'path') ?? '/',
     tls: !flags.switches.has('no-tls'),
     tailnet: one(flags, 'tailnet') ?? null,
@@ -441,7 +441,7 @@ function parseExposureSet(args: readonly string[]): ExposureInput {
  *
  * WHY the domain values (a target kind, a verb, a contest id, a config id) are carried through as
  * text: the shared module owns what each of them may be, so the parser that read them does not
- * grow a second copy of the rule — a kind this build cannot draw is refused by the same code the
+ * grow a second copy of the rule, a kind this build cannot draw is refused by the same code the
  * panel's form reaches.
  */
 export function parsePanelCommand(argv: readonly string[]): PanelCommand {
@@ -467,7 +467,7 @@ export function parsePanelCommand(argv: readonly string[]): PanelCommand {
         return { area: 'registry', verb: 'exposure-remove', id: rowId };
       }
       // WHY slice(3) for a `set`: the words are `<area> <kind> set`, so the flags start at the
-      // fourth token — a removal has already consumed its id by then and starts at the fifth.
+      // fourth token, a removal has already consumed its id by then and starts at the fifth.
       if (verb === 'service') return { area: 'registry', verb: 'service-set', service: parseServiceSet(argv.slice(3)) };
       if (verb === 'wiring') return { area: 'registry', verb: 'wiring-set', wiring: parseWiringSet(argv.slice(3)) };
       return { area: 'registry', verb: 'exposure-set', exposure: parseExposureSet(argv.slice(3)) };
@@ -513,7 +513,7 @@ export function parsePanelCommand(argv: readonly string[]): PanelCommand {
       contestId: required(flags, 'contest'),
       kind: required(flags, 'kind'),
       // WHY one empty key rather than none: the whole-board kind carries no target text, and the
-      // shared write states that wildcard itself — so an omitted --key is the single row it always
+      // shared write states that wildcard itself, so an omitted --key is the single row it always
       // was, not an empty selection the write would then have to special-case.
       keys: keys.length === 0 ? [''] : keys,
       action: required(flags, 'action'),
@@ -566,8 +566,8 @@ export function parsePanelCommand(argv: readonly string[]): PanelCommand {
       waiver: {
         source: required(flags, 'source'),
         match: required(flags, 'match'),
-        // WHY the date rides through as text: `createWaiver` owns what a review date may be — a
-        // future-only decision — and parses it once for both boundaries.
+        // WHY the date rides through as text: `createWaiver` owns what a review date may be, a
+        // future-only decision, and parses it once for both boundaries.
         reviewBy: required(flags, 'review-by'),
         reason: required(flags, 'reason'),
       },
@@ -580,7 +580,7 @@ export function parsePanelCommand(argv: readonly string[]): PanelCommand {
  * Turns the shared module's tri-state result into a refusal.
  *
  * WHY: the registry's row-level writes answer `{ success: false, error }` rather than throwing —
- * the panel renders that on the form — so a CLI that printed its success line regardless would
+ * the panel renders that on the form, so a CLI that printed its success line regardless would
  * report a write the database refused, and exit zero over it.
  */
 function requireWritten(result: WriteResult, subject: string): void {
@@ -646,7 +646,7 @@ export async function runPanelCommand(command: PanelCommand): Promise<string> {
     }
     // WHY a zero-row end is a refusal: a single id is the whole selection here, so reporting
     // success for a write that matched nothing would be exactly the silent skip this verb exists
-    // to avoid — the operator would read "done" and the board would still show the target.
+    // to avoid, the operator would read "done" and the board would still show the target.
     const ended = await endConfigTargets(actorId, command.configIds, command.reason);
     if (ended === 0) {
       throw new Error(`no active shown target ${command.configIds.join(', ')} to end`);

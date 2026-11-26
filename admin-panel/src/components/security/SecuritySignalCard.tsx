@@ -30,7 +30,7 @@ function fill(template: string, values: Record<string, number>): string {
 
 /**
  * The one digest on the security surface: how much is wrong, and the two items that name it worst
- * and longest — with a link to the page that lists them.
+ * and longest, with a link to the page that lists them.
  *
  * WHY a server component with no hooks: it renders a value the read path already computed, so it
  * cannot drift from the numbers the patching page lists. Nothing here queries: the digest arrives in
@@ -86,7 +86,7 @@ export function SecuritySignalCard({ digest, locale, copy }: SecuritySignalCardP
         <p className="mt-3 text-sm">
           <span className="text-muted-foreground">{copy.worst}: </span>
           <span className="font-mono">{digest.worst.label}</span>
-          <span className="text-muted-foreground"> — {digest.worst.detail}</span>
+          <span className="text-muted-foreground">, {digest.worst.detail}</span>
         </p>
       )}
 
@@ -116,7 +116,7 @@ export function SecuritySignalCard({ digest, locale, copy }: SecuritySignalCardP
                 </span>
               )}
               {reading.state !== 'current' && reading.detail !== null && (
-                <span className="text-muted-foreground"> — {reading.detail}</span>
+                <span className="text-muted-foreground">, {reading.detail}</span>
               )}
             </dd>
           </div>

@@ -152,7 +152,7 @@ export function WafPanel({ state }: WafPanelProps): React.JSX.Element {
                   {alert.clientIp ?? 'unknown ip'} → {alert.uri ?? 'unknown uri'}
                 </p>
                 <p className="mt-1">
-                  rules {alert.ruleIds.join(', ') || 'none'} · score {alert.anomalyScore ?? ', '} ·{' '}
+                  rules {alert.ruleIds.join(', ') || 'none'}, score {alert.anomalyScore ?? '-'},{' '}
                   {alert.blocked ? 'blocked' : 'detected'}
                 </p>
               </li>
