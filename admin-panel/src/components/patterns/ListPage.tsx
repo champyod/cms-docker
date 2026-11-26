@@ -7,8 +7,12 @@ export function ListPage(props: ListPageProps): React.JSX.Element {
   const { controls, count, children, ...slots } = props;
   const hasControls = controls !== undefined && controls !== null;
   const hasCount = count !== undefined && count !== null;
-  // A list that owns its own toolbar and empty never sets `isEmpty`, so its body always renders.
-  const body = props.isEmpty === true ? props.emptyState : children;
+  const body =
+    props.listOwnsEmpty === true
+      ? children
+      : props.isEmpty === true
+        ? props.emptyState
+        : children;
   return (
     <PageSurface {...surfaceProps(slots)}>
       <div className="space-y-3">

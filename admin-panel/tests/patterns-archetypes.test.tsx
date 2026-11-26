@@ -86,27 +86,37 @@ describe('StatGrid', () => {
 });
 
 describe('BoardPage', () => {
-  it('gives each section its own empty, so one empty section is not an empty page', () => {
+  it('renders a section with rows and no empty under it', () => {
     render(
       <BoardPage
-        breadcrumbs={[]}
         sections={[
-          { id: 'a', title: 'Admins', kind: 'admins', empty: 'no admins', rows: <p>ada</p> },
-          { id: 'b', title: 'Groups', kind: 'groups', empty: 'no groups', rows: <p>core</p> },
+          { id: 'a', title: 'Admins', kind: 'admins', rows: <p>ada</p> },
+          { id: 'b', title: 'Groups', kind: 'groups', empty: 'no groups' },
         ]}
       />,
     );
     expect(screen.getByText('ada')).toBeTruthy();
     expect(screen.getByText('no groups')).toBeTruthy();
-    expect(screen.getByText('no admins')).toBeTruthy();
+  });
+
+  it('states the empty only for a section that has no rows', () => {
+    const { container } = render(
+      <BoardPage sections={[{ id: 'a', title: 'Admins', kind: 'admins', rows: <p>ada</p> }]} />,
+    );
+    // A section with rows must not also assert emptiness: the two together contradict each other.
+    expect(container.querySelector('[data-section-empty]')).toBeNull();
+  });
+
+  it('marks the empty it does render with its section kind', () => {
+    const { container } = render(
+      <BoardPage sections={[{ id: 'b', title: 'Groups', kind: 'groups', empty: 'no groups' }]} />,
+    );
+    expect(container.querySelector('[data-section-empty="groups"]')?.textContent).toBe('no groups');
   });
 
   it('labels each section by its own title', () => {
     render(
-      <BoardPage
-        breadcrumbs={[]}
-        sections={[{ id: 'a', title: 'Admins', kind: 'admins', empty: 'none', rows: <p>ada</p> }]}
-      />,
+      <BoardPage sections={[{ id: 'a', title: 'Admins', kind: 'admins', rows: <p>ada</p> }]} />,
     );
     expect(screen.getByRole('region', { name: 'Admins' })).toBeTruthy();
   });

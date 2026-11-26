@@ -1,9 +1,7 @@
 import { getRankingOverrideOptions } from '@/app/actions/ranking';
 import { getShownTargetChoices, getShownTargets } from '@/app/actions/rankingConfig';
 import { getRankingOverrides, type RankingOverride } from '@/app/actions/rankingOverrides';
-import { Card } from '@/components/core/Card';
-import { Stack } from '@/components/core/Layout';
-import { Text } from '@/components/core/Typography';
+import { BoardPage } from '@/components/patterns/BoardPage';
 import { RankingConfigSurface } from '@/components/ranking/RankingConfigSurface';
 import { RankingHidesList } from '@/components/ranking/RankingHidesList';
 import { RankingOverrideList } from '@/components/ranking/RankingOverrideList';
@@ -73,11 +71,8 @@ async function ShardOverrides({ copy, shards, shard, canOverride }: ShardOverrid
   const orphans = await readOrphanContestIds(all);
   const options = canOverride ? await getRankingOverrideOptions() : null;
   return (
-    <Card className="space-y-4">
-      <Text as="h2" variant="h3">
-        {copy.overrides.listTitle}
-      </Text>
-      <Text variant="muted">{copy.overrides.listHint}</Text>
+    <>
+      <p className="text-sm font-normal text-muted-foreground">{copy.overrides.listHint}</p>
       <RankingShardTabs shards={shards} activeShard={shard.shard} copy={copy.overrides} />
       {canOverride && options !== null ? (
         <RankingOverrideSurface
@@ -97,7 +92,7 @@ async function ShardOverrides({ copy, shards, shard, canOverride }: ShardOverrid
         orphanContestIds={[...orphans]}
         canOverride={canOverride}
       />
-    </Card>
+    </>
   );
 }
 
@@ -118,13 +113,10 @@ async function ShardHides({
 }): Promise<React.JSX.Element> {
   const hides = await readBoardHides(shard.contestId);
   return (
-    <Card className="space-y-4">
-      <Text as="h2" variant="h3">
-        {copy.hides.title}
-      </Text>
-      <Text variant="muted">{copy.hides.hint}</Text>
+    <>
+      <p className="text-sm font-normal text-muted-foreground">{copy.hides.hint}</p>
       <RankingHidesList copy={copy} hides={hides} />
-    </Card>
+    </>
   );
 }
 
@@ -144,24 +136,43 @@ export default async function RankingOverridesPage({
   const shards = await readRankingShards();
   const shard = selectShard(shards, readShardParam(query));
   if (shard === null) {
+    // No binding serves any contest, so the board has nothing to carry: say so in the one place a
+    // section would have been, rather than drawing an empty frame.
     return (
-      <Stack gap={6}>
-        <Card>
-          <Text variant="muted">{copy.overrides.noShards}</Text>
-        </Card>
-      </Stack>
+      <BoardPage
+        ownsHeader={false}
+        sections={[{ id: 'no-shards', title: copy.overrides.listTitle, kind: 'ranking', empty: copy.overrides.noShards }]}
+      />
     );
   }
+  const canOverride = effective.has('ranking:override');
   return (
-    <Stack gap={6}>
-      <ShownConfig copy={copy} canShow={effective.has('ranking:override')} />
-      <ShardOverrides
-        copy={copy}
-        shards={shards}
-        shard={shard}
-        canOverride={effective.has('ranking:override')}
-      />
-      <ShardHides copy={copy} shard={shard} />
-    </Stack>
+    <BoardPage
+      ownsHeader={false}
+      sections={[
+        {
+          id: 'shown',
+          title: copy.shown.title,
+          kind: 'shown',
+          rows: <div className="p-3"><ShownConfig copy={copy} canShow={canOverride} /></div>,
+        },
+        {
+          id: 'overrides',
+          title: copy.overrides.listTitle,
+          kind: 'overrides',
+          rows: (
+            <div className="space-y-3 p-3">
+              <ShardOverrides copy={copy} shards={shards} shard={shard} canOverride={canOverride} />
+            </div>
+          ),
+        },
+        {
+          id: 'hides',
+          title: copy.hides.title,
+          kind: 'hides',
+          rows: <div className="space-y-3 p-3"><ShardHides copy={copy} shard={shard} /></div>,
+        },
+      ]}
+    />
   );
 }

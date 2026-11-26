@@ -87,6 +87,7 @@ export default async function PeopleUsersPage({ params, searchParams }: {
       // The search sits inside the list because its toolbar also owns per-page and the bulk entry,
       // which are client state; the count still belongs to the frame, beside the title.
       count={fillPlaceholders(dict.users.list.count, { shown: result.users.length, total: result.total })}
+      listOwnsEmpty
       actions={
         <UserListHeader
           contests={contests}

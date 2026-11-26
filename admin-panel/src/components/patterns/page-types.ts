@@ -42,27 +42,29 @@ export interface DashboardPageProps extends Omit<PageSlots, 'children'> {
 }
 
 /**
- * A list either hands the archetype its rows and lets it state the empty, or hands it a list
- * component that owns its own toolbar and empty. The union makes the second shape unable to
- * claim an emptiness it does not render.
+ * A list either hands the archetype its rows and the words for its empty, or hands it a list
+ * component that owns both. `listOwnsEmpty` is the flag that says which, because an emptiness
+ * computed from a row count is a plain boolean and cannot discriminate a union.
  */
-type ListContent = PageSlots & {
+export type ListPageProps = PageSlots & {
   readonly controls?: ReactNode;
+  /** How many match against the whole set, rendered beside the controls and never in the table. */
   readonly count?: ReactNode;
+  /** True when nothing matches; the archetype then renders `emptyState` instead of `children`. */
+  readonly isEmpty?: boolean;
 } & (
   | {
-      readonly isEmpty: true;
-      /** Required whenever the list is empty: an empty with no words reads like a failure. */
-      readonly emptyState: ReactNode;
+      /** The list component below states its own empty, so the frame must keep rendering it: an
+       * empty list that hides its own toolbar takes away the control that clears the filter. */
+      readonly listOwnsEmpty: true;
+      readonly emptyState?: never;
     }
   | {
-      readonly isEmpty?: false;
-      /** Omitted only when the list component below states its own empty. */
-      readonly emptyState?: ReactNode;
+      readonly listOwnsEmpty?: false;
+      /** Required: a list with no stated empty reads exactly like a broken one. */
+      readonly emptyState: ReactNode;
     }
 );
-
-export type ListPageProps = ListContent;
 
 export interface DetailPageProps extends PageSlots {
   /** Identity facts as a definition list, so each label is read with its value. */
@@ -87,14 +89,22 @@ export interface SettingsPageProps extends Omit<PageSlots, 'children'> {
   readonly children?: ReactNode;
 }
 
+/**
+ * A section carries its rows or its empty, never both: a section that renders an empty under real
+ * rows states a fact that is not true, and one that renders rows under an empty says the opposite.
+ */
+export type BoardSection = {
+  readonly id: string;
+  readonly title: ReactNode;
+  /** What kind of record this section holds, shown beside its title. */
+  readonly kind: string;
+} & (
+  | { readonly rows: ReactNode; readonly empty?: never }
+  | { readonly empty: ReactNode; readonly rows?: never }
+);
+
 export interface BoardPageProps extends Omit<PageSlots, 'children'> {
-  /** One entry per record kind, each with its own empty so one empty section is not an empty page. */
-  readonly sections: readonly {
-    readonly id: string;
-    readonly title: ReactNode;
-    readonly kind: string;
-    readonly empty: ReactNode;
-    readonly rows: ReactNode;
-  }[];
+  /** One entry per record kind, in reading order. */
+  readonly sections: readonly BoardSection[];
   readonly children?: ReactNode;
 }

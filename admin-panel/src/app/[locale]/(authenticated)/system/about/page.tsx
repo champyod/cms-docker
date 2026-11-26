@@ -102,7 +102,6 @@ export default async function SystemAboutPage({
           id: 'project',
           title: copy.project,
           kind: 'credits',
-          empty: copy.source,
           rows: (
             <div className="grid grid-cols-1 gap-4 p-3 md:grid-cols-2">
               <LabeledValue label={copy.project}><span className="font-medium">{projectName}</span></LabeledValue>
@@ -120,7 +119,6 @@ export default async function SystemAboutPage({
           id: 'contributors',
           title: copy.contributors.title,
           kind: 'contributors',
-          empty: copy.contributors.upstream,
           rows: (
             <Table>
               <TableHeader>
@@ -154,7 +152,6 @@ export default async function SystemAboutPage({
           id: 'first-party',
           title: panel.title,
           kind: 'first-party',
-          empty: copy.transitiveDependencies,
           rows: (
             <div className="space-y-3 p-3">
               <div className="space-y-2">
@@ -176,7 +173,6 @@ export default async function SystemAboutPage({
           id: 'inventory',
           title: copy.softwareCount.replace('{count}', String(panel.assets.length)),
           kind: 'inventory',
-          empty: copy.columns.license,
           rows: <AssetsTable assets={panel.assets} copy={copy} />,
         },
       ]}

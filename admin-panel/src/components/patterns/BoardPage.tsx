@@ -2,14 +2,25 @@ import type { ReactNode } from 'react';
 
 import { PageSurface } from '@/components/core/PageSurface';
 
-import { surfaceProps, type BoardPageProps } from '@/components/patterns/page-types';
+import { surfaceProps, type BoardPageProps, type BoardSection } from '@/components/patterns/page-types';
 
-/** Board archetype: one framed section per record kind, each with its own empty. */
-export function BoardPage({
-  sections,
-  children,
-  ...slots
-}: BoardPageProps): React.JSX.Element {
+/** One framed section: its rows, or the words that stand in for them. */
+function BoardSectionBody({ section }: { readonly section: BoardSection }): React.JSX.Element {
+  if ('rows' in section) {
+    return <div className="border-[3px] border-[var(--ink)] bg-card">{section.rows}</div>;
+  }
+  return (
+    <div
+      className="border-[3px] border-[var(--ink)] bg-card p-3 text-sm font-normal text-muted-foreground"
+      data-section-empty={section.kind}
+    >
+      {section.empty}
+    </div>
+  );
+}
+
+/** Board archetype: one framed section per record kind, each stating rows or its own empty. */
+export function BoardPage({ sections, children, ...slots }: BoardPageProps): React.JSX.Element {
   return (
     <PageSurface {...surfaceProps(slots)}>
       <div className="space-y-4">
@@ -19,13 +30,10 @@ export function BoardPage({
               <h3 className="text-lg font-medium text-foreground">{section.title}</h3>
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{section.kind}</span>
             </div>
-            <div className="border-[3px] border-[var(--ink)] bg-card">{section.rows}</div>
-            <div className="mt-1 text-xs font-normal text-muted-foreground" data-section-empty={section.kind}>
-              {section.empty}
-            </div>
+            <BoardSectionBody section={section} />
           </section>
         ))}
-        {children && <div>{children as ReactNode}</div>}
+        {children}
       </div>
     </PageSurface>
   );
