@@ -12,6 +12,7 @@ import { SurfaceLoadState } from '@/components/core/SurfaceLoadState';
 import { Tabs } from '@/components/core/Tabs';
 import { readConfigToml } from '@/app/actions/appearance';
 import { useDictionary } from '@/hooks/useDictionary';
+import type { Dictionary } from '@/lib/dictionary';
 import { surfaceLoadMessages, useSurfaceLoad } from '@/hooks/useSurfaceLoad';
 import { withBasePath } from '@/lib/base-path';
 import { localeFromPathname } from '@/lib/navigation/breadcrumbs';
@@ -19,10 +20,11 @@ import { buildRoute } from '@/lib/navigation/routes';
 
 type TabKey = 'branding' | 'services' | 'display';
 
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'branding', label: 'Branding' },
-  { key: 'services', label: 'Services' },
-  { key: 'display', label: 'Display' },
+/** Tab identity and its dictionary key; the label is read where the dictionary is in scope. */
+const TABS: { key: TabKey; labelKey: 'tabBranding' | 'tabServices' | 'tabDisplay' }[] = [
+  { key: 'branding', labelKey: 'tabBranding' },
+  { key: 'services', labelKey: 'tabServices' },
+  { key: 'display', labelKey: 'tabDisplay' },
 ];
 
 const SERVICE_GROUPS: { title: string; keys: string[] }[] = [
@@ -32,12 +34,23 @@ const SERVICE_GROUPS: { title: string; keys: string[] }[] = [
   { title: 'Infrastructure', keys: ['MONITOR_INTERVAL', 'BACKUP_INTERVAL_MINS', 'PROMETHEUS_PORT'] },
 ];
 
-function AppearanceTabs({ active, onChange }: { active: TabKey; onChange: (key: TabKey) => void }) {
+function AppearanceTabs({
+  active,
+  onChange,
+  copy,
+  ariaLabel,
+}: {
+  active: TabKey;
+  onChange: (key: TabKey) => void;
+  copy: Dictionary['appearance'];
+  ariaLabel: string;
+}) {
   return (
     <Tabs
-      items={TABS.map((tab) => ({ id: tab.key, label: tab.label }))}
+      items={TABS.map((tab) => ({ id: tab.key, label: copy[tab.labelKey] }))}
       activeId={active}
-      ariaLabel="Appearance sections"
+      ariaLabel={ariaLabel}
+      // The id is the tab's own key union, so no caller can hand this component a stranger.
       onSelect={(id) => onChange(id as TabKey)}
     />
   );
@@ -57,9 +70,11 @@ export function BrandingTab({
   logoHref,
   branding,
   onFieldChange,
+  copy,
 }: {
   logoPreview: string;
   logoHref: string;
+  copy: Dictionary['appearance'];
   branding?: BrandingFields;
   onFieldChange?: (key: keyof BrandingFields, value: string) => void;
 }) {
@@ -69,11 +84,11 @@ export function BrandingTab({
       <Card className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ImageIcon className="size-4 text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">Scoreboard Branding Logo</h2>
+            <ImageIcon className="size-4 text-muted-foreground" />
+            <h2 className="text-base font-medium text-foreground">{copy.logoTitle}</h2>
           </div>
-          <Link href={logoHref} className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-            Manage uploads on Ranking page
+          <Link href={logoHref} className="inline-flex items-center gap-1 text-xs underline underline-offset-2 hover:no-underline">
+            {copy.manageUploads}
             <ExternalLink className="size-3" />
           </Link>
         </div>
@@ -89,19 +104,19 @@ export function BrandingTab({
             />
           ) : (
             <span className="text-sm text-muted-foreground">
-              No logo configured — upload on the Ranking page
+              {copy.noLogo}
             </span>
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          Logo assets are centralized in the database and hot-reloaded across instances.
+          {copy.logoNote}
         </p>
       </Card>
 
       {/* Branding Fields (read-only configuration view) */}
       {branding ? (
         <Card className="space-y-4">
-          <h2 className="text-sm font-semibold text-foreground">Branding Assets Path</h2>
+          <h2 className="text-base font-medium text-foreground">{copy.assetsTitle}</h2>
           <div className="grid gap-4">
             <label className="space-y-1">
               <span className="text-xs font-medium text-muted-foreground">RANKING_LOGO_PATH</span>
@@ -119,25 +134,25 @@ export function BrandingTab({
   );
 }
 
-function ServicesTab({ values }: { values: Record<string, string> }) {
+function ServicesTab({ values, copy }: { values: Record<string, string>; copy: Dictionary['appearance'] }) {
   return (
     <div className="space-y-6">
       {SERVICE_GROUPS.map((group) => (
         <Card key={group.title} className="space-y-3">
           <div className="flex items-center gap-2">
-            <Settings2 className="size-4 text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">{group.title}</h2>
+            <Settings2 className="size-4 text-muted-foreground" />
+            <h2 className="text-base font-medium text-foreground">{group.title}</h2>
           </div>
           <div className="grid gap-3">
             {group.keys.map((key) => (
               <div key={key} className="flex items-center justify-between rounded-lg border border-border bg-card/30 px-3 py-2">
-                <code className="text-xs font-mono text-primary">{key}</code>
+                <code className="text-xs font-mono text-foreground">{key}</code>
                 <span className="max-w-3/5 truncate text-xs text-muted-foreground text-right">{values[key] ?? '—'}</span>
               </div>
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            Read-only configuration preview loaded from config.toml.
+            {copy.servicesNote}
           </p>
         </Card>
       ))}
@@ -174,11 +189,11 @@ export function AppearanceClient(): React.JSX.Element {
 
   return (
     <div className="space-y-6">
-      <AppearanceTabs active={active} onChange={setActive} />
+      <AppearanceTabs active={active} onChange={setActive} copy={dict.appearance} ariaLabel={dict.appearance.tabsAriaLabel} />
       {active === 'branding' ? (
-        <BrandingTab logoPreview={withBasePath(logoPreview)} logoHref={buildRoute(locale, 'ranking.board')} />
+        <BrandingTab logoPreview={withBasePath(logoPreview)} logoHref={buildRoute(locale, 'ranking.board')} copy={dict.appearance} />
       ) : active === 'services' ? (
-        <ServicesTab values={values} />
+        <ServicesTab values={values} copy={dict.appearance} />
       ) : (
         <DisplayTab />
       )}

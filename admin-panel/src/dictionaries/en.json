@@ -1823,5 +1823,22 @@
     "deploymentScope": "Applies to this whole installation. Written to config.toml and .env; a field marked as needing a restart stops the service that reads it.",
     "monitorTitle": "Monitor",
     "monitorScope": "Applies to this panel only. Targets are stored in the database and polled by the panel process; changing them never touches a running contest."
+  },
+  "appearance": {
+    "title": "Appearance",
+    "brandingTitle": "Branding",
+    "brandingScope": "Applies to every scoreboard on this installation. A change here reaches the next page the display loads, not a running round.",
+    "servicesTitle": "Service configuration",
+    "servicesScope": "Read-only. These values come from config.toml; changing one means an operator edits the file and restarts the service that reads it.",
+    "logoTitle": "Scoreboard branding logo",
+    "assetsTitle": "Branding assets path",
+    "servicesNote": "Read-only configuration preview loaded from config.toml.",
+    "tabBranding": "Branding",
+    "tabServices": "Services",
+    "tabDisplay": "Display",
+    "tabsAriaLabel": "Appearance sections",
+    "manageUploads": "Manage uploads on the Ranking page",
+    "noLogo": "No logo configured — upload it on the Ranking page.",
+    "logoNote": "Logo assets live in the database and reload across instances without a restart."
   }
 }

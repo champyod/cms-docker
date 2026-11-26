@@ -26,9 +26,23 @@ describe('raw form field touch targets', () => {
     expect(getInputTouchHeightCount(markup)).toBe(1);
   });
 
+  const COPY = {
+    title: 'Appearance', brandingTitle: 'Branding', brandingScope: 'Every scoreboard.',
+    servicesTitle: 'Services', servicesScope: 'Read-only.', logoTitle: 'Logo',
+    assetsTitle: 'Assets', servicesNote: 'Read-only preview.',
+    manageUploads: 'Manage uploads', noLogo: 'No logo configured.', logoNote: 'Stored in the database.',
+    tabBranding: 'Branding', tabServices: 'Services', tabDisplay: 'Display', tabsAriaLabel: 'Appearance sections',
+  };
+
   it('gives all appearance branding inputs a 44px touch target', () => {
     const markup = renderToStaticMarkup(
-      <BrandingTab branding={{ rankingLogoPath: '' }} onFieldChange={() => undefined} logoPreview="" logoHref="/en/ranking" />,
+      <BrandingTab
+        branding={{ rankingLogoPath: '' }}
+        onFieldChange={() => undefined}
+        logoPreview=""
+        logoHref="/en/ranking"
+        copy={COPY}
+      />,
     );
 
     expect(getInputTouchHeightCount(markup)).toBe(1);

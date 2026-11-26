@@ -113,9 +113,11 @@ describe('System physical pages authorize and delegate', () => {
     const client = readSource('src/components/appearance/AppearanceClient.tsx');
     expect(page).not.toContain('searchParams');
     expect(client).toContain("useState<TabKey>('branding')");
-    expect(client).toContain("{ key: 'branding', label: 'Branding' }");
-    expect(client).toContain("{ key: 'services', label: 'Services' }");
-    expect(client).toContain("{ key: 'display', label: 'Display' }");
+    // The tabs keep their three keys; their words come from the dictionary, so a Thai reader is
+    // not shown an English tab in an otherwise translated page.
+    expect(client).toContain("{ key: 'branding', labelKey: 'tabBranding' }");
+    expect(client).toContain("{ key: 'services', labelKey: 'tabServices' }");
+    expect(client).toContain("{ key: 'display', labelKey: 'tabDisplay' }");
     expect(client).not.toContain('useSearchParams');
   });
 });
