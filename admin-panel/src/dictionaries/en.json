@@ -249,6 +249,14 @@
       "attachFailed": "The attach was refused",
       "attachCancel": "Cancel",
       "createNew": "Create new task"
+    },
+    "list": {
+      "searchLabel": "Search tasks",
+      "searchPlaceholder": "Search by name or title",
+      "emptyTitle": "No tasks yet",
+      "emptyDescription": "Create a task to get started. It appears here as soon as it exists.",
+      "emptyFiltered": "No task matches this search. Clear the search to see every task.",
+      "count": "{shown} of {total} tasks"
     }
   },
   "users": {

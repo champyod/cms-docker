@@ -197,7 +197,7 @@ export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys
         )}
         sort={initialSort}
         onSortChange={applySort}
-        emptyState={<EmptyState icon={FileText} title="No tasks found" />}
+        emptyState={<EmptyState icon={FileText} title={dict.tasks.list.emptyTitle} />}
       />
 
       {totalPages > 1 && (

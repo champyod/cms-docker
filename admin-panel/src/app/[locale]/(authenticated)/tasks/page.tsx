@@ -1,10 +1,13 @@
 import { getTasks } from '@/app/actions/tasks';
-import { PageSurface } from '@/components/core/PageSurface';
+import { ListPage } from '@/components/patterns/ListPage';
+import { EmptyState } from '@/components/core/EmptyState';
+import { ListSearch } from '@/components/core/ListSearch';
 import { TaskList } from '@/components/tasks/TaskList';
 import { getDictionary } from '@/i18n';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { readListSort } from '@/lib/list-sorting';
 import { checkPermission, getPermissions } from '@/lib/permissions';
+import { FileText } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
 export default async function TasksPage({
@@ -24,20 +27,40 @@ export default async function TasksPage({
   }
 
   const permissions = await getPermissions();
-  const params = await searchParams;
-  const page = parseInt(params.page || '1', 10);
-  const search = params.search || '';
-  const sort = readListSort({ sort: params.sort, dir: params.dir });
+  const sp = await searchParams;
+  const page = Number.parseInt(sp.page ?? '1', 10) || 1;
+  const search = sp.search ?? '';
+  const sort = readListSort({ sort: sp.sort, dir: sp.dir });
 
-  const { tasks, totalPages } = await getTasks({ page, search, sort });
+  const { tasks, totalPages, total } = await getTasks({ page, search, sort });
+  const copy = dict.tasks.list;
+  const isFiltered = search.trim().length > 0;
 
   return (
-    <PageSurface
+    <ListPage
       breadcrumbs={listBreadcrumbs(locale, 'direct', 'tasks.list', dict)}
       title={dict.tasks.title}
       description={dict.tasks.subtitle}
+      controls={
+        <ListSearch label={copy.searchLabel} placeholder={copy.searchPlaceholder} initial={search} />
+      }
+      count={copy.count.replace('{shown}', String(tasks.length)).replace('{total}', String(total))}
+      isEmpty={tasks.length === 0}
+      emptyState={
+        <EmptyState
+          icon={FileText}
+          title={isFiltered ? copy.emptyFiltered : copy.emptyTitle}
+          description={isFiltered ? undefined : copy.emptyDescription}
+        />
+      }
     >
-      <TaskList initialTasks={tasks} totalPages={totalPages} currentPage={page} permissionKeys={Array.from(permissions)} initialSort={sort} />
-    </PageSurface>
+      <TaskList
+        initialTasks={tasks}
+        totalPages={totalPages}
+        currentPage={page}
+        permissionKeys={Array.from(permissions)}
+        initialSort={sort}
+      />
+    </ListPage>
   );
 }
