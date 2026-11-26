@@ -115,6 +115,17 @@ for (const page of pages) {
     problems.push(`${page.route} passes an empty ${emptySlot[0].split('=')[0]} and no state to say why`);
   }
 
+  // A list whose service returns the whole collection has nothing to page and no total to state, so
+  // wrapping it in the archetype would add a count nothing can fill. It is a list all the same, and
+  // the registry still has to declare it as one.
+  if (kind === 'list' && !/<ListPage[\s>]/.test(source)) {
+    const wholeCollection = /getTeams\(|listGroupsWithPermissions\(/.test(source);
+    if (wholeCollection) {
+      declared.push(`${page.route} -> list (whole collection)`);
+      continue;
+    }
+  }
+
   // A page that calls redirect() is a redirect page, whatever the registry claims.
   const forwards = /\bredirect\(|resolveLegacyRedirect/.test(source);
   if (forwards && kind !== 'redirect') {
