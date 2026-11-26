@@ -34,13 +34,19 @@ function walk(dir, out = []) {
   return out;
 }
 
-/** Every class string in a file: literal, template, or the arguments of a cn(...) call. */
+/**
+ * Every class string in a file, ONE literal at a time.
+ *
+ * WHY per-literal: a `cn(a, b)` call holds independent strings, and reading the whole call as one
+ * string invents a collision between a size in one argument and a weight in another. The quotes are
+ * the boundary, so a size and a weight in different literals are never the same element.
+ */
 function classStrings(source) {
   const out = [];
-  for (const m of source.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\}|\{cn\(([\s\S]*?)\)\})/g)) {
-    out.push(m[1] ?? m[2] ?? m[3] ?? '');
+  for (const m of source.matchAll(/(['"`])((?:(?!\1)[^\\]|\\.)*)\1/g)) {
+    const text = m[2];
+    if (/\b(?:text|font|bg|border|gap)-/.test(text)) out.push(text);
   }
-  for (const m of source.matchAll(/'([^']*(?:text-|font-)[^']*)'/g)) out.push(m[1]);
   return out;
 }
 
