@@ -3,7 +3,7 @@
 import React from 'react';
 
 import { Loader2, type LucideIcon } from 'lucide-react';
-import { motion, useReducedMotion, type HTMLMotionProps } from 'motion/react';
+import type { ButtonHTMLAttributes } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/core/Tooltip';
 import { EmptyState } from '@/components/core/EmptyState';
@@ -56,7 +56,7 @@ const ICON_ONLY_SIZE: Record<ButtonSize, string> = {
   lg: 'h-12 w-12 p-0',
 };
 
-interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
+interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   children?: React.ReactNode;
   variant?: ButtonVariantInput;
   size?: ButtonSize;
@@ -108,29 +108,26 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const resolvedVariant = resolveVariant(variant);
     const { hasChildren, isIconOnly } = getIconOnlyState(children, icon, iconOnly);
-    // Why the hook rather than a stylesheet: the hover and tap transforms are
-    // motion values, so a `prefers-reduced-motion` rule cannot reach them.
-    const shouldReduceMotion = useReducedMotion() === true;
+    // WHY no motion library here: the states are CSS transforms on the token layer, so a
+    // `prefers-reduced-motion` rule reaches them. A spring-driven scale cannot be reached by a
+    // stylesheet, blurs the 3px stroke at 1.02x, and brightened a fill measured at its ratio.
     if (!hasChildren && !icon && !loading) {
       return <EmptyState title="No action available" description="Button content is empty" />;
     }
     const ariaLabel = getAriaLabel(isIconOnly, tooltip, children);
     const button = (
-      <motion.button
+      <button
         ref={ref}
         type={type}
         disabled={disabled || loading}
         aria-label={ariaLabel}
         aria-busy={loading || undefined}
-        whileHover={shouldReduceMotion ? undefined : { scale: 1.02, filter: 'brightness(1.05)' }}
-        whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
         className={cn(buttonVariants({ variant: BUTTON_VARIANT_TO_ADAPTER[resolvedVariant], size }), isIconOnly && ICON_ONLY_SIZE[size], className)}
         {...props}
       >
         <LeadingIcon icon={icon} loading={loading} />
         {children}
-      </motion.button>
+      </button>
     );
     if (isIconOnly && tooltip) return <TooltipShell label={tooltip}>{button}</TooltipShell>;
     return button;

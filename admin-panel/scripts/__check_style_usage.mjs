@@ -24,8 +24,11 @@ const problems = [];
 const RULES = [
   {
     id: 'focus-ring',
-    test: (source) => /ring-\[3px\]/.test(source),
-    message: 'uses ring-[3px]; the decision (topic 6) is a 2px ring - use ring-2',
+    // The decision is "one focus ring width, taken from the token layer, never a literal". The
+    // width itself is a theme value (`--focus-ring-width`); what this gate forbids is a component
+    // typing its own pixel value, which is how 37 different rings shipped once already.
+    test: (source) => /ring-\[[0-9]+(?:px|rem)\]/.test(source),
+    message: 'hard-codes a focus ring width; use focus-visible:outline with --focus-ring-width so one theme value reaches every control',
   },
 ];
 

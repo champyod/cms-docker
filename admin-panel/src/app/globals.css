@@ -85,6 +85,17 @@
   --row-pad-y: 10px;
   --row-pad-x: 12px;
   --row-gap: 8px;
+
+  /* Interaction vocabulary: the control sits on a hard shadow and moves into it when pressed.
+     Hover lifts 1px, press drops 3px and collapses the shadow, focus adds a 3px ink ring.
+     Nothing scales and nothing brightens: scaling blurs the 3px stroke, and brightening a fill
+     moves it off the contrast ratio its label was measured at. */
+  --lift: -1px;
+  --press: 3px;
+  --stroke-shadow: 4px 4px 0;
+  --stroke-shadow-hover: 5px 5px 0;
+  --stroke-shadow-press: 1px 1px 0;
+  --focus-ring-width: 3px;
 }
 
 .dark {

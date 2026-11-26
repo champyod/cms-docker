@@ -8,24 +8,26 @@ import { cn } from '@/lib/utils';
 // these, so the product API and the only class source for a button stay two
 // layers apart instead of shipping a second copy of the same look.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium shrink-0 outline-none focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 transition-[transform,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none motion-reduce:transform-none",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
-        primaryOutline: 'border border-primary/50 bg-transparent text-primary hover:bg-primary/10',
+        default: 'bg-primary-surface text-primary-foreground border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
+        primaryOutline:
+          'bg-transparent text-primary border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
         destructive:
-          'bg-destructive text-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
+          'bg-destructive-surface text-destructive-foreground border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
         destructiveOutline:
-          'border border-destructive/50 bg-transparent text-destructive hover:bg-destructive/10',
-        secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
-        link: 'text-primary underline-offset-4 hover:underline',
+          'bg-transparent text-destructive border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
+        secondary:
+          'bg-secondary text-secondary-foreground border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
+        ghost: 'bg-transparent text-foreground border-[3px] border-transparent hover:border-[var(--ink)] hover:bg-muted',
+        link: 'text-primary underline-offset-4 hover:underline border-0 shadow-none hover:translate-x-0 hover:translate-y-0 active:translate-x-0 active:translate-y-0',
       },
       size: {
-        sm: 'h-11 gap-1.5 px-3 text-sm rounded-lg',
-        md: 'h-11 px-4 py-2 rounded-xl',
-        lg: 'h-12 px-6 text-lg rounded-2xl',
+        sm: 'h-11 gap-1.5 px-3 text-sm rounded-none',
+        md: 'h-11 px-4 py-2 rounded-none',
+        lg: 'h-12 px-6 text-lg rounded-none',
       },
     },
     defaultVariants: {
