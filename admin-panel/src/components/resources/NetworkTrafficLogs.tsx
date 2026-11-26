@@ -58,7 +58,7 @@ function TrafficHeader({ limit, onLimitChange }: { limit: number; onLimitChange:
     <div className="flex items-center justify-between mb-4">
       <div className="flex items-center gap-3">
         <div className="p-2 rounded-lg bg-info/10">
-          <Network className="w-5 h-5 text-info" />
+          <Network className="w-5 h-5 text-muted-foreground" />
         </div>
         <div>
           <h2 className="text-lg font-bold text-foreground">Network Traffic</h2>

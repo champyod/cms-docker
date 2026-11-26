@@ -82,12 +82,12 @@ function TaskRow({
           href={buildRoute(locale, 'tasks.tabs.overview', { id: task.id })}
           aria-label={`Open ${task.name}`}
           prefetch
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:underline"
         >
           <Settings aria-hidden className="h-4 w-4" />
         </Link>
         {canManage && (
-          <Button variant="ghost" iconOnly icon={Trash2} tooltip="Remove" aria-label={`Remove ${task.name}`} onClick={() => onRemoveTask(task.id)} className="shrink-0 rounded-lg hover:text-destructive" />
+          <Button variant="ghost" iconOnly icon={Trash2} tooltip="Remove" aria-label={`Remove ${task.name}`} onClick={() => onRemoveTask(task.id)} className="shrink-0 rounded-lg hover:underline" />
         )}
       </div>
     </div>
@@ -155,7 +155,7 @@ export function ContestTasksSection({
   return (
     <SectionCard
       title="Tasks"
-      icon={<ClipboardList className="h-5 w-5 text-warning" />}
+      icon={<ClipboardList className="h-5 w-5 text-muted-foreground" />}
       count={tasks.length}
       expanded={expanded}
       onToggle={onToggle}

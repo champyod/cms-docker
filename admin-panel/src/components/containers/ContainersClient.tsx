@@ -134,7 +134,7 @@ export function ContainersClient(): React.JSX.Element {
         <Card className="overflow-hidden">
           <div className="p-4 border-b border-border bg-muted/50 flex items-center justify-between">
             <h2 className="font-bold text-foreground flex items-center gap-2">
-              <Layers className="w-4 h-4 text-primary" />
+              <Layers className="w-4 h-4 text-muted-foreground" />
               {pageCopy.activeContainers}
             </h2>
           </div>

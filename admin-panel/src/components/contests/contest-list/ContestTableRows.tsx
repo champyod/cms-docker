@@ -53,7 +53,7 @@ function renderNameCell(contest: ContestRowData, onOpenContest: (id: number) => 
   return (
     <button
       onClick={(event) => { event.stopPropagation(); onOpenContest(contest.id); }}
-      className="flex max-w-48 items-center gap-2 truncate font-medium text-foreground transition-colors hover:text-primary"
+      className="flex max-w-48 items-center gap-2 truncate font-medium text-foreground transition-colors hover:underline"
       title={contest.name}
     >
       {contest.name}

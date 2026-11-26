@@ -62,7 +62,7 @@ function MemberRow({ member, locale, copy, selected, onToggle }: {
             aria-label={`${copy.members.selectRow} ${member.username ?? ''}`}
           />
         )}
-        <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center text-xs font-bold text-primary">
+        <div className="w-8 h-8 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-xs font-bold text-primary">
           {(member.username ?? ', ').substring(0, 2).toUpperCase()}
         </div>
         <div>
@@ -82,7 +82,7 @@ function MemberRow({ member, locale, copy, selected, onToggle }: {
           </span>
         )}
         {href && (
-          <Link href={href} className="inline-flex size-11 shrink-0 items-center justify-center text-muted-foreground hover:text-primary transition-colors" aria-label={member.username ?? undefined}>
+          <Link href={href} className="inline-flex size-11 shrink-0 items-center justify-center text-muted-foreground hover:underline transition-colors" aria-label={member.username ?? undefined}>
             <ExternalLink className="w-4 h-4" />
           </Link>
         )}

@@ -39,7 +39,7 @@ export function ConfigSection({ task, expanded, onToggle, locale, docsLinkLabel 
     <SectionCard
       className="border-border"
       title="Configuration"
-      icon={<Settings className="w-5 h-5 text-primary" />}
+      icon={<Settings className="w-5 h-5 text-muted-foreground" />}
       expanded={expanded}
       onToggle={onToggle}
       actions={<DocsLink href={`${buildRoute(locale, 'system.docs')}#task-types`} label={docsLinkLabel} />}
@@ -143,7 +143,7 @@ export function StatementsSection({ statements, expanded, onToggle, onUpload, on
     <SectionCard
       className="border-border"
       title="Statements"
-      icon={<FileText className="w-5 h-5 text-success" />}
+      icon={<FileText className="w-5 h-5 text-muted-foreground" />}
       count={statements.length}
       expanded={expanded}
       onToggle={onToggle}

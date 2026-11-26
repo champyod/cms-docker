@@ -72,7 +72,7 @@ export function WorkerNodeRow(props: WorkerNodeRowProps): ReactElement {
           <button
             onClick={() => onRemove(row.key)}
             aria-label={`Remove worker ${row.host}`}
-            className="ml-auto flex size-8 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+            className="ml-auto flex size-8 shrink-0 items-center justify-center rounded text-muted-foreground hover:underline hover:bg-destructive/10 transition-colors"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -94,7 +94,7 @@ export function WorkerNodeRow(props: WorkerNodeRowProps): ReactElement {
             <button
               onClick={() => setExpanded((value) => !value)}
               aria-label="Toggle worker log"
-              className="ml-auto inline-flex items-center gap-1 text-info hover:text-info/80"
+              className="ml-auto inline-flex items-center gap-1 text-info hover:underline/80"
             >
               {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
               log

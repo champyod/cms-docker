@@ -13,7 +13,7 @@ export function TestcaseUploadMethodStep({ onSelect }: TestcaseUploadMethodStepP
       <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
         <button onClick={() => onSelect('files')} className="group flex flex-col items-center gap-4 rounded-xl border border-border bg-muted/50 p-8 transition-all hover:border-ring/50 hover:bg-accent">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-info/10 transition-transform group-hover:scale-110">
-            <FileIcon className="h-8 w-8 text-info" />
+            <FileIcon className="h-8 w-8 text-muted-foreground" />
           </div>
           <div className="text-center">
             <h4 className="text-lg font-bold text-foreground">Multiple Files</h4>
@@ -22,7 +22,7 @@ export function TestcaseUploadMethodStep({ onSelect }: TestcaseUploadMethodStepP
         </button>
         <button onClick={() => onSelect('zip')} className="group flex flex-col items-center gap-4 rounded-xl border border-border bg-muted/50 p-8 transition-all hover:border-ring/50 hover:bg-accent">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-info/10 transition-transform group-hover:scale-110">
-            <Archive className="h-8 w-8 text-info" />
+            <Archive className="h-8 w-8 text-muted-foreground" />
           </div>
           <div className="text-center">
             <h4 className="text-lg font-bold text-foreground">Zip Archive</h4>
