@@ -87,7 +87,7 @@ export interface DetailPageProps extends PageSlots {
   readonly sections?: ReactNode;
 }
 
-export interface SettingsPageProps extends PageSlots {
+export interface SettingsPageProps extends Omit<PageSlots, 'children'> {
   /**
    * The groups of settings. Each must state the scope it applies to, because a settings page whose
    * groups do not say whether they are global or per-contest cannot be used safely.
@@ -97,6 +97,9 @@ export interface SettingsPageProps extends PageSlots {
     readonly scope: ReactNode;
     readonly children: ReactNode;
   }[];
+  /** Anything below the groups. Optional here: a settings page's body *is* its groups, so requiring
+   * a child would make every caller pass an empty wrapper just to satisfy the type. */
+  readonly children?: ReactNode;
 }
 
 export interface BoardPageProps extends PageSlots {

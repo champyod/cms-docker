@@ -120,6 +120,19 @@ for (const page of pages) {
     problems.push(`${page.route} passes an empty ${emptySlot[0].split('=')[0]} and no state to say why`);
   }
 
+  // A page that forwards is a redirect page, whatever the registry says. The registry is written by
+  // hand, so it can be wrong; the source cannot claim to redirect and also be a page. This is the
+  // second time a hand-written classification drifted from the code, so the rule is mechanical now.
+  const forwards = /\bredirect\(|resolveLegacyRedirect/.test(source);
+  if (forwards && kind !== 'redirect') {
+    problems.push(`${page.route} forwards with redirect() but is declared "${kind}"`);
+    continue;
+  }
+  if (!forwards && kind === 'redirect') {
+    problems.push(`${page.route} is declared "redirect" but does not forward anywhere`);
+    continue;
+  }
+
   // A declared page supplies facts to its layout; headings and cards are the layout's.
   for (const { pattern, rule } of OWNED_BY_LAYOUT) {
     if (pattern.test(source)) problems.push(`${page.route} ${rule}`);

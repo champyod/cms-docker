@@ -18,12 +18,11 @@ export async function MonitorConfigSection(): Promise<React.ReactElement> {
 
   if (!enhanced) {
     return (
-      <div className="bg-card backdrop-blur-xl border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold text-foreground mb-2">Monitor Configuration</h2>
-        <p className="text-muted-foreground text-sm">
-          Monitor enhancement disabled (set MONITOR_ENHANCED=1 in .env).
-        </p>
-      </div>
+      // Why no heading: the settings group above this block already names it, and a second title
+      // is the same string rendered twice at a level the reader cannot tell apart.
+      <p className="text-sm font-normal text-muted-foreground">
+        Monitor enhancement disabled (set MONITOR_ENHANCED=1 in .env).
+      </p>
     );
   }
 

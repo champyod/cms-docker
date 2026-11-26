@@ -1770,5 +1770,11 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "required": "A reason is required"
+  },
+  "systemSettings": {
+    "deploymentTitle": "Deployment files",
+    "deploymentScope": "Applies to this whole installation. Written to config.toml and .env; a field marked as needing a restart stops the service that reads it.",
+    "monitorTitle": "Monitor",
+    "monitorScope": "Applies to this panel only. Targets are stored in the database and polled by the panel process; changing them never touches a running contest."
   }
 }
