@@ -16,7 +16,7 @@ interface ContestCommunicationsProps {
 }
 
 const TAB_BASE = 'flex flex-none items-center gap-2 whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors';
-const TAB_ACTIVE = 'border-b-2 border-primary text-primary';
+const TAB_ACTIVE = 'border-b-2 border-foreground text-foreground';
 const TAB_INACTIVE = 'border-b-2 border-transparent text-muted-foreground hover:text-foreground';
 
 export function ContestCommunications({ contestId, adminId, permissionKeys = [] }: ContestCommunicationsProps): React.JSX.Element {

@@ -140,7 +140,7 @@ function LanguagesGrid({ formData, onLanguageToggle }: Pick<GeneralTabProps, 'fo
             className={cn(
               'rounded-lg px-3 py-2 text-left font-mono text-xs transition-colors',
               isSelected
-                ? 'border border-success/30 bg-success/10 text-success'
+                ? 'border border-foreground bg-secondary text-secondary-foreground'
                 : 'bg-muted/30 text-muted-foreground hover:bg-muted'
             )}
           >
