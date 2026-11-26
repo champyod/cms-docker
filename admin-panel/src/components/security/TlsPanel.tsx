@@ -1,5 +1,8 @@
 'use client';
 
+import { Badge } from '@/components/core/Badge';
+import type { Dictionary } from '@/lib/dictionary';
+import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { useState, useTransition } from 'react';
 
 import { requestCertificateRenewal, type TlsState } from '@/app/actions/securityTls';
@@ -9,9 +12,11 @@ import { Input } from '@/components/core/Input';
 
 interface TlsPanelProps {
   readonly state: TlsState;
+  /** The words this panel renders; it is a server component with no dictionary of its own. */
+  readonly copy: Dictionary['security']['tls'];
 }
 
-export function TlsPanel({ state }: TlsPanelProps): React.JSX.Element {
+export function TlsPanel({ state, copy }: TlsPanelProps): React.JSX.Element {
   const [reason, setReason] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -33,31 +38,32 @@ export function TlsPanel({ state }: TlsPanelProps): React.JSX.Element {
             <dd className="font-mono text-sm">{state.proxyStatus ?? 'not running'}</dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Certbot</dt>
-            <dd className="font-mono text-sm">{state.certbotStatus ?? 'not running'}</dd>
+            <dt className="text-sm text-muted-foreground">{copy.certbot}</dt>
+            <dd className="font-mono text-sm">{state.certbotStatus ?? copy.certbotStopped}</dd>
           </div>
         </dl>
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-lg font-semibold">Certificate lineages</h2>
+        <h2 className="mb-3 text-lg font-medium">{copy.lineagesTitle}</h2>
         {state.lineages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No readable lineage under config/letsencrypt/live.</p>
+          <p className="text-sm text-muted-foreground">{copy.lineagesEmpty}</p>
         ) : (
           <ul className="space-y-2">
             {state.lineages.map((lineage) => (
               <li key={lineage.lineage} className="rounded-xl border border-border p-3">
                 <p className="font-mono text-sm">{lineage.lineage}</p>
                 <p className="text-xs text-muted-foreground">{lineage.subject}</p>
-                <p className={lineage.expiresSoon ? 'mt-1 text-sm text-amber-300' : 'mt-1 text-sm text-muted-foreground'}>
-                  expires {lineage.validTo} ({lineage.daysRemaining} days)
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                  {fillPlaceholders(copy.expires, { date: lineage.validTo, days: lineage.daysRemaining })}
+                  {lineage.expiresSoon && <Badge variant="warning">{copy.expiringBadge}</Badge>}
                 </p>
               </li>
             ))}
           </ul>
         )}
         {state.unreadableLineages.length > 0 && (
-          <p className="mt-3 text-sm text-amber-300">Unreadable: {state.unreadableLineages.join(', ')}</p>
+          <p className="mt-3 text-sm text-muted-foreground"><Badge variant="warning">{copy.unreadable}</Badge> {state.unreadableLineages.join(', ')}</p>
         )}
       </Card>
 

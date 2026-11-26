@@ -1500,6 +1500,15 @@
       "detail": "Open patching",
       "clear": "Nothing needs a decision: no expired waiver, no unwaived critical, and both copies of the data are current.",
       "unreadable": "A backup reading could not be taken, so this card does not claim the backups are healthy."
+    },
+    "tls": {
+      "unreadable": "Unreadable: {lineages}",
+      "certbot": "Certbot",
+      "certbotStopped": "not running",
+      "lineagesTitle": "Certificate lineages",
+      "lineagesEmpty": "No readable lineage under config/letsencrypt/live.",
+      "expires": "expires {date} ({days} days)",
+      "expiringBadge": "expiring soon"
     }
   },
   "navigation": {
