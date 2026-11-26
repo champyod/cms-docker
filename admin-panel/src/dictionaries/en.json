@@ -331,7 +331,13 @@
     },
     "selectAllFiltered": "Select every user the filter matches",
     "selectedUnavailable": "{count} selected row(s) are not loaded",
-    "editSelectedCount": "Edit Selected ({count})"
+    "editSelectedCount": "Edit Selected ({count})",
+    "list": {
+      "count": "{shown} of {total} users",
+      "emptyTitle": "No users yet",
+      "emptyDescription": "Users appear here once they register or an admin creates them.",
+      "emptyFiltered": "No user matches this search. Clear the search to see every user."
+    }
   },
   "teams": {
     "title": "Teams",

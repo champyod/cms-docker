@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation';
-import { PageSurface } from '@/components/core/PageSurface';
+import { ListPage } from '@/components/patterns/ListPage';
 import { getUsers } from '@/app/actions/users';
 import { UserList } from '@/components/users/UserList';
 import { UserListHeader } from '@/components/users/UserListHeader';
 import { getDictionary } from '@/i18n';
 import { readListSort, type ListSortInput } from '@/lib/list-sorting';
 import type { Dictionary } from '@/lib/dictionary';
+import { fillPlaceholders } from '@/lib/fill-placeholders';
+import { isLocale } from '@/lib/locales';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteDescriptor } from '@/lib/navigation/types';
@@ -38,13 +40,12 @@ interface UsersListPage {
   readonly sort: ListSortInput;
 }
 
-// Why: contest options are a separate read from the user page, and a
-// user:list-only reader must not trigger the query or receive the payload.
+// Contest options are a separate read, and a user:list-only reader must not receive the payload.
 async function loadUsersListPage(
   searchParams: Promise<{ page?: string; search?: string; perPage?: string; sort?: string; dir?: string }>,
 ): Promise<UsersListPage> {
   const query = await searchParams;
-  const search = query.search || '';
+  const search = query.search ?? '';
   const sort = readListSort({ sort: query.sort, dir: query.dir });
   let result: Awaited<ReturnType<typeof getUsers>>;
   try {
@@ -73,14 +74,19 @@ export default async function PeopleUsersPage({ params, searchParams }: {
   searchParams: Promise<{ page?: string; search?: string; perPage?: string; sort?: string; dir?: string }>;
 }): Promise<React.JSX.Element> {
   const { locale } = await params;
+  // A locale the panel does not ship is not a page it serves, so it is refused rather than cast.
+  if (!isLocale(locale)) notFound();
   const dict = await getDictionary(locale);
   const usersLabel = labelForDescriptor(dict, usersRouteDescriptor());
   const { result, search, contests, canReadContests } = await loadUsersListPage(searchParams);
   return (
-    <PageSurface
+    <ListPage
       breadcrumbs={listBreadcrumbs(locale, 'people', 'people.users', dict)}
       title={usersLabel}
       description={dict.users.subtitle}
+      // The search sits inside the list because its toolbar also owns per-page and the bulk entry,
+      // which are client state; the count still belongs to the frame, beside the title.
+      count={fillPlaceholders(dict.users.list.count, { shown: result.users.length, total: result.total })}
       actions={
         <UserListHeader
           contests={contests}
@@ -103,8 +109,8 @@ export default async function PeopleUsersPage({ params, searchParams }: {
         canReadContests={canReadContests}
         navigation={dict.navigation}
         permissionKeys={[...result.effectivePermissions]}
-        locale={locale as 'en' | 'th'}
+        locale={locale}
       />
-    </PageSurface>
+    </ListPage>
   );
 }

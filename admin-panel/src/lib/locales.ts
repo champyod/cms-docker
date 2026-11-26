@@ -4,6 +4,11 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
+/** True when the value is one of the locales the panel ships, so a route can refuse the rest. */
+export function isLocale(value: string): value is Locale {
+  return (SUPPORTED_LOCALES as readonly string[]).includes(value);
+}
+
 /** `/{locale}` followed by a path boundary: a path or a URL both describe where a request is. */
 const LOCALE_IN_PATH = new RegExp(`/(${SUPPORTED_LOCALES.join('|')})(/|$)`);
 

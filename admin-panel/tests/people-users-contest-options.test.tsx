@@ -9,7 +9,16 @@ vi.mock('@/app/actions/users', () => ({ getUsers: vi.fn() }));
 vi.mock('@/components/users/UserList', () => ({ UserList: vi.fn(() => null) }));
 vi.mock('@/i18n', () => ({
   getDictionary: vi.fn(async () => ({
-    users: { title: 'Users', subtitle: 'Manage users' },
+    users: {
+      title: 'Users',
+      subtitle: 'Manage users',
+      list: {
+        count: '{shown} of {total} users',
+        emptyTitle: 'No users yet',
+        emptyDescription: 'Users appear here once they register.',
+        emptyFiltered: 'No user matches this search.',
+      },
+    },
     docs: { viewDocumentation: 'View Documentation' },
     navigation: {
       home: { label: 'Dashboard' },

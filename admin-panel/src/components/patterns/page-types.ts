@@ -41,16 +41,28 @@ export interface DashboardPageProps extends Omit<PageSlots, 'children'> {
   readonly children?: ReactNode;
 }
 
-export interface ListPageProps extends PageSlots {
-  /** The controls that narrow the list, placed by the layout rather than the page. */
+/**
+ * A list either hands the archetype its rows and lets it state the empty, or hands it a list
+ * component that owns its own toolbar and empty. The union makes the second shape unable to
+ * claim an emptiness it does not render.
+ */
+type ListContent = PageSlots & {
   readonly controls?: ReactNode;
-  /** How many match against the whole set, rendered beside the controls and never in the table. */
   readonly count?: ReactNode;
-  /** Required: a list with no stated empty reads exactly like a broken one. */
-  readonly emptyState: ReactNode;
-  /** True when nothing matches; the archetype renders `emptyState` instead of `children`. */
-  readonly isEmpty?: boolean;
-}
+} & (
+  | {
+      readonly isEmpty: true;
+      /** Required whenever the list is empty: an empty with no words reads like a failure. */
+      readonly emptyState: ReactNode;
+    }
+  | {
+      readonly isEmpty?: false;
+      /** Omitted only when the list component below states its own empty. */
+      readonly emptyState?: ReactNode;
+    }
+);
+
+export type ListPageProps = ListContent;
 
 export interface DetailPageProps extends PageSlots {
   /** Identity facts as a definition list, so each label is read with its value. */

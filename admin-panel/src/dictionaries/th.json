@@ -331,7 +331,13 @@
     },
     "selectAllFiltered": "เลือกผู้ใช้ทุกคนที่ตรงกับตัวกรอง",
     "selectedUnavailable": "มี {count} แถวที่เลือกซึ่งยังไม่ได้โหลด",
-    "editSelectedCount": "แก้ไขที่เลือก ({count})"
+    "editSelectedCount": "แก้ไขที่เลือก ({count})",
+    "list": {
+      "count": "{shown} จาก {total} ผู้ใช้",
+      "emptyTitle": "ยังไม่มีผู้ใช้",
+      "emptyDescription": "ผู้ใช้จะปรากฏที่นี่เมื่อลงทะเบียนหรือผู้ดูแลสร้างให้",
+      "emptyFiltered": "ไม่พบผู้ใช้ที่ตรงกับคำค้น ล้างคำค้นเพื่อดูทั้งหมด"
+    }
   },
   "teams": {
     "title": "ทีม",
