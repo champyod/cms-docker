@@ -85,15 +85,13 @@ export default async function ContestDetailLayout({
   }
 
   const summary = await readRecordOrNotFound(() => getContestDetailSummary(contestId));
-  // Why the facts are here and not in each tab: the window and the zone belong to the record, so a
-  // reader who is on the participants tab still needs them to read the tab's numbers correctly.
+  // The window and the zone belong to the record, so every tab can read its numbers in place.
   const facts = [
-    { label: dictionary.contests.facts.state, value: summary.is_active ? dictionary.contests.facts.active : dictionary.contests.facts.inactive },
-    { label: dictionary.contests.facts.window, value: formatWindow(summary.start, summary.stop, summary.timezone) },
-    { label: dictionary.contests.facts.timezone, value: summary.timezone ?? dictionary.contests.facts.timezoneUnset },
+    { id: 'state', label: dictionary.contests.facts.state, value: summary.is_active ? dictionary.contests.facts.active : dictionary.contests.facts.inactive },
+    { id: 'window', label: dictionary.contests.facts.window, value: formatWindow(summary.start, summary.stop, summary.timezone) },
+    { id: 'timezone', label: dictionary.contests.facts.timezone, value: summary.timezone ?? dictionary.contests.facts.timezoneUnset },
   ];
-  // Why: tab action hooks refresh through a registered router instead of
-  // calling useRouter where unit tests render provider-less.
+  // Tab hooks refresh through a registered router, so unit tests stay router-free.
   return (
     <TimezoneProvider timezone={summary.timezone}>
       <RecordTabRefreshRegistrar />

@@ -85,8 +85,7 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
     router.push(buildRoute(locale, 'contests.record', { id }));
   }, [router, locale]);
 
-  // Why: one column definition drives desktop rows and mobile cards, so
-  // the two layouts cannot drift apart.
+  // One column definition drives desktop rows and mobile cards, so the two cannot drift.
   const columns = useMemo(
     () => [
       buildSelectionColumn<ContestRowData>({
@@ -121,8 +120,7 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
     router.replace(query.length > 0 ? `?${query}` : pathname);
   };
 
-  // Paging is a URL change, not a fetch: the server owns the page and the address bar keeps the
-  // reader's position, so a refresh or a shared link lands on the same rows.
+  // Paging is a URL change, so the server keeps the page and a shared link lands on the same rows.
   const goToPage = (next: number): void => {
     const target = Math.min(Math.max(next, 1), Math.max(totalPages, 1));
     if (target === currentPage) return;
@@ -162,8 +160,7 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
         sort={initialSort}
         onSortChange={applySort}
         emptyState={
-          // The archetype states the empty above the table, so this one is only reached if the rows
-          // vanish between render and paint; saying the same thing twice would be noise.
+          // The archetype states the empty above, so this one is only reached if rows vanish mid-paint.
           <EmptyState icon={Trophy} title={dict.contests.list.emptyTitle} />
         }
       />

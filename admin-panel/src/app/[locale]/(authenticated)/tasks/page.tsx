@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/core/EmptyState';
 import { ListSearch } from '@/components/core/ListSearch';
 import { TaskList } from '@/components/tasks/TaskList';
 import { getDictionary } from '@/i18n';
+import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { readListSort } from '@/lib/list-sorting';
 import { checkPermission, getPermissions } from '@/lib/permissions';
@@ -27,10 +28,10 @@ export default async function TasksPage({
   }
 
   const permissions = await getPermissions();
-  const sp = await searchParams;
-  const page = Number.parseInt(sp.page ?? '1', 10) || 1;
-  const search = sp.search ?? '';
-  const sort = readListSort({ sort: sp.sort, dir: sp.dir });
+  const query = await searchParams;
+  const page = Number.parseInt(query.page ?? '1', 10) || 1;
+  const search = query.search ?? '';
+  const sort = readListSort({ sort: query.sort, dir: query.dir });
 
   const { tasks, totalPages, total } = await getTasks({ page, search, sort });
   const copy = dict.tasks.list;
@@ -44,7 +45,7 @@ export default async function TasksPage({
       controls={
         <ListSearch label={copy.searchLabel} placeholder={copy.searchPlaceholder} initial={search} />
       }
-      count={copy.count.replace('{shown}', String(tasks.length)).replace('{total}', String(total))}
+      count={fillPlaceholders(copy.count, { shown: tasks.length, total })}
       isEmpty={tasks.length === 0}
       emptyState={
         <EmptyState

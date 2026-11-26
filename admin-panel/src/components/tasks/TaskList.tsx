@@ -63,8 +63,7 @@ export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys
   const canCreateTasks = hasEffectivePermission(effective, ACTION_PERMISSIONS.createTask);
   const canUpdateTasks = hasEffectivePermission(effective, ACTION_PERMISSIONS.updateTask);
   const canDeleteTasks = hasEffectivePermission(effective, ACTION_PERMISSIONS.deleteTask);
-  // Why both: the assign route and the service it reuses demand task:update and
-  // task:switch_dataset, so the bar only offers what the writer will accept.
+  // The bar offers only what the write route accepts: task:update and task:switch_dataset.
   const canAssignToContest = canUpdateTasks && effective.has('task:switch_dataset');
 
   const taskIds = useMemo(() => tasks.map((task) => task.id), [tasks]);

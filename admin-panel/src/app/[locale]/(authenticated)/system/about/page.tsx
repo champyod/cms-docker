@@ -15,9 +15,8 @@ import type { CreditsAsset } from '@/lib/credits';
 
 type AboutCopy = Dictionary['about'];
 
-// WHY a token and not a palette colour: indigo-400 is a fixed hue that ignores the four modes,
-// so the link kept its light-theme colour in dark and high contrast.
-const EXTERNAL_LINK = 'text-primary underline-offset-2 hover:underline';
+// A link is not a state: it is distinguished by underline, never by hue.
+const EXTERNAL_LINK = 'underline underline-offset-2 hover:no-underline';
 
 function ExternalLink({ href, children }: { readonly href: string; readonly children: string }) {
   return (
@@ -97,10 +96,10 @@ export default async function SystemAboutPage({
   const { projectName, projectAuthor, sourceUrl, upstream, license, panel } = panelCredits();
   return (
     <BoardPage
-      breadcrumbs={[]}
       ownsHeader={false}
       sections={[
         {
+          id: 'project',
           title: copy.project,
           kind: 'credits',
           empty: copy.source,
@@ -118,6 +117,7 @@ export default async function SystemAboutPage({
           ),
         },
         {
+          id: 'contributors',
           title: copy.contributors.title,
           kind: 'contributors',
           empty: copy.contributors.upstream,
@@ -151,6 +151,7 @@ export default async function SystemAboutPage({
           ),
         },
         {
+          id: 'first-party',
           title: panel.title,
           kind: 'first-party',
           empty: copy.transitiveDependencies,
@@ -172,6 +173,7 @@ export default async function SystemAboutPage({
           ),
         },
         {
+          id: 'inventory',
           title: copy.softwareCount.replace('{count}', String(panel.assets.length)),
           kind: 'inventory',
           empty: copy.columns.license,

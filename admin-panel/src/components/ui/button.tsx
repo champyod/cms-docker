@@ -4,9 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 
-// Why the adapter vocabulary: a core wrapper maps its public variant names onto
-// these, so the product API and the only class source for a button stay two
-// layers apart instead of shipping a second copy of the same look.
+// The adapter vocabulary keeps the product API and the single class source two layers apart.
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium shrink-0 outline-none focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 transition-[transform,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none motion-reduce:transform-none",
   {

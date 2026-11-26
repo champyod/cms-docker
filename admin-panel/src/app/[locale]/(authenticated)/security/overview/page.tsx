@@ -26,9 +26,7 @@ export default async function SecurityOverviewPage({
     readBannedAddresses(),
     readLoginLockouts(),
     readTlsState(),
-    // Why the page action and not a query of its own: the four patching cards must show the
-    // same numbers the patching page lists, and two reads would be two definitions of
-    // "unresolved" the day one of them changes.
+    // One read feeds these cards, so they cannot disagree with the patching page about what is unresolved.
     readPatchingState(),
     getDictionary(locale),
   ]);
@@ -38,20 +36,19 @@ export default async function SecurityOverviewPage({
 
   return (
     <DashboardPage
-      breadcrumbs={[]}
       ownsHeader={false}
       state={<SecuritySignalCard digest={patching.signal} locale={locale} copy={dict.security.signal} />}
       totals={[
-        { label: labels.waf, value: waf.containerStatus ?? values.notRunning },
-        { label: labels.wafAlerts, value: waf.alerts.length },
-        { label: labels.banned, value: banned.bans.length },
-        { label: labels.lockouts, value: lockouts.length },
-        { label: labels.certsExpiring, value: expiring.length },
-        { label: labels.hostAgent, value: banned.agentReported ? values.reporting : values.notReporting },
-        { label: dict.security.patching.cards.staleImages, value: patching.cards.staleImages },
-        { label: dict.security.patching.cards.unresolvedCves, value: patching.cards.unresolvedCves },
-        { label: dict.security.patching.cards.expiredWaivers, value: patching.cards.expiredWaivers },
-        { label: dict.security.patching.cards.hostOsUpdates, value: patching.cards.hostOsUpdates },
+        { id: 'waf', label: labels.waf, value: waf.containerStatus ?? values.notRunning },
+        { id: 'wafAlerts', label: labels.wafAlerts, value: waf.alerts.length },
+        { id: 'banned', label: labels.banned, value: banned.bans.length },
+        { id: 'lockouts', label: labels.lockouts, value: lockouts.length },
+        { id: 'certsExpiring', label: labels.certsExpiring, value: expiring.length },
+        { id: 'hostAgent', label: labels.hostAgent, value: banned.agentReported ? values.reporting : values.notReporting },
+        { id: 'staleImages', label: dict.security.patching.cards.staleImages, value: patching.cards.staleImages },
+        { id: 'unresolvedCves', label: dict.security.patching.cards.unresolvedCves, value: patching.cards.unresolvedCves },
+        { id: 'expiredWaivers', label: dict.security.patching.cards.expiredWaivers, value: patching.cards.expiredWaivers },
+        { id: 'hostOsUpdates', label: dict.security.patching.cards.hostOsUpdates, value: patching.cards.hostOsUpdates },
       ]}
     />
   );

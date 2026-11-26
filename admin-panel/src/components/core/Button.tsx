@@ -30,9 +30,7 @@ export const LEGACY_VARIANT_MAP: Record<LegacyButtonVariant, ButtonVariant> = {
   danger: 'negative',
 };
 
-// Why this map is exhaustive over BUTTON_VARIANTS: a public name with no entry
-// would silently fall back to the adapter default, so a renamed product variant
-// has to be given an adapter name here or fail to type-check.
+// The map is exhaustive over BUTTON_VARIANTS, so a renamed variant fails to type-check.
 export const BUTTON_VARIANT_TO_ADAPTER: Record<ButtonVariant, ButtonVariantName> = {
   positive: 'default',
   positiveOutline: 'primaryOutline',
@@ -108,9 +106,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const resolvedVariant = resolveVariant(variant);
     const { hasChildren, isIconOnly } = getIconOnlyState(children, icon, iconOnly);
-    // WHY no motion library here: the states are CSS transforms on the token layer, so a
-    // `prefers-reduced-motion` rule reaches them. A spring-driven scale cannot be reached by a
-    // stylesheet, blurs the 3px stroke at 1.02x, and brightened a fill measured at its ratio.
+    // States are CSS on the token layer, so prefers-reduced-motion reaches them; a spring could not be.
     if (!hasChildren && !icon && !loading) {
       return <EmptyState title="No action available" description="Button content is empty" />;
     }

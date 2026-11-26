@@ -124,8 +124,7 @@ export function SecuritySignalCard({ digest, locale, copy }: SecuritySignalCardP
       </dl>
 
       {digest.counts.unevaluable > 0 && (
-        // Why spelled out: a reading that could not be taken is not a healthy reading, and the card
-        // is the place that has to say so in words rather than leave a dash to be interpreted.
+        // An untaken reading is not a healthy one, so the card says so instead of showing a dash.
         <p className="mt-2 text-xs text-destructive">{copy.unreadable}</p>
       )}
     </Card>

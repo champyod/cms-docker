@@ -2,16 +2,7 @@ import { PageSurface } from '@/components/core/PageSurface';
 
 import { surfaceProps, type ListPageProps } from '@/components/patterns/page-types';
 
-/**
- * The list archetype: the controls that narrow the list, the count, then the records.
- *
- * The order is fixed because the alternative is what the panel shipped before: a count in the
- * table footer, a filter in the page header and an empty state in a third place, so a reader could
- * not tell whether an empty table meant "no records" or "a filter matched nothing".
- *
- * The empty state replaces the records rather than joining them, and it is a required prop: a list
- * with no stated empty is a list a reader cannot tell apart from a broken one.
- */
+/** List archetype: the narrowing controls, the count, then the records. */
 export function ListPage({
   controls,
   count,

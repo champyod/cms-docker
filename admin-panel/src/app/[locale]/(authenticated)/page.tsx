@@ -1,9 +1,9 @@
 import { getDictionary } from '@/i18n';
+import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { prisma } from '@/lib/prisma';
 import { getServiceStatus } from '@/app/actions/services';
-// Why the bare form: this page is a server component, so the activity row cannot read the
-// reviewer's own zone from a client context; the zone of record is the one this process renders in.
+// A server component cannot read the reviewer's zone, so it renders in the process zone.
 import { formatInZone } from '@/lib/timezone';
 import { DashboardPage } from '@/components/patterns/DashboardPage';
 import { ServiceStateCard } from '@/components/dashboard/ServiceStateCard';
@@ -23,8 +23,7 @@ async function getStats() {
     prisma.contests.count(),
     prisma.contests.count({ where: { AND: [{ start: { lte: now } }, { stop: { gte: now } }] } }),
     prisma.submissions.count(),
-    // A submission is pending while any of its results has no score; the count is of submissions,
-    // not of results, because a reviewer works one submission at a time.
+    // Pending counts submissions with any unscored result, because a reviewer works one at a time.
     prisma.submissions.count({ where: { submission_results: { some: { score: null } } } }),
     prisma.participations.count({ where: { contests: { start: { lte: now }, stop: { gte: now } } } }),
   ]);
@@ -95,40 +94,38 @@ export default async function DashboardRoute({
       state={
         <ServiceStateCard
           status={serviceStatus.status}
-          running={serviceStatus.running}
-          total={serviceStatus.total}
           label={dict.dashboard.stats.services}
-          detail={dict.dashboard.stats.servicesRunning
-            .replace('{running}', String(serviceStatus.running))
-            .replace('{total}', String(serviceStatus.total))}
+          detail={fillPlaceholders(dict.dashboard.stats.servicesRunning, {
+            running: serviceStatus.running,
+            total: serviceStatus.total,
+          })}
         />
       }
-      // The three totals are facts, so they stay neutral; the only state on the page is the
-      // service card above them, which keeps colour meaning one thing.
+      // Only the service card carries a status colour; a total is a fact, not a state.
       totals={[
         {
+          id: 'users',
           label: dict.dashboard.stats.totalUsers,
           value: stats.usersCount,
-          reference: dict.dashboard.stats.activeContesters.replace(
-            '{count}',
-            String(stats.activeContesters),
-          ),
+          reference: fillPlaceholders(dict.dashboard.stats.activeContesters, {
+            count: stats.activeContesters,
+          }),
         },
         {
+          id: 'contests',
           label: dict.dashboard.stats.totalContests,
           value: stats.contestsCount,
-          reference: dict.dashboard.stats.activeContests.replace(
-            '{count}',
-            String(stats.activeContestsCount),
-          ),
+          reference: fillPlaceholders(dict.dashboard.stats.activeContests, {
+            count: stats.activeContestsCount,
+          }),
         },
         {
+          id: 'submissions',
           label: dict.dashboard.stats.totalSubmissions,
           value: stats.submissionsCount,
-          reference: dict.dashboard.stats.pendingSubmissions.replace(
-            '{count}',
-            String(stats.pendingSubmissions),
-          ),
+          reference: fillPlaceholders(dict.dashboard.stats.pendingSubmissions, {
+            count: stats.pendingSubmissions,
+          }),
         },
       ]}
     >
@@ -137,9 +134,10 @@ export default async function DashboardRoute({
         empty={dict.dashboard.emptyActivity}
         items={recentActivity.map((item) => ({
           id: item.id,
-          sentence: dict.dashboard.activitySubmitted
-            .replace('{user}', item.username)
-            .replace('{task}', item.taskName),
+          sentence: fillPlaceholders(dict.dashboard.activitySubmitted, {
+            user: item.username,
+            task: item.taskName,
+          }),
           at: item.timestamp ? formatInZone(item.timestamp.toISOString()) : '',
         }))}
       />

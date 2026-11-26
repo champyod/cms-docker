@@ -4,6 +4,7 @@ import { ListPage } from '@/components/patterns/ListPage';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ListSearch } from '@/components/core/ListSearch';
 import { getDictionary } from '@/i18n';
+import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { readListSort } from '@/lib/list-sorting';
 import { checkPermission, getPermissions } from '@/lib/permissions';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
@@ -27,10 +28,10 @@ export default async function ContestsPage({
   }
 
   const permissions = await getPermissions();
-  const sParams = await searchParams;
-  const page = Number(sParams.page) || 1;
-  const search = sParams.search ?? '';
-  const sort = readListSort({ sort: sParams.sort, dir: sParams.dir });
+  const query = await searchParams;
+  const page = Number(query.page) || 1;
+  const search = query.search ?? '';
+  const sort = readListSort({ sort: query.sort, dir: query.dir });
 
   const { contests, totalPages, total } = await getContests({ page, search, sort });
   const copy = dict.contests.list;
@@ -44,10 +45,9 @@ export default async function ContestsPage({
       controls={
         <ListSearch label={copy.searchLabel} placeholder={copy.searchPlaceholder} initial={search} />
       }
-      count={copy.count.replace('{shown}', String(contests.length)).replace('{total}', String(total))}
+      count={fillPlaceholders(copy.count, { shown: contests.length, total })}
       isEmpty={contests.length === 0}
-      // The two empties mean different things, so they say different things: a filtered list that
-      // says "create your first contest" sends the reader to create a contest that already exists.
+      // A filtered list must not tell the reader to create a contest that already exists.
       emptyState={
         <EmptyState
           icon={Trophy}

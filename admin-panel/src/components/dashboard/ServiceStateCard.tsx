@@ -1,42 +1,29 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/core/Badge';
 import { cn } from '@/lib/utils';
 
 export type ServiceState = 'ok' | 'degraded' | 'down';
 
-/** The badge treatment per service state. Only a state gets a status colour. */
-const STATE_BADGE: Record<ServiceState, { variant: 'success' | 'warning' | 'destructive'; key: string }> = {
-  ok: { variant: 'success', key: 'ok' },
-  degraded: { variant: 'warning', key: 'degraded' },
-  down: { variant: 'destructive', key: 'down' },
+/** The badge treatment per state: only a state may take a status colour. */
+const STATE_BADGE: Record<ServiceState, 'success' | 'warning' | 'destructive'> = {
+  ok: 'success',
+  degraded: 'warning',
+  down: 'destructive',
 };
 
-/**
- * The dashboard's system-state card.
- *
- * WHY it is not `StatusBadge`: that component owns a `<h3>` and its own text sizes, so every page
- * that showed a service state also got a heading at a size the page did not choose, and the words
- * "System Status" in English only. This card states the state, the count behind it and nothing
- * else; the archetype owns the size and the page supplies the words.
- */
+/** The system-state strip: the state word, the count behind it, and nothing else. */
 export function ServiceStateCard({
   status,
-  running,
-  total,
   label,
   detail,
 }: {
   readonly status: ServiceState;
-  readonly running: number;
-  readonly total: number;
   readonly label: string;
   readonly detail: string;
 }): React.JSX.Element {
-  const badge = STATE_BADGE[status] ?? STATE_BADGE.down;
   const isDown = status === 'down';
   return (
     <section
-      // A status region, not decoration: a reader using a screen reader is told when the state
-      // changes rather than having to go looking for it.
+      // A live region, so a screen reader announces a state change instead of requiring a scan.
       aria-live="polite"
       aria-label={label}
       className={cn(
@@ -46,7 +33,7 @@ export function ServiceStateCard({
     >
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</span>
-        <Badge variant={badge.variant}>{status}</Badge>
+        <Badge variant={STATE_BADGE[status]}>{status}</Badge>
       </div>
       <p className="text-sm font-normal text-foreground">{detail}</p>
     </section>

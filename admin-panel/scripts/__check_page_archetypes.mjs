@@ -120,9 +120,7 @@ for (const page of pages) {
     problems.push(`${page.route} passes an empty ${emptySlot[0].split('=')[0]} and no state to say why`);
   }
 
-  // A page that forwards is a redirect page, whatever the registry says. The registry is written by
-  // hand, so it can be wrong; the source cannot claim to redirect and also be a page. This is the
-  // second time a hand-written classification drifted from the code, so the rule is mechanical now.
+  // A page that calls redirect() is a redirect page, whatever the registry claims.
   const forwards = /\bredirect\(|resolveLegacyRedirect/.test(source);
   if (forwards && kind !== 'redirect') {
     problems.push(`${page.route} forwards with redirect() but is declared "${kind}"`);

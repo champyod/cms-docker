@@ -1,22 +1,17 @@
 import type { ReactNode } from 'react';
 
 export interface StatCardProps {
+  /** Stable identity, so a reordered row keeps its DOM node. */
+  readonly id: string;
   /** What the number is. A label, not a sentence. */
   readonly label: ReactNode;
-  /** The number itself, already formatted by the page. */
+  /** The number itself, formatted by the caller. */
   readonly value: ReactNode;
-  /** The comparison or the breakdown, when the count alone would mislead. */
+  /** The comparison that makes the number decidable, when the number alone would mislead. */
   readonly reference?: ReactNode;
 }
 
-/**
- * The metric row the dashboard archetype owns.
- *
- * WHY it lives here and not in `core`: a metric is a composition (label, number, reference) rather
- * than a control, and the archetype is the only place that knows a dashboard shows them as a row
- * of equal cards. A page that draws its own grid picks its own column count and padding, and then
- * two dashboards disagree about what a metric is.
- */
+/** The dashboard metric row: label, number, optional reference. */
 export function StatGrid({
   totals,
   locale,
@@ -27,9 +22,9 @@ export function StatGrid({
   const numberFormat = locale ? new Intl.NumberFormat(locale) : null;
   return (
     <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {totals.map((total, at) => (
+      {totals.map((total) => (
         <div
-          key={at}
+          key={total.id}
           className="border-[3px] border-[var(--ink)] bg-card p-3"
         >
           <dt className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{total.label}</dt>

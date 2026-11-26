@@ -1,18 +1,8 @@
 /**
- * The route-to-archetype registry.
+ * The route-to-archetype registry: which content shape each route answers to.
  *
- * Every page under `src/app/[locale]/(authenticated)` names one of six content archetypes here, and
- * `__check_page_archetypes.mjs` fails when a page's declaration and its code disagree. The point is
- * not classification: it is that a page supplies facts to a layout instead of drawing its own
- * headings, cards and spacing, so two pages of the same kind cannot disagree about what a section
- * title is.
- *
- * `tab` is the sixth: a sub-surface of a record. It renders inside the record's own detail shell,
- * so it must not draw a header, a tab strip or a card frame — the shell already did, and a second
- * one is the duplication this registry exists to prevent. It also makes the classification honest:
- * `/contests/1/overview` is not a page in its own right, it is a tab of contest 1.
- *
- * `redirect` is the seventh: a legacy route that forwards and renders no surface of its own.
+ * `tab` renders inside a record's own detail shell; `redirect` forwards and draws no surface.
+ * The archetype gate fails when a page's declaration and its code disagree.
  */
 export type PageArchetype = 'dashboard' | 'list' | 'detail' | 'settings' | 'board' | 'tab' | 'redirect';
 

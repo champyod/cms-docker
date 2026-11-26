@@ -1,17 +1,6 @@
 import type { ReactNode } from 'react';
 
-/**
- * What a record tab renders.
- *
- * A tab is a sub-surface of a record, so it supplies facts and never the frame: the record's own
- * layout already drew the name, the trail, the tab strip and the card. This component exists to
- * make that rule executable rather than a convention — a tab that wants a heading or a card gets a
- * `Section` here, and the section's heading level is decided once, in this file, for every tab in
- * the panel.
- *
- * WHY it renders no `<h2>`: the record's name is the page's `<h1>`, and the tab strip already names
- * the tab. A tab that repeats its own name as a heading makes every tab read its title twice.
- */
+/** A record tab body. Draws no frame: its record already drew the header and the tabs. */
 export function RecordTab({
   children,
   footnote,

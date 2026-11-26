@@ -3,12 +3,7 @@ import { PageSurface } from '@/components/core/PageSurface';
 import { surfaceProps, type DashboardPageProps } from '@/components/patterns/page-types';
 import { StatGrid } from '@/components/patterns/StatGrid';
 
-/**
- * The dashboard archetype: state first, then the counts, then whatever the page adds.
- *
- * The order is the layout's, not the page's: the whole argument for a dashboard is that the reader
- * sees the system's health before its numbers.
- */
+/** Dashboard archetype: the system state, then the counts, then anything the page adds. */
 export function DashboardPage({
   state,
   totals,

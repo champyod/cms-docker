@@ -3,22 +3,12 @@ import { FileCode } from 'lucide-react';
 
 export interface ActivityItem {
   readonly id: number;
-  /** The whole sentence, already built from the dictionary so word order follows the language. */
+  /** A whole sentence built by the caller, so word order follows the reader's language. */
   readonly sentence: string;
   readonly at: string;
 }
 
-/**
- * What changed on the system, most recent first.
- *
- * WHY the sentence arrives built: concatenating "user + submitted to + task" in JSX fixes English
- * word order for every language the panel ships. The page holds the dictionary, so the page builds
- * the sentence and this list only lays it out.
- *
- * Nothing here carries a status colour. An activity row is a record of something that already
- * happened, so tinting the actor or the task taught colour as decoration on a page where the only
- * colour that means anything is the service state above it.
- */
+/** What changed, most recent first. Carries no status colour: a record of the past is not a state. */
 export function ActivityList({
   title,
   items,

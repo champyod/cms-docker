@@ -23,15 +23,16 @@ export default async function SystemSettingsPage({
 
   return (
     <SettingsPage
-      breadcrumbs={[]}
       ownsHeader={false}
       groups={[
         {
+          id: 'deployment',
           title: copy.deploymentTitle,
           scope: copy.deploymentScope,
           children: <EnvConfigView />,
         },
         {
+          id: 'monitor',
           title: copy.monitorTitle,
           scope: copy.monitorScope,
           children: <MonitorConfigSection />,

@@ -6,16 +6,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/core/Button';
 import { Search } from 'lucide-react';
 
-/**
- * Search for a URL-driven list.
- *
- * WHY the URL and not local state: the server pages the list, so the query has to reach it. Keeping
- * the search in the address bar also means the view a reader is looking at is the view they can
- * send to a colleague, and a refresh returns to the same filtered set instead of resetting to page
- * one of everything — which is exactly what happened while the search box was absent.
- *
- * Typing is debounced, one request per pause rather than one per keystroke.
- */
+/** Long enough to finish a word, short enough that the list does not feel stale. */
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** URL-driven search for a paged list: the server pages it, so the query must reach the server. */
 export function ListSearch({
   label,
   placeholder,
@@ -45,7 +39,7 @@ export function ListSearch({
 
   useEffect(() => {
     if (value === initial) return;
-    const timer = setTimeout(() => submit(value), 300);
+    const timer = setTimeout(() => submit(value), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [value, initial, submit]);
 

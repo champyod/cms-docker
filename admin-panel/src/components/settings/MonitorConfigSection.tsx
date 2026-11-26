@@ -18,8 +18,7 @@ export async function MonitorConfigSection(): Promise<React.ReactElement> {
 
   if (!enhanced) {
     return (
-      // Why no heading: the settings group above this block already names it, and a second title
-      // is the same string rendered twice at a level the reader cannot tell apart.
+      // The settings group above already names this block, so a second title would repeat it.
       <p className="text-sm font-normal text-muted-foreground">
         Monitor enhancement disabled (set MONITOR_ENHANCED=1 in .env).
       </p>
