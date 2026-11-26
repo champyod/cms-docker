@@ -1,6 +1,6 @@
 # Design procedure — the order in which a page is reasoned about
 
-`DESIGN.md` is the law (what is banned, what is required). `DESIGN-RESEARCH.md` is the evidence.
+`DESIGN.md` holds the owner's decisions and nothing else, and starts empty. `DESIGN-RESEARCH.md` is the evidence. `DESIGN-NO-WEIGHT-agent-rules.md` is an agent's earlier opinion, kept only so a rejected idea is not retried.
 **This file is the procedure** — the sequence of questions that produces a page, and the reason each
 step cannot be skipped or reordered.
 

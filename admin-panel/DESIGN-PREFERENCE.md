@@ -1,5 +1,22 @@
 # Design preference — the charter
 
+> **Status as of 2026-11-26: superseded, kept as history.**
+>
+> The owner reset the design system to zero and ruled that every visual property is decided fresh.
+> So the topic rows below are **not binding**, even though he chose them on 2026-11-21: they are
+> candidates he may re-affirm, and re-affirming means recording the choice again, in `DESIGN.md`,
+> from a fresh render.
+>
+> This file is still the most useful thing in the repository, for one reason: **it is evidence of
+> how he decides**, and that method stands. A real field swept rather than sampled, every candidate
+> rendered in light and dark, one topic per question, the chosen value recorded exactly, and an
+> agent's later worry never outranking a selected artefact.
+>
+> It is also a warning worth reading twice. These decisions were applied in commit `6e33c312` on
+> 2026-11-22, and the panel's stylesheet today holds none of them: the accent is `#6c90ba` where he
+> chose maroon `#7a2439`, the light surface is `#fdf3e3` where he chose `#fbfaf7`, and error is pink
+> `#ee5786` where he chose ink. Decisions do not reach the code by being written down.
+
 **Goal.** Give the admin panel a design system that is Material 3 in structure and *ours* in
 detail: every visual decision recorded in this file, decided one topic at a time, and applied to
 the code only through gated steps.

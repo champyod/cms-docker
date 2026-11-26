@@ -3,7 +3,7 @@
  * Banned-character gate. The baseline is zero and may not rise: the panel carries neither mark in
  * anything a reader sees.
  *
- * DESIGN.md 19 bans two marks from anything a reader sees: the em dash and the middle dot. Both are
+ * Two marks are banned from anything a reader sees: the em dash and the middle dot. Both are
  * allowed inside a source comment, which no reader sees, so this gate skips comment lines and counts
  * every other occurrence.
  *

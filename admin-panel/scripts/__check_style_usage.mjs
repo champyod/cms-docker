@@ -9,7 +9,7 @@
  * Rules, each a decision from DESIGN-PREFERENCE:
  *   1. focus rings are 2px (topic 6, WCAG 2.4.13)  -> no `ring-[3px]`
  *   2. sizes come from the one ladder, which is declared on Tailwind's step names in `@theme`
- *      (DESIGN.md 20), so the ladder is measured by __check_design_tokens.mjs and this gate says
+ *      so the ladder is measured by __check_design_tokens.mjs and this gate says
  *      nothing about sizes at all. A rule here that named `var(--text-*)` was mine, not the
  *      operator's, and it is gone with the tokens it pointed at.
  *

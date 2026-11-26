@@ -48,7 +48,7 @@ function files(dir, out = []) {
 const problems = [];
 let checked = 0;
 
-// A size must name a step of the one ladder (DESIGN.md 20). `text-[13px]` and `text-3xl` are the two
+// A size must name a step of the one ladder. `text-[13px]` and `text-3xl` are the two
 // ways to leave it: one writes a number, the other reaches past the sixth step into Tailwind's
 // defaults. The baseline is zero: nothing is set outside the six steps, above or below. The four that
 // were left were each answered rather than exempted, a gauge value and a status heading onto the
