@@ -147,7 +147,7 @@ function ServicesTab({ values, copy }: { values: Record<string, string>; copy: D
             {group.keys.map((key) => (
               <div key={key} className="flex items-center justify-between rounded-lg border border-border bg-card/30 px-3 py-2">
                 <code className="text-xs font-mono text-foreground">{key}</code>
-                <span className="max-w-3/5 truncate text-xs text-muted-foreground text-right">{values[key] ?? '—'}</span>
+                <span className="max-w-3/5 truncate text-xs text-muted-foreground text-right">{values[key] ?? ', '}</span>
               </div>
             ))}
           </div>

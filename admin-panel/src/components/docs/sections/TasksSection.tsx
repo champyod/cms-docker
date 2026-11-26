@@ -25,7 +25,7 @@ export function TasksSection(): React.JSX.Element {
           </ul>
           <div className="mt-4 p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-lg">
             <h4 className="font-bold text-indigo-400 text-xs uppercase tracking-wider mb-2 flex items-center gap-2"><Terminal className="h-3 w-3" />Manager Files</h4>
-            <div className="space-y-2 text-xs"><code className="bg-muted px-1 py-0.5 rounded text-amber-200">checker</code> — validates output. <code className="bg-muted px-1 py-0.5 rounded text-amber-200">grader</code> — driver for communication.</div>
+            <div className="space-y-2 text-xs"><code className="bg-muted px-1 py-0.5 rounded text-amber-200">checker</code>, validates output. <code className="bg-muted px-1 py-0.5 rounded text-amber-200">grader</code>, driver for communication.</div>
           </div>
         </Card>
         <Card className="p-6">

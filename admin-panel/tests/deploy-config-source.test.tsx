@@ -84,10 +84,10 @@ describe('the active-contest view shows the per-shard registry truth', () => {
   it('renders one row per bound shard with its role and the contest it serves', () => {
     expect(cardHtml).toContain('shard 0');
     expect(cardHtml).toContain('ContestWebServer');
-    expect(cardHtml).toContain('#12 — Autumn');
+    expect(cardHtml).toContain('#12, Autumn');
     expect(cardHtml).toContain('shard 1');
     expect(cardHtml).toContain('ProxyService');
-    expect(cardHtml).toContain('#10 — Spring');
+    expect(cardHtml).toContain('#10, Spring');
   });
 
   it('stops presenting a single active contest id as the truth', () => {

@@ -6,7 +6,7 @@ const discordCalls: { title: string; detail: string }[] = [];
 // Why the destination is part of the captured frame: the popup renders a link only from what the
 // frame carries, so the field has to survive the publish step this suite exercises.
 // Why the parts and not a sentence: the frame is what a Thai panel reads, so the sentence is composed
-// where the reader's dictionary is — see `system-alert-copy.ts`.
+// where the reader's dictionary is, see `system-alert-copy.ts`.
 interface PublishedFrame {
   id: string;
   cue: { kind: string; verb: string; actor: string; target: string };

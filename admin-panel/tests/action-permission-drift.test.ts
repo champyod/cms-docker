@@ -96,7 +96,7 @@ function collectGateDrift(entries: Map<string, string>, source: string, rel: str
  * Why the map decides here and the syntax does not: a `.tsx` action descriptor's `permission`
  * field is always an action, but the identical `hasEffectivePermission(effective, 'key')` call in
  * a `.ts` hook also expresses a read or a page-visibility filter that no action owns. Keying the
- * rule to the map's own values keeps it precise — a visibility key the map never claimed is left
+ * rule to the map's own values keeps it precise, a visibility key the map never claimed is left
  * alone, while a key some entry already claims is a bypass and must read through that entry.
  */
 function collectHookGateDrift(entries: Map<string, string>, source: string, rel: string): Drift[] {

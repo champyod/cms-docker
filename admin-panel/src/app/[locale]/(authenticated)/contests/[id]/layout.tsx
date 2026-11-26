@@ -23,7 +23,7 @@ import { formatInZone } from '@/lib/timezone';
  * wrong. An unset bound is stated rather than rendered as an empty cell.
  */
 function formatWindow(start: string | null, stop: string | null, zone: string | null): string {
-  if (start === null && stop === null) return '—';
+  if (start === null && stop === null) return ', ';
   const at = (instant: string): string => formatInZone(instant, zone ?? undefined);
   if (start !== null && stop !== null) return `${at(start)} → ${at(stop)}`;
   return start !== null ? `${at(start)} →` : `→ ${at(stop as string)}`;

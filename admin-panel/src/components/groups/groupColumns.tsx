@@ -21,7 +21,7 @@ export function buildColumns(
       sortKey: 'description',
       render: (group) => (
         <span className="block max-w-xs truncate">
-          {group.description ?? '—'}
+          {group.description ?? ', '}
         </span>
       ),
     },

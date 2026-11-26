@@ -43,16 +43,16 @@ export function AuditDetailContent({ detail, dict, copiedField, onCopy }: AuditD
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
         <div>
           <span className="text-muted-foreground">{dict.ip}: </span>
-          <span className="font-mono text-foreground">{detail.ip ?? '—'}</span>
+          <span className="font-mono text-foreground">{detail.ip ?? ', '}</span>
         </div>
         <div>
           <span className="text-muted-foreground">{dict.sessionId}: </span>
-          <span className="font-mono text-foreground">{detail.session_id ?? '—'}</span>
+          <span className="font-mono text-foreground">{detail.session_id ?? ', '}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground">{dict.entryHash}: </span>
           <span className="font-mono text-xs text-foreground truncate max-w-[240px]">
-            {detail.entry_hash ?? '—'}
+            {detail.entry_hash ?? ', '}
           </span>
           {detail.entry_hash && (
             <button

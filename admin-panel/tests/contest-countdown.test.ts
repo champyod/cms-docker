@@ -199,7 +199,7 @@ describe('isCountdownDigit', () => {
   });
 
   it('rejects the separators a countdown contains', () => {
-    for (const char of [':', 'd', ' ', '-', '—']) expect(isCountdownDigit(char)).toBe(false);
+    for (const char of [':', 'd', ' ', '-', ', ']) expect(isCountdownDigit(char)).toBe(false);
   });
 
   it('rejects anything that is not a single character', () => {

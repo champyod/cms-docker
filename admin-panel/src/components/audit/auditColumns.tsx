@@ -18,7 +18,7 @@ export function formatTimestamp(iso: string): string {
 }
 
 export function truncate(text: string | null, max: number): string {
-  if (!text) return '—';
+  if (!text) return ', ';
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
@@ -51,7 +51,7 @@ export function buildAuditColumns(
       sortKey: 'actor_id',
       render: (entry) => (
         <span className="font-mono text-xs text-indigo-400">
-          {entry.actor_name ?? (entry.actor_id !== null ? `#${entry.actor_id}` : '—')}
+          {entry.actor_name ?? (entry.actor_id !== null ? `#${entry.actor_id}` : ', ')}
         </span>
       ),
     },
@@ -59,7 +59,7 @@ export function buildAuditColumns(
       key: 'ip',
       header: dict.ip,
       render: (entry) => (
-        <span className="font-mono text-xs text-muted-foreground">{entry.ip ?? '—'}</span>
+        <span className="font-mono text-xs text-muted-foreground">{entry.ip ?? ', '}</span>
       ),
     },
     {
@@ -79,7 +79,7 @@ export function buildAuditColumns(
       header: dict.columns.entityName,
       render: (entry) => (
         <span className="text-sm text-foreground">
-          {entry.entity_name ?? (entry.entity_id !== null ? `#${entry.entity_id}` : '—')}
+          {entry.entity_name ?? (entry.entity_id !== null ? `#${entry.entity_id}` : ', ')}
         </span>
       ),
     },

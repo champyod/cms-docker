@@ -14,7 +14,7 @@ export interface UserTeamsTabProps {
   readonly locale: 'en' | 'th';
 }
 
-const EMPTY_VALUE = '—';
+const EMPTY_VALUE = ', ';
 
 function MembershipRow({ membership, copy, locale }: {
   readonly membership: UserTeamMembership;

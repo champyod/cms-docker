@@ -113,7 +113,7 @@ export function QuestionsPanel({ questions, replyingTo, replySubject, replyText,
               <input type="text" value={replySubject} onChange={(e) => onReplySubject(e.target.value)} placeholder="Reply subject" className={FIELD_CLASSES} />
               <textarea value={replyText} onChange={(e) => onReplyText(e.target.value)} placeholder="Reply message..." rows={2} className={FIELD_CLASSES} />
               {/* Why a marker control of its own: the statement alone can settle a question, and the
-                  operator has to say so — an empty body is that answer, not a missing one. */}
+                  operator has to say so, an empty body is that answer, not a missing one. */}
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
                 <input type="checkbox" checked={replySettled} onChange={(e) => onReplySettled(e.target.checked)} className="rounded border-input bg-card accent-primary" />
                 {dict.contests.questions.settledByStatement}

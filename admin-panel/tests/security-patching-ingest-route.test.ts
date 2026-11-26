@@ -368,7 +368,7 @@ describe('security feed ingest route', () => {
   it('records the envelope host on a finding that does not name one', async () => {
     // Not one mapper in docker/security-scan/lib/*.jq emits a per-finding host, so this is the only
     // shape production ever sends. Storing `finding.host` verbatim meant NULL on every row, and the
-    // complete-push resolution — which scopes by the envelope's host — could never match one.
+    // complete-push resolution — which scopes by the envelope's host, could never match one.
     await call(
       push({
         source: 'rootfs',

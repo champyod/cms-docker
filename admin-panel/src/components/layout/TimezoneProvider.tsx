@@ -9,7 +9,7 @@ import { formatDayInZone, formatInZone, formatTimeInZone, resolveDisplayZone } f
  * one fixed character rather than a blank cell or the browser's "Invalid Date" text, so a row's
  * absence is visible and identical across surfaces.
  */
-export const MISSING_TIMESTAMP = '—';
+export const MISSING_TIMESTAMP = ', ';
 
 /** Renders an instant, from whatever shape the payload carried it in, as text in the display zone. */
 export type TimestampFormatter = (instant: string | Date) => string;

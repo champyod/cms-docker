@@ -171,7 +171,7 @@ describe('resources stream', () => {
     const summary = opening[1];
 
     // Both tracks were sampled in the same millisecond, so the sections the summary frame carried
-    // forward were read at the frame's own instant — and the frame states no number for them rather
+    // forward were read at the frame's own instant, and the frame states no number for them rather
     // than repeating `readAt`.
     expect(summary.reads).toBeUndefined();
 

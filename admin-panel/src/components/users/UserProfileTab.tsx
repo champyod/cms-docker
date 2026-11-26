@@ -36,14 +36,14 @@ export function UserProfileTab({ profile, summary, navigation, copy, permissionK
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label={fields.username} value={<span className="font-mono">{profile.username}</span>} />
           <Field label={fields.name} value={`${profile.firstName} ${profile.lastName}`} />
-          <Field label={fields.email} value={profile.email ?? '—'} />
-          <Field label={fields.timezone} value={profile.timezone ?? '—'} />
-          <Field label={fields.languages} value={profile.preferredLanguages.length > 0 ? profile.preferredLanguages.join(', ') : '—'} />
-          <Field label={fields.status} value={profile.status ?? '—'} />
-          <Field label={fields.organization} value={profile.organization ?? '—'} />
-          <Field label={fields.country} value={profile.country ?? '—'} />
+          <Field label={fields.email} value={profile.email ?? ', '} />
+          <Field label={fields.timezone} value={profile.timezone ?? ', '} />
+          <Field label={fields.languages} value={profile.preferredLanguages.length > 0 ? profile.preferredLanguages.join(', ') : ', '} />
+          <Field label={fields.status} value={profile.status ?? ', '} />
+          <Field label={fields.organization} value={profile.organization ?? ', '} />
+          <Field label={fields.country} value={profile.country ?? ', '} />
           <Field label={fields.participations} value={summary.participationCount} />
-          <Field label={fields.teams} value={summary.teamCodes.length > 0 ? summary.teamCodes.join(', ') : '—'} />
+          <Field label={fields.teams} value={summary.teamCodes.length > 0 ? summary.teamCodes.join(', ') : ', '} />
         </div>
       </Card>
       <Card className="p-4">

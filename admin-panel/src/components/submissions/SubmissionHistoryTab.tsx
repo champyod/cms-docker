@@ -23,7 +23,7 @@ function HistoryRow({ entry }: { readonly entry: SubmissionHistoryEntry }): Reac
         </span>
         <span>
           <span className="text-muted-foreground">{labels.actor}: </span>
-          <span className="font-medium text-foreground">{entry.actor_name ?? '—'}</span>
+          <span className="font-medium text-foreground">{entry.actor_name ?? ', '}</span>
         </span>
         <span>
           <span className="text-muted-foreground">{labels.action}: </span>
@@ -47,7 +47,7 @@ function HistoryRow({ entry }: { readonly entry: SubmissionHistoryEntry }): Reac
 export function SubmissionHistoryTab({ submissionId, history }: SubmissionHistoryTabProps): React.JSX.Element {
   const dictionary = useDictionary();
   const heading = dictionary.submissions.history.label
-    + ' — ' + dictionary.navigation.evaluation['submission-record'].label
+    + ', ' + dictionary.navigation.evaluation['submission-record'].label
     + ' #' + submissionId;
   if (!history.success) {
     return <InlineAlert tone="destructive" density="compact">{history.error}</InlineAlert>;

@@ -22,7 +22,7 @@ interface LoginActivityCardProps {
 }
 
 function stamp(value: Date | null): string {
-  return value === null ? '—' : value.toISOString();
+  return value === null ? ', ' : value.toISOString();
 }
 
 function surfaceName(labels: Readonly<Record<string, string>>, key: string): string {
@@ -96,7 +96,7 @@ export function LoginActivityCard({ activity, labels, onClear }: LoginActivityCa
               <Fragment key={row.key}>
                 <TableRow>
                   <TableCell>{surfaceName(labels, row.surface)}</TableCell>
-                  <TableCell className="font-mono">{row.username ?? '—'}</TableCell>
+                  <TableCell className="font-mono">{row.username ?? ', '}</TableCell>
                   <TableCell className="font-mono">{row.ip}</TableCell>
                   <TableCell>{row.failures}</TableCell>
                   <TableCell className="text-muted-foreground">{stamp(row.lastFailedAt)}</TableCell>
@@ -136,7 +136,7 @@ export function LoginActivityCard({ activity, labels, onClear }: LoginActivityCa
                                 <TableCell className="text-muted-foreground">{attemptedAt(attempt)}</TableCell>
                                 <TableCell>{surfaceName(labels, attempt.surfaceKey)}</TableCell>
                                 <TableCell className="font-mono">{attempt.ip}</TableCell>
-                                <TableCell className="text-muted-foreground">{attempt.ua ?? '—'}</TableCell>
+                                <TableCell className="text-muted-foreground">{attempt.ua ?? ', '}</TableCell>
                               </TableRow>
                             ))}
                           </TableBody>

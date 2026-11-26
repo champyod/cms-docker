@@ -55,7 +55,7 @@ afterEach(() => {
 describe('shared live stream route', () => {
   /**
    * Why the payload is read through the envelope instead of compared as text: every frame now carries
-   * the instant the server's read produced it, and the freshness cue dates rows from it — a frame sent
+   * the instant the server's read produced it, and the freshness cue dates rows from it, a frame sent
    * without one would leave the panel unable to say how old its rows are.
    */
   function readEnvelope(frame: string): { readAt: string; frame: unknown } {

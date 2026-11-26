@@ -74,7 +74,7 @@ function reachesPrisma(file: string, depth: number): boolean {
  * Source with its comments removed.
  *
  * WHY: the assertion below looks for a CALL, and a comment that mentions the helper ("wrap the query in
- * withActor()") satisfies a bare pattern and turns the gate into a pass that proves nothing. Measured —
+ * withActor()") satisfies a bare pattern and turns the gate into a pass that proves nothing. Measured , 
  * the very file that motivated the reachability walk passed on its own explanatory comment. Matching the
  * de-commented text is the honest form: block and line comments out, code left exactly as written.
  */

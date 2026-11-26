@@ -117,7 +117,7 @@ beforeEach(() => {
 });
 
 describe('the page filter selects the rows a waiver hides although they are reachable now', () => {
-  it('filters on the waiver predicate, the stored verdict and an open flip — one clause', async () => {
+  it('filters on the waiver predicate, the stored verdict and an open flip, one clause', async () => {
     const state = await readPatchingPage({ flip: 'waived' }, NOW);
 
     expect(state.page.query.flip).toBe('waived');

@@ -61,7 +61,7 @@ describe('loginTargetFor', () => {
   });
 });
 
-describe('surfaceActorlessFailure — page render', () => {
+describe('surfaceActorlessFailure, page render', () => {
   it('throws the login redirect for the locale of the path, leaving the base path to Next', async () => {
     const { surfaceActorlessFailure } = await import('@/lib/actor-error-surface');
     const { addPathPrefix } = await import('next/dist/shared/lib/router/utils/add-path-prefix');
@@ -78,7 +78,7 @@ describe('surfaceActorlessFailure — page render', () => {
   });
 });
 
-describe('surfaceActorlessFailure — server action', () => {
+describe('surfaceActorlessFailure, server action', () => {
   it('throws the login redirect, which the action runtime turns into a 303', async () => {
     const { surfaceActorlessFailure } = await import('@/lib/actor-error-surface');
 
@@ -89,7 +89,7 @@ describe('surfaceActorlessFailure — server action', () => {
   });
 });
 
-describe('surfaceActorlessFailure — route handler', () => {
+describe('surfaceActorlessFailure, route handler', () => {
   it('rethrows untouched, so the /api caller can answer 401 instead of a redirect', async () => {
     const { surfaceActorlessFailure } = await import('@/lib/actor-error-surface');
     const error = actorless();

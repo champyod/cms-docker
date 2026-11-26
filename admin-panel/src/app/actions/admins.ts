@@ -181,7 +181,7 @@ export async function deleteAdmin(adminId: number): Promise<ActionResult> {
 
   // The system actor is insert-only attribution infrastructure: no delete path exists.
   if (target?.username === ROOT_ACTOR_USERNAME) {
-    return { success: false, error: 'Cannot delete the system actor — script-side action attribution resolves through it' };
+    return { success: false, error: 'Cannot delete the system actor, script-side action attribution resolves through it' };
   }
 
   try {

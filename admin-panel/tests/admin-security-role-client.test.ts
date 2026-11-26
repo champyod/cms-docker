@@ -191,7 +191,7 @@ describe('the admin account mutations', () => {
   });
 });
 
-describe('runtime — the mutations use the security delegates', () => {
+describe('runtime, the mutations use the security delegates', () => {
   interface Delegates {
     security: Record<string, ReturnType<typeof vi.fn>>;
     application: Record<string, ReturnType<typeof vi.fn>>;

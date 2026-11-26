@@ -28,7 +28,7 @@ describe('the suppressions CI reads come from the waiver table', () => {
   it('feeds the Trivy step and the audit from the rendered waivers, not from a flag', () => {
     const workflow = readFileSync(WORKFLOW, 'utf8');
 
-    // The ignore file is still named `.trivyignore` — Trivy's own default — but it is written per
+    // The ignore file is still named `.trivyignore` — Trivy's own default, but it is written per
     // run by the waiver renderer, so nothing in the tree can carry an id.
     expect(workflow).toContain('__security_waivers.sh render');
     expect(workflow).toContain('__security_waivers.sh check');

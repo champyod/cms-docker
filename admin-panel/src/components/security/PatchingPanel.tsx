@@ -211,7 +211,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
       mobileLabel: copy.columns.severity,
       render: (finding) =>
         finding.severity === null ? (
-          <span className="text-xs text-muted-foreground">—</span>
+          <span className="text-xs text-muted-foreground">, </span>
         ) : (
           <Badge variant={SEVERITY_VARIANT[finding.severity] ?? 'neutral'}>{finding.severity}</Badge>
         ),
@@ -241,7 +241,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
       mobileLabel: `${copy.columns.installed} → ${copy.columns.available}`,
       render: (finding) => (
         <span className="font-mono text-xs">
-          {finding.installed ?? '—'} → {finding.available ?? '—'}
+          {finding.installed ?? ', '} → {finding.available ?? ', '}
         </span>
       ),
     },
@@ -249,7 +249,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
       key: 'host',
       header: copy.columns.host,
       mobileLabel: copy.columns.host,
-      render: (finding) => <span className="font-mono text-xs">{finding.host ?? '—'}</span>,
+      render: (finding) => <span className="font-mono text-xs">{finding.host ?? ', '}</span>,
     },
     {
       key: 'firstSeen',

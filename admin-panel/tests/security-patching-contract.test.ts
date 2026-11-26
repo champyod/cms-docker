@@ -86,6 +86,7 @@ describe('security feed schema contract', () => {
   });
 
   it('ships one generated migration that creates both tables and their RLS guards', () => {
+    // The generated header keeps its own mark: it is a SQL comment inside a file nothing may hand-edit.
     expect(MIGRATION).toContain('-- GENERATED — do not hand-edit the statements below.');
     expect(MIGRATION).toContain('CREATE TABLE "security_findings"');
     expect(MIGRATION).toContain('CREATE TABLE "security_waivers"');

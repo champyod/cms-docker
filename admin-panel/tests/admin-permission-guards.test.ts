@@ -37,7 +37,7 @@ describe('admin mutation guard wiring (static)', () => {
   });
 });
 
-describe('defect 1 — admin:update may not mutate higher-privileged admins', () => {
+describe('defect 1, admin:update may not mutate higher-privileged admins', () => {
   it('blocks admin:update-only caller from editing Superadmin', () => {
     const caller = new Set<string>(['admin:update']);
     const target = new Set<string>(PERMISSION_REGISTRY.map((d) => d.key));
@@ -72,7 +72,7 @@ describe('defect 1 — admin:update may not mutate higher-privileged admins', ()
   });
 });
 
-describe('defect 2a — group:assign may not grant permissions outside caller', () => {
+describe('defect 2a, group:assign may not grant permissions outside caller', () => {
   it('blocks group:assign holder from gaining Superadmin group', () => {
     const caller = new Set<string>(['group:assign']);
     const resulting = new Set<string>(PERMISSION_REGISTRY.map((d) => d.key));
@@ -98,7 +98,7 @@ describe('defect 2a — group:assign may not grant permissions outside caller', 
   });
 });
 
-describe('defect 2b — override:set may not grant all:all or keys outside caller', () => {
+describe('defect 2b, override:set may not grant all:all or keys outside caller', () => {
   it('blocks override:set holder from granting all:all on self', () => {
     const caller = new Set<string>(['override:set']);
     const resulting = resolveEffectivePermissions(['all:all'], []);
@@ -147,7 +147,7 @@ describe('resulting-set not delta enforcement', () => {
   });
 });
 
-describe('runtime — mocked server actions enforce guards', () => {
+describe('runtime, mocked server actions enforce guards', () => {
   beforeEach(() => vi.resetModules());
 
   it('updateAdmin denies when target outranks caller', async () => {

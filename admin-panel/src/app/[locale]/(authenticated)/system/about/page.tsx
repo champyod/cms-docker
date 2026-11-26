@@ -74,7 +74,7 @@ function AssetsTable({ assets, copy }: { readonly assets: readonly CreditsAsset[
         {assets.map((asset) => (
           <TableRow key={asset.name}>
             <TableCell className="font-medium text-foreground">{asset.name}</TableCell>
-            <TableCell className="font-mono text-xs">{asset.version ?? '—'}</TableCell>
+            <TableCell className="font-mono text-xs">{asset.version ?? ', '}</TableCell>
             <TableCell>{asset.holder}</TableCell>
             <TableCell><LicenceCell asset={asset} /></TableCell>
             <TableCell><PathsCell asset={asset} /></TableCell>

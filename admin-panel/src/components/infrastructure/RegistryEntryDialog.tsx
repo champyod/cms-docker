@@ -136,7 +136,7 @@ function ChoiceField({ label, value, options, onChange }: ChoiceFieldProps): Rea
         value={value}
         onChange={(event): void => onChange(event.target.value)}
       >
-        <option value="">—</option>
+        <option value="">, </option>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </label>

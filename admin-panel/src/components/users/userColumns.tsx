@@ -107,7 +107,7 @@ export function buildUserColumns(args: BuildUserColumnsArgs): ResponsiveColumn<U
         user.status ? (
           <Badge variant={user.status === 'active' ? 'success' : 'warning'}>{user.status}</Badge>
         ) : (
-          '—'
+          ', '
         ),
     },
     {
@@ -115,7 +115,7 @@ export function buildUserColumns(args: BuildUserColumnsArgs): ResponsiveColumn<U
       header: 'Organization',
       sortKey: 'organization',
       cellClassName: 'min-w-[120px]',
-      render: ({ user }) => <CellText width="md" muted>{user.organization ?? '—'}</CellText>,
+      render: ({ user }) => <CellText width="md" muted>{user.organization ?? ', '}</CellText>,
       hideOnMobile: true,
     },
     {
@@ -123,7 +123,7 @@ export function buildUserColumns(args: BuildUserColumnsArgs): ResponsiveColumn<U
       header: 'Country',
       sortKey: 'country',
       cellClassName: 'min-w-[80px]',
-      render: ({ user }) => <CellText width="sm" muted>{user.country ?? '—'}</CellText>,
+      render: ({ user }) => <CellText width="sm" muted>{user.country ?? ', '}</CellText>,
       hideOnMobile: true,
     },
     {

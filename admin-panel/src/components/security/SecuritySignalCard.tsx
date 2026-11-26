@@ -95,7 +95,7 @@ export function SecuritySignalCard({ digest, locale, copy }: SecuritySignalCardP
           <span className="text-muted-foreground">{copy.oldest}: </span>
           <span className="font-mono">{digest.oldest.label}</span>
           <span className="text-muted-foreground">
-            {' — '}
+            {', '}
             {fill(copy.ageDays, { days: digest.oldest.ageDays })}
           </span>
         </p>

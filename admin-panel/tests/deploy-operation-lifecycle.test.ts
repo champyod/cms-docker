@@ -90,7 +90,7 @@ vi.mock('child_process', async (importOriginal) => {
   mocks.realSpawn = actual.spawn;
   mocks.spawn.mockImplementation((_file: string, args: string[]) => {
     mocks.script = args[1] ?? '';
-    // A real, live process carrying what the panel's own spawn hands its child — the deploy script as
+    // A real, live process carrying what the panel's own spawn hands its child, the deploy script as
     // argv, `cms-deploy` as argv0 (see launchDetachedDeploy) — so the store's liveness probe sees the
     // process it recorded. Two commands keep the shell from exec'ing the sleep away, which would
     // replace that argv.
@@ -288,7 +288,7 @@ async function readPidNamespace(): Promise<string> {
 }
 
 /**
- * A live process in this process table whose argv is *not* this panel's deploy — a recycled pid, e.g.
+ * A live process in this process table whose argv is *not* this panel's deploy, a recycled pid, e.g.
  * one of the compose invocations the panel makes elsewhere. The probe has to tell it from the deploy.
  */
 async function liveImposterPid(argv0: string, commandLine: string): Promise<number> {
@@ -413,7 +413,7 @@ describe('contest deploy lifecycle', () => {
     await waitForFile(donePath(operationId));
 
     // Nothing watched it. The next mount of the panel asks the only question it can ask — "is an
-    // operation waiting for me?" — and that lookup has to leave the operation settled and the contest
+    // operation waiting for me?", and that lookup has to leave the operation settled and the contest
     // active, not silently running behind a held guard.
     expect(await store.getActiveDeployOperation()).toBeNull();
     expect(mocks.activateContest).toHaveBeenCalledExactlyOnceWith(12);
@@ -437,7 +437,7 @@ describe('contest deploy lifecycle', () => {
     expect(mocks.activateContest).not.toHaveBeenCalled();
 
     // What a visit to the deploy page runs before it reads the stack: every recorded operation is
-    // settled, so the contest is active by the time the screen's own read happens — no watching client
+    // settled, so the contest is active by the time the screen's own read happens, no watching client
     // and no discovery interval involved.
     await store.reconcileDeployOperations();
     expect(mocks.activateContest).toHaveBeenCalledExactlyOnceWith(12);
@@ -1023,7 +1023,7 @@ describe('contest deploy lifecycle', () => {
     await fs.rm(metaPath(operationId));
     expect(await readOrNull(lockPath())).toBe(operationId);
 
-    // The mount path an operator's browser uses sees no deploy at all — which is the other half of the
+    // The mount path an operator's browser uses sees no deploy at all, which is the other half of the
     // symptom: the UI claims nothing is live while every deploy is refused.
     expect(await store.getActiveDeployOperation()).toBeNull();
     expect(await readOrNull(lockPath())).toBeNull();

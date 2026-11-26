@@ -165,7 +165,7 @@ describe('test alert request and response handling', () => {
 
 describe('config.toml writes', () => {
   const TOML = [
-    '# config.toml — single source of truth',
+    '# config.toml, single source of truth',
     '[core]',
     'CMS_DOMAIN = "cms.local"',
     'POSTGRES_DB = "cmsdb"',

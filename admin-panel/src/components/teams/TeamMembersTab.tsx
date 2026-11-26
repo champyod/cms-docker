@@ -63,17 +63,17 @@ function MemberRow({ member, locale, copy, selected, onToggle }: {
           />
         )}
         <div className="w-8 h-8 rounded-full bg-primary/15 flex items-center justify-center text-xs font-bold text-primary">
-          {(member.username ?? '—').substring(0, 2).toUpperCase()}
+          {(member.username ?? ', ').substring(0, 2).toUpperCase()}
         </div>
         <div>
-          <div className="font-medium">{member.username ?? '—'}</div>
-          <div className="text-xs text-muted-foreground">{`${member.firstName ?? ''} ${member.lastName ?? ''}`.trim() || '—'}</div>
+          <div className="font-medium">{member.username ?? ', '}</div>
+          <div className="text-xs text-muted-foreground">{`${member.firstName ?? ''} ${member.lastName ?? ''}`.trim() || ', '}</div>
         </div>
       </div>
       <div className="flex items-center gap-2">
         {member.contests.slice(0, 3).map((contest, index) => (
           <span key={`${contest.id ?? contest.name ?? 'contest'}-${index}`} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">
-            {contest.name ?? '—'}
+            {contest.name ?? ', '}
           </span>
         ))}
         {member.contests.length > 3 && (

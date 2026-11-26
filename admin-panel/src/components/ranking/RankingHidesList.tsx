@@ -12,7 +12,7 @@ import type { RankingHide, RankingHideSource } from '@/lib/ranking-hides';
 type RankingCopy = Dictionary['ranking'];
 
 const MUTED = 'text-muted-foreground';
-const NO_REASON = '—';
+const NO_REASON = ', ';
 
 /** The word the rest of the ranking surface already uses for a target kind. */
 function kindWord(copy: RankingCopy, kind: string): string {

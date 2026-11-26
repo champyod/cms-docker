@@ -26,7 +26,7 @@ const DETAIL_COLUMN_COUNT = 5;
 const BYTES_PER_MEBIBYTE = 1024 * 1024;
 
 function text(value: string | null | undefined): string {
-  if (value === null || value === undefined || value === '') return '—';
+  if (value === null || value === undefined || value === '') return ', ';
   return value;
 }
 
@@ -35,11 +35,11 @@ function testcaseLabel(row: EvaluationRow): string {
 }
 
 function timeText(seconds: number | null): string {
-  return seconds === null ? '—' : `${seconds.toFixed(3)}s`;
+  return seconds === null ? ', ' : `${seconds.toFixed(3)}s`;
 }
 
 function memoryText(bytes: string | null): string {
-  if (bytes === null) return '—';
+  if (bytes === null) return ', ';
   const value = Number(bytes);
   if (!Number.isFinite(value)) return bytes;
   return `${(value / BYTES_PER_MEBIBYTE).toFixed(2)} MiB`;
@@ -55,7 +55,7 @@ function verdictVariant(outcome: string | null): 'success' | 'destructive' | 'ne
   return score > 0 ? 'success' : 'destructive';
 }
 
-function DetailBlock({ label, body, emptyLabel = '—' }: {
+function DetailBlock({ label, body, emptyLabel = ', ' }: {
   readonly label: string;
   readonly body: string | null;
   readonly emptyLabel?: string;
@@ -79,7 +79,7 @@ function DetailBlock({ label, body, emptyLabel = '—' }: {
 function HiddenTestcaseData(): React.JSX.Element {
   return (
     <InlineAlert tone="info" density="compact">
-      Hidden — requires testcase:read
+      Hidden, requires testcase:read
     </InlineAlert>
   );
 }

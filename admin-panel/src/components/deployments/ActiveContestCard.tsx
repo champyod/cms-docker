@@ -45,7 +45,7 @@ export function ActiveContestCard({
 
                 <Text variant="small" color="text-muted-foreground">
                     From the service registry: the contest each bound shard serves. A registry row decides
-                    what a running instance serves, so these rows — not one active id — are what is live.
+                    what a running instance serves, so these rows, not one active id, are what is live.
                 </Text>
 
                 <ShardContestBindings

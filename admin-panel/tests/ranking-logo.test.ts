@@ -5,7 +5,7 @@ import { logoExtension, logoFileNames, logoPathValue, setLogoPath } from '@/lib/
 // Shaped like the real file: [admin] sits between two other sections, so a
 // section-agnostic writer has to guess which one owns the key.
 const TOML = [
-  '# config.toml — single source of truth',
+  '# config.toml, single source of truth',
   '',
   '[core]',
   'POSTGRES_DB = "cmsdb"',

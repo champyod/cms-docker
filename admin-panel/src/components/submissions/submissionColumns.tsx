@@ -57,7 +57,7 @@ function submissionUser(submission: SubmissionListItem): React.JSX.Element {
 
 function submissionScore(submission: SubmissionListItem): React.JSX.Element {
   const score = firstResult(submission)?.score;
-  if (score === null || score === undefined) return <span className="text-muted-foreground">—</span>;
+  if (score === null || score === undefined) return <span className="text-muted-foreground">, </span>;
   return <span className={score > 0 ? 'text-success' : 'text-destructive'}>{score.toFixed(0)}</span>;
 }
 
@@ -80,7 +80,7 @@ export function buildSubmissionColumns(): ResponsiveColumn<SubmissionListItem>[]
         {row.tasks.name}
       </span>
     ) },
-    { key: 'language', header: 'Language', cellClassName: 'font-mono text-sm', render: (row) => <span>{row.language ?? '—'}</span> },
+    { key: 'language', header: 'Language', cellClassName: 'font-mono text-sm', render: (row) => <span>{row.language ?? ', '}</span> },
     { key: 'status', header: 'Status', render: (row) => submissionStatus(row) },
     { key: 'score', header: 'Score', headerClassName: 'text-right', sortKey: 'score', cellClassName: 'text-right font-mono text-sm', render: (row) => submissionScore(row) },
   ];

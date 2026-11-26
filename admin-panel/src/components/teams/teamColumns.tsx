@@ -3,7 +3,7 @@ import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import type { TeamSummary } from '@/lib/people-read-model-types';
 
 export function leaderName(team: TeamSummary): string {
-  if (!team.leader) return '—';
+  if (!team.leader) return ', ';
   return `${team.leader.firstName} ${team.leader.lastName}`.trim() || team.leader.username;
 }
 
@@ -25,21 +25,21 @@ export function buildTeamColumns(): ResponsiveColumn<TeamSummary>[] {
       header: 'Code',
       sortKey: 'code',
       cellClassName: 'w-24',
-      render: (team) => <CellText width="sm" mono className="text-primary">{team.code ?? '—'}</CellText>,
+      render: (team) => <CellText width="sm" mono className="text-primary">{team.code ?? ', '}</CellText>,
     },
     {
       key: 'name',
       header: 'Name',
       sortKey: 'name',
       cellClassName: 'min-w-[140px]',
-      render: (team) => <CellText width="lg" bold>{team.name ?? '—'}</CellText>,
+      render: (team) => <CellText width="lg" bold>{team.name ?? ', '}</CellText>,
     },
     {
       key: 'registerable',
       header: 'Registerable',
       cellClassName: 'w-28',
       hideOnMobile: true,
-      render: (team) => <CellText width="sm" muted>{team.registerable === null ? '—' : team.registerable ? 'Yes' : 'No'}</CellText>,
+      render: (team) => <CellText width="sm" muted>{team.registerable === null ? ', ' : team.registerable ? 'Yes' : 'No'}</CellText>,
     },
     {
       key: 'members',
@@ -58,7 +58,7 @@ export function buildTeamColumns(): ResponsiveColumn<TeamSummary>[] {
       sortKey: 'organization',
       cellClassName: 'min-w-[120px]',
       hideOnMobile: true,
-      render: (team) => <CellText width="md" muted>{team.organization ?? '—'}</CellText>,
+      render: (team) => <CellText width="md" muted>{team.organization ?? ', '}</CellText>,
     },
     {
       key: 'leader',

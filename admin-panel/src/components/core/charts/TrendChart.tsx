@@ -61,7 +61,7 @@ export function TrendChart({
           height={height}
           fill="transparent"
         >
-          <title>{Number.isFinite(value) ? formatValue(value) : '—'}</title>
+          <title>{Number.isFinite(value) ? formatValue(value) : ', '}</title>
         </rect>
       ))}
     </svg>

@@ -16,7 +16,7 @@ import { getRankingDiagnostics } from '@/lib/ranking-diagnostics';
 import { readShownContestId } from '@/lib/ranking-shown';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 
-const EMPTY_VALUE = '—';
+const EMPTY_VALUE = ', ';
 
 /** The board's landing: the identity the public scoreboard opens with, and the logo it carries. */
 export default async function RankingBoardPage({
@@ -96,7 +96,7 @@ export default async function RankingBoardPage({
           <>
             {/*
               A plain GET form, so the choice works before hydration and the URL stays
-              shareable — an operator can send a colleague the board they are looking at.
+              shareable, an operator can send a colleague the board they are looking at.
               WHY its own wording rather than the override form's: this picks which board to
               preview, so it neither shows a target nor overrides one, and borrowing either
               surface's label would read as one of them.
@@ -111,7 +111,7 @@ export default async function RankingBoardPage({
                 >
                   {contests.map((entry) => (
                     <option key={entry.id} value={entry.id}>
-                      #{entry.id} — {entry.name}
+                      #{entry.id}, {entry.name}
                     </option>
                   ))}
                 </SelectField>

@@ -47,7 +47,7 @@ describe('security digest', () => {
     expect(digest.tone).toBe('act');
   });
 
-  it('pushes the lapsed decision, the unwaived critical and the stale copy — nothing else', () => {
+  it('pushes the lapsed decision, the unwaived critical and the stale copy, nothing else', () => {
     const digest = buildSecurityDigest(
       makeSignalFacts(
         [

@@ -30,7 +30,7 @@ export function UserPreferredLanguagesField({
       canRead={access.canRead}
       canUpdate={access.canUpdate}
       label="Preferred Languages"
-      lockHint="Read-only — you lack user:update"
+      lockHint="Read-only, you lack user:update"
     >
       <div className="space-y-2">
         <div className="flex flex-wrap gap-2">

@@ -58,7 +58,7 @@ describe('loadShownContestIds', () => {
     await expect(loadShownContestIds()).rejects.toThrow(/not a contest id/);
   });
 
-  it('is empty when the config shows nothing — the board draws nothing', async () => {
+  it('is empty when the config shows nothing, the board draws nothing', async () => {
     configFindMany.mockResolvedValue([]);
 
     await expect(loadShownContestIds()).resolves.toEqual(new Set());

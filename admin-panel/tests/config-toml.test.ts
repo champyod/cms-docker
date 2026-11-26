@@ -12,7 +12,7 @@ import {
 // Shaped like the real file: WAF_ENABLED exists in two sections, so a section-agnostic
 // writer would have to pick one of them arbitrarily.
 const TOML = [
-  '# config.toml — single source of truth',
+  '# config.toml, single source of truth',
   '',
   '[core]',
   'POSTGRES_DB = "cmsdb"           # str',
@@ -45,7 +45,7 @@ describe('applyConfigTomlUpdates', () => {
       { section: 'infra', key: 'BACKUP_MAX_COUNT', value: '25' },
     ]);
 
-    expect(updated).toContain('# config.toml — single source of truth');
+    expect(updated).toContain('# config.toml, single source of truth');
     expect(updated).toContain('POSTGRES_DB = "cmsdb"           # str');
     expect(updated).toContain('BACKUP_MAX_COUNT = "25"');
   });

@@ -34,11 +34,11 @@ function SummaryIdentity({ summary }: { readonly summary: SubmissionSummary }): 
     <Card className="space-y-4">
       <div className="text-muted-foreground text-sm flex flex-wrap gap-4">
         <span>{record.identity.time}: {formatTimestamp(summary.timestamp)}</span>
-        <span>{record.identity.language}: <span className="font-medium text-foreground">{summary.language ?? '—'}</span></span>
+        <span>{record.identity.language}: <span className="font-medium text-foreground">{summary.language ?? ', '}</span></span>
       </div>
       <div className="text-sm">
         <span className="text-muted-foreground">{record.comment.label}: </span>
-        <span className="text-foreground">{summary.comment || '—'}</span>
+        <span className="text-foreground">{summary.comment || ', '}</span>
       </div>
     </Card>
   );

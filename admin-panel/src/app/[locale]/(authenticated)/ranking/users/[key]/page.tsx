@@ -27,7 +27,7 @@ type UsersCopy = Dictionary['ranking']['users'];
 type RankingCopy = Dictionary['ranking'];
 type OverrideOptions = Awaited<ReturnType<typeof getRankingOverrideOptions>>;
 
-const EMPTY_VALUE = '—';
+const EMPTY_VALUE = ', ';
 const MUTED = 'text-muted-foreground';
 const TOTAL_SCORE_PRECISION = 0;
 
