@@ -165,3 +165,34 @@ needs a TTY, and the block is the receipt, not the prompt.
 
 The reminder itself is real and unaddressed: the installed Next is affected by a published advisory,
 and upgrading it is a dependency change, so it is the operator's decision and it stays open.
+
+## Measured: the list pages and the count they drop
+
+A page that renders a record list has four things to get right: paging, the count, a way to narrow,
+and an empty that distinguishes "nothing exists" from "nothing matched". Measured across the 24
+`list` routes on `feat/panel-design-system`:
+
+| What the page file does | Routes |
+|---|---|
+| hands `totalPages` to its list | 6 — `/contests`, `/tasks`, `/people/users`, `/evaluation/submissions`, `/administration/audit`, and their kin |
+| hands the whole surface to a `*Client` component | 5 — `/infrastructure/containers`, `/infrastructure/deployments`, `/search`, `/system/backup-restore`, `/system/maintenance` |
+| contains no search term at all | 13 |
+| contains no paging at all | 19 |
+
+The number that matters is not 19. Three of those are fixed-cardinality sets where paging is
+correctly absent: containers, deployments and services are as many rows as the host runs, so a
+pager there would be a control over eight rows. The defect is confined to the pages that render a
+*growing* record list — contests, tasks, teams, users, submissions, admins, groups — where the
+server already pages and counts and the page throws the count away.
+
+Evidence for the pattern, from the two pages converted so far:
+
+- `getContests` returns `{contests, totalPages, total}`; the page destructured two of three and the
+  list held `void totalPages` at `ContestList.tsx:54`.
+- `listTasks` returns `{tasks, totalPages, total}`; the page destructured two of three.
+- `listTasks` already filtered on name and title, case-insensitively; the page had no search box.
+- `listContests` already accepted `search`; same absence.
+
+So the rule for the remaining list pages: **read the service's return shape first.** Where it already
+returns a total or already accepts a search term, the page is dropping a capability the backend has,
+and that is a defect in the page, not a feature request.
