@@ -1,0 +1,51 @@
+# Design gates — which ones bind, and which are no weight
+
+**Status:** the classification the owner's reset of 2026-11-26 requires. `DESIGN.md` holds only his
+decisions and starts empty, so a gate may not enforce a rule that is not in it. This file records
+what each gate actually rests on, so no agent cites a passing check as if it were his decision.
+
+**The rule.** A gate encodes a *constraint*, not a *design*. A constraint is legitimate when it
+comes from the owner or from a published accessibility standard he has adopted. A design is
+whatever he decides, and no agent-written gate may fix it in place while his topic is open.
+
+## 1. Constraint gates — still binding, because the requirement is not a design choice
+
+| Gate | Why it binds |
+|---|---|
+| `design:banned` | The owner banned the em dash and the middle dot from anything a reader sees. Measured, with a baseline of zero. |
+| `design:tokens` (contrast half) | WCAG 1.4.3 and 1.4.11: text at 4.5:1, graphical objects at 3:1. An accessibility floor, not a style. It stays whatever palette he picks; only the values it measures will change. |
+
+## 2. Gates over an open topic — must not fail the build while the topic is undecided
+
+These measure something the owner has not chosen yet. They stay runnable so a topic can be measured
+when he decides it, but they may not block a commit, because a failure would only say "this does not
+match a rule nobody made".
+
+| Gate | Rests on | Becomes binding when |
+|---|---|---|
+| `design:tokens` (type + radius half) | a 12 × 1.2 ladder and Carbon's 0/2/4 radius, both agent-authored | topics 4 (type) and 5 (shape) are decided |
+| `design:usage` | a 3px focus ring from `--focus-ring-width`, an agent's state vocabulary | topic 8 (state and focus) |
+| `design:token-coverage` | "a primitive must use a token", plus the same ladder | topics 1–5 settled into tokens |
+| `design:rank` | weight ≙ rank: 800 page, 700 block, 500 read | topic 4 (type scale and weights) |
+| `design:modes`, `design:modes-per-page` | that four visual modes exist at all, and both densities | topic 10 (dark mode) and topic 7 (density) |
+| `design:colour` | "colour means state, nothing else" — sourced from a gate's own docstring, never from him | topic 3 (status colours) |
+| `design:controls` | that every raw control must use a primitive | topic 15/17 once the primitive set is his |
+| `design:archetypes` | a fixed set of six page archetypes and a route registry | topics 13–17 (page frame, contents, layout, lists) |
+| `design:inventory` | that every page is documented against those archetypes | same |
+
+## 3. What this means in practice
+
+- `bun run design:check` no longer claims to be the gate that decides whether a UI change is
+  acceptable. It runs the constraint gates, and it *reports* the rest as measurements.
+- A measurement is still worth running: it is how a topic's options get their numbers, and it is
+  how the cost of an undecided surface stays visible instead of being forgotten.
+- When the owner decides a topic, the gate that measures it moves into §1 in the same commit that
+  records the decision. That is the only way a rule becomes binding.
+
+## 4. Never
+
+- Never report "gates pass" as evidence that a design is right. The constraint gates passing means
+  the accessibility floor holds and the two banned characters are absent, nothing more.
+- Never let a measurement gate fail a build while its topic is undecided. A red build for an
+  undecided topic teaches agents to weaken the gate, which is how the invented rules survived the
+  first time.
