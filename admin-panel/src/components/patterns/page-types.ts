@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
+import type { SurfaceStatus } from '@/components/core/SurfaceState';
 import type { StatCardProps } from '@/components/patterns/StatGrid';
-import type { BreadcrumbItem } from '@/lib/navigation/types';
+import type { BreadcrumbItem, RouteTab } from '@/lib/navigation/types';
 
 /**
  * The slots every archetype shares.
@@ -78,8 +79,10 @@ export interface DetailPageProps extends PageSlots {
    * draws its own divs gets neither.
    */
   readonly facts: readonly { readonly label: ReactNode; readonly value: ReactNode }[];
-  /** The record's own state, shown above the facts. */
-  readonly status?: ReactNode;
+  /** The record's own state. Passed to the shell, which decides whether it blocks the body. */
+  readonly status?: SurfaceStatus;
+  /** The record's tabs. Omitted only where the record has no sub-surface. */
+  readonly tabs?: readonly RouteTab[];
   /** Tabs or sections of the record's surface. */
   readonly sections?: ReactNode;
 }

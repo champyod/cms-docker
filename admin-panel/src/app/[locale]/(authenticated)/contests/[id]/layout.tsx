@@ -7,12 +7,27 @@ import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { RouteDescriptor, RouteId, RouteTab } from '@/lib/navigation/types';
 import type { Dictionary } from '@/lib/dictionary';
-import { DetailSurface, type DetailSurfaceProps } from '@/components/core/DetailSurface';
+import { DetailPage } from '@/components/patterns/DetailPage';
 import { getContestDetailSummary } from '@/lib/queries/contest-detail';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { ContestRecordHeader } from '@/components/contests/contest-detail/ContestRecordHeader';
 import { TimezoneProvider } from '@/components/layout/TimezoneProvider';
 import { RecordTabRefreshRegistrar } from '@/hooks/useRecordTabRefresh';
+import { formatInZone } from '@/lib/timezone';
+
+/**
+ * The window as one sentence in the record's own zone.
+ *
+ * WHY not the raw columns: `start` and `stop` are instants, and a record that shows them as two ISO
+ * strings makes the reader do the zone conversion in their head, which is the conversion that goes
+ * wrong. An unset bound is stated rather than rendered as an empty cell.
+ */
+function formatWindow(start: string | null, stop: string | null, zone: string | null): string {
+  if (start === null && stop === null) return '—';
+  const at = (instant: string): string => formatInZone(instant, zone ?? undefined);
+  if (start !== null && stop !== null) return `${at(start)} → ${at(stop)}`;
+  return start !== null ? `${at(start)} →` : `→ ${at(stop as string)}`;
+}
 
 function getContestTabLabel(dictionary: Dictionary, routeId: RouteId): string {
   switch (routeId) {
@@ -70,21 +85,28 @@ export default async function ContestDetailLayout({
   }
 
   const summary = await readRecordOrNotFound(() => getContestDetailSummary(contestId));
-  const props = {
-    breadcrumbs: recordBreadcrumbs(locale, 'direct', 'contests.record', 'contests.list', dictionary),
-    title: summary.name,
-    description: summary.description,
-    actions: <ContestRecordHeader contestId={summary.id} name={summary.name} description={summary.description} isActive={summary.is_active} permissionKeys={summary.permissionKeys} />,
-    tabs: buildContestTabs(locale, summary.id, effective, dictionary),
-    children,
-    className: 'space-y-6',
-  } satisfies DetailSurfaceProps;
+  // Why the facts are here and not in each tab: the window and the zone belong to the record, so a
+  // reader who is on the participants tab still needs them to read the tab's numbers correctly.
+  const facts = [
+    { label: dictionary.contests.facts.state, value: summary.is_active ? dictionary.contests.facts.active : dictionary.contests.facts.inactive },
+    { label: dictionary.contests.facts.window, value: formatWindow(summary.start, summary.stop, summary.timezone) },
+    { label: dictionary.contests.facts.timezone, value: summary.timezone ?? dictionary.contests.facts.timezoneUnset },
+  ];
   // Why: tab action hooks refresh through a registered router instead of
   // calling useRouter where unit tests render provider-less.
   return (
     <TimezoneProvider timezone={summary.timezone}>
       <RecordTabRefreshRegistrar />
-      <DetailSurface {...props} />
+      <DetailPage
+        breadcrumbs={recordBreadcrumbs(locale, 'direct', 'contests.record', 'contests.list', dictionary)}
+        title={summary.name}
+        description={summary.description}
+        actions={<ContestRecordHeader contestId={summary.id} name={summary.name} description={summary.description} isActive={summary.is_active} permissionKeys={summary.permissionKeys} />}
+        tabs={buildContestTabs(locale, summary.id, effective, dictionary)}
+        facts={facts}
+      >
+        {children}
+      </DetailPage>
     </TimezoneProvider>
   );
 }

@@ -199,6 +199,14 @@
       "loadFailed": "The contest could not be loaded: {reason}",
       "deactivateNote": "The contest that is active now will be deactivated.",
       "count": "{shown} of {total} contests"
+    },
+    "facts": {
+      "state": "State",
+      "active": "Active",
+      "inactive": "Not active",
+      "window": "Window",
+      "timezone": "Timezone",
+      "timezoneUnset": "Not set"
     }
   },
   "tasks": {

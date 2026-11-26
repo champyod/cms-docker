@@ -7,9 +7,14 @@
  * headings, cards and spacing, so two pages of the same kind cannot disagree about what a section
  * title is.
  *
- * `redirect` is the sixth: a legacy route that forwards and renders no surface of its own.
+ * `tab` is the sixth: a sub-surface of a record. It renders inside the record's own detail shell,
+ * so it must not draw a header, a tab strip or a card frame — the shell already did, and a second
+ * one is the duplication this registry exists to prevent. It also makes the classification honest:
+ * `/contests/1/overview` is not a page in its own right, it is a tab of contest 1.
+ *
+ * `redirect` is the seventh: a legacy route that forwards and renders no surface of its own.
  */
-export type PageArchetype = 'dashboard' | 'list' | 'detail' | 'settings' | 'board' | 'redirect';
+export type PageArchetype = 'dashboard' | 'list' | 'detail' | 'settings' | 'board' | 'tab' | 'redirect';
 
 /** Which component a page of each archetype must render. */
 export const ARCHETYPE_COMPONENT: Record<PageArchetype, string> = {
@@ -18,6 +23,7 @@ export const ARCHETYPE_COMPONENT: Record<PageArchetype, string> = {
   detail: 'DetailPage',
   settings: 'SettingsPage',
   board: 'BoardPage',
+  tab: 'RecordTab',
   redirect: 'RedirectPage',
 };
 
@@ -33,23 +39,23 @@ export const PAGE_ARCHETYPE_BY_ROUTE: Record<string, PageArchetype> = {
   '/containers': 'list',
   '/contests': 'list',
   '/contests/:id': 'detail',
-  '/contests/:id/communications': 'board',
-  '/contests/:id/countdown': 'detail',
-  '/contests/:id/overview': 'detail',
-  '/contests/:id/participants': 'detail',
-  '/contests/:id/ranking': 'detail',
-  '/contests/:id/settings': 'settings',
-  '/contests/:id/tasks': 'detail',
+  '/contests/:id/communications': 'tab',
+  '/contests/:id/countdown': 'tab',
+  '/contests/:id/overview': 'tab',
+  '/contests/:id/participants': 'tab',
+  '/contests/:id/ranking': 'tab',
+  '/contests/:id/settings': 'tab',
+  '/contests/:id/tasks': 'tab',
   '/deployments': 'list',
   '/docs': 'board',
   '/evaluation/lanes': 'list',
   '/evaluation/submissions': 'list',
   '/evaluation/submissions/:id': 'detail',
-  '/evaluation/submissions/:id/evaluation': 'detail',
-  '/evaluation/submissions/:id/history': 'detail',
-  '/evaluation/submissions/:id/logs': 'detail',
-  '/evaluation/submissions/:id/results': 'detail',
-  '/evaluation/submissions/:id/summary': 'detail',
+  '/evaluation/submissions/:id/evaluation': 'tab',
+  '/evaluation/submissions/:id/history': 'tab',
+  '/evaluation/submissions/:id/logs': 'tab',
+  '/evaluation/submissions/:id/results': 'tab',
+  '/evaluation/submissions/:id/summary': 'tab',
   '/groups': 'redirect',
   '/infrastructure/containers': 'list',
   '/infrastructure/deployments': 'list',
@@ -59,14 +65,14 @@ export const PAGE_ARCHETYPE_BY_ROUTE: Record<string, PageArchetype> = {
   '/maintenance': 'list',
   '/people/teams': 'list',
   '/people/teams/:id': 'detail',
-  '/people/teams/:id/contests': 'detail',
-  '/people/teams/:id/members': 'detail',
-  '/people/teams/:id/overview': 'detail',
+  '/people/teams/:id/contests': 'tab',
+  '/people/teams/:id/members': 'tab',
+  '/people/teams/:id/overview': 'tab',
   '/people/users': 'list',
   '/people/users/:id': 'detail',
-  '/people/users/:id/history': 'detail',
-  '/people/users/:id/profile': 'detail',
-  '/people/users/:id/teams': 'detail',
+  '/people/users/:id/history': 'tab',
+  '/people/users/:id/profile': 'tab',
+  '/people/users/:id/teams': 'tab',
   '/permissions': 'list',
   '/ranking': 'list',
   '/ranking/appearance': 'list',
@@ -92,10 +98,10 @@ export const PAGE_ARCHETYPE_BY_ROUTE: Record<string, PageArchetype> = {
   '/system/settings': 'settings',
   '/tasks': 'list',
   '/tasks/:id': 'detail',
-  '/tasks/:id/datasets': 'detail',
-  '/tasks/:id/files': 'detail',
-  '/tasks/:id/overview': 'detail',
-  '/tasks/:id/settings': 'settings',
+  '/tasks/:id/datasets': 'tab',
+  '/tasks/:id/files': 'tab',
+  '/tasks/:id/overview': 'tab',
+  '/tasks/:id/settings': 'tab',
   '/teams': 'redirect',
   '/teams/:id': 'redirect',
   '/users': 'redirect',

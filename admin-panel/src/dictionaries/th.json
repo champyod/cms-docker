@@ -199,6 +199,14 @@
       "loadFailed": "โหลดการแข่งขันไม่สำเร็จ: {reason}",
       "deactivateNote": "การแข่งขันที่เปิดใช้งานอยู่จะถูกปิด",
       "count": "{shown} จาก {total} การแข่งขัน"
+    },
+    "facts": {
+      "state": "สถานะ",
+      "active": "เปิดใช้งาน",
+      "inactive": "ไม่เปิดใช้งาน",
+      "window": "ช่วงเวลา",
+      "timezone": "เขตเวลา",
+      "timezoneUnset": "ยังไม่กำหนด"
     }
   },
   "tasks": {

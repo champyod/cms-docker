@@ -137,6 +137,21 @@ for (const page of pages) {
     continue;
   }
 
+  // A tab renders inside its record's detail shell, which already drew the header and the tab
+  // strip. A tab that draws either is rendering the record twice. The import counts as intent: a
+  // tab that names a shell at all has already decided to own one.
+  if (kind === 'tab') {
+    const drawsShell =
+      /import\s*\{[^}]*\b(?:PageSurface|DetailSurface|SurfaceHeader|SurfaceTabs|DashboardPage|ListPage|DetailPage|SettingsPage|BoardPage)\b/.test(source) ||
+      /<(?:PageSurface|DetailSurface|SurfaceHeader|SurfaceTabs|DashboardPage|ListPage|DetailPage|SettingsPage|BoardPage)[\s>]/.test(source);
+    if (drawsShell) {
+      problems.push(`${page.route} is a tab of a record but draws its own surface shell`);
+    } else {
+      declared.push(`${page.route} -> tab`);
+    }
+    continue;
+  }
+
   const component = ARCHETYPE_COMPONENT[kind];
   const importsIt = new RegExp(`import\\s*\\{[^}]*\\b${component}\\b[^}]*\\}\\s*from\\s*'@/components/patterns/`).test(source);
   const rendersIt = new RegExp(`<${component}[\\s>]`).test(source);
