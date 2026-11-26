@@ -15,8 +15,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(process.cwd());
-// Both the tree and the registry are overridable so a negative control runs against a throwaway
-// fixture tree instead of leaving probe pages inside the repository.
+// The tree and registry are overridable so a negative control runs against a fixture tree.
 const REGISTRY = resolve(
   process.env.ARCHETYPES_REGISTRY ?? join(ROOT, 'src/components/patterns/registry.ts')
 );
@@ -94,9 +93,7 @@ const shellOwnedDebt = new Map(SHELL_OWNED_PROPS.map((entry) => [entry.prop, []]
  * fourteen pixels, close enough to the 14.4 body step that nobody notices, and immune to the scale
  * ever changing. Counted per file, and the count may only fall, one page per session.
  */
-// Type sizes are not measured here: the ladder lives on Tailwind's step names (DESIGN.md 20) and
-// __check_token_coverage.mjs counts the sizes that leave it, across all of src rather than pages
-// alone. One measure, one owner.
+// Type sizes belong to the token-coverage gate, so one measure has one owner.
 
 for (const page of pages) {
   const kind = PAGE_ARCHETYPE_BY_ROUTE[page.route];
@@ -112,9 +109,7 @@ for (const page of pages) {
     shellOwnedDebt.get(entry.prop).push(page.route);
   }
 
-  // A layout whose required content slot is an empty literal renders a frame over nothing, which
-  // reads as a page that failed rather than one whose subject does not exist yet. The page must say
-  // why in its state.
+  // An empty required slot renders a frame over nothing, so the page must say why in its state.
   const emptySlot = /(?:sections|facts|groups|modes)=\{\s*\[\s*\]\s*\}/.exec(source);
   if (emptySlot && !/\bstate=/.test(source)) {
     problems.push(`${page.route} passes an empty ${emptySlot[0].split('=')[0]} and no state to say why`);
@@ -148,9 +143,7 @@ for (const page of pages) {
     continue;
   }
 
-  // A tab renders inside its record's detail shell, which already drew the header and the tab
-  // strip. A tab that draws either is rendering the record twice. The import counts as intent: a
-  // tab that names a shell at all has already decided to own one.
+  // A tab renders inside its record's shell, so it may not draw a header or a frame.
   if (kind === 'tab') {
     const drawsShell =
       /import\s*\{[^}]*\b(?:PageSurface|DetailSurface|SurfaceHeader|SurfaceTabs|DashboardPage|ListPage|DetailPage|SettingsPage|BoardPage)\b/.test(source) ||
@@ -171,8 +164,7 @@ for (const page of pages) {
     continue;
   }
 
-  // Five module groups render the title, the description and the trail in their own shell. A page
-  // inside one of them must not render the identity again, so it says so explicitly.
+  // A page inside a module group must not render the identity the group already draws.
   const MODULE_GROUPS = ['/ranking', '/administration', '/security', '/infrastructure', '/system'];
   if (MODULE_GROUPS.some((group) => page.route === group || page.route.startsWith(`${group}/`))) {
     if (!/ownsHeader=\{false\}/.test(source)) {

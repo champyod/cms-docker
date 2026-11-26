@@ -42,8 +42,7 @@ function walk(dir, out = []) {
 for (const file of walk(ROOT)) {
   const rel = relative(resolve('.'), file).replaceAll('\\', '/');
   if (rel.endsWith('globals.css')) continue; // the token block is where sizes are declared
-  // Comments are prose, not code: a comment explaining why text-xl is banned must not trip the
-  // rule that bans it. Class strings stay, because that is where the utilities actually live.
+  // Comments are prose, not code: explaining a banned utility must not trip the rule.
   const source = readFileSync(file, 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
