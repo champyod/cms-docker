@@ -153,7 +153,7 @@ export function DatasetScoreParamsEditor({ scoreType, params, testcases = [], on
           <button
             type="button"
             onClick={() => setView('board')}
-            className={effectiveView === 'board' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-primary/15 text-primary' : 'px-3 py-1 rounded-lg text-xs text-muted-foreground hover:bg-muted'}
+            className={effectiveView === 'board' ? 'rounded-lg border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-lg border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
           >
             Board
           </button>
@@ -161,14 +161,14 @@ export function DatasetScoreParamsEditor({ scoreType, params, testcases = [], on
         <button
           type="button"
           onClick={() => setView('visual')}
-          className={effectiveView === 'visual' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-primary/15 text-primary' : 'px-3 py-1 rounded-lg text-xs text-muted-foreground hover:bg-muted'}
+          className={effectiveView === 'visual' ? 'rounded-lg border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-lg border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
         >
           Rows
         </button>
         <button
           type="button"
           onClick={() => { setCodeText(JSON.stringify(params, null, 2) ?? ''); setView('code'); }}
-          className={effectiveView === 'code' ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-primary/15 text-primary' : 'px-3 py-1 rounded-lg text-xs text-muted-foreground hover:bg-muted'}
+          className={effectiveView === 'code' ? 'rounded-lg border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-lg border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
         >
           JSON
         </button>
@@ -193,7 +193,7 @@ export function DatasetScoreParamsEditor({ scoreType, params, testcases = [], on
       ) : (
       <>
       {pastedNotice && (
-        <p className="text-xs text-info mb-3">Pasted content applied without lint. Edit manually to re-lint.</p>
+        <p className="mb-3 text-xs text-muted-foreground">Pasted content applied without lint. Edit manually to re-lint.</p>
       )}
       {scoreType === 'Sum' ? (
         <div>

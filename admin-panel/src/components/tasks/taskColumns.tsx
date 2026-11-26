@@ -69,7 +69,7 @@ export function buildTaskColumns({ selection, onOpen }: TaskColumnArgs): Respons
                 </div>
               </div>
             )}
-            <button onClick={(event) => { event.stopPropagation(); onOpen(task.id); }} data-shortcut-primary className={cn('flex items-center gap-2 hover:text-primary transition-colors truncate', hasErrors && 'text-muted-foreground')}>
+            <button onClick={(event) => { event.stopPropagation(); onOpen(task.id); }} data-shortcut-primary className={cn('flex items-center gap-2 truncate transition-colors hover:underline', hasErrors && 'text-muted-foreground')}>
               {task.name}
               <ExternalLink className="w-3 h-3 opacity-50" />
             </button>
@@ -98,7 +98,7 @@ export function buildTaskColumns({ selection, onOpen }: TaskColumnArgs): Respons
         task.contest_tasks.length > 0 ? (
           <div className="flex flex-wrap gap-1">
             {task.contest_tasks.map((membership) => (
-              <span key={membership.contests.id} className="px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">{membership.contests.name}</span>
+              <span key={membership.contests.id} className="rounded-full border border-border bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">{membership.contests.name}</span>
             ))}
           </div>
         ) : (

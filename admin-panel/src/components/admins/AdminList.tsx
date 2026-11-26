@@ -17,6 +17,7 @@ import { usePublishModuleActions } from '@/components/navigation/ModuleActionSlo
 import { useFormatTimestamp } from '@/components/layout/TimezoneProvider';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
 import { type ListSortInput } from '@/lib/list-sorting';
+import { Badge } from '@/components/core/Badge';
 import { cn } from '@/lib/utils';
 import { AdminModal } from './AdminModal';
 import { AdminRowActions } from './AdminRowActions';
@@ -180,12 +181,11 @@ export function AdminList({
               <span className="text-xs text-muted-foreground italic">No groups</span>
             )}
             {overrideCount > 0 && (
-              <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-warning/20 text-warning high-contrast:bg-warning high-contrast:text-warning-foreground"
-                title={`${overrideCount} per-person override${overrideCount === 1 ? '' : 's'}`}
-              >
-                <ShieldAlert className="w-3 h-3" />
-                {overrideCount}
+              <span title={`${overrideCount} per-person override${overrideCount === 1 ? '' : 's'}`}>
+                <Badge variant="warning">
+                  <ShieldAlert className="h-3 w-3" aria-hidden />
+                  {overrideCount}
+                </Badge>
               </span>
             )}
           </div>
@@ -197,7 +197,11 @@ export function AdminList({
       header: 'Status',
       sortKey: 'enabled',
       render: (admin) => {
-        const badge = <span className={cn('px-2 py-0.5 text-xs rounded-full', admin.enabled ? 'bg-success/20 text-success high-contrast:bg-success high-contrast:text-success-foreground' : 'bg-destructive/20 text-destructive high-contrast:bg-destructive high-contrast:text-destructive-foreground')}>{admin.enabled ? 'Enabled' : 'Disabled'}</span>;
+        const badge = (
+          <Badge variant={admin.enabled ? 'success' : 'destructive'}>
+            {admin.enabled ? 'Enabled' : 'Disabled'}
+          </Badge>
+        );
         if (!canUpdate) return badge;
         return (
           <Button variant="ghost" size="sm" onClick={() => handleToggleEnabled(admin)} className="h-auto p-1">
