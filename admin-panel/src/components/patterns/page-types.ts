@@ -78,20 +78,34 @@ export interface DetailPageProps extends PageSlots {
   readonly sections?: ReactNode;
 }
 
-export interface SettingsPageProps extends Omit<PageSlots, 'children'> {
-  /** Each group states its scope: without it a reader cannot tell what they are changing. */
-  readonly groups: readonly {
-    readonly id: string;
-    readonly title: ReactNode;
-    readonly scope: ReactNode;
-    readonly children: ReactNode;
-  }[];
+/**
+ * A settings page either supplies its groups — each stating a scope, because a reader who cannot
+ * tell what they are changing cannot use the page safely — or hands in a body that already draws
+ * its own groups and scopes. Exactly one of the two, so a page cannot omit both.
+ */
+export type SettingsPageProps = Omit<PageSlots, 'children'> & {
   readonly children?: ReactNode;
-}
+} & (
+  | {
+      readonly groups: readonly {
+        readonly id: string;
+        readonly title: ReactNode;
+        readonly scope: ReactNode;
+        readonly children: ReactNode;
+      }[];
+      readonly bodyOwnsSurface?: never;
+    }
+  | {
+      /** The body draws its own groups, tabs and scopes, so the frame adds only the header. */
+      readonly bodyOwnsSurface: true;
+      readonly groups?: never;
+      readonly children: ReactNode;
+    }
+);
 
 /**
  * A section carries its rows or its empty, never both: a section that renders an empty under real
- * rows states a fact that is not true, and one that renders rows under an empty says the opposite.
+ * rows asserts a fact that is not true, and one that renders rows under an empty says the opposite.
  */
 export type BoardSection = {
   readonly id: string;
