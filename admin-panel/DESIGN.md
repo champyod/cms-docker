@@ -31,6 +31,7 @@ Only the owner's choices. Empty until he makes one.
 | 5 | Shape | Every corner square: card, control, field and chip. Nothing on a page is rounded, so shape carries no meaning and the edge is the only separator. | card 0, control 0, field 0, chip 0 | 2026-11-27 | `t5-shape.html`, every radius shown on a card holding a chip, a button and a field |
 | 6 | Elevation | Hard offset: a 1px border plus a 4px solid offset shadow. The offset colour is per mode, because an ink offset on dark inverts into a second bright edge. | light border `#111111` + offset `#111111` 4px; dark border at 30% white + offset `#8a8a88` 4px (4.60:1 against the ground) | 2026-11-27 | `t6-elevation.html` for the vocabulary, `t6b-offset.html` for the dark weight sweep |
 | 7 | Density | Dense: a 32px row, a 32px control, and an 8px gap between rows. One density only, no second mode. | row 32px, control 32px, gap 8px | 2026-11-27 | `t7-density.html`, shown as the contests table where density is felt; about 28 rows in a 900px viewport |
+| 8 | State and focus | Invert: hover flips the fill to the ground with accent ink, press flips it to ink, focus is a 3px accent ring outside the shape, selected is a 2px accent outline, disabled is 45% opacity. | hover: fill = ground, ink = accent; press: fill = ink; focus: 3px accent ring at 2px offset; selected: 2px accent outline; disabled: opacity .45 | 2026-11-27 | `t8-state.html`, all six states on a real control in both modes |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -43,7 +44,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 8 | State and focus | what hover, pressed, selected, focus and disabled each do |
 | 9 | Motion | durations and easing per job, and whether animation exists at all |
 | 10 | Dark mode | whether it is a choice, a system follow, or both |
 | 11 | Logo | the colours, the form, and how it survives on both surfaces |
