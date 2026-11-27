@@ -38,6 +38,7 @@ Only the owner's choices. Empty until he makes one.
 | 11 | Logo | The current hexagon/lightbulb/S silhouette stays, with no badge fill: the accent draws the hexagon and glyph on the transparent page. Maroon in light, pink in dark. | light stroke `#7a2439` on transparent, 8.22:1 against ground; dark stroke `#f8acb7` on transparent, 9.68:1 | 2026-11-27 | `t11-current-redesign.html` R2 outline, shown at sidebar, favicon and login size in both modes |
 | 12a | Navigation, desktop | Group bars, 190px wide. Every group is a non-routable secondary-filled bar with a square marker and route count; every page is an indented link with a › and the selected page carries a 2px accent outline. | sidebar 190px, group bar 1px border + secondary fill, page indent 17px, selected outline 2px at -2px offset | 2026-11-27 | `t12a-nav-v2.html`, live light/dark comparison of four hierarchies; replaces the earlier rule-only sidebar, which made a group look like a page |
 | 12b | Navigation, narrow | Full-screen menu: the menu replaces the page, giving all 24 routes the full width. A menu button and an x control are the only chrome while it is open. | full-screen replacement, menu button top-left, x top-left to close | 2026-11-27 | `t12b-nav-narrow.html`, closed and open in both modes at phone width |
+| 13 | Page frame | Full width with 16px padding. The top is a split header: breadcrumb, title and one metadata line on the left; the primary action on the right, vertically separated. The first content block starts 20px below the header. | content full width, padding 16px, split header, first block gap 20px | 2026-11-27 | `t13-frame-live.html`, one large switchable shell per candidate in both modes |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -50,7 +51,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 13 | Page frame | content width, the top of a page, the page title, and the space above the first block |
 | 14 | What each page carries | page by page: which facts belong on it, in what order, and which are links instead |
 | 15 | Card design | whether cards exist, what one contains, its title, its edge, and how many a page may hold |
 | 16 | Layout and placement | how a page distributes its blocks, and where the decision sits |
