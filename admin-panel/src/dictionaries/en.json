@@ -142,6 +142,7 @@
     "activitySubmitted": "{user} submitted to {task}",
     "emptyActivity": "Nothing has been submitted yet. Activity appears here as submissions arrive.",
     "submissionsPerDay": "Submissions per day",
+    "scoredPerDay": "Answers scored per day",
     "today": "today",
     "dayMean": "{count} per day, 7 day mean",
     "attentionTitle": "Needs attention",

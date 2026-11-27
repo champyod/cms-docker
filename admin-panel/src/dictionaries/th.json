@@ -142,6 +142,7 @@
     "activitySubmitted": "{user} ส่งคำตอบใน {task}",
     "emptyActivity": "ยังไม่มีการส่งคำตอบ ความเคลื่อนไหวจะปรากฏที่นี่เมื่อมีการส่งเข้ามา",
     "submissionsPerDay": "จำนวนการส่งต่อวัน",
+    "scoredPerDay": "จำนวนการตรวจต่อวัน",
     "today": "วันนี้",
     "dayMean": "เฉลี่ย {count} ต่อวัน ใน 7 วัน",
     "attentionTitle": "ต้องดูแล",

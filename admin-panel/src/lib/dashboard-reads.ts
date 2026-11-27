@@ -61,6 +61,28 @@ export async function getDailySubmissionCounts(): Promise<readonly SubmissionBuc
     WHERE timestamp >= date_trunc('day', now()) - make_interval(days => ${DASHBOARD_DAY_WINDOW - 1})
     GROUP BY 1
   `;
+  return bucketRows(rows);
+}
+
+/**
+ * Scored answers per day, same window and same bucketing as incoming answers.
+ *
+ * Why scored_at and not the submission timestamp: the pair is read side by side to show whether
+ * scoring keeps up with arrivals, so the second series must be dated by the work, not the arrival.
+ */
+export async function getDailyScoredCounts(): Promise<readonly SubmissionBucket[]> {
+  const rows = await prisma.$queryRaw<{ day: Date; total: bigint }[]>`
+    SELECT date_trunc('day', scored_at) AS day, count(*) AS total
+    FROM submission_results
+    WHERE scored_at IS NOT NULL
+      AND scored_at >= date_trunc('day', now()) - make_interval(days => ${DASHBOARD_DAY_WINDOW - 1})
+    GROUP BY 1
+  `;
+  return bucketRows(rows);
+}
+
+/** One bucketing rule for every daily series, so two series cannot disagree about the window. */
+function bucketRows(rows: readonly { day: Date; total: bigint }[]): readonly SubmissionBucket[] {
   const counted = new Map<number, number>();
   for (const row of rows) counted.set(row.day.getTime(), Number(row.total));
 

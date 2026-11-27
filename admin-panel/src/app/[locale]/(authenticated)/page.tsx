@@ -2,7 +2,7 @@ import { getDictionary } from '@/i18n';
 import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
-import { getDailySubmissionCounts, getStats } from '@/lib/dashboard-reads';
+import { getDailyScoredCounts, getDailySubmissionCounts, getStats } from '@/lib/dashboard-reads';
 import {
   readAdminSummary,
   readBackupSummary,
@@ -48,11 +48,14 @@ export default async function DashboardRoute({
   const canSeeAdmins = permissions.has('admin:list') && permissions.has('group:list');
   const canSeeMonitor = permissions.has('monitor:read') && permissions.has('monitor:list');
   const canSeePeople = permissions.has('user:list');
+  // scored_at belongs to submission_results, whose read verb owns the column.
+  const canSeeScored = permissions.has('submissionresult:read');
 
-  const [stats, dailyCounts, pending, clock, backup, product, admins, monitors, bans, lockouts] =
+  const [stats, dailyCounts, scoredCounts, pending, clock, backup, product, admins, monitors, bans, lockouts] =
     await Promise.all([
       getStats(),
       canSeeSubmissions ? getDailySubmissionCounts() : Promise.resolve([]),
+      canSeeScored ? getDailyScoredCounts() : Promise.resolve([]),
       canSeeSubmissions ? readPendingSummary() : Promise.resolve(null),
       canSeeContests ? readContestSummary() : Promise.resolve(null),
       canSeeBackups ? readBackupSummary() : Promise.resolve(null),
@@ -175,6 +178,21 @@ export default async function DashboardRoute({
           ) : (
             <TrendBars label={copy.tasksTotal} points={[{ label: copy.tasksTotal, value: product?.tasks ?? 0 }]} />
           )
+        }
+        secondary={
+          canSeeScored && scoredCounts.length > 0 ? (
+            <DailyActivityChart
+              title={copy.scoredPerDay}
+              points={[...scoredCounts]}
+              todayLabel={copy.today}
+              formatMean={(mean) => fillPlaceholders(copy.dayMean, { count: Math.round(mean) })}
+              axis={[
+                scoredCounts[0]?.label ?? '',
+                scoredCounts[Math.floor(scoredCounts.length / 2)]?.label ?? '',
+                scoredCounts.at(-1)?.label ?? '',
+              ]}
+            />
+          ) : undefined
         }
         attention={<AttentionList title={copy.attentionTitle} items={attention} />}
         system={<SystemSummary title={copy.systemTitle} items={system} />}
