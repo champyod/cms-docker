@@ -55,6 +55,8 @@ export interface ResponsiveTableProps<Row> {
   className?: string;
   sort?: ListSortInput;
   onSortChange?: (sort: ListSortInput) => void;
+  /** What the table holds; a list is read out before its first row. */
+  caption?: string;
 }
 
 // Why one class string for both layouts: the mobile card and the desktop cell
@@ -189,14 +191,14 @@ function renderDesktopRows<Row>(props: ResponsiveTableProps<Row>): React.ReactNo
 }
 
 export function ResponsiveTable<Row>(props: ResponsiveTableProps<Row>): React.ReactElement {
-  const { rows, columns, emptyState, renderRowActions, actionsHeader, outerClassName, className, sort, onSortChange } = props;
+  const { rows, columns, emptyState, renderRowActions, actionsHeader, outerClassName, className, sort, onSortChange, caption } = props;
   if (rows.length === 0) {
     return <>{emptyState ?? <EmptyState title="No data available" description="Table has no rows to display" />}</>;
   }
   // Why: delegate to Table's mobileCards switch instead of re-declaring
   // breakpoints, so a future breakpoint change stays in one place.
   return (
-    <Table outerClassName={outerClassName} className={className} mobileCards={renderMobileCards(props)}>
+    <Table outerClassName={outerClassName} className={className} caption={caption} mobileCards={renderMobileCards(props)}>
       {renderDesktopHeader(columns, typeof renderRowActions === 'function', actionsHeader, sort, onSortChange)}
       {renderDesktopRows(props)}
     </Table>
