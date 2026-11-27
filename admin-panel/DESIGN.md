@@ -63,6 +63,9 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 ## 3. How a topic is decided
 
+0. **Chat carries only what the decision needs.** Context, the rendered preview and the question.
+   No process narration, no "what I am doing now". A retry of a question starts again with the full
+   context and the preview embedded; it never points back to an earlier message.
 1. **The field is swept, not sampled.** Every real candidate is generated from primary sources,
    and one that fails a hard requirement is dropped with one line saying why.
 2. **Every candidate is rendered.** Light and dark, on the panel's own fragment, with the
