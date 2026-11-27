@@ -39,26 +39,29 @@ function getContestStatus(start: Date, stop: Date): { label: string; variant: St
   return { label: 'Active', variant: 'success' };
 }
 
-function renderIdCell(contest: ContestRowData): React.JSX.Element {
+/**
+ * The name is the identity, and the number sits under it as a reference.
+ *
+ * Why: an auto-increment id is not a name a reader recognises, so leading with it makes the row's
+ * first column unreadable at a glance and pushes the thing being looked for one column right.
+ */
+function renderNameCell(contest: ContestRowData, onOpenContest: (id: number) => void): React.JSX.Element {
   const isActive = contest.is_active === true;
   return (
-    <span className="flex items-center gap-2 font-mono text-xs">
-      <span className={isActive ? 'text-primary' : 'text-muted-foreground'}>#{contest.id}</span>
-      {isActive && <CheckCircle2 className="h-3.5 w-3.5 text-primary" />}
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <button
+        onClick={(event) => { event.stopPropagation(); onOpenContest(contest.id); }}
+        className="flex min-w-0 items-center gap-2 truncate text-left font-medium text-foreground transition-colors hover:underline"
+        title={contest.name}
+      >
+        {contest.name}
+        <ExternalLink className="h-3 w-3 shrink-0 opacity-50" />
+      </button>
+      <span className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+        #{contest.id}
+        {isActive && <CheckCircle2 className="h-3 w-3 text-primary" />}
+      </span>
     </span>
-  );
-}
-
-function renderNameCell(contest: ContestRowData, onOpenContest: (id: number) => void): React.JSX.Element {
-  return (
-    <button
-      onClick={(event) => { event.stopPropagation(); onOpenContest(contest.id); }}
-      className="flex max-w-48 items-center gap-2 truncate font-medium text-foreground transition-colors hover:underline"
-      title={contest.name}
-    >
-      {contest.name}
-      <ExternalLink className="h-3 w-3 opacity-50" />
-    </button>
   );
 }
 
@@ -82,16 +85,20 @@ function renderTimelineCell(contest: ContestRowData): React.JSX.Element {
   );
 }
 
+/** Right alignment for the columns a reader compares down, so the digits line up under each other. */
+const NUMERIC = 'text-right';
+
 // Why: one column definition drives desktop rows and mobile cards, so
 // the two layouts cannot drift apart.
 export function buildContestColumns(onOpenContest: (id: number) => void): ResponsiveColumn<ContestRowData>[] {
   return [
-    { key: 'id', header: 'ID', sortKey: 'id', render: renderIdCell },
-    { key: 'name', header: 'Name', sortKey: 'name', render: (contest) => renderNameCell(contest, onOpenContest) },
-    { key: 'status', header: 'Status', sortKey: 'is_active', render: renderStatusCell },
-    { key: 'timeline', header: 'Timeline', sortKey: 'start', render: renderTimelineCell },
-    { key: 'tasks', header: 'Tasks', sortKey: 'tasks', render: (contest) => <span className="text-xs text-muted-foreground">{contest._count?.contest_tasks ?? 0}</span> },
-    { key: 'participants', header: 'Participants', sortKey: 'participants', render: (contest) => <span className="text-xs text-muted-foreground">{contest._count?.participations ?? 0}</span> },
+    { key: 'name', header: 'Contest', sortKey: 'name', render: (contest) => renderNameCell(contest, onOpenContest) },
+    { key: 'timeline', header: 'Runs', sortKey: 'start', render: renderTimelineCell },
+    { key: 'status', header: 'State', sortKey: 'is_active', render: renderStatusCell },
+    // Why last and right-aligned: the two sizes are the only numbers a reader compares down a
+    // column, so they sit adjacent where the eye can scan them without crossing the row.
+    { key: 'tasks', header: 'Tasks', sortKey: 'tasks', headerClassName: NUMERIC, cellClassName: NUMERIC, render: (contest) => <span className="text-xs tabular-nums text-muted-foreground">{contest._count?.contest_tasks ?? 0}</span> },
+    { key: 'participants', header: 'Entries', sortKey: 'participants', headerClassName: NUMERIC, cellClassName: NUMERIC, render: (contest) => <span className="text-xs tabular-nums text-muted-foreground">{contest._count?.participations ?? 0}</span> },
   ];
 }
 

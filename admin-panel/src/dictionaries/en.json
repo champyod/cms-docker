@@ -201,7 +201,8 @@
       "emptyFiltered": "No contest matches this search. Clear the search to see every contest.",
       "loadFailed": "The contest could not be loaded: {reason}",
       "deactivateNote": "The contest that is active now will be deactivated.",
-      "count": "{shown} of {total} contests"
+      "count": "{shown} of {total} contests",
+      "caption": "Contests, showing name, dates, state, and how many tasks and entries each holds"
     },
     "facts": {
       "state": "State",

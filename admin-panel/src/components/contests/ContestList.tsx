@@ -151,6 +151,7 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
         </BulkActionBar>
       )}
       <ResponsiveTable
+        caption={dict.contests.list.caption}
         columns={columns}
         rows={contests}
         getRowKey={(contest) => contest.id}
