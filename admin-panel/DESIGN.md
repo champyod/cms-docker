@@ -33,6 +33,7 @@ Only the owner's choices. Empty until he makes one.
 | 7 | Density | Dense: a 32px row, a 32px control, and an 8px gap between rows. One density only, no second mode. | row 32px, control 32px, gap 8px | 2026-11-27 | `t7-density.html`, shown as the contests table where density is felt; about 28 rows in a 900px viewport |
 | 8 | State and focus | Invert: hover flips the fill to the ground with accent ink, press flips it to ink, focus is a 3px accent ring outside the shape, selected is a 2px accent outline, disabled is 45% opacity. | hover: fill = ground, ink = accent; press: fill = ink; focus: 3px accent ring at 2px offset; selected: 2px accent outline; disabled: opacity .45 | 2026-11-27 | `t8-state.html`, all six states on a real control in both modes |
 | 9 | Motion | Carbon productive: 240ms on the IBM curve, the same duration for every moment. | 240ms, `cubic-bezier(.2,0,.38,.9)` | 2026-11-27 | `t9-motion-live.html`, a live playground where each duration could be felt rather than read |
+| 10 | Dark mode | Three states: Light, Dark and System. System is the default, and an explicit choice is remembered per operator and outranks the system after it is made. | control with light / dark / system; stored per operator; system default | 2026-11-27 | `t10-darkmode.html`, a live toggle showing both modes from all nine prior decisions |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -45,7 +46,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 10 | Dark mode | whether it is a choice, a system follow, or both |
 | 11 | Logo | the colours, the form, and how it survives on both surfaces |
 | 12 | Navigation | where sections live, how deep, what the header carries, and what appears at narrow widths |
 | 13 | Page frame | content width, the top of a page, the page title, and the space above the first block |
