@@ -4,11 +4,14 @@ import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { getDailySubmissionCounts, getStats } from '@/lib/dashboard-reads';
 import {
+  readAdminSummary,
   readBackupSummary,
   readContestSummary,
   readPendingSummary,
   readProductSummary,
 } from '@/lib/dashboard-extras';
+import { getMonitorTargets } from '@/app/actions/monitor';
+import { readBannedAddresses, readLoginLockouts } from '@/app/actions/securityBlocks';
 import { DashboardPage } from '@/components/patterns/DashboardPage';
 import { DashboardWorkbench } from '@/components/patterns/DashboardWorkbench';
 import { DailyActivityChart } from '@/components/dashboard/DailyActivityChart';
@@ -39,15 +42,26 @@ export default async function DashboardRoute({
   const canSeeBackups = permissions.has('backup:list');
   const canSeeTasks = permissions.has('task:list');
   const canSeeEvaluation = permissions.has('evaluation:list');
+  const canSeeSecurity = permissions.has('security:read');
+  const canSeeBans = canSeeSecurity && permissions.has('ban:read');
+  const canSeeLockouts = canSeeSecurity && permissions.has('lockout:read');
+  const canSeeAdmins = permissions.has('admin:list') && permissions.has('group:list');
+  const canSeeMonitor = permissions.has('monitor:read') && permissions.has('monitor:list');
+  const canSeePeople = permissions.has('user:list');
 
-  const [stats, dailyCounts, pending, clock, backup, product] = await Promise.all([
-    getStats(),
-    canSeeSubmissions ? getDailySubmissionCounts() : Promise.resolve([]),
-    canSeeSubmissions ? readPendingSummary() : Promise.resolve(null),
-    canSeeContests ? readContestSummary() : Promise.resolve(null),
-    canSeeBackups ? readBackupSummary() : Promise.resolve(null),
-    canSeeTasks ? readProductSummary() : Promise.resolve(null),
-  ]);
+  const [stats, dailyCounts, pending, clock, backup, product, admins, monitors, bans, lockouts] =
+    await Promise.all([
+      getStats(),
+      canSeeSubmissions ? getDailySubmissionCounts() : Promise.resolve([]),
+      canSeeSubmissions ? readPendingSummary() : Promise.resolve(null),
+      canSeeContests ? readContestSummary() : Promise.resolve(null),
+      canSeeBackups ? readBackupSummary() : Promise.resolve(null),
+      canSeeTasks ? readProductSummary() : Promise.resolve(null),
+      canSeeAdmins ? readAdminSummary() : Promise.resolve(null),
+      canSeeMonitor ? getMonitorTargets() : Promise.resolve(null),
+      canSeeBans ? readBannedAddresses() : Promise.resolve(null),
+      canSeeLockouts ? readLoginLockouts() : Promise.resolve(null),
+    ]);
 
   const now = new Date();
   const attention = [
@@ -78,6 +92,18 @@ export default async function DashboardRoute({
     canSeeEvaluation
       ? { id: 'queue', value: copy.judgeQueue, sentence: copy.judgeQueue, action: copy.queue }
       : null,
+    lockouts !== null && lockouts.length > 0
+      ? {
+          id: 'lockouts',
+          value: lockouts.length,
+          sentence: copy.lockoutsCount,
+          detail:
+            lockouts[0] !== undefined
+              ? fillPlaceholders(copy.oldestWaiting, { age: distance(lockouts[0].startedAt, now) })
+              : undefined,
+          action: copy.open,
+        }
+      : null,
   ].filter((item) => item !== null);
 
   const system: SystemSummaryItem[] = [
@@ -96,6 +122,31 @@ export default async function DashboardRoute({
               ? distance(backup.lastStartedAt, now)
               : copy.backupNever,
           broken: backup.lastStatus !== null && backup.lastStatus !== 'success',
+          action: copy.open,
+        }
+      : null,
+    admins !== null
+      ? { id: 'admins', label: copy.adminAccounts, value: admins.admins, action: copy.open }
+      : null,
+    admins !== null
+      ? { id: 'groups', label: copy.groupsCount, value: admins.groups, action: copy.open }
+      : null,
+    monitors !== null && monitors.success && monitors.data !== undefined
+      ? {
+          id: 'monitors',
+          label: copy.monitorTargets,
+          value: monitors.data.length,
+          action: copy.open,
+        }
+      : null,
+    bans !== null
+      ? { id: 'bans', label: copy.bansCount, value: bans.bans.length, action: copy.open }
+      : null,
+    canSeePeople && !canSeeTasks && canSeeSubmissions
+      ? {
+          id: 'participants',
+          label: copy.participantsCount,
+          value: stats.usersCount,
           action: copy.open,
         }
       : null,

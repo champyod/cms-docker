@@ -162,7 +162,13 @@
     "tasksTotal": "Tasks",
     "review": "Review",
     "open": "Open",
-    "queue": "Queue"
+    "queue": "Queue",
+    "adminAccounts": "Admin accounts",
+    "groupsCount": "Groups",
+    "monitorTargets": "Monitored targets",
+    "bansCount": "Banned addresses",
+    "lockoutsCount": "Accounts locked out",
+    "participantsCount": "Participants"
   },
   "errors": {
     "permissionDenied": "Permission Denied",

@@ -64,6 +64,14 @@ vi.mock('@/lib/dashboard-extras', () => ({
   readProductSummary: vi.fn(async () => ({ tasks: 2, datasets: 1, testcases: 3, teams: 1 })),
 }));
 
+vi.mock('@/app/actions/monitor', () => ({
+  getMonitorTargets: vi.fn(async () => ({ success: true, data: [] })),
+}));
+vi.mock('@/app/actions/securityBlocks', () => ({
+  readBannedAddresses: vi.fn(async () => ({ bans: [], jailNames: [], agentStateUpdatedAt: null, agentReported: true })),
+  readLoginLockouts: vi.fn(async () => []),
+}));
+
 vi.mock('@/app/actions/contests', () => ({ getContests: vi.fn() }));
 vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
 vi.mock('@/app/actions/services', () => ({ getServiceStatus: vi.fn() }));

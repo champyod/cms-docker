@@ -162,7 +162,13 @@
     "tasksTotal": "งาน",
     "review": "ตรวจ",
     "open": "เปิด",
-    "queue": "คิว"
+    "queue": "คิว",
+    "adminAccounts": "บัญชีผู้ดูแล",
+    "groupsCount": "กลุ่ม",
+    "monitorTargets": "ปลายทางที่ตรวจสอบ",
+    "bansCount": "ที่อยู่ที่ถูกแบน",
+    "lockoutsCount": "บัญชีที่ถูกล็อก",
+    "participantsCount": "ผู้เข้าร่วม"
   },
   "errors": {
     "permissionDenied": "ไม่มีสิทธิ์เข้าถึง",

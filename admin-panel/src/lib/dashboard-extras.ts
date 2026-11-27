@@ -54,6 +54,17 @@ export interface ContestSummary {
   readonly nextStopAt: Date | null;
 }
 
+export interface AdminSummary {
+  readonly admins: number;
+  readonly groups: number;
+}
+
+/** Counts an administrator manages, beside the audit trail they already read. */
+export async function readAdminSummary(): Promise<AdminSummary> {
+  const [admins, groups] = await Promise.all([prisma.admins.count(), prisma.groups.count()]);
+  return { admins, groups };
+}
+
 /**
  * Pending work: how many answers wait for a score, and how long the oldest has waited.
  *
