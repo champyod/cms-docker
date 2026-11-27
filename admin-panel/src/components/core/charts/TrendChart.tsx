@@ -6,6 +6,8 @@ export interface TrendChartProps {
   readonly points: readonly number[];
   readonly formatValue?: (value: number) => string;
   readonly height?: number;
+  /** A broken series turns the line red; normal series keep the accent. */
+  readonly tone?: 'normal' | 'danger';
 }
 
 const VIEW_W = 1000;
@@ -15,6 +17,7 @@ export function TrendChart({
   points,
   formatValue = String,
   height = 120,
+  tone = 'normal',
 }: TrendChartProps): React.JSX.Element {
   const finite = points.filter((value) => Number.isFinite(value));
   const low = Math.min(0, ...finite);
@@ -47,7 +50,7 @@ export function TrendChart({
       <path
         d={line}
         fill="none"
-        stroke="var(--primary)"
+        stroke={tone === 'danger' ? 'var(--destructive)' : 'var(--primary)'}
         strokeWidth={2}
         vectorEffect="non-scaling-stroke"
       />

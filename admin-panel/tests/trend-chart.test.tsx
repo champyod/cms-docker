@@ -41,6 +41,14 @@ describe('TrendChart', () => {
     );
     expect(markup).toContain('<title>4 min</title>');
   });
+
+  it('turns only an explicitly broken series red', () => {
+    const normal = renderToStaticMarkup(<TrendChart label="Queue" points={POINTS} />);
+    const broken = renderToStaticMarkup(<TrendChart label="Queue" points={POINTS} tone="danger" />);
+    expect(normal).toContain('var(--primary)');
+    expect(broken).toContain('var(--destructive)');
+    expect(broken).not.toContain('var(--primary)');
+  });
 });
 
 describe('TrendChart edge cases', () => {

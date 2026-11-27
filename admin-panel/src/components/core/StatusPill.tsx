@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+
 export type StatusTone = 'emerald' | 'amber' | 'blue' | 'red' | 'slate';
 
 /** Single tone map for every connection/service/worker status in the panel. */
@@ -45,13 +47,21 @@ const TEXT_TONE: Record<StatusTone, string> = {
   slate: 'text-muted-foreground',
 };
 
-/** One dot plus label for a status string; the only status renderer. */
-export function StatusPill({ status, className }: { status: string; className?: string }): React.JSX.Element {
+interface StatusPillProps {
+  status: string;
+  label?: React.ReactNode;
+  showDot?: boolean;
+  className?: string;
+  labelClassName?: string;
+}
+
+/** One status renderer; the dot is optional when the surrounding row already carries the state. */
+export function StatusPill({ status, label, showDot = true, className, labelClassName }: StatusPillProps): React.JSX.Element {
   const tone = statusTone(status);
   return (
     <span className={`inline-flex items-center gap-2 ${className ?? ''}`}>
-      <span className={`w-2 h-2 rounded-full fill-current ${DOT_TONE[tone]}`} />
-      <span className={`font-medium text-xs uppercase ${TEXT_TONE[tone]}`}>{status.toUpperCase()}</span>
+      {showDot && <span className={`w-2 h-2 rounded-full fill-current ${DOT_TONE[tone]}`} />}
+      <span className={cn('font-medium text-xs uppercase', TEXT_TONE[tone], labelClassName)}>{label ?? status.toUpperCase()}</span>
     </span>
   );
 }

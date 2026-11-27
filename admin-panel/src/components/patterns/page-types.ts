@@ -33,15 +33,24 @@ export function surfaceProps(slots: PageHeaderSlots): {
   };
 }
 
-export interface DashboardPageProps extends Omit<PageSlots, 'children'> {
-  /** The system's state. Required: a dashboard that leads with numbers has stopped being one. */
-  readonly state: ReactNode;
-  /** What is happening now, drawn: the page's subject, not a decoration beside the totals. */
-  readonly chart?: ReactNode;
-  readonly totals?: readonly StatCardProps[];
-  readonly locale?: string;
-  readonly children?: ReactNode;
-}
+export type DashboardPageProps = Omit<PageSlots, 'children'> &
+  (
+    | {
+        /** Digest pages lead with one verdict before their reference counts. */
+        readonly state: ReactNode;
+        readonly children?: ReactNode;
+      }
+    | {
+        /** Workbench pages carry their whole layout as children, so the frame adds no second one. */
+        readonly state?: never;
+        readonly children: ReactNode;
+      }
+  ) & {
+    /** What is happening now, drawn: the page's subject, not a decoration beside the totals. */
+    readonly chart?: ReactNode;
+    readonly totals?: readonly StatCardProps[];
+    readonly locale?: string;
+  };
 
 /**
  * A list either hands the archetype its rows and the words for its empty, or hands it a list
