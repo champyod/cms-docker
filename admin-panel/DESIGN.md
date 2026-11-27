@@ -29,6 +29,7 @@ Only the owner's choices. Empty until he makes one.
 | 3 | Status colours | Cool slate in light, the maroon family in dark. A status reads as an outline chip by default, with a dot beside it in a row and a filled block only where it must shout. | light `#2c6350` / `#7d5a1e` / `#8f2a33` / `#2d4f6e` (5.9 / 5.3 / 6.9 / 7.2); dark `#a8d8bd` / `#e8c47a` / `#f2a8a2` / `#a8c8e8` (11.06 / 10.55 / 9.12 / 10.12) | 2026-11-27 | `t3-light.html` and `t3-status.html`, both on the topic-1 ground; the first published sets failed light mode (Carbon 4.2, Primer 4.1 to 4.5 at best) and every set was re-swept for depth on sand |
 | 4 | Type scale | Major third, 16px base x 1.250. A step serves one job, and nothing sits between steps. | label 10.2 / meta 12.8 / body 16 / lead 20 / section 25 / page 39.1 px | 2026-11-27 | `t4-type.html`, every step rendered as a real page top before the choice |
 | 5 | Shape | Every corner square: card, control, field and chip. Nothing on a page is rounded, so shape carries no meaning and the edge is the only separator. | card 0, control 0, field 0, chip 0 | 2026-11-27 | `t5-shape.html`, every radius shown on a card holding a chip, a button and a field |
+| 6 | Elevation | Hard offset: a 1px border plus a 4px solid offset shadow. The offset colour is per mode, because an ink offset on dark inverts into a second bright edge. | light border `#111111` + offset `#111111` 4px; dark border at 30% white + offset `#8a8a88` 4px (4.60:1 against the ground) | 2026-11-27 | `t6-elevation.html` for the vocabulary, `t6b-offset.html` for the dark weight sweep |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -41,7 +42,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 6 | Elevation | how a raised thing separates from what it sits on |
 | 7 | Density | row height, control height, gap rhythm, and whether a second mode exists |
 | 8 | State and focus | what hover, pressed, selected, focus and disabled each do |
 | 9 | Motion | durations and easing per job, and whether animation exists at all |
