@@ -35,6 +35,7 @@ Only the owner's choices. Empty until he makes one.
 | 8 | State and focus | Invert: hover flips the fill to the ground with accent ink, press flips it to ink, focus is a 3px accent ring outside the shape, selected is a 2px accent outline, disabled is 45% opacity. | hover: fill = ground, ink = accent; press: fill = ink; focus: 3px accent ring at 2px offset; selected: 2px accent outline; disabled: opacity .45 | 2026-11-27 | `t8-state.html`, all six states on a real control in both modes |
 | 9 | Motion | Carbon productive: 240ms on the IBM curve, the same duration for every moment. | 240ms, `cubic-bezier(.2,0,.38,.9)` | 2026-11-27 | `t9-motion-live.html`, a live playground where each duration could be felt rather than read |
 | 10 | Dark mode | Three states: Light, Dark and System. System is the default, and an explicit choice is remembered per operator and outranks the system after it is made. | control with light / dark / system; stored per operator; system default | 2026-11-27 | `t10-darkmode.html`, a live toggle showing both modes from all nine prior decisions |
+| 11 | Logo | The current hexagon/lightbulb/S silhouette stays, with no badge fill: the accent draws the hexagon and glyph on the transparent page. Maroon in light, pink in dark. | light stroke `#7a2439` on transparent, 8.22:1 against ground; dark stroke `#f8acb7` on transparent, 9.68:1 | 2026-11-27 | `t11-current-redesign.html` R2 outline, shown at sidebar, favicon and login size in both modes |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -47,7 +48,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 11 | Logo | the colours, the form, and how it survives on both surfaces |
 | 12 | Navigation | where sections live, how deep, what the header carries, and what appears at narrow widths |
 | 13 | Page frame | content width, the top of a page, the page title, and the space above the first block |
 | 14 | What each page carries | page by page: which facts belong on it, in what order, and which are links instead |
