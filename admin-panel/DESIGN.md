@@ -28,6 +28,7 @@ Only the owner's choices. Empty until he makes one.
 | 2 | Accent | Maroon carries the primary action, links and the focus ring. | light `#7a2439`, link 8.22:1, button label 9.82:1; dark `#f8acb7`, link 9.68:1, button label 10.41:1 | 2026-11-27 | `t2-accent.html`, measured on the topic-1 ground; Carbon blue 4.19:1 and GitHub blue 4.35:1 dropped as link text before rendering |
 | 3 | Status colours | Cool slate in light, the maroon family in dark. A status reads as an outline chip by default, with a dot beside it in a row and a filled block only where it must shout. | light `#2c6350` / `#7d5a1e` / `#8f2a33` / `#2d4f6e` (5.9 / 5.3 / 6.9 / 7.2); dark `#a8d8bd` / `#e8c47a` / `#f2a8a2` / `#a8c8e8` (11.06 / 10.55 / 9.12 / 10.12) | 2026-11-27 | `t3-light.html` and `t3-status.html`, both on the topic-1 ground; the first published sets failed light mode (Carbon 4.2, Primer 4.1 to 4.5 at best) and every set was re-swept for depth on sand |
 | 4 | Type scale | Major third, 16px base x 1.250. A step serves one job, and nothing sits between steps. | label 10.2 / meta 12.8 / body 16 / lead 20 / section 25 / page 39.1 px | 2026-11-27 | `t4-type.html`, every step rendered as a real page top before the choice |
+| 5 | Shape | Square card, a 2px radius on controls and fields, and a pill for a chip. The card stays square so its edge, not a rounded corner, carries the separation that topic 1 found tone cannot. | card 0, control 2, field 2, chip pill | 2026-11-27 | `t5-shape.html`, every radius shown on a card holding a chip, a button and a field |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -40,7 +41,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 5 | Shape | corner radius per object kind, and whether a nested surface steps in from its parent |
 | 6 | Elevation | how a raised thing separates from what it sits on |
 | 7 | Density | row height, control height, gap rhythm, and whether a second mode exists |
 | 8 | State and focus | what hover, pressed, selected, focus and disabled each do |
