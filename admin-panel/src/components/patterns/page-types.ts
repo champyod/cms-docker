@@ -36,6 +36,8 @@ export function surfaceProps(slots: PageHeaderSlots): {
 export interface DashboardPageProps extends Omit<PageSlots, 'children'> {
   /** The system's state. Required: a dashboard that leads with numbers has stopped being one. */
   readonly state: ReactNode;
+  /** What is happening now, drawn: the page's subject, not a decoration beside the totals. */
+  readonly chart?: ReactNode;
   readonly totals?: readonly StatCardProps[];
   readonly locale?: string;
   readonly children?: ReactNode;

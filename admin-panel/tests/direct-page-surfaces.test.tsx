@@ -33,6 +33,30 @@ vi.mock('@/lib/permissions', () => ({
   getPermissions: vi.fn(async () => new Set(['contest:list', 'task:list', 'user:read'])),
 }));
 
+// Why: the dashboard authorizes through the route registry, which is server-only. This suite is
+// about what each page renders on the shared surface, so it hands back a permitted set.
+vi.mock('@/lib/navigation/page-authorization', () => ({
+  authorizeRoutePage: vi.fn(async () => new Set(['service:read', 'service:list'])),
+}));
+
+// Why: the reads are server-only modules (they import the database). This suite asserts what the
+// dashboard renders, so it supplies the numbers the page would have measured.
+vi.mock('@/lib/dashboard-reads', () => ({
+  getStats: vi.fn(async () => ({
+    usersCount: 3,
+    contestsCount: 2,
+    activeContestsCount: 1,
+    submissionsCount: 5,
+    pendingSubmissions: 4,
+    activeContesters: 1,
+  })),
+  getDailySubmissionCounts: vi.fn(async () => [
+    { label: '26', value: 4 },
+    { label: '27', value: 5 },
+  ]),
+  getRecentActivity: vi.fn(async () => []),
+}));
+
 vi.mock('@/app/actions/contests', () => ({ getContests: vi.fn() }));
 vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
 vi.mock('@/app/actions/services', () => ({ getServiceStatus: vi.fn() }));
@@ -46,6 +70,8 @@ vi.mock('@/lib/prisma', () => ({
     contests: { count: vi.fn(async () => 2) },
     submissions: { count: vi.fn(async () => 5), findMany: vi.fn(async () => []) },
     participations: { count: vi.fn(async () => 1) },
+    // The day series reads buckets straight from the table, so the mock answers with no rows.
+    $queryRaw: vi.fn(async () => []),
   },
 }));
 
@@ -75,8 +101,7 @@ async function renderTasks(locale: string): Promise<string> {
 
 async function renderDashboard(locale: string): Promise<string> {
   vi.mocked(getServiceStatus).mockResolvedValue({
-    success: true,
-    status: 'online',
+    status: 'ok',
     running: 3,
     total: 3,
   } as never);
