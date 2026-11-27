@@ -14,18 +14,18 @@ export function LogoMark({ className }: { className?: string }): React.JSX.Eleme
     >
       <polygon
         points="64,6 114,35 114,93 64,122 14,93 14,35"
-        fill="var(--primary)"
+        fill="none"
         stroke="var(--primary)"
-        strokeWidth={12}
+        strokeWidth={6}
         strokeLinejoin="round"
       />
-      <g transform="translate(64,58) scale(1.15) translate(-64,-58)" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M 53.2,73.31 A 23,23 0 1 1 74.8,73.31" stroke="var(--primary-foreground)" strokeWidth={11} />
-        <path d="M 58,81 H 70" stroke="var(--primary-foreground)" strokeWidth={6} />
-        <path d="M 59.5,88.5 H 68.5" stroke="var(--primary-foreground)" strokeWidth={5} />
+      <g transform="translate(64,68) scale(1.15) translate(-64,-58)" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M 53.2,73.31 A 23,23 0 1 1 74.8,73.31" stroke="var(--primary)" strokeWidth={11} />
+        <path d="M 58,81 H 70" stroke="var(--primary)" strokeWidth={6} />
+        <path d="M 59.5,88.5 H 68.5" stroke="var(--primary)" strokeWidth={5} />
         <path
           d="M 71,47 C 71,42 57,42 57,48 C 57,53.5 73,52.5 73,58 C 73,64 59,64 59,59"
-          stroke="var(--warning)"
+          stroke="var(--primary)"
           strokeWidth={4.5}
         />
       </g>
