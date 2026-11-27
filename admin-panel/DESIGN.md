@@ -24,6 +24,8 @@ Only the owner's choices. Empty until he makes one.
 
 | # | Topic | Decision | Value | Decided | Settled by |
 |---|---|---|---|---|---|
+| 1 | Surfaces | Warm-grey sand ground, ink at near-black in light and near-white in dark. A card does **not** separate by tone in light mode, so its boundary is an edge. | light ground `#ecebe6`, ink `#111111` (15.82:1), muted ink `#5a5a5a` (5.78:1); dark ground `#1a1917`, ink `#f5f5f5` (16.11:1), muted ink `#a0a0a0` (6.72:1) | 2026-11-27 | `t1-self.html`, measured in-render; card separation 1.19:1 light / 1.33:1 dark at a 40% lift, so no light palette reaches a visible tone separation and the edge carries it |
+| 2 | Accent | Maroon carries the primary action, links and the focus ring. | light `#7a2439`, link 8.22:1, button label 9.82:1; dark `#f8acb7`, link 9.68:1, button label 10.41:1 | 2026-11-27 | `t2-accent.html`, measured on the topic-1 ground; Carbon blue 4.19:1 and GitHub blue 4.35:1 dropped as link text before rendering |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -36,7 +38,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 2 | Accent | the colour of the one primary action, links and focus, as a light and a dark value |
 | 3 | Status colours | success, warning, error, info, unknown: which hue, and which second channel carries the meaning |
 | 4 | Type scale | the steps, the ratio and base, and which step each job takes |
 | 5 | Shape | corner radius per object kind, and whether a nested surface steps in from its parent |
