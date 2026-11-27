@@ -691,7 +691,7 @@
       "total": "ทั้งหมด",
       "running": "กำลังทำงาน",
       "stopped": "หยุดแล้ว",
-      "uptime": "เวลาทำงาน"
+      "cmsRunning": "CMS กำลังทำงาน"
     },
     "activeContainers": "คอนเทนเนอร์ที่ใช้งานอยู่",
     "emptyTitle": "ไม่พบคอนเทนเนอร์ Docker บนโฮสต์นี้",

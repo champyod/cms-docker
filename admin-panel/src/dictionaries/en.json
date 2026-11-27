@@ -691,7 +691,7 @@
       "total": "Total",
       "running": "Running",
       "stopped": "Stopped",
-      "uptime": "Uptime"
+      "cmsRunning": "CMS running"
     },
     "activeContainers": "Active Containers",
     "emptyTitle": "No Docker containers found on this host.",

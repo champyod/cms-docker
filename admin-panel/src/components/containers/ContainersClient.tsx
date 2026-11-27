@@ -40,6 +40,11 @@ export function ContainersClient(): React.JSX.Element {
     .filter((container) => controller.selectedIds.has(container.id))
     .map((container) => container.name);
 
+  // Why CMS only: external containers share the host, not the panel's service contract, so an
+  // external process must not make the CMS count look healthier than the stack actually is.
+  const cmsContainers = controller.containers.filter((container) => container.isCmsContainer);
+  const cmsRunning = cmsContainers.filter((container) => container.state === 'running').length;
+
   // Why one controller serves both places: these controls read the compose action and the refresh
   // the controller just ran, so they are published from the panel that owns it rather than rebuilt
   // from a second instance in the header.
@@ -126,7 +131,7 @@ export function ContainersClient(): React.JSX.Element {
               <StatsCard icon={Box} label={pageCopy.stats.total} value={controller.containers.length} color="primary" />
               <StatsCard icon={CheckCircle2} label={pageCopy.stats.running} value={controller.containers.filter((c) => c.state === 'running').length} color="success" />
               <StatsCard icon={AlertCircle} label={pageCopy.stats.stopped} value={controller.containers.filter((c) => c.state !== 'running').length} color="destructive" />
-              <StatsCard icon={RotateCcw} label={pageCopy.stats.uptime} value="99.9%" color="info" />
+              <StatsCard icon={CheckCircle2} label={pageCopy.stats.cmsRunning} value={`${cmsRunning}/${cmsContainers.length}`} color="primary" />
             </>
           )}
         </div>

@@ -46,8 +46,8 @@ class FakeEventSource {
 
 const RESTART_CONFIG = { autoRestart: false, maxRestarts: 5, currentRestarts: 0, discordNotifications: true };
 
-function container(id: string, name: string, state: string): ContainerInfo {
-  return { id, name, image: 'alpine', status: 'Up 1 hour', state, created: 'now', isCmsContainer: true, protected: false };
+function container(id: string, name: string, state: string, isCmsContainer = true): ContainerInfo {
+  return { id, name, image: 'alpine', status: 'Up 1 hour', state, created: 'now', isCmsContainer, protected: false };
 }
 
 const FRAME: ContainersFrame = {
@@ -119,6 +119,27 @@ describe('containers stat grid', () => {
     expect(statValue(en.containers.stats.total)).toBe('2');
     expect(statValue(en.containers.stats.running)).toBe('1');
     expect(statValue(en.containers.stats.stopped)).toBe('1');
+  });
+
+  it('states the CMS running count from the frame, not a fixed percentage', () => {
+    render(surface());
+    deliver(FRAME);
+
+    expect(statValue(en.containers.stats.cmsRunning)).toBe('1/2');
+    expect(bodyText()).not.toContain('99.9%');
+    expect(screen.queryByText('Uptime')).toBeNull();
+  });
+
+  it('does not let an external container inflate the CMS count', () => {
+    render(surface());
+    deliver({
+      ...FRAME,
+      containers: [...(FRAME.containers ?? []), container('ccc', 'external-service', 'running', false)],
+    });
+
+    expect(statValue(en.containers.stats.total)).toBe('3');
+    expect(statValue(en.containers.stats.running)).toBe('2');
+    expect(statValue(en.containers.stats.cmsRunning)).toBe('1/2');
   });
 
   it('renders the same pending grid when the page is server-rendered', () => {
