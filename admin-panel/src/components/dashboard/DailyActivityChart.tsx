@@ -39,7 +39,7 @@ export function DailyActivityChart({
     <section className="border-b-[3px] border-[var(--ink)] pb-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">{title}</h2>
-        <p className="text-4xl font-medium leading-none text-foreground">
+        <p className="text-2xl font-medium leading-none text-foreground">
           {today}
           <span className="ml-2 text-xs font-normal text-muted-foreground">
             {todayLabel} {formatMean(mean)}
