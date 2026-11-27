@@ -24,7 +24,6 @@ Only the owner's choices. Empty until he makes one.
 
 | # | Topic | Decision | Value | Decided | Settled by |
 |---|---|---|---|---|---|
-| | | *nothing decided yet* | | | |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -37,7 +36,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 1 | Surfaces | the two ground tones for light and dark, and whether a layer is a tone, a border or a shadow |
 | 2 | Accent | the colour of the one primary action, links and focus, as a light and a dark value |
 | 3 | Status colours | success, warning, error, info, unknown: which hue, and which second channel carries the meaning |
 | 4 | Type scale | the steps, the ratio and base, and which step each job takes |
