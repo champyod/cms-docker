@@ -45,6 +45,7 @@ Only the owner's choices. Empty until he makes one.
 | 14b-3 | Dashboard model | Chart first: one verdict line, then the activity chart as the page, then a compact key strip, then attention rows. The chart answers "is the work moving"; totals are reference, so they shrink below it. This supersedes the 14b-2 ordering, which the same render showed putting reference totals above the shape of the work. | verdict line, activity chart full width, key strip of four, attention rows last | 2026-11-27 | `t14-dash4.html`, chosen over the verdict-and-keys and component-board models |
 | 14b-4 | Container page model | The per-service board (one row per service with its own history bar, uptime and state) belongs to the containers page, not the dashboard. | one row per service, history bar, uptime, state word | 2026-11-27 | `t14-dash4.html`, moved off the dashboard when the owner read the board as a container question |
 | 14c-1 | List layers | Five layers: Header, Query, Selection, Rows, Pagination. Selection appears only when rows are selected and bulk action is permitted. | header / query / selection / rows / pagination | 2026-11-27 | `t14-list.html`, live permission and selection pruning |
+| 17 | Table anatomy | The name is the row's identity with the id beneath it as reference, never an id column first. Related sizes sit adjacent and right aligned so they compare down the column. State is one chip; a date range states dates only. Every list table carries a caption naming what it holds. | name+id cell, right-aligned sizes, one state chip, caption | 2026-11-27 | `t17-list.html` model 2 chosen; NN/g first-column and adjacency rules, GOV.UK caption requirement |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -59,7 +60,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 |---|---|---|
 | 15 | Card design | whether cards exist, what one contains, its title, its edge, and how many a page may hold |
 | 16 | Layout and placement | how a page distributes its blocks, and where the decision sits |
-| 17 | Lists and tables | row anatomy, columns, sort and filter placement, pagination, and what a row shows at a glance |
 | 18 | Dialog | how a dialog opens, its width, its title, its actions, and what closes it |
 | 19 | Tooltip | what earns a tooltip, how much it says, and how it is reached by keyboard |
 | 20 | Overflow and menus | which actions stay visible and which hide behind a menu or a row action |
