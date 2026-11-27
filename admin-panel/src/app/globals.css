@@ -35,134 +35,161 @@
 
 :root,
 .light {
-  --background: #fdf3e3;
+  /* Topic 1: the sand ground and its inks, measured 15.82:1 body and 5.78:1 muted. */
+  --background: #ecebe6;
   --foreground: #111111;
-  --card: #ffffff;
+  --muted-foreground: #5a5a5a;
+  /* Topic 1 measured that tone cannot separate a card from this ground in light, so a card is the
+     ground plus the topic-6 edge. The tone is kept identical rather than faked apart. */
+  --card: #ecebe6;
   --card-foreground: #111111;
-  --popover: #ffffff;
+  --popover: #ecebe6;
   --popover-foreground: #111111;
-  --primary: #6c90ba;
-  --primary-foreground: #111111;
-  --primary-surface: #93c5fd;
-  --secondary: #ffffff;
+  --secondary: #e3e2dc;
   --secondary-foreground: #111111;
-  --muted: #f2f2f2;
-  --muted-foreground: #3d3d3d;
-  --accent: #ffd60a;
-  --accent-foreground: #111111;
-  --destructive: #ee5786;
-  --destructive-foreground: #111111;
-  --destructive-surface: #ff5d8f;
-  --success: #689782;
-  --success-foreground: #111111;
-  --success-surface: #a7f3d0;
-  --warning: #a68b07;
-  --warning-foreground: #111111;
-  --warning-surface: #ffd60a;
-  --info: #9286bc;
-  --info-foreground: #111111;
-  --info-surface: #c4b5fd;
+  --muted: #e3e2dc;
+  /* Topic 2: the one accent, 8.22:1 as a link on this ground. */
+  --primary: #7a2439;
+  --primary-foreground: #ffffff;
+  --primary-surface: #eeb5c3;
+  --accent: #7a2439;
+  --accent-foreground: #ffffff;
+  /* Topic 3: cool slate, every value at or above 5.3:1. */
+  --destructive: #a83218;
+  --destructive-foreground: #ffffff;
+  --destructive-surface: #eebfb5;
+  --success: #2c6350;
+  --success-foreground: #ffffff;
+  --success-surface: #b5eeda;
+  --warning: #7d5a1e;
+  --warning-foreground: #ffffff;
+  --warning-surface: #eed9b5;
+  --info: #2d4f6e;
+  --info-foreground: #ffffff;
+  --info-surface: #b5d2ee;
+  /* Topic 6: the edge, and the offset that gives it depth. */
   --border: #111111;
   --input: #111111;
-  --ring: #111111;
-  --motion-fast: 70ms;
-  --motion-moderate: 150ms;
+  --ring: #7a2439;
+  --offset: #111111;
+  /* Topic 9: one duration and one curve for every moment. */
+  --motion-fast: 240ms;
+  --motion-moderate: 240ms;
   --motion-slow: 240ms;
   --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  /* Topic 5: every corner square. */
   --radius: 0px;
   --ink: #111111;
-  --stroke: 3px;
-  --shadow-hard: 6px 6px 0 var(--border);
+  --stroke: 1px;
+  --shadow-hard: 4px 4px 0 var(--offset);
 
-  /* Neo-brutalism's density scale. The 3px stroke is part of every row box and never shrinks;
-     density moves padding and gap only, on a 4px grid. A row is text + 2 x pad-y + stroke. */
+  /* Topic 7: dense. Row 32, control 32, gap 8, on a 4px grid. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
-  --row-pad-y: 10px;
+  --row-height: 32px;
+  --control-height: 32px;
+  --row-pad-y: 6px;
   --row-pad-x: 12px;
   --row-gap: 8px;
 
-  /* Interaction vocabulary: the control sits on a hard shadow and moves into it when pressed.
-     Hover lifts 1px, press drops 3px and collapses the shadow, focus adds a 3px ink ring.
-     Nothing scales and nothing brightens: scaling blurs the 3px stroke, and brightening a fill
-     moves it off the contrast ratio its label was measured at. */
-  --lift: -1px;
+  /* Topic 8: invert on hover, ink on press. Nothing scales and nothing brightens. */
   --press: 3px;
-  --stroke-shadow: 4px 4px 0;
-  --stroke-shadow-hover: 5px 5px 0;
-  --stroke-shadow-press: 1px 1px 0;
+  --stroke-shadow: 4px 4px 0 var(--offset);
+  --stroke-shadow-hover: 5px 5px 0 var(--offset);
+  --stroke-shadow-press: 1px 1px 0 var(--offset);
   --focus-ring-width: 3px;
+
+  /* A bright chip and a solid fill of one hue need different inks: the fill carries white, the
+     chip carries near-black. These name the chip's ink so one pair is not made to serve both. */
+  --primary-surface-foreground: #111111;
+  --destructive-surface-foreground: #111111;
+  --success-surface-foreground: #111111;
+  --warning-surface-foreground: #111111;
+  --info-surface-foreground: #111111;
 }
 
 .dark {
-  --background: #141414;
+  /* Topic 1: the dark ground and its inks, measured 16.11:1 body and 6.72:1 muted. */
+  --background: #1a1917;
   --foreground: #f5f5f5;
-  --card: #1f1f1f;
+  --muted-foreground: #a0a0a0;
+  --card: #1a1917;
   --card-foreground: #f5f5f5;
-  --popover: #1f1f1f;
+  --popover: #1a1917;
   --popover-foreground: #f5f5f5;
-  --primary: #93c5fd;
-  --primary-foreground: #111111;
-  --primary-surface: #93c5fd;
-  --secondary: #2a2a2a;
+  --secondary: #232322;
   --secondary-foreground: #f5f5f5;
-  --muted: #2e2e2e;
-  --muted-foreground: #c4c4c4;
-  --accent: #ffd60a;
-  --accent-foreground: #111111;
-  --destructive: #ff5d8f;
-  --destructive-foreground: #111111;
-  --destructive-surface: #ff5d8f;
-  --success: #a7f3d0;
-  --success-foreground: #111111;
-  --success-surface: #a7f3d0;
-  --warning: #ffd60a;
-  --warning-foreground: #111111;
-  --warning-surface: #ffd60a;
-  --info: #c4b5fd;
-  --info-foreground: #111111;
-  --info-surface: #c4b5fd;
-  --border: #f5f5f5;
-  --input: #f5f5f5;
-  --ring: #f5f5f5;
-  --motion-fast: 70ms;
-  --motion-moderate: 150ms;
+  --muted: #232322;
+  --primary: #f8acb7;
+  --primary-foreground: #1a1917;
+  --primary-surface: #842a40;
+  --accent: #f8acb7;
+  --accent-foreground: #1a1917;
+  /* Topic 3: the maroon family, 9.12:1 at the lowest. */
+  --destructive: #f5b9a4;
+  --destructive-foreground: #1a1917;
+  --destructive-surface: #843a2a;
+  --success: #a8d8bd;
+  --success-foreground: #1a1917;
+  --success-surface: #2a8465;
+  --warning: #e8c47a;
+  --warning-foreground: #1a1917;
+  --warning-surface: #84632a;
+  --info: #a8c8e8;
+  --info-foreground: #1a1917;
+  --info-surface: #2a5984;
+  --border: rgba(255, 255, 255, 0.30);
+  --input: rgba(255, 255, 255, 0.30);
+  --ring: #f8acb7;
+  /* Topic 6: an ink offset inverts into a second bright edge, so dark carries its own weight. */
+  --offset: #8a8a88;
+  --motion-fast: 240ms;
+  --motion-moderate: 240ms;
   --motion-slow: 240ms;
   --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
   --radius: 0px;
-  --ink: #111111;
-  --stroke: 3px;
-  --shadow-hard: 6px 6px 0 var(--border);
+  --ink: #f5f5f5;
+  --stroke: 1px;
+  --shadow-hard: 4px 4px 0 var(--offset);
+  --primary-surface-foreground: #ffffff;
+  --destructive-surface-foreground: #ffffff;
+  --success-surface-foreground: #ffffff;
+  --warning-surface-foreground: #ffffff;
+  --info-surface-foreground: #ffffff;
 }
 
 .high-contrast {
-  --foreground: #111111;
-  --primary: #6c90ba;
-  --muted-foreground: #111111;
-  --destructive: #ee5786;
-  --success: #689782;
-  --warning: #a68b07;
-  --info: #9286bc;
-  --border: #111111;
-  --input: #111111;
-  --ring: #111111;
+  /* High contrast keeps the decided hues and drives the inks to the extremes, which is the only
+     lever it has: the hues themselves are topic 2's and topic 3's. */
+  --foreground: #000000;
+  --muted-foreground: #000000;
+  --primary: #5c1830;
+  --destructive: #7a2010;
+  --success: #1f4a39;
+  --warning: #5c4416;
+  --info: #213b52;
+  --border: #000000;
+  --input: #000000;
+  --ring: #5c1830;
+  --offset: #000000;
 }
 
 .dark.high-contrast {
-  --foreground: #f5f5f5;
-  --primary: #93c5fd;
-  --muted-foreground: #f5f5f5;
-  --destructive: #ff5d8f;
-  --success: #a7f3d0;
-  --warning: #ffd60a;
-  --info: #c4b5fd;
-  --border: #f5f5f5;
-  --input: #f5f5f5;
-  --ring: #f5f5f5;
+  --foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --primary: #ffd7de;
+  --destructive: #ffd9cc;
+  --success: #d4f0de;
+  --warning: #fbebc0;
+  --info: #d6e6f5;
+  --border: #ffffff;
+  --input: #ffffff;
+  --ring: #ffd7de;
+  --offset: #b0b0ae;
 }
 
 @theme inline {

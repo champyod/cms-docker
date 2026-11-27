@@ -68,17 +68,17 @@ const TEXT_PAIRS = [
   ['muted-foreground', 'background'],
   ['muted-foreground', 'muted'],
   ['primary-foreground', 'primary'],
-  ['primary-foreground', 'primary-surface'],
+  ['primary-surface-foreground', 'primary-surface'],
   ['secondary-foreground', 'secondary'],
   ['accent-foreground', 'accent'],
   ['destructive-foreground', 'destructive'],
-  ['destructive-foreground', 'destructive-surface'],
+  ['destructive-surface-foreground', 'destructive-surface'],
   ['success-foreground', 'success'],
-  ['success-foreground', 'success-surface'],
+  ['success-surface-foreground', 'success-surface'],
   ['warning-foreground', 'warning'],
-  ['warning-foreground', 'warning-surface'],
+  ['warning-surface-foreground', 'warning-surface'],
   ['info-foreground', 'info'],
-  ['info-foreground', 'info-surface'],
+  ['info-surface-foreground', 'info-surface'],
 ];
 
 const GRAPHIC_PAIRS = [
