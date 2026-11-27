@@ -2,14 +2,26 @@ import { getDictionary } from '@/i18n';
 import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
-import { getDailySubmissionCounts, getRecentActivity, getStats } from '@/lib/dashboard-reads';
-import { getServiceStatus } from '@/app/actions/services';
-// A server component cannot read the reviewer's zone, so it renders in the process zone.
-import { formatInZone } from '@/lib/timezone';
+import { getDailySubmissionCounts, getStats } from '@/lib/dashboard-reads';
+import {
+  readBackupSummary,
+  readContestSummary,
+  readPendingSummary,
+  readProductSummary,
+} from '@/lib/dashboard-extras';
 import { DashboardPage } from '@/components/patterns/DashboardPage';
-import { ServiceStateCard } from '@/components/dashboard/ServiceStateCard';
+import { DashboardWorkbench } from '@/components/patterns/DashboardWorkbench';
 import { DailyActivityChart } from '@/components/dashboard/DailyActivityChart';
-import { ActivityList } from '@/components/dashboard/ActivityList';
+import { AttentionList } from '@/components/dashboard/AttentionList';
+import { SystemSummary, type SystemSummaryItem } from '@/components/dashboard/SystemSummary';
+import { TrendBars } from '@/components/core/charts/TrendBars';
+
+/** Whole hours and minutes between now and an instant, in the reader's words. */
+function distance(from: Date, to: Date): string {
+  const minutes = Math.max(0, Math.round((to.getTime() - from.getTime()) / 60000));
+  const hours = Math.floor(minutes / 60);
+  return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+}
 
 export default async function DashboardRoute({
   params: paramsPromise,
@@ -18,96 +30,103 @@ export default async function DashboardRoute({
 }) {
   const { locale } = await paramsPromise;
   const dict = await getDictionary(locale);
-  // Why the registry read: it declares the route's permission in one place and returns the caller's
-  // effective set, so every layer below is pruned by the answer the shell navigates by.
+  const copy = dict.dashboard;
+  // The route gate's own set is what every block below is pruned by.
   const permissions = await authorizeRoutePage('home');
 
-  const [stats, dailyCounts, recentActivity] = await Promise.all([
-    getStats(),
-    getDailySubmissionCounts(),
-    getRecentActivity(),
-  ]);
-  // Why both: the action refuses a caller without either verb, and a reviewer who may not see
-  // service state should read a dashboard without it, not a page that fails to render.
-  const serviceStatus =
-    permissions.has('service:read') && permissions.has('service:list')
-      ? await getServiceStatus()
-      : null;
+  const canSeeSubmissions = permissions.has('submission:read');
+  const canSeeContests = permissions.has('contest:read');
+  const canSeeBackups = permissions.has('backup:list');
+  const canSeeTasks = permissions.has('task:list');
+  const canSeeEvaluation = permissions.has('evaluation:list');
 
-  const axis: [string, string, string] = [
-    dailyCounts[0]?.label ?? '',
-    dailyCounts[Math.floor(dailyCounts.length / 2)]?.label ?? '',
-    dailyCounts.at(-1)?.label ?? '',
-  ];
+  const [stats, dailyCounts, pending, clock, backup, product] = await Promise.all([
+    getStats(),
+    canSeeSubmissions ? getDailySubmissionCounts() : Promise.resolve([]),
+    canSeeSubmissions ? readPendingSummary() : Promise.resolve(null),
+    canSeeContests ? readContestSummary() : Promise.resolve(null),
+    canSeeBackups ? readBackupSummary() : Promise.resolve(null),
+    canSeeTasks ? readProductSummary() : Promise.resolve(null),
+  ]);
+
+  const now = new Date();
+  const attention = [
+    pending !== null && pending.count > 0
+      ? {
+          id: 'pending',
+          value: pending.count,
+          sentence: copy.answersToCheck,
+          detail:
+            pending.oldestAt !== null
+              ? fillPlaceholders(copy.oldestWaiting, { age: distance(pending.oldestAt, now) })
+              : undefined,
+          action: copy.review,
+        }
+      : null,
+    clock !== null && clock.closingToday > 0
+      ? {
+          id: 'closing',
+          value: clock.closingToday,
+          sentence: copy.contestEndsToday,
+          detail:
+            clock.nextStopAt !== null
+              ? fillPlaceholders(copy.nextDeadline, { time: distance(now, clock.nextStopAt) })
+              : undefined,
+          action: copy.open,
+        }
+      : null,
+    canSeeEvaluation
+      ? { id: 'queue', value: copy.judgeQueue, sentence: copy.judgeQueue, action: copy.queue }
+      : null,
+  ].filter((item) => item !== null);
+
+  const system: SystemSummaryItem[] = [
+    product !== null
+      ? { id: 'tasks', label: copy.tasksTotal, value: product.tasks, action: copy.open }
+      : null,
+    stats.activeContesters > 0
+      ? { id: 'people', label: copy.peopleTakingPart, value: stats.activeContesters, action: copy.open }
+      : null,
+    backup !== null
+      ? {
+          id: 'backup',
+          label: copy.backupSummary,
+          value:
+            backup.lastStartedAt !== null
+              ? distance(backup.lastStartedAt, now)
+              : copy.backupNever,
+          broken: backup.lastStatus !== null && backup.lastStatus !== 'success',
+          action: copy.open,
+        }
+      : null,
+  ].filter((item) => item !== null);
 
   return (
     <DashboardPage
       breadcrumbs={listBreadcrumbs(locale, 'direct', 'home', dict)}
-      title={dict.dashboard.welcome}
-      description={dict.dashboard.description}
+      title={copy.welcome}
       locale={locale}
-      state={
-        serviceStatus && (
-          <ServiceStateCard
-            status={serviceStatus.status}
-            label={dict.dashboard.stats.services}
-            detail={fillPlaceholders(dict.dashboard.stats.servicesRunning, {
-              running: serviceStatus.running,
-              total: serviceStatus.total,
-            })}
-          />
-        )
-      }
-      chart={
-        <DailyActivityChart
-          title={dict.dashboard.submissionsPerDay}
-          points={[...dailyCounts]}
-          todayLabel={dict.dashboard.today}
-          formatMean={(mean) =>
-            fillPlaceholders(dict.dashboard.dayMean, { count: Math.round(mean) })
-          }
-          axis={axis}
-        />
-      }
-      // Only the service card carries a status colour; a total is a fact, not a state.
-      totals={[
-        {
-          id: 'users',
-          label: dict.dashboard.stats.totalUsers,
-          value: stats.usersCount,
-          reference: fillPlaceholders(dict.dashboard.stats.activeContesters, {
-            count: stats.activeContesters,
-          }),
-        },
-        {
-          id: 'contests',
-          label: dict.dashboard.stats.totalContests,
-          value: stats.contestsCount,
-          reference: fillPlaceholders(dict.dashboard.stats.activeContests, {
-            count: stats.activeContestsCount,
-          }),
-        },
-        {
-          id: 'submissions',
-          label: dict.dashboard.stats.totalSubmissions,
-          value: stats.submissionsCount,
-          reference: fillPlaceholders(dict.dashboard.stats.pendingSubmissions, {
-            count: stats.pendingSubmissions,
-          }),
-        },
-      ]}
     >
-      <ActivityList
-        title={dict.dashboard.recentActivity}
-        empty={dict.dashboard.emptyActivity}
-        items={recentActivity.map((item) => ({
-          id: item.id,
-          sentence: fillPlaceholders(dict.dashboard.activitySubmitted, {
-            user: item.username,
-            task: item.taskName,
-          }),
-          at: item.timestamp ? formatInZone(item.timestamp.toISOString()) : '',
-        }))}
+      <DashboardWorkbench
+        primary={
+          canSeeSubmissions ? (
+            <DailyActivityChart
+              title={copy.submissionsPerDay}
+              points={[...dailyCounts]}
+              todayLabel={copy.today}
+              formatMean={(mean) => fillPlaceholders(copy.dayMean, { count: Math.round(mean) })}
+              axis={[
+                dailyCounts[0]?.label ?? '',
+                dailyCounts[Math.floor(dailyCounts.length / 2)]?.label ?? '',
+                dailyCounts.at(-1)?.label ?? '',
+              ]}
+            />
+          ) : (
+            <TrendBars label={copy.tasksTotal} points={[{ label: copy.tasksTotal, value: product?.tasks ?? 0 }]} />
+          )
+        }
+        attention={<AttentionList title={copy.attentionTitle} items={attention} />}
+        system={<SystemSummary title={copy.systemTitle} items={system} />}
       />
     </DashboardPage>
   );

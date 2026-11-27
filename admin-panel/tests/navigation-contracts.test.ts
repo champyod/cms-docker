@@ -48,7 +48,7 @@ const DIRECT_ROUTE_CASES = [
   {
     routeId: 'home',
     physicalPath: 'src/app/[locale]/(authenticated)/page.tsx',
-    pageLabelKey: 'dict.dashboard.welcome',
+    pageLabelKey: 'copy.welcome',
     targetLabelKey: 'navigation.home.label',
   },
   {

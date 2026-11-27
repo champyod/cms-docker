@@ -57,6 +57,13 @@ vi.mock('@/lib/dashboard-reads', () => ({
   getRecentActivity: vi.fn(async () => []),
 }));
 
+vi.mock('@/lib/dashboard-extras', () => ({
+  readBackupSummary: vi.fn(async () => ({ lastStartedAt: null, lastStatus: null, nextRunAt: null })),
+  readContestSummary: vi.fn(async () => ({ active: 1, closingToday: 0, nextStopAt: null })),
+  readPendingSummary: vi.fn(async () => ({ count: 4, oldestAt: null })),
+  readProductSummary: vi.fn(async () => ({ tasks: 2, datasets: 1, testcases: 3, teams: 1 })),
+}));
+
 vi.mock('@/app/actions/contests', () => ({ getContests: vi.fn() }));
 vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
 vi.mock('@/app/actions/services', () => ({ getServiceStatus: vi.fn() }));
@@ -139,7 +146,8 @@ describe('direct page surfaces', () => {
 
     expect(header).toContain('data-testid="surface-header"');
     expect(header).toContain(dict.dashboard.welcome);
-    expect(header).toContain(dict.dashboard.description);
+    // The header is one title: a subtitle would restate what the page already shows.
+    expect(header).not.toContain(dict.dashboard.description);
   });
 
   it('gives the contests list the Dashboard crumb without repeating the page', async () => {
@@ -209,7 +217,6 @@ describe('direct page copy parity', () => {
     for (const dict of [en, th]) {
       for (const text of [
         dict.dashboard.welcome,
-        dict.dashboard.description,
         dict.contests.title,
         dict.contests.subtitle,
         dict.tasks.title,
