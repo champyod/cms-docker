@@ -39,6 +39,7 @@ Only the owner's choices. Empty until he makes one.
 | 12a | Navigation, desktop | Group bars, 190px wide. Every group is a non-routable secondary-filled bar with a square marker and route count; every page is an indented link with a › and the selected page carries a 2px accent outline. | sidebar 190px, group bar 1px border + secondary fill, page indent 17px, selected outline 2px at -2px offset | 2026-11-27 | `t12a-nav-v2.html`, live light/dark comparison of four hierarchies; replaces the earlier rule-only sidebar, which made a group look like a page |
 | 12b | Navigation, narrow | Full-screen menu: the menu replaces the page, giving all 24 routes the full width. A menu button and an x control are the only chrome while it is open. | full-screen replacement, menu button top-left, x top-left to close | 2026-11-27 | `t12b-nav-narrow.html`, closed and open in both modes at phone width |
 | 13 | Page frame | Full width with 16px padding. The top is a split header: breadcrumb, title and one metadata line on the left; the primary action on the right, vertically separated. The first content block starts 20px below the header. | content full width, padding 16px, split header, first block gap 20px | 2026-11-27 | `t13-frame-live.html`, one large switchable shell per candidate in both modes |
+| 14a | Per-page scope | Decide by archetype first: dashboard, list, detail, settings, board and redirect. Then review each page against its archetype and decide exceptions one page at a time. | six archetypes, then per-page exception review | 2026-11-27 | route registry: dashboard 1, list 32, detail 25, settings 7, board 5, redirect 6 |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -51,7 +52,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 14 | What each page carries | page by page: which facts belong on it, in what order, and which are links instead |
 | 15 | Card design | whether cards exist, what one contains, its title, its edge, and how many a page may hold |
 | 16 | Layout and placement | how a page distributes its blocks, and where the decision sits |
 | 17 | Lists and tables | row anatomy, columns, sort and filter placement, pagination, and what a row shows at a glance |
