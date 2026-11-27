@@ -39,7 +39,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 4 | Type scale | the steps, the ratio and base, and which step each job takes |
 | 5 | Shape | corner radius per object kind, and whether a nested surface steps in from its parent |
 | 6 | Elevation | how a raised thing separates from what it sits on |
 | 7 | Density | row height, control height, gap rhythm, and whether a second mode exists |
