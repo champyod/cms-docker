@@ -20,10 +20,10 @@ Measured at `feat/rust-trunk-reconcile` @ `0f5fd4dd` (register landed at `2b4dd2
 
 | ID | Surface | Owner | Category | Unit | Workload | Command | Baseline | Confidence | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| P-01 | Repository gates | — | process wall time | seconds | all 8 gates, coverage register included | `bash scripts/__gates.sh` | **6.640** median of 3 warm runs (7.645 cold, 6.640, 5.409) | fact | measured |
+| P-01 | Repository gates | — | process wall time | seconds | all 9 gates, coverage and performance included | `bash scripts/__gates.sh` | **1.336** median of 3 warm runs (1.336, 1.363, 1.307) | fact | measured |
 | P-02 | Rust workspace tests | — | test wall time + count | seconds / tests | 208 targets, live tests skipped without DB | `cargo test --workspace --quiet` (cwd `backend/`) | **22.785 s**, **1,435 passed / 0 failed / 2 ignored**, single-run | fact | measured |
 | P-03 | Panel typecheck | — | wall time | seconds | whole panel, `--noEmit` | `bunx tsc --noEmit` (cwd `admin-panel/`) | **7.718** median of 3 warm runs (102.643 cold, 7.718, 7.216) | fact | measured |
-| P-04 | Panel test suite | first-slice harness | wall time + count | seconds / files / tests | full vitest run | `bunx vitest run` (cwd `admin-panel/`) | pending this checkout; previous verified run 50.06 s, 390 files, 5,141 tests | unknown | gap |
+| P-04 | Panel test suite | — | wall time + count | seconds / files / tests | full vitest run | `bunx vitest run` (cwd `admin-panel/`) | **88.873 s**, 390 files / 5,141 tests passed, single-run | fact | measured |
 | P-05 | Rust binary footprint | — | binary size | bytes | 7 release bins in `backend/target/release/` | `find backend/target/release -maxdepth 1 -type f -perm -111 -printf '%f %s\n'` | cms-checker 990,784; cms-evaluation 8,996,400; cms-log-service 922,152; cms-proxy 6,619,736; cms-resource-service 1,544,880; cms-scoring 7,716,904; cms-worker 7,370,632 | fact | measured (release) |
 | P-06 | Python standalone proxy guard | — | test wall time | seconds | one non-pytest suite | `python3 tests/test_proxy_score_guard.py` | **0.276 s**, `OK` | fact | measured (not a full Python baseline) |
 | P-07 | Python runtime | first-slice harness | latency / throughput / memory | seconds / req/s / MiB | contest and admin request paths | needs `python3 -m venv`, editable install, Postgres, `cms.toml` | `python3 -c 'import cms'` fails: `ModuleNotFoundError: No module named 'cms'`; `pytest` is not installed | fact | gap |
