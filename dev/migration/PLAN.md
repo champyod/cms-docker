@@ -1682,24 +1682,24 @@ full CMS schema, and no daemon or daemon-side shuffling consumes this reader yet
 
 ### S-6e3 — the proxy submission payloads (2026-11-28)
 
-Landed on `feat/rust-proxy-submission` from `feat/rust-trunk-reconcile` @ `57e46037`; the
-board claim named `34b65573` before the claim commit and now carries the real base. Scope
-stops before RPC validation, sweeper, daemon, projection writes, compose, Dockerfile,
-config and Python deletion. No `cms-db`, `cms-grading`, `src/**`, snapshot or other lane
-file was touched; no manifest, dependency or new port was added.
+Merged into `feat/rust-trunk-reconcile` at `a55f9fc6` from `feat/rust-proxy-submission`, cut from
+`feat/rust-trunk-reconcile` @ `57e46037`; the board claim named `34b65573` before that commit
+and now carries the real base. Scope stops before RPC validation, sweeper, daemon, projection
+writes, compose, Dockerfile, config and Python deletion. No `cms-db`, `cms-grading`, `src/**`,
+snapshot or other lane file was touched; no manifest, dependency or new port was added.
 
-Selection (Tier B), from the code at this SHA: a `cms-db` projection would sit beside
-`backend/cms-db/src/submission/result.rs:57-66` but this slice may not touch `cms-db` and
-the read exists only for the proxy; two sequential proxy reads would add a round-trip and
-let the result or token change between them; one static joined proxy query follows the
-statement precedent in `backend/cms-proxy/src/snapshot/rows.rs:21-26` and uses the
-`sqlx`, `cms-db`, `serde_json` and `thiserror` edges already in
-`backend/cms-proxy/Cargo.toml:6-11`. The joined query is the survivor, so no compare
-table and no operator question. Pure builder placement had three candidates from the
-same tree: `cms-db` would export ranking payload shaping from the database crate, the
-Python `ProxyService` stays live until its later deletion slice, and a pure module next
-to `snapshot/payload.rs` keeps shaping in the crate that will own the daemon; the last
-is the survivor.
+Selection (Tier B), from the code at this SHA: three read shapes were considered. Separate
+`cms-db` reads for submission, result and token add round-trips and, without an outer
+transaction, can observe different committed states. Extending `cms-db::SubmissionResult` with
+proxy-only identity, token and validation fields would make the general judging row carry a
+consumer's policy. One static joined query in `cms-proxy` follows the statement precedent in
+`backend/cms-proxy/src/snapshot/rows.rs:21-26`, needs one round-trip and uses the `sqlx`,
+`cms-db`, `serde_json` and `thiserror` edges already in `backend/cms-proxy/Cargo.toml:6-11`.
+Three builder placements were considered: `cms-db` would export proxy payload semantics from
+the database crate; `cms-grading` would mix token and username identity into grading; a pure
+module beside `snapshot/payload.rs` keeps all ranking payload shaping in the crate that will
+own the daemon. Only the joined proxy read and the proxy payload module survive, so no compare
+table and no operator question.
 
 Parity rule: `score_payloads` and `token_payloads` reproduce
 `src/cms/service/ProxyService.py:575-631` exactly. The submission id is decimal
@@ -1744,8 +1744,13 @@ Negative control: the score subchange suffix in `format!("{}{}s", ...)` was chan
 with left key `179585730010t` against right key `179585730010s` (0 passed, 1 failed,
 12 filtered out). The file was restored from a byte copy: `cmp -s` rc 0 and sha256
 `b15d2e8c21c43c667bd9991be648a2ee5d8f5a5d375f7e256f266b5423d1eb91` before and after;
-the live target passed 13/0 again. This control is distinct from the parent's planned
-mutation.
+the live target passed 13/0 again.
+
+Parent negative control: the payload guard was changed from `if projection.scored` to
+`if projection.score.is_some()`. It compiled and `a_partial_result_omits_score_and_extra`
+failed rc 101 with `score: 9.5` and `extra` on the left and neither field on the right. The
+exact guard was restored, `git diff --exit-code` on the file returned 0, and the owning test
+passed 1/0 again.
 
 Complexity measured over every touched Rust file: `lib.rs` 13, `submission/mod.rs` 63,
 `submission/payload.rs` 168, `submission/rows.rs` 34,
