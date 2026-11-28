@@ -49,6 +49,9 @@ services:
       OJ_BACKEND_PORT: ${OJ_BACKEND_PORT:-9000}
       RANKING_AUTH_DIRECTIVES: ${RANKING_AUTH_DIRECTIVES:-}
       HSTS_MAX_AGE: ${HSTS_MAX_AGE:-300}
+      # 1 makes the header claim browser-list enrollment; 0 (default) claims only the policy
+      # the server enforces, because a preload token with no list entry behind it is inert.
+      HSTS_PRELOADED: ${HSTS_PRELOADED:-0}
       FUNNEL_REALM: ${FUNNEL_REALM:-CMS restricted}
       FUNNEL_CONTEST_LISTEN: ${FUNNEL_CONTEST_LISTEN:-8443}
       FUNNEL_PANEL_LISTEN: ${FUNNEL_PANEL_LISTEN:-8892}

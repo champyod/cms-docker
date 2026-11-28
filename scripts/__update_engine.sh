@@ -778,6 +778,7 @@ VAR_SPECS=(
   "Admin Panel|[admin]|ACME_RENEW_BEFORE_DAYS|num||7"
   "Admin Panel|[admin]|CERT_NOTIFY_ENABLED|enum:0,1||1"
   "Admin Panel|[admin]|HSTS_MAX_AGE|num||31536000"
+  "Admin Panel|[admin]|HSTS_PRELOADED|enum:0,1||0"
   "Admin Panel|[admin]|MAX_TESTCASE_UPLOAD_BYTES|num||52428800"
   "Admin Panel|[admin]|MAX_TESTCASE_FILE_BYTES|num||2097152"
   "Admin Panel|[admin]|MAX_LOGO_UPLOAD_BYTES|num||5242880"

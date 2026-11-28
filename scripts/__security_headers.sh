@@ -9,6 +9,25 @@
 SERVER_TOKENS_OFF="${SERVER_TOKENS_OFF:-1}"
 OCSP_STAPLING="${OCSP_STAPLING:-1}"
 
+# Two levers, one header. HSTS_MAX_AGE is how long a browser keeps the HTTPS-only policy;
+# HSTS_PRELOADED is whether the served name claims browser-list enrollment.
+#
+# WHY MAX_AGE is defaulted here: the template always substitutes the header, so a standalone
+# source with no environment would otherwise render "max-age=" and ship an invalid directive.
+HSTS_MAX_AGE="${HSTS_MAX_AGE:-31536000}"
+HSTS_PRELOADED="${HSTS_PRELOADED:-0}"
+
+# WHY the preload token is a lever and not a lookup: a deployment renders one header, and a
+# header that asks the network is a header that can differ between two renders of the same
+# commit. Enrollment is a fact the zone owner establishes once; the renderer's job is to state
+# it, not to discover it. A claim with no list entry behind it is the same defect as a stapling
+# directive that can never fire (WS-27), so the lever defaults to 0 — the header claims only
+# what the server enforces — and 1 is set deliberately after the name is on the list.
+case "${HSTS_PRELOADED}" in
+  1) ;;
+  *) HSTS_PRELOADED=0 ;;
+esac
+
 # The certificate the vhost will serve. Defaults to the path the template names, so the
 # builder works when sourced on its own; __domain.sh exports the store it actually uses.
 # CERT_DIR_NAME may be absolute (a relocated store), so it is not always joined to the repo.
@@ -124,11 +143,58 @@ ssl_stapling_verify on;"
     CSP_HEADER="# Content-Security-Policy disabled (CSP_ENABLED=0)"
   fi
 
-  HSTS_HEADER="add_header Strict-Transport-Security \"max-age=${HSTS_MAX_AGE}; includeSubDomains\" always;"
+  # The token follows the lever, so the header never promises a browser-side behaviour that the
+  # operator has not declared.
+  local hsts_preload=""
+  [[ "${HSTS_PRELOADED}" == "1" ]] && hsts_preload="; preload"
+  HSTS_HEADER="add_header Strict-Transport-Security \"max-age=${HSTS_MAX_AGE}; includeSubDomains${hsts_preload}\" always;"
   # A location that declares any add_header drops every server-level one, so the
   # static-asset location re-declares HSTS and CSP alongside its Cache-Control.
   LOCATION_SECURITY_HEADERS="${HSTS_HEADER}
 ${CSP_HEADER}"
 
-  export SERVER_TOKENS_DIRECTIVE OCSP_STAPLING_DIRECTIVES OCSP_STAPLING_ANCHOR OCSP_STAPLING_NOTE CSP_HEADER HSTS_HEADER LOCATION_SECURITY_HEADERS
+  export SERVER_TOKENS_DIRECTIVE OCSP_STAPLING_DIRECTIVES OCSP_STAPLING_ANCHOR OCSP_STAPLING_NOTE CSP_HEADER HSTS_HEADER HSTS_PRELOADED LOCATION_SECURITY_HEADERS
 }
+# The header the current levers produce, without the nginx directive wrapper. Exists so status
+# can report the rendered policy instead of re-deriving it from the config and disagreeing with
+# the file. Lives here, beside the builder, because it is a property of the header itself.
+_hsts_header_preview() {
+  local header
+  # A subshell runs the builder and reports the variable, so the caller's environment is
+  # untouched and no temporary file is needed.
+  header="$(
+    _security_headers_build >/dev/null 2>&1 || true
+    printf '%s' "${HSTS_HEADER:-}"
+  )" || return 1
+  [[ -n "$header" ]] || return 1
+  # The value is everything between the first and last double quote; parameter expansion
+  # avoids a sed expression whose backslashes can be mangled by any edit in transit.
+  header="${header#*\"}"
+  printf '%s' "${header%\"*}"
+}
+
+# Reports the HSTS policy the renderer actually produces, not the value in the config file.
+#
+# WHY the builder is driven rather than the variables read: the header is assembled from several
+# levers, and a status line that re-derives the string would agree with itself even when the
+# rendered file disagrees. This calls the same function the render calls, so the row is a
+# detection signal for drift between intent and output.
+_log_hsts_policy() {
+  local header preload age
+  header="$(_hsts_header_preview)"
+  if [[ -z "$header" ]]; then
+    printf '  %-30s' "HSTS:"; printf 'UNKNOWN (the header could not be rendered)\n'
+    return 0
+  fi
+  age="${header##*max-age=}"; age="${age%%;*}"
+  preload="no"; [[ "$header" == *"; preload"* ]] && preload="yes"
+  printf '  %-30s' "HSTS:"
+  if [[ "$age" =~ ^[0-9]+$ ]] && (( age >= 31536000 )) && [[ "$preload" == "no" ]]; then
+    printf 'PASS (max-age=%s, includeSubDomains, no preload claim)\n' "$age"
+  elif [[ "$age" =~ ^[0-9]+$ ]] && (( age >= 31536000 )); then
+    printf 'PASS (max-age=%s, includeSubDomains, preload claimed — the name must be on the list)\n' "$age"
+  else
+    printf 'WARN (max-age=%s is below one year or unreadable)\n' "${age:-empty}"
+  fi
+}
+

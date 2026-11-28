@@ -162,6 +162,10 @@ CERT_PATH=""
 KEY_PATH=""
 CERT_EMAIL="${CERT_EMAIL:-}"
 HSTS_MAX_AGE="${HSTS_MAX_AGE:-31536000}"
+# Whether the rendered header claims browser-list enrollment. Default 0: the header states only
+# the policy the server enforces, because a `preload` token with no list entry behind it buys
+# nothing and reads as a control that is present when it is not.
+HSTS_PRELOADED="${HSTS_PRELOADED:-0}"
 # The body ceiling every vhost in config/grader.nginx.conf.template hands to
 # client_max_body_size. WHY 100M and not the 10M three of the four vhosts carried: this
 # one value is the only lever, so any fallback below the largest existing limit would
@@ -1194,7 +1198,7 @@ _render_nginx_config() {
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log_info "[dry-run] would render $template -> $output"
     log_info "[dry-run] domains: $(_domain_list) | lineage: $CERT_LINEAGE_DOMAIN | ACME server_name: $ACME_HOST_NAMES"
-    log_info "[dry-run] variables: DOMAIN_NAME=$DOMAIN_NAME HSTS_MAX_AGE=$HSTS_MAX_AGE REDIS_RATE_LIMIT=$REDIS_RATE_LIMIT PER_USER_LIMIT=$PER_USER_LIMIT REDIS_HOST=$REDIS_HOST REDIS_PORT=$REDIS_PORT MONITORING_ENABLED=$MONITORING_ENABLED WAF_ENABLED=$WAF_ENABLED WAF_PORT=$WAF_PORT WAF_PARANOIA=$WAF_PARANOIA WAF_ANOMALY_INBOUND=$WAF_ANOMALY_INBOUND WAF_RULE_ENGINE=$WAF_RULE_ENGINE"
+    log_info "[dry-run] variables: DOMAIN_NAME=$DOMAIN_NAME HSTS_MAX_AGE=$HSTS_MAX_AGE HSTS_PRELOADED=$HSTS_PRELOADED REDIS_RATE_LIMIT=$REDIS_RATE_LIMIT PER_USER_LIMIT=$PER_USER_LIMIT REDIS_HOST=$REDIS_HOST REDIS_PORT=$REDIS_PORT MONITORING_ENABLED=$MONITORING_ENABLED WAF_ENABLED=$WAF_ENABLED WAF_PORT=$WAF_PORT WAF_PARANOIA=$WAF_PARANOIA WAF_ANOMALY_INBOUND=$WAF_ANOMALY_INBOUND WAF_RULE_ENGINE=$WAF_RULE_ENGINE"
     if [[ "${WAF_ENABLED:-0}" == "1" ]]; then
       log_info "[dry-run] WAF_ENABLED=1 — waf fronting note: grader-waf (OWASP CRS, PARANOIA=$WAF_PARANOIA, ANOMALY_INBOUND=$WAF_ANOMALY_INBOUND, RULE_ENGINE=$WAF_RULE_ENGINE) fronts grader-nginx-proxy via cms-network BACKEND=http://grader-nginx-proxy:80; host port ${WAF_BIND_IP}:${WAF_PORT} → 80 when --profile waf is used. See docs/waf-tuning.md"
     else
@@ -1203,7 +1207,7 @@ _render_nginx_config() {
     return 0
   fi
 
-  export DOMAIN_NAME ADMIN_DOMAIN OJ_DOMAIN RANKING_DOMAIN HSTS_MAX_AGE
+  export DOMAIN_NAME ADMIN_DOMAIN OJ_DOMAIN RANKING_DOMAIN HSTS_MAX_AGE HSTS_PRELOADED
   export CERT_LINEAGE_DOMAIN ACME_HOST_NAMES
   export CONTEST_LISTEN_PORT ADMIN_LISTEN_PORT RANKING_LISTEN_PORT OJ_BACKEND_PORT
   export RANKING_AUTH_DIRECTIVES="${RANKING_AUTH_DIRECTIVES:-}"
@@ -1429,6 +1433,9 @@ cmd_status() {
   echo ""
 
   _log_caa_policy
+  echo ""
+
+  _log_hsts_policy
   echo ""
 
   _status_renewal_timer
@@ -1914,6 +1921,7 @@ _log_caa_policy() {
     *)        printf '  %-30s' "CAA ($apex):";   printf 'UNKNOWN (%s)\n' "$detail" ;;
   esac
 }
+
 
 # A published policy is reported; a gap is a warning rather than a failure, because the
 # deployment still serves traffic while issuance is unrestricted.
