@@ -11,6 +11,14 @@
 //! `operations_for_score` and `operations_for_token` queue. Contest,
 //! visibility and officiality checks belong to the later RPC host.
 //!
+//! [`ProxyService`] serializes the four notifications, composes them onto the
+//! base RPC table and keeps the last pushed task key and the sent-id sets.
+//! [`DatabaseBackend`] resolves the contest binding per call over one runtime
+//! and one lazy pool; no socket, environment or sweeper belongs to the crate.
+//!
+//! `read_task_contest_projection` and `read_task_submission_projections` back
+//! the dataset refresh with two bound, connection-local reads.
+//!
 //! # Errors
 //!
 //! [`SnapshotError`] names a missing contest, a refused read, an unreadable
@@ -24,13 +32,18 @@
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 
+mod service;
 mod snapshot;
 mod submission;
 
+pub use service::{
+    read_task_contest_projection, DatabaseBackend, ProxyBackend, ProxyError, ProxyService,
+    TaskContestProjection,
+};
 pub use snapshot::{
     read_contest_snapshot, ContestSnapshot, SnapshotError, TaskProblem, TaskProblemReason,
 };
 pub use submission::{
-    read_submission_projection, score_payloads, token_payloads, SubmissionPayloadError,
-    SubmissionPayloads, SubmissionProjection, SubmissionProjectionError,
+    read_submission_projection, read_task_submission_projections, score_payloads, token_payloads,
+    SubmissionPayloadError, SubmissionPayloads, SubmissionProjection, SubmissionProjectionError,
 };

@@ -6,9 +6,9 @@ edition = "2021"
 [dependencies]
 cms-db = { path = "../cms-db" }
 cms-grading = { path = "../cms-grading" }
+cms-proto = { path = "../cms-proto" }
+cms-svc = { path = "../cms-svc" }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
 thiserror = { workspace = true }
-
-[dev-dependencies]
 tokio = { workspace = true }

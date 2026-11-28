@@ -168,6 +168,31 @@ board-claim commit, while the lane's actual cut is `ea882074`.
 The oracle conflict is recorded rather than hidden: the board claim's `34b65573` predates the
 claim commit, while the lane's actual cut is `57e46037`.
 
+### S-6e4 — the proxy service core and RPC table (2026-11-28)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — the five snapshot batches are Contests, Teams, Users, Hidden, Tasks, and the two notification batches are Submissions then Subchanges; the dataset refresh writes five snapshot batches and exactly one combined pair | `reinitialize_writes_five_batches_in_python_order`, `dataset_update_reinitializes_then_writes_one_combined_transaction`, 21/0 |
+| P-11 idempotency | proved — duplicate direct score calls write again and leave one id in the set; the live targets use connection-local `TEMP` tables and pass 13/0 twice on one server | `a_valid_score_writes_the_exact_maps_and_records_the_id`, gate-sub1 and gate-sub2 |
+| P-21 SQL injection | proved — the task membership read binds both ids, the shared submission SELECT and FROM are built once, and no caller text enters SQL | `membership_is_read_with_bound_ids_and_no_interpolated_name`, `both_reads_share_the_columns_and_joins` |
+| P-28 secrets | proved — only a scratch-named URL builds the lazy pool; a production name, malformed URL and a URL carrying `secret` are refused without echoing it, and no `Debug` implementation prints the pool | three constructor unit tests in `service/database/backend.rs` |
+| P-33 RLS | n/a — the service writes through the existing `cms-db` writer and the live fixtures use `TEMP` tables; no production schema, role or policy is touched | `tests/proxy_service/fake.rs`, unchanged live fixtures |
+| P-35 dependencies | proved — `tokio` moved from dev to normal dependencies and `cms-proto`/`cms-svc` path edges were added; no external crate or new service appeared | `backend/cms-proxy/Cargo.toml`, clippy rc 0 |
+| P-43 no duplicate implementation | proved — snapshot and notification payloads come from `cms-proxy` readers and `cms-db::write_projection` owns SQL and transactions; the service only decides order, scopes and skip rules | `service/core.rs`, `service/database/backend.rs` |
+| P-44 one concept, one definition | proved — the contest comes from `cms_db::contest_binding` per pass, not a frozen field; the sent sets are owned by one mutex state and record ids only after a successful write | `service/backend.rs:contest_binding`, `service/core.rs` |
+| P-45 complexity budget | proved — largest touched file 186 code lines, longest function 40, longest inline comment block 1, no added lint suppression, removed docs all restored | measured over every touched Rust file |
+| P-48 record | proved — corrected base `ab611c81`, all gate counts, the hidden-scope mutation with rc 101 and its byte-identical restore hash, and the deferred-sweeper decision are in `BOARD.md` S6e4 and `PLAN.md` S-6e4 | those two files |
+
+The decision records that `search_operations_not_done` is deferred to S6e5 with the
+sweeper; the S6e4 method table deliberately carries only echo, quit and the four
+direct `ProxyService` methods.
+
+Follow-up on `ba3116f9` confirms P-28 as test-only: production accepts every valid
+PostgreSQL URL, the one scratch guard runs once in `scratch_guard.rs`, and live
+targets now cover both service task reads (7/0 twice) plus the unchanged snapshot
+and submission payload targets. P-08 also covers Python's read order when a
+submission is missing.
+
 ## Retired
 
 (none)
