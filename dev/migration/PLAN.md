@@ -2130,3 +2130,89 @@ to nonexistent `scripts/parity/projection.py` failed and changed nothing; the
 landed oracle is `scripts/parity/proxy_projection.py`. The parent merge body
 has one 73-character line because its length assertion did not stop the shell
 sequence; the merge was left intact rather than rewritten.
+
+---
+
+## S-9e0 — the shared login-security crate (2026-11-28)
+
+Lane `.worktrees/rust-login-security`, branch `feat/rust-login-security`, base
+`feat/rust-trunk-reconcile` @ `0f5fd4dd`. Status: verify. The crate owns the
+account/IP counters, the attempt-ledger contract and every refusal body for
+both web surfaces; it does not own the database ledger, CAPTCHA provider, a web
+server, compose, a deploy or any Python deletion.
+
+### Selection (one survivor each, no operator question)
+
+- Placement: a dedicated `cms-security` crate beats adding the policy to
+  `cms-svc` or `cms-db`. The first keeps one source of truth for both surfaces;
+  the other two make the RPC and database crates own Redis and provider policy
+  that neither needs to persist or transport. Rejected without a table because
+  only one candidate satisfies the one-source invariant.
+- Client: stable `redis` 0.32.7 survives over `fred` 10.1.0 and a custom RESP2
+  client on final end-user behavior. The pinned release is stable, BSD-3-Clause,
+  Rust 1.80+, has `ConnectionManager` reconnection and native transactions;
+  `fred`'s broader deployment API changes no refusal a client can observe, and
+  a hand-written protocol client moves RESP parsing into CMS. `redis` 2.0.0-rc.4
+  is excluded as a pre-release. The operator explicitly rejected ranking on
+  developer effort, diff size, dependency count or migration size.
+- Ledger handoff: a returned `FailureReport` survives over a callback sink and
+  a channel. It makes the once-only threshold crossing explicit, keeps the
+  database out of the crate and lets the future async web caller persist the
+  report once, after the counter lock is released.
+- Redis mutation: a `MULTI`/`EXEC` pipeline survives over a non-atomic pipeline
+  and Lua. The final rows match Python while `INCR`/`EXPIRE` and
+  `RPUSH`/`EXPIRE`/`LTRIM` commit atomically; Lua would add script support with
+  no end-user change. `SCAN` with sorted stripped keys survives over `KEYS`
+  because a large shared instance is not blocked by a namespace read.
+
+### Direct and transitive crates added
+
+`cargo info redis@0.32.7 --offline`: version 0.32.7, BSD-3-Clause, rust 1.80.
+
+| Crate | Version | License |
+|---|---|---|
+| redis (direct, `default-features=false`, `tokio-comp` + `connection-manager`) | 0.32.7 | BSD-3-Clause |
+| arc-swap | 1.9.5 | MIT OR Apache-2.0 |
+| combine | 4.6.9 | MIT |
+| num-bigint | 0.4.8 | MIT OR Apache-2.0 |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 |
+| ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 |
+| tokio-util | 0.7.20 | MIT |
+
+Tokio gained the `sync` and `time` features in the workspace manifest; no
+other dependency was added.
+
+### Evidence
+
+`cargo fmt --all -- --check` rc 0; `cargo clippy -p cms-security --all-targets
+-- -D warnings` rc 0; `CMS_REDIS_TEST_URL=<disposable DB 15> cargo test -p
+cms-security` rc 0 with 5 unit, 7 counter, 7 local-store, 8 policy-oracle and
+6 live-Redis tests, 33 passed / 0 failed. The live target passed 6/0 twice.
+`cargo check --workspace --all-targets` rc 0; `cargo test -p cms-db --lib` 23/0;
+`cargo test -p cms-proxy` 92/0; config sync 53/0; expose wiring 30/0; agent
+protocol rc 0. New Rust files measure 193 code lines at most and the longest
+function is 36 lines; no inline comment exceeds one line, and there are no new
+lint suppressions or placeholders.
+
+`CMS_IMAGE=cms-parity:local bash tests/test_login_security_parity.sh` passed
+twice, each with two replays: 116 steps, 1098 compared leaves, Python and Rust
+canonical document sha256 both
+`1c15b3fc8c705c7b232ded069b7198f8b925a2b84e707cc0cf4c635ee1eb6d62`. Exactly
+three fields are normalised: attempt `at` becomes `<epoch-ms>`, TTL and retry
+become absent/zero/positive-within-window; every count, key, list entry,
+decision, status and message compares byte for byte.
+
+Negative control: the non-loopback IP increment in `counters.rs` was changed to
+`if false && !is_loopback(ip)`, rebuilt, and the parity harness exited 1 with
+`MISMATCH at $.steps[6].result.keys.length: python=2 rust=1`. The file was
+restored byte-identically: sha256
+`ebfac3e2101ac9b0c987b6726e1aabc0a9292c2e24bec60f6334835f08ab4c01` before and
+after. The binary was rebuilt and two green harness runs reproduced the same
+document hash. No mutation remains in the final diff.
+
+### Limitations
+
+The DB lockout ledger and exemptions, CAPTCHA provider and decision, both web
+servers, compose, production and Python deletion remain outside this slice.
+The parity tool uses wall-clock timestamps, so attempt `at` and Redis TTL are
+normalised rather than compared as exact numbers.

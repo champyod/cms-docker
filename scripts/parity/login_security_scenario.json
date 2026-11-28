@@ -1,0 +1,891 @@
+{
+  "schema": "login-security-replay-v1",
+  "window_seconds": 900,
+  "normalization": {
+    "attempt_at": "every attempt's at becomes the literal <epoch-ms>",
+    "ttl": "Redis TTL and retry become absent, zero or positive-within-window",
+    "everything_else": "counts, keys, lengths, entries, decisions, statuses and messages compare exactly"
+  },
+  "steps": [
+    {
+      "op": "set_ban_threshold",
+      "value": 3
+    },
+    {
+      "op": "record_failure",
+      "username": "alice",
+      "ip": "192.0.2.10",
+      "context": {
+        "surface_key": "panel",
+        "path": "/api/login",
+        "ua": "Panel/9.0 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé end"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "alice",
+      "ip": "192.0.2.10",
+      "context": {
+        "surface_key": "panel",
+        "path": "/api/login",
+        "ua": "Panel/9.0 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé end"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "alice",
+      "ip": "192.0.2.10",
+      "context": {
+        "surface_key": "panel",
+        "path": "/api/login",
+        "ua": "Panel/9.0 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé end"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "alice",
+      "ip": "192.0.2.10",
+      "context": {
+        "surface_key": "panel",
+        "path": "/api/login",
+        "ua": "Panel/9.0 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé end"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "alice",
+      "ip": "192.0.2.10",
+      "context": {
+        "surface_key": "panel",
+        "path": "/api/login",
+        "ua": "Panel/9.0 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé end"
+      }
+    },
+    {
+      "op": "keys"
+    },
+    {
+      "op": "attempts",
+      "key": "alice|192.0.2.10"
+    },
+    {
+      "op": "attempts",
+      "key": "ip#192.0.2.10"
+    },
+    {
+      "op": "count",
+      "username": "alice",
+      "ip": "192.0.2.10"
+    },
+    {
+      "op": "is_limited",
+      "username": "alice",
+      "ip": "192.0.2.10"
+    },
+    {
+      "op": "retry_after",
+      "username": "alice",
+      "ip": "192.0.2.10"
+    },
+    {
+      "op": "clear_for",
+      "username": "alice",
+      "ip": "192.0.2.10"
+    },
+    {
+      "op": "keys"
+    },
+    {
+      "op": "foreign",
+      "key": "cms:login-attempts:alice|192.0.2.10"
+    },
+    {
+      "op": "retry_after",
+      "username": "alice",
+      "ip": "192.0.2.10"
+    },
+    {
+      "op": "set_ban_threshold",
+      "value": 5
+    },
+    {
+      "op": "record_failure",
+      "username": "bob",
+      "ip": "127.0.0.1",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": null
+      }
+    },
+    {
+      "op": "keys"
+    },
+    {
+      "op": "record_failure",
+      "username": "bob",
+      "ip": "not-an-ip",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "curl/8"
+      }
+    },
+    {
+      "op": "keys"
+    },
+    {
+      "op": "count",
+      "username": "bob",
+      "ip": "not-an-ip"
+    },
+    {
+      "op": "write",
+      "key": "manual|key",
+      "count": 7,
+      "expires_in": 900
+    },
+    {
+      "op": "read",
+      "key": "manual|key"
+    },
+    {
+      "op": "set_ban_threshold",
+      "value": 0
+    },
+    {
+      "op": "record_failure",
+      "username": "carol",
+      "ip": "198.51.100.1"
+    },
+    {
+      "op": "keys"
+    },
+    {
+      "op": "set_ban_threshold",
+      "value": 5
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-0"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-1"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-2"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-3"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-4"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-5"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-6"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-7"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-8"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-9"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-10"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-11"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-12"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-13"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-14"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-15"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-16"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-17"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-18"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-19"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-20"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-21"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-22"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-23"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-24"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-25"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-26"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-27"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-28"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-29"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-30"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-31"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-32"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-33"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-34"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-35"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-36"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-37"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-38"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-39"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-40"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-41"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-42"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-43"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-44"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-45"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-46"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-47"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-48"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-49"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-50"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-51"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-52"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-53"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-54"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-55"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-56"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-57"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-58"
+      }
+    },
+    {
+      "op": "record_failure",
+      "username": "dave",
+      "ip": "203.0.113.7",
+      "context": {
+        "surface_key": "contest",
+        "path": "/login",
+        "ua": "agent-59"
+      }
+    },
+    {
+      "op": "attempts",
+      "key": "dave|203.0.113.7"
+    },
+    {
+      "op": "attempts",
+      "key": "ip#203.0.113.7"
+    },
+    {
+      "op": "count",
+      "username": "dave",
+      "ip": "203.0.113.7"
+    },
+    {
+      "op": "seed_foreign"
+    },
+    {
+      "op": "foreign",
+      "key": "cms:other:keep"
+    },
+    {
+      "op": "foreign",
+      "key": "cms:login-attempts:keep"
+    },
+    {
+      "op": "clear"
+    },
+    {
+      "op": "keys"
+    },
+    {
+      "op": "foreign",
+      "key": "cms:other:keep"
+    },
+    {
+      "op": "foreign",
+      "key": "cms:login-attempts:keep"
+    },
+    {
+      "op": "seed_ttl_zero",
+      "key": "almost"
+    },
+    {
+      "op": "read",
+      "key": "almost"
+    },
+    {
+      "op": "seed_no_expiry",
+      "key": "forever"
+    },
+    {
+      "op": "read",
+      "key": "forever"
+    },
+    {
+      "op": "degraded"
+    },
+    {
+      "op": "refusal",
+      "kind": "login",
+      "outcome": "allowed"
+    },
+    {
+      "op": "refusal",
+      "kind": "login",
+      "outcome": "challenge"
+    },
+    {
+      "op": "refusal",
+      "kind": "login",
+      "outcome": "unreachable"
+    },
+    {
+      "op": "refusal",
+      "kind": "registration",
+      "outcome": "allowed"
+    },
+    {
+      "op": "refusal",
+      "kind": "registration",
+      "outcome": "challenge"
+    },
+    {
+      "op": "refusal",
+      "kind": "registration",
+      "outcome": "unreachable"
+    },
+    {
+      "op": "refusal",
+      "kind": "locked",
+      "retry_after": 0.0
+    },
+    {
+      "op": "refusal",
+      "kind": "locked",
+      "retry_after": 0.5
+    },
+    {
+      "op": "refusal",
+      "kind": "locked",
+      "retry_after": 12.9
+    },
+    {
+      "op": "refusal",
+      "kind": "locked",
+      "retry_after": -1.0
+    },
+    {
+      "op": "refusal",
+      "kind": "constant",
+      "constant": "credentials"
+    },
+    {
+      "op": "refusal",
+      "kind": "constant",
+      "constant": "challenge"
+    },
+    {
+      "op": "refusal",
+      "kind": "constant",
+      "constant": "unavailable"
+    }
+  ]
+}
