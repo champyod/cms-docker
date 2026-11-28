@@ -80,7 +80,25 @@ that change, which is where "the response did not change" has to be evidenced.
 
 ## What it does not cover
 
-Read paths only: no worker, no evaluation, no submission POST, no ranking web server
-(`[proxy_service] rankings` is emptied in the generated config so ProxyService has no
-external target). Those arrive with the slices that port them; the request list and
-the normalisation table are the two places those additions go.
+Read paths only: no worker, no evaluation, no submission POST. `[proxy_service].rankings`
+is left as configured: `ProxyExecutor` writes the seven `ranking_*` projection tables
+locally, so the ranking target is no longer an HTTP retry to suppress. Projection
+parity is checked separately by `scripts/parity/proxy_projection.py`, which replays the
+real Python service and the real `cms-proxy` binary against one frozen schema and
+compares all seven tables.
+
+## The projection oracle
+
+`scripts/parity/proxy_projection.py` runs inside the built core image with
+`CMS_DB_TEST_URL` naming a scratch database whose name contains `test`. The
+gate bind-mounts the frozen schema because the image excludes `dev/`. It creates a
+fresh database from `dev/fixtures/cms_schema.sql`, seeds one contest with visible,
+hidden, unofficial, unscored and other-contest rows, then drives the current Python
+`ProxyService` methods and `write_projection` once. It clears only the seven
+projection tables, starts `cms-proxy` on an ephemeral port, triggers a sweep through
+`search_operations_not_done`, stops it with `quit`, and compares the canonical rows.
+`updated_at` is excluded because both processes stamp it from the wall clock.
+
+Run it with `CMS_DB_TEST_URL=<scratch>` and an optional `CMS_PROXY_BIN` to test a
+locally built binary. It never reads `DATABASE_URL` as a fallback and drops its own
+database on every exit path.

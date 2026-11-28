@@ -2002,3 +2002,112 @@ rc 101 with 0 passed / 1 failed / 17 filtered. The exact handler was restored,
 Two commit SHAs belong to this row: `d7c65bfd` closed the original S6e5 slice
 and `100b55db` closed the lifecycle defects. Both are merged at `60a6b8d3`; the
 parent trigger mutation above is the final independent control.
+
+### S-6e6: the repository proxy cutover (2026-11-28)
+
+Lane `feat/rust-proxy-cutover`, cut from `feat/rust-trunk-reconcile` @ `94baf4e3`.
+The board row originally named the pre-claim landing HEAD `91091119`; the
+actual board claim and lane base are `94baf4e3`. Scope stops before deployment,
+restart, live-contest swap and Python deletion.
+
+Selection (Tier B), from the code at this SHA. Three candidates were generated
+per question, no straw man was kept, and every question has one survivor:
+
+1. *How the container enters the proxy.* (A) Replace the compose entrypoint with
+   `cms-proxy` directly. (B) Keep the Python image and wrap its entrypoint in a
+   shell script that eventually calls the Rust binary. (C) Add a Rust sidecar and
+   keep the Python listener on 28600. B keeps a Python runtime in the service's
+   path and one more shell to fail; C leaves two writers of the same projection
+   tables and two answers to "who owns the front door". Only A gives no Python
+   runtime, one writer and one listener. No ranking axes tie, so no question.
+2. *The parity oracle.* (A) Call the current Python `ProxyService` methods and
+   `write_projection` against a scratch database. (B) Pin an expected JSON file
+   copied from one good run. (C) Reimplement the payload mapping inside the
+   harness. B freezes one run's bytes and cannot notice a change to the source
+   methods; C tests a copy that drifts from the source. A is the only candidate
+   that exercises the shipped methods on the frozen schema. No question.
+3. *The healthcheck.* (A) `pgrep -x cms-proxy`. (B) An RPC-client probe that
+   needs a secret in the healthcheck and a client in the runtime image. (C) A
+   shell TCP probe with `python3` and `socket`. B adds a second consumer of the
+   RPC secret and a new client dependency; C uses a shell runtime helper and
+   cannot tell the Rust process from the old Python listener. A matches the
+   existing Rust service checks (`pgrep -x cms-scoring`) and needs neither. The
+   operator runbook still requires one front-door score or token request before
+   stopping Python, because a live process check is not a behaviour check.
+
+`parity.py config` no longer empties `[proxy_service].rankings`: `ProxyExecutor`
+writes local projection tables and performs no HTTP ranking retry, so the stale
+rewrite only hid a configured data target. The render-parity README records the
+corrected behaviour and points at the projection oracle.
+
+The projection oracle runs inside the built core image. It creates a uniquely
+named database containing `test` from `dev/fixtures/cms_schema.sql`, applies the
+panel's ranking-table migration, seeds contest 7002 through the CMS models, and
+drives the real `initialize`, `operations_for_score` and `operations_for_token`
+paths with a captured enqueue. One `write_projection` call commits all seven
+batches. It clears only the seven tables, starts the real `cms-proxy` binary on
+port 0, waits for the post-initialization readiness line, triggers
+`search_operations_not_done`, stops through `quit`, and compares the canonical
+business rows with `updated_at` excluded. The gate bind-mounts the frozen
+schema because `.dockerignore` keeps `dev/` out of the image. `CMS_PROXY_BIN`
+mounts a locally built binary without rebuilding the image. The URL guard reads
+only `CMS_DB_TEST_URL`, refuses a database name without `test`, and drops its own
+database and process on every exit path.
+
+Safe production runbook (documentation only, not executed by this slice):
+build and tag the new image; confirm in CMS and in the monitor, not in the
+service registry, that no contest is live; start a temporary
+`cms-proxy-canary` from the new image on container and host port 28601 with the
+same `DATABASE_URL`, `RPC_SECRET` and shard, while Python still owns 28600;
+point `cms-scoring-service`'s `PROXY_SERVICE_ADDR` at `cms-proxy-canary:28601`
+and recreate only scoring inside the no-contest window; send one real
+submission, score or token request through the existing front and verify the
+row in `ranking_submissions` and `ranking_subchanges`; only then recreate
+`proxy-service` with the direct Rust command and restore scoring's normal
+`cms-proxy-service:28600` address; stop the canary and observe one full sweep.
+A failed front-door proof leaves Python on 28600 and removes the canary.
+No deploy, restart, contest change or Python deletion belongs to this
+repository cutover.
+
+Evidence from the lane (the scratch URL value is never written here):
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 |
+| `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 19 unit + 5 settings + 1 daemon + 22 service + 18 sweeper + 6 guard + 7 service-read live + 4 snapshot live + 10 submission live + 0 doc |
+| `docker build --build-arg APT_MIRROR=mirrors.tuna.tsinghua.edu.cn -t cms-parity:local .` | rc 0; the default archive mirror was aborted after repeated IPv6 fetch retries, the build arg only changes the fetch source |
+| `CMS_DB_TEST_URL=<scratch> CMS_IMAGE=cms-parity:local tests/test_proxy_cutover.sh`, twice | rc 0 both; 22 passed, 0 failed each |
+| follow-up `tests/test_proxy_cutover.sh` with the same URL and image | rc 0; 25 passed, 0 failed, one harness run with the same hash |
+| `docker compose --profile core --profile contest --profile proxy config` | rc 0; renders `PROXY_SERVICE_PORT: "28600"` and `PROXY_SERVICE_ADDR: cms-proxy-service:28600` |
+| `tests/test_config_sync.sh` | rc 0; 53 passed, 0 failed |
+| `tests/test_expose_wiring.sh` | rc 0; 30 passed, 0 failed |
+| `scripts/__check_agent_protocol.sh` | rc 0; AGENTS.md match, 62 lines |
+| `tests/test_var_coverage.sh`, `tests/test_config_dedup.sh`, `tests/test_config_cross_section.sh`, `tests/test_service_wiring_render.sh` | rc 0; 25, 9, 4 and 74 passed |
+| `tests/test_proxy_cutover.sh` with no `CMS_DB_TEST_URL` | rc 1, names `CMS_DB_TEST_URL` and does not report success |
+| `scripts/parity/proxy_projection.py`, two consecutive runs | rc 0 both; 7 tables, 13 operations, document hash `2ccf99f5490758e2e213ee41c3bc8cc39521ced1e6460cdffc7064184f597dfb`; zero leftover scratch databases |
+
+Per-table business rows (Python equals Rust in both runs):
+`ranking_contests` 1 / `940aae61f171aae079d005b5ee5ab3a338a3812e0f81333d848009a8766c6636`,
+`ranking_tasks` 1 / `441417d85f5c2862ec4f73c7e3b679f6f6bda59a3bf570be406ca43a4392477b`,
+`ranking_teams` 1 / `777aacffba0002d4b1638266c9a42fba3b41e82182550ede31d98dbb92c45d29`,
+`ranking_users` 3 / `ef8b32f785cd070f055a970cdd4392a8a98bee0e08f639c5ce33786bf80d8584`,
+`ranking_submissions` 3 / `2523ac9081e2bba425b1d63c8ae5802ef705113e805ea648b9fa9457a4d53120`,
+`ranking_subchanges` 4 / `c16fa4006bdf2ba96d2c874284b510e68014a3eff2230748c706b97a4d3d1f0e`,
+`ranking_hidden` 1 / `2b01b2190e00dd0aa5f4ae8050d417dc566d58f1c3d5bfe67185356f17c729bb`.
+
+Negative control: the score subchange suffix in
+`backend/cms-proxy/src/submission/payload.rs` was changed from `s` to `S`. It
+compiled, and the harness exited 1 with `ranking_subchanges` showing Python
+keys `157786920010s` and `157786920070s` against Rust keys `157786920010S` and
+`157786920070S` while the token keys stayed equal. The source was restored from
+a byte copy: `cmp` equivalent and sha256
+`b15d2e8c21c43c667bd9991be648a2ee5d8f5a5d375f7e256f266b5423d1eb91` before and
+after, `git diff --exit-code` rc 0 on the file, then a forced debug rebuild and
+a green harness run with the same document hash. The final diff contains no
+backend Rust mutation.
+
+Complexity over the new files: 235, 126 and 81 code lines; longest function 34;
+no new lint suppression, placeholder or dependency. Remaining limitation: the
+production swap is deliberately unexecuted, and a live process check is not a
+behaviour check, so the runbook's front-door request stays mandatory.
