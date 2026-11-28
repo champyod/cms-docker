@@ -13,6 +13,10 @@ Measured at `feat/rust-trunk-reconcile` @ `0f5fd4dd` (register landed at `2b4dd2
   `measured` by relabelling.
 - Every candidate must be run on the **same workload, data, hardware class and toolchain**. A
   faster candidate on a smaller workload is not a result.
+- `cargo test --workspace` without `CMS_DB_TEST_URL` is **red by design defect, not by tree defect**:
+  `commit_invalidation_live` panics (`CMS_DB_TEST_URL must name a scratch database`) instead of
+  skipping, and three repeated plain runs were 93 passed / 2 failed. The parent gate exports the
+  scratch URL and runs `--test-threads=1`, where the same tree is 1,435 / 0 / 2.
 - Rust debug binaries are not a release-size baseline. They are recorded because they are the only
   binaries this checkout has built; release rows stay `gap` until the release build completes.
 
@@ -23,7 +27,7 @@ Measured at `feat/rust-trunk-reconcile` @ `0f5fd4dd` (register landed at `2b4dd2
 | P-01 | Repository gates | — | process wall time | seconds | all 9 gates, coverage and performance included | `bash scripts/__gates.sh` | **1.336** median of 3 warm runs (1.336, 1.363, 1.307) | fact | measured |
 | P-02 | Rust workspace tests | — | test wall time + count | seconds / tests | scratch `CMS_DB_TEST_URL`, serial to avoid cross-test races | `CMS_DB_TEST_URL=<scratch> cargo test --workspace --quiet -- --test-threads=1` (cwd `backend/`) | **51.549 s**, **1,435 passed / 0 failed / 2 ignored**, single-run | fact | measured |
 | P-03 | Panel typecheck | — | wall time | seconds | whole panel, `--noEmit` | `bunx tsc --noEmit` (cwd `admin-panel/`) | **7.718** median of 3 warm runs (102.643 cold, 7.718, 7.216) | fact | measured |
-| P-04 | Panel test suite | — | wall time + count | seconds / files / tests | full vitest run | `bunx vitest run` (cwd `admin-panel/`) | **88.873 s**, 390 files / 5,141 tests passed, single-run | fact | measured |
+| P-04 | Panel test suite | — | wall time + count | seconds / files / tests | full vitest run, twice | `bunx vitest run` (cwd `admin-panel/`) | **87.340 s** and **88.873 s**, median **88.106 s**; both **390 files / 5,141 tests passed** | fact | measured |
 | P-05 | Rust binary footprint | — | binary size | bytes | 7 release bins in `backend/target/release/` | `find backend/target/release -maxdepth 1 -type f -perm -111 -printf '%f %s\n'` | cms-checker 990,784; cms-evaluation 8,996,400; cms-log-service 922,152; cms-proxy 6,619,736; cms-resource-service 1,544,880; cms-scoring 7,716,904; cms-worker 7,370,632 | fact | measured (release) |
 | P-06 | Python standalone proxy guard | — | test wall time | seconds | one non-pytest suite | `python3 tests/test_proxy_score_guard.py` | **0.276 s**, `OK` | fact | measured (not a full Python baseline) |
 | P-07 | Python runtime | first-slice harness | latency / throughput / memory | seconds / req/s / MiB | contest and admin request paths | needs `python3 -m venv`, editable install, Postgres, `cms.toml` | `python3 -c 'import cms'` fails: `ModuleNotFoundError: No module named 'cms'`; `pytest` is not installed | fact | gap |
