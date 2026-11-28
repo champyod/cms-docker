@@ -40,6 +40,11 @@ Covered by the goal's six areas: **405 files, 76,707 lines**. Adding the 4 root 
 names as part of `src/`: **409 files, 77,443 lines** — which is every `.py` under `src/`, nothing
 left over.
 
+**Historical only.** These figures were measured at `937c06e3`. Re-measured at `0f5fd4dd` on
+2026-11-28: **397 files, 73,325 lines** (396 regular files plus one symlink fixture), with
+`src/cmsranking` absent because S-4 landed. The 409/77,443 and 405/76,707 numbers are not current
+and never satisfy a done-condition.
+
 ### 1.1 The two corrections that change the work
 
 - **`src/cmsranking` is dead code.** `Dockerfile:201` copies the Rust `cms-ranking` binary in; no
@@ -68,6 +73,20 @@ That is the unit the ratchet counts, and the reason the packaging slice cannot b
 "done" by the image alone: four services, four healthchecks, two image steps,
 fifteen scripts and thirteen CI lines all have to reach zero, and each service
 counts only once its command is a Rust binary.
+
+**Historical only.** The four-service table above was measured at `637c88e9`. Re-measured at
+`0f5fd4dd` on 2026-11-28:
+
+| Touchpoint | Current count | Evidence |
+|---|---:|---|
+| Python service commands | **2** (`cmsAdminWebServer`, `cmsContestWebServer`) | `docker-compose.yml` command blocks |
+| `python3 -c` healthchecks | **3** (log, resource, evaluation) | `grep -c 'python3 -c' docker-compose.yml` |
+| Dockerfile lines naming Python | **6** (4 packages + 2 install steps) | `grep -nE 'python3|install.py' Dockerfile` |
+| Shell scripts invoking Python | **15** | `grep -rlE 'python3|python ' scripts/*.sh` |
+| CI lines naming Python | **14** | `grep -rniE 'python' .github/workflows/*.yml` |
+
+The register at `dev/migration/COVERAGE-REGISTER.md` carries the row-level classification for every
+Python and TypeScript backend file; the ratchet above counts runtime touchpoints, not source rows.
 
 ---
 
