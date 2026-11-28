@@ -2149,3 +2149,26 @@ to nonexistent `scripts/parity/projection.py` failed and changed nothing; the
 landed oracle is `scripts/parity/proxy_projection.py`. The parent merge body
 has one 73-character line because its length assertion did not stop the shell
 sequence; the merge was left intact rather than rewritten.
+
+### S-6f1 — retire the Python log service (2026-11-28)
+
+The Rust `cms-log-service` was already the deployed logger (`docker-compose.yml:177`), while the
+Python module survived as an installed-but-unused second implementation. The only Python importer
+was its own unit test (`src/cmstestsuite/unit_tests/service/LogServiceTest.py:26`); no compose
+command, script or runtime module named `cms.service.LogService`.
+
+| Candidate | Hard requirement | Result |
+|---|---|---|
+| Delete `LogService.py`, `scripts/cmsLogService` and the unit test; keep Rust only | single source; no Python path; no new service/port | **survivor** |
+| Keep the Python module as a manual fallback | single source | rejected: two implementations of one logger |
+| Keep the Python module only as an uninstalled test oracle | no Python path in the slice | rejected: still a Python path, and Rust tests already own the contract |
+
+Rust replacement evidence: `backend/cms-svc/src/log`, `tests/log/service.rs`,
+`tests/log/formatter.rs` and `tests/log_service/startup.rs`. The Rust service starts in **3 ms**
+(3/4/3 ms) from the release binary to its "listening on" line; the Python comparator is unavailable
+because the Python package is not installed in this checkout (P-07).
+
+Delete set: `src/cms/service/LogService.py` (122), `src/scripts/cmsLogService` (48),
+`src/cmstestsuite/unit_tests/service/LogServiceTest.py` (80), and the `scripts/cmsLogService`
+entry in `src/setup.py`. Python rows fall 397 → 395; lines 73,325 → 73,123. Register updated;
+the coverage gate must stay green at 395/202.

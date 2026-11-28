@@ -113,7 +113,6 @@ setup(
     package_data=PACKAGE_DATA,
     cmdclass={"build": build_with_l10n},
     scripts=[
-        "scripts/cmsLogService",
         "scripts/cmsScoringService",
         "scripts/cmsWorker",
         "scripts/cmsResourceService",

@@ -76,17 +76,13 @@ You must install CMS (using, for example, ``./install.py cms``) before continuin
 
 At this point, you should have CMS installed on all the machines you want run services on, with the same configuration file, and a running PostgreSQL instance. To run CMS, you need a contest in the database. To create a contest, follow :doc:`these instructions <Creating a contest>`.
 
-CMS is composed of a number of services, potentially replicated several times, and running on several machines. You can start all the services by hand, but this is a tedious task. Luckily, there is a service (ResourceService) that takes care of starting all the services on the machine it is running, limiting thus the number of binaries you have to run. Services started by ResourceService do not show their logs to the standard output; so it is expected that you run LogService to inspect the logs as they arrive (logs are also saved to disk). To start LogService, you need to issue, in the machine specified in cms.toml for LogService, this command:
+CMS is composed of a number of services, potentially replicated several times, and running on several machines. You can start all the services by hand, but this is a tedious task. Luckily, there is a service (ResourceService) that takes care of starting all the services on the machine it is running, limiting thus the number of binaries you have to run. Services started by ResourceService do not show their logs to the standard output; so it is expected that you run the log service to inspect the logs as they arrive (logs are also saved to disk). The Rust logger reads ``LOG_SERVICE_ADDR``, ``RPC_SECRET`` and ``LOG_DIR`` from the environment, so export those values from the machine's configuration and run:
 
 .. sourcecode:: bash
 
-    cmsLogService 0
+    cms-log-service
 
-where ``0`` is the "shard" of LogService you want to run. Since there must be only one instance of LogService, it is safe to let CMS infer that the shard you want is the 0-th, and so an equivalent command is
-
-.. sourcecode:: bash
-
-    cmsLogService
+The Rust logger takes no shard argument; its address is ``LOG_SERVICE_ADDR`` and its files live under ``LOG_DIR``.
 
 After LogService is running, you can start ResourceService on each machine involved, instructing it to load all the other services:
 
@@ -118,7 +114,9 @@ They are usually managed by the user instance of systemd for the ``cmsuser`` acc
 :samp:`./install.py --dir={install_dir} systemd` installs the following
 services under ``~/.config/systemd/user/``:
 
-* ``cms-logging.service`` that starts the ``cmsLogService``.
+* ``cms-logging.service`` that starts ``cms-log-service``; create
+  ``~/.config/cms/log-service.env`` with ``LOG_SERVICE_ADDR``, ``RPC_SECRET`` and ``LOG_DIR``
+  before enabling it.
 
 * :samp:`cms@{id}.service` that starts the ``cmsResourceService`` for the contest number *id*
   (which could be ``ALL`` if you want a common Contest Web Server for all contests).

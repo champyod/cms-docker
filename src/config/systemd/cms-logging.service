@@ -4,7 +4,10 @@ Description=Contest Management System Logging
 [Service]
 Type=simple
 WorkingDirectory=@CMS_DIR@
-ExecStart=@CMS_DIR@/bin/cmsLogService
+# The Rust logger reads LOG_SERVICE_ADDR, RPC_SECRET and LOG_DIR from the environment.
+# Create ~/.config/cms/log-service.env with those values before enabling this unit.
+EnvironmentFile=%h/.config/cms/log-service.env
+ExecStart=@CMS_DIR@/bin/cms-log-service
 
 [Install]
 WantedBy=default.target
