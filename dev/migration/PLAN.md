@@ -1616,11 +1616,11 @@ consumes the primitive yet.
 
 ### S-6e2 — the proxy contest snapshot (2026-11-28)
 
-Lane `feat/rust-proxy-snapshot` was cut from `feat/rust-trunk-reconcile` @ `ea882074`; the
-board claim had named `10cf3d0f` before that commit and now carries the real base. Scope ends
-before submission score/token payloads, RPC, daemon, compose, Dockerfile, config and Python
-deletion. The crate reads rows only: no projection write, transaction, socket, sweeper or
-compose/config touch.
+Merged into `feat/rust-trunk-reconcile` at `9ea1a113` from `feat/rust-proxy-snapshot`, cut from
+`feat/rust-trunk-reconcile` @ `ea882074`; the board claim had named `10cf3d0f` before that commit
+and now carries the real base. Scope ends before submission score/token payloads, RPC, daemon,
+compose, Dockerfile, config and Python deletion. The crate reads rows only: no projection write,
+transaction, socket, sweeper or compose/config touch.
 
 Selection (Tier B), from the manifests and code at this SHA: `cms-db` would place
 `ScoreType::of` behind a `cms-db` dependency while `cms-grading` already depends on `cms-db`
@@ -1648,7 +1648,7 @@ Gate evidence, from `backend/`:
 |---|---|
 | `cargo fmt --all -- --check` | rc 0 |
 | `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
-| `cargo test -p cms-proxy` | rc 0; 3 unit + 6 live + 0 doc-tests passed |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 3 unit + 6 live + 0 doc-tests passed |
 | `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` twice | rc 0; 6 passed each run against the same server |
 | `cargo test -p cms-db --test ranking_projection_identifier --test ranking_projection --test ranking_projection_sql` | rc 0; 4 + 13 + 16 passed |
 
@@ -1664,7 +1664,14 @@ was changed to `allowed.get(&row.user_id).is_some()`, ignoring the deny verdict.
 `f_name` `"DeniedTwo"` and `l_name` `""` against `"Denied"` and `"Name"`. The file was
 restored from a byte copy; `cmp -s` returned 0 and sha256 before and after is
 `9825fb916936dcf95ac62fb899933f55b4babf694a4420c0c7614835c69077a4`; the live target passed
-again with 6/0. The parent will plant a different mutation.
+again with 6/0.
+
+Parent negative control: the hidden-participation branch was changed to
+`if row.hidden && row.user_id == 0`, which compiled and let the hidden user and secret team fall
+through into the visible maps. `every_payload_map_and_task_problem_matches_the_oracle` failed rc
+101 with `secret_team` and `hidden_user` present on the left and absent on the right. The exact
+branch was restored, `git diff --exit-code` on the file returned 0, and the live target passed
+6/0 again.
 
 Complexity measured over every touched Rust file: `lib.rs` 6, `snapshot/mod.rs` 200,
 `payload.rs` 139, `rows.rs` 50, `tests/snapshot_live.rs` 123 and its `fixture.rs` 127 code
