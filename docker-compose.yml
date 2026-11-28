@@ -251,6 +251,7 @@ services:
       SERVICE_SHARD: ${SCORING_SERVICE_SHARD:-0}
       SCORING_SERVICE_SHARD: ${SCORING_SERVICE_SHARD:-0}
       SCORING_SERVICE_PORT: ${SCORING_SERVICE_PORT:-28500}
+      PROXY_SERVICE_ADDR: ${PROXY_SERVICE_ADDR:-cms-proxy-service:28600}
       DATABASE_URL: postgresql://${POSTGRES_USER:-cmsuser}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB:-cmsdb}
       RPC_SECRET: ${RPC_SECRET}
     ports:
@@ -389,8 +390,10 @@ services:
         condition: service_healthy
     environment:
       CMS_CONFIG: ${CMS_CONFIG:-/usr/local/etc/cms.toml}
-      SERVICE_TYPE: ProxyService
-      SERVICE_SHARD: ${PROXY_SERVICE_SHARD:-0}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cmsuser}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB:-cmsdb}
+      RPC_SECRET: ${RPC_SECRET}
+      PROXY_SERVICE_PORT: ${PROXY_SERVICE_PORT:-28600}
+      PROXY_SERVICE_SHARD: ${PROXY_SERVICE_SHARD:-0}
       CONTEST_ID: ${CONTEST_ID:-1}
     ports:
       - "${INNER_IP:-127.0.0.1}:28600:28600"
@@ -405,9 +408,9 @@ services:
       sh -c "sudo mkdir -p /var/local/log/cms/ProxyService-${PROXY_SERVICE_SHARD:-0} &&
              sudo chown -R cmsuser:cmsuser /var/local/log/cms &&
              sudo chmod -R 750 /var/local/log/cms &&
-             cmsProxyService ${PROXY_SERVICE_SHARD:-0}"
+             exec cms-proxy"
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f cmsProxyService && python3 -c \"import socket; s = socket.socket(socket.AF_INET, socket.SOCK_STREAM); s.connect((socket.gethostbyname(socket.gethostname()), 28600))\" || exit 1"]
+      test: ["CMD", "pgrep", "-x", "cms-proxy"]
       interval: 10s
       timeout: 5s
       retries: 5

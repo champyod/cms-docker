@@ -28,6 +28,7 @@ RUN cargo build --release --package cms-svc --bin cms-log-service --bin cms-reso
 RUN cargo build --release --package cms-worker --bin cms-worker
 RUN cargo build --release --package cms-scoring --bin cms-scoring
 RUN cargo build --release --package cms-evaluation --bin cms-evaluation
+RUN cargo build --release --package cms-proxy --bin cms-proxy
 
 FROM ${BASE_IMAGE}
 
@@ -220,6 +221,7 @@ COPY --from=backend-build --chown=cmsuser:cmsuser /build/target/release/cms-chec
 COPY --from=backend-build --chown=cmsuser:cmsuser /build/target/release/cms-worker /home/cmsuser/cms/bin/cms-worker
 COPY --from=backend-build --chown=cmsuser:cmsuser /build/target/release/cms-scoring /home/cmsuser/cms/bin/cms-scoring
 COPY --from=backend-build --chown=cmsuser:cmsuser /build/target/release/cms-evaluation /home/cmsuser/cms/bin/cms-evaluation
+COPY --from=backend-build --chown=cmsuser:cmsuser /build/target/release/cms-proxy /home/cmsuser/cms/bin/cms-proxy
 
 # Install CMS package from the src directory
 RUN --mount=type=cache,target=/home/cmsuser/.cache/pip,uid=1001 cd src && python3 install.py cms --devel

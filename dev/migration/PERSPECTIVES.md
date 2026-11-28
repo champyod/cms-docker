@@ -215,6 +215,25 @@ was outside the dispatch's file list, but its S6e4 assertion that
 seven-method table, so the literal and that one assertion were updated and the
 rest of the file left byte-identical.
 
+### S-6e6: the repository proxy cutover (2026-11-28)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved: initialization and five snapshot batches precede the sweep; the oracle combines seven batches in ProxyExecutor's resource order and the Rust daemon announces before serving | `proxy_daemon.rs`, `proxy_projection.py::oracle`, two harness runs |
+| P-11 idempotency | proved: each harness run creates a fresh uniquely named database and drops it on exit; two consecutive runs against the same scratch server produced the same counts and hash | gate logs, cleanup path |
+| P-14 unicode | proved: encoded keys for punctuation come from the one `encode_ranking_id` primitive in both paths; the oracle calls the shipped payload methods rather than recoding them | `ProxyService.py`, `backend/cms-db/src/ranking_projection/identifier.rs` |
+| P-21 SQL injection | proved: the oracle's schema load and TRUNCATE use bound identifiers, and the harness never interpolates row data into SQL | `proxy_projection.py::scratch_database`, `clear`, `dump` |
+| P-28 secrets | proved: the harness reads only `CMS_DB_TEST_URL`, refuses a name without `test`, sends a test-only RPC secret to a child with an explicit environment, and never falls back to `DATABASE_URL` | `read_base_url`, `Daemon.environment`, two runs |
+| P-33 RLS | n/a: the oracle's scratch database applies the ranking-table creation migration without production roles or policies; no production schema is touched | `proxy_projection.sql`, frozen schema load |
+| P-35 dependencies | proved: no manifest or lockfile change; the oracle uses psycopg2 already installed in the core image, and pgrep is already used by other Rust services | staged path list, compose healthcheck gates |
+| P-43 no duplicate implementation | proved: the oracle calls current `ProxyService` methods and `write_projection`, reads the seven names from `ranking_projection.TABLES`, and applies the panel's own migration for DDL | `proxy_projection.py`, `proxy_seed.py`, `proxy_projection.sql` |
+| P-44 one concept, one definition | proved: compose, config template, update engine and the gate each name `PROXY_SERVICE_PORT` and `PROXY_SERVICE_ADDR` once; the pgrep check matches the other Rust services | wiring assertions in `tests/test_proxy_cutover.sh` |
+| P-45 complexity budget | proved: largest new Python file 235 code lines, longest function 34; no lint suppression or placeholder | measured over every new file |
+| P-48 record | proved: the corrected base, gate counts, mismatch and byte-identical restore are in `BOARD.md` S6e6 and `PLAN.md` S-6e6 | those two files |
+
+The oracle conflict is recorded rather than hidden: the board claim named the
+claim commit `91091119` while the lane's actual cut is `94baf4e3`.
+
 ## Retired
 
 (none)

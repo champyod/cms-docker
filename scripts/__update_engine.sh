@@ -624,6 +624,8 @@ VAR_SPECS=(
   "Core & Network|[core]|WORKER_SERVICE_ADDRS|str||cms-worker-0:26000"
   "Core & Network|[core]|SCORING_SERVICE_ADDR|str||cms-scoring-service:28500"
   "Core & Network|[core]|PROXY_SERVICE_SHARD|num||0"
+  "Core & Network|[core]|PROXY_SERVICE_PORT|port||28600"
+  "Core & Network|[core]|PROXY_SERVICE_ADDR|str||cms-proxy-service:28600"
   "Core & Network|[core]|CHECKER_SERVICE_SHARD|num||0"
   "Core & Network|[core]|CHECKER_SERVICE_PORT|port||22000"
   "Core & Network|[core]|APT_PORTS_MIRROR|str||ports.ubuntu.com"

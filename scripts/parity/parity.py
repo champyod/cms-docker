@@ -205,10 +205,7 @@ def cmd_config(args):
     # [rpc] secret would make the services refuse each other's calls.
     text = re.sub(r'(?m)^\[rpc\]$',
                   '[rpc]\nsecret = "%s"' % args.rpc_secret, text, count=1)
-    # WHY: the ranking web server is not on the parity surface, and a
-    # configured ranking target would make ProxyService retry a host that
-    # does not exist in this network.
-    text = re.sub(r"(?m)^rankings = \[[^\]]*\]$", "rankings = []", text)
+    # WHY: ProxyExecutor writes local projection tables, never an HTTP ranking retry.
     # WHY: two stacks run on the same network, and a shared service hostname
     # would let one stack's RPC clients reach the other stack's services.
     text = re.sub(r'(?m)^(\w+) = \[\["cms-', r'\1 = [["cms-%s-' % args.stack,

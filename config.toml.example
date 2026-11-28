@@ -21,7 +21,9 @@ EVALUATION_SERVICE_SHARD = 0    # num; shard index handed to cms-evaluation; 0 =
 EVALUATION_SERVICE_PORT = 25000 # port; container port cms-evaluation listens on; the core host publish stays on 25000
 WORKER_SERVICE_ADDRS = "cms-worker-0:26000"      # str; comma-separated host:port list cms-evaluation dispatches jobs to
 SCORING_SERVICE_ADDR = "cms-scoring-service:28500" # str; host:port cms-evaluation notifies when a verdict is final
-PROXY_SERVICE_SHARD = 0         # num; shard index handed to cmsProxyService; 0 = single instance — raise only when running multiple shards
+PROXY_SERVICE_SHARD = 0         # num; shard index handed to cms-proxy; 0 = single instance; raise only when running multiple shards
+PROXY_SERVICE_PORT = 28600      # port; container port cms-proxy listens on; the core host publish stays on 28600
+PROXY_SERVICE_ADDR = "cms-proxy-service:28600" # str; host:port cms-scoring notifies when a score or token is final
 CHECKER_SERVICE_SHARD = 0       # num; shard index handed to cms-checker; 0 = single instance — raise only when running multiple shards
 CHECKER_SERVICE_PORT = 22000    # port; container port cms-checker listens on; the core host publish stays on 22000
 CMS_LOG_DIR = "/var/local/log/cms"    # container path of the cms-logs volume; services write <epoch>.log here and the monitor prunes it — must match the compose mount
