@@ -130,6 +130,25 @@ The oracle conflict is recorded rather than hidden: the brief's `a_b.c-d e -> a_
 drops the literal `d` that survives `-`'s `_2d`; the executed Python source prints
 `a_5fb_2ec_2dd_20e`, and the implementation treats the source as the specification.
 
+### S-6e2 — the proxy contest snapshot (2026-11-28)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — all five maps are `BTreeMap`s; the contest-task read orders by `num NULLS LAST, t.id` so `task_problems` is stable, and the whole snapshot equals one explicit oracle | `every_payload_map_and_task_problem_matches_the_oracle`, 6/0 twice |
+| P-11 idempotency | proved — the fixture's `TEMP` tables seed the same contest on every run; two consecutive live runs against one server each pass 6/0 | `gate-live-1.log`, `gate-live-2.log` |
+| P-14 unicode | proved — punctuation in `proxy-snapshot_2026` encodes to `proxy_2dsnapshot_5f2026`, and the alias never changes the real-username key | live oracle's `contest_key` and `alias_5fuser` |
+| P-21 SQL injection | proved — every statement is a static string with a bound contest id; no name from a row is interpolated | `snapshot/rows.rs` |
+| P-28 secrets | proved — only `CMS_DB_TEST_URL` is read, parsed with `PgConnectOptions` before connecting, and its database name must contain `test`; missing, empty, `DATABASE_URL`-only and `cmsdb_evaluate` URLs each fail rc 101 with the named precondition | 3 negative runs, 4 passed / 2 failed each |
+| P-33 RLS | n/a — the fixture creates connection-local `TEMP` tables; no production schema, role or policy is touched | `tests/snapshot_live/fixture.rs` |
+| P-35 dependencies | proved — `cms-proxy` adds only workspace crates; the only new manifest edge is the crate itself plus tokio as a dev-dependency for `#[tokio::test]` | `backend/Cargo.toml`, `cms-proxy/Cargo.toml` |
+| P-43 no duplicate implementation | n/a — the Python `initialize` stays live until the daemon slice; this crate calls the existing `cms-db` username helpers and `cms-grading` score types rather than copying their rules | scope in `BOARD.md` S6e2 |
+| P-44 one concept, one definition | proved — one `encode_ranking_id` call produces both the user's team key and the team map key; name policy lives in `resolve_config`, score maxima in `ScoreType` | `display_names`, `score_type_of` |
+| P-45 complexity budget | proved — largest touched file 200 code lines, longest function at most 40 code lines, no inline comment blocks, no added lint suppression; fmt and clippy rc 0 | measured over every touched Rust file |
+| P-48 record | proved — corrected base `ea882074`, gate counts, the alias-policy mutation and its byte-identical restore hash, and the URL refusals are in `BOARD.md` S6e2 and `PLAN.md` S-6e2 | those two files |
+
+The oracle conflict is recorded rather than hidden: the brief's base `10cf3d0f` predates the
+board-claim commit, while the lane's actual cut is `ea882074`.
+
 ## Retired
 
 (none)

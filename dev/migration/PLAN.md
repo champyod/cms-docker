@@ -1613,3 +1613,62 @@ longest function; the new test 101 code lines and a 14-line longest function; on
 comment maximum; no added lint suppression. Remaining limitation: the tests pin Python's
 recorded outputs rather than spawning Python at test time, and no snapshot read or daemon
 consumes the primitive yet.
+
+### S-6e2 — the proxy contest snapshot (2026-11-28)
+
+Lane `feat/rust-proxy-snapshot` was cut from `feat/rust-trunk-reconcile` @ `ea882074`; the
+board claim had named `10cf3d0f` before that commit and now carries the real base. Scope ends
+before submission score/token payloads, RPC, daemon, compose, Dockerfile, config and Python
+deletion. The crate reads rows only: no projection write, transaction, socket, sweeper or
+compose/config touch.
+
+Selection (Tier B), from the manifests and code at this SHA: `cms-db` would place
+`ScoreType::of` behind a `cms-db` dependency while `cms-grading` already depends on `cms-db`
+(`backend/cms-grading/Cargo.toml:7`), a cycle; `cms-grading` would mix grading with proxy
+membership reads and the username policy, and would make a crate without `sqlx` own contest
+participation queries. `cms-proxy` is the one survivor: it depends on `cms-db`, `cms-grading`,
+`serde_json`, `sqlx` and `thiserror` from the workspace, with `tokio` as a dev-dependency for
+`#[tokio::test]`; it owns the proxy reads and the later daemon work. No new external dependency,
+so no compare table and no operator question.
+
+Parity rule: `read_contest_snapshot` reads one contest, its memberships, its visible people
+and its tasks. A task with no active dataset or a score type that refuses its parameters is
+reported in `task_problems` and left out of the task map, as in `ProxyService.py:534-550`.
+Display aliases are resolved in bulk with `load_config_inputs`, `resolve_config` and
+`get_display_usernames`, and the row key is always the encoded real username. Hidden
+participations produce tombstones only; their teams are not announced. The contest key and
+every other key use `encode_ranking_id`, and all five maps are `BTreeMap`s. The live oracle is
+written from the Python payload lines and cms-grading's ported score types: `Sum` over two
+testcases gives 100 with no headers, `GroupMin` over two one-testcase subtasks gives 100 with
+`Subtask 0 (30)` and `Subtask 1 (70)`, and UTC Unix seconds come from the fixture's timestamps.
+
+Gate evidence, from `backend/`:
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 |
+| `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
+| `cargo test -p cms-proxy` | rc 0; 3 unit + 6 live + 0 doc-tests passed |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` twice | rc 0; 6 passed each run against the same server |
+| `cargo test -p cms-db --test ranking_projection_identifier --test ranking_projection --test ranking_projection_sql` | rc 0; 4 + 13 + 16 passed |
+
+Precondition proof, all with rc 101 and 4 passed / 2 failed: unset `CMS_DB_TEST_URL`,
+empty `CMS_DB_TEST_URL` with a valid `DATABASE_URL`, and `cmsdb_evaluate` in
+`CMS_DB_TEST_URL` each fail before connecting with `CMS_DB_TEST_URL must name a scratch
+database with "test" in its name; DATABASE_URL is never a fallback`; the last adds
+`database "cmsdb_evaluate" is not scratch`. No skip is reported as green.
+
+Negative control: `allowed.get(&row.user_id).copied().unwrap_or(false)` in `display_names`
+was changed to `allowed.get(&row.user_id).is_some()`, ignoring the deny verdict. It compiled;
+`every_payload_map_and_task_problem_matches_the_oracle` failed rc 101 with the denied user's
+`f_name` `"DeniedTwo"` and `l_name` `""` against `"Denied"` and `"Name"`. The file was
+restored from a byte copy; `cmp -s` returned 0 and sha256 before and after is
+`9825fb916936dcf95ac62fb899933f55b4babf694a4420c0c7614835c69077a4`; the live target passed
+again with 6/0. The parent will plant a different mutation.
+
+Complexity measured over every touched Rust file: `lib.rs` 6, `snapshot/mod.rs` 200,
+`payload.rs` 139, `rows.rs` 50, `tests/snapshot_live.rs` 123 and its `fixture.rs` 127 code
+lines; every function at most 40 code lines; longest inline comment block 0; no added lint
+suppression. Remaining limitation: the oracle pins Python's recorded payloads rather than
+spawning Python at test time, the fixture uses connection-local `TEMP` tables instead of the
+full CMS schema, and no daemon or daemon-side shuffling consumes this reader yet.
