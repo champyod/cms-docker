@@ -6,7 +6,7 @@ retirement in this commit. The current tree is the scope authority; upstream pro
 excludes a row.
 
 **597 backend rows: 395 Python files + 202 TypeScript backend files.**
-- Python: 73,123 newline-counted lines; 372 port-target, 23 retire-with-approval.
+- Python: 73,122 newline-counted lines; 372 port-target, 23 retire-with-approval.
 - TypeScript backend: 25,992 lines; 202 port-target.
 - Retained frontend and data authority are separate rows below and are not counted as backend migration.
 - One Python row is a symlink fixture (`cmstestsuite/code/incorrect-fileio-with-stdio.py`); the other 394 are regular files.
@@ -77,8 +77,8 @@ Rust service was already the deployed command. The retirement is recorded in `PL
 
 | Record | Stale value | Current measurement | Action |
 |---|---:|---:|---|
-| `PLAN.md:39-41` six-area total | 405 files / 76,707 lines | 395 files / 73,123 lines including support rows | corrected note in PLAN |
-| `PLAN.md:40,128,131` every `.py` | 409 files / 77,443 lines | 395 files / 73,123 lines | corrected note in PLAN |
+| `PLAN.md:39-41` six-area total | 405 files / 76,707 lines | 395 files / 73,122 lines including support rows | corrected note in PLAN |
+| `PLAN.md:40,128,131` every `.py` | 409 files / 77,443 lines | 395 files / 73,122 lines | corrected note in PLAN |
 | `epics/017:17` measured start | 393 files / 74,425 lines | historical start only, not current | annotated as historical |
 | `PLAN.md:55-70` Python runtime | 4 services, 4 healthchecks, 2 image steps, 15 scripts, 13 CI lines | 2 services, 3 healthchecks, 6 image lines, 15 scripts, 14 CI lines | corrected note in PLAN |
 | `src/cmsranking` | 13 files / 2,441 lines in old table | absent — S-4 landed | corrected note in PLAN |

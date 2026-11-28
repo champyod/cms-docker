@@ -2170,5 +2170,5 @@ because the Python package is not installed in this checkout (P-07).
 
 Delete set: `src/cms/service/LogService.py` (122), `src/scripts/cmsLogService` (48),
 `src/cmstestsuite/unit_tests/service/LogServiceTest.py` (80), and the `scripts/cmsLogService`
-entry in `src/setup.py`. Python rows fall 397 → 395; lines 73,325 → 73,123. Register updated;
+entry in `src/setup.py`. Python rows fall 397 → 395; lines 73,325 → 73,122. Register updated;
 the coverage gate must stay green at 395/202.
