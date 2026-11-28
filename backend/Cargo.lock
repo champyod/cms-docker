@@ -270,6 +270,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cms-proxy"
+version = "0.1.0"
+dependencies = [
+ "cms-db",
+ "cms-grading",
+ "serde_json",
+ "sqlx",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
 name = "cms-sandbox"
 version = "0.1.0"
 dependencies = [

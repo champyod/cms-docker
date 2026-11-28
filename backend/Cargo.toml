@@ -6,6 +6,7 @@ members = [
     "cms-db",
     "cms-evaluation",
     "cms-grading",
+    "cms-proxy",
     "cms-proto",
     "cms-sandbox",
     "cms-scoring",
