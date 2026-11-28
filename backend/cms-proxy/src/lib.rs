@@ -8,8 +8,8 @@
 //!
 //! [`read_submission_projection`] reads one submission and its notification
 //! fields; `score_payloads` and `token_payloads` shape the maps that
-//! `operations_for_score` and `operations_for_token` queue. Contest,
-//! visibility and officiality checks belong to the later RPC host.
+//! `operations_for_score` and `operations_for_token` queue. [`ProxyService`]
+//! owns the contest, visibility and officiality checks.
 //!
 //! [`ProxyService`] serializes the four notifications, composes them onto the
 //! base RPC table and keeps the last pushed task key and the sent-id sets.

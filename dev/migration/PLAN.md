@@ -1763,10 +1763,12 @@ daemon consumes this reader yet.
 
 ### S-6e4 — the proxy service core and RPC table (2026-11-28)
 
-Landed on `feat/rust-proxy-service`, cut from `feat/rust-trunk-reconcile` @ `ab611c81`;
-the board claim named `f2a48fa8` from before the claim commit and now carries the real
-base. Scope stops before a bound socket, deployment environment, sweeper, compose,
-Dockerfile, config and Python deletion.
+Merged into `feat/rust-trunk-reconcile` at `4aeeb5c7` from `feat/rust-proxy-service`, cut
+from `feat/rust-trunk-reconcile` @ `ab611c81`; the board claim named `f2a48fa8` from before
+the claim commit and now carries the real base. The lane commits are `ba3116f9` (service
+core) and `9f74ac37` (production URL fix, live task-read proof and shared test guard).
+Scope stops before a bound socket, deployment environment, sweeper, compose, Dockerfile,
+config and Python deletion.
 
 Selection (Tier B), from the code at this SHA: three ways to bridge synchronous
 `cms-svc` handlers (`backend/cms-svc/src/service.rs:44-57`, `Method.handler` is a `fn`
@@ -1841,6 +1843,13 @@ against right `in_contest: true`. The file was restored byte-identically:
 `a6fcee8f629bb76c656b4ae97345700f435bdc53c4963c4018a73a2cf636f3a9` before and
 after; the live target passed 7/0 again.
 
+Parent negative control: the shared visibility predicate was changed from
+`projection.contest_id == contest_id && !projection.hidden && projection.official` to
+the same expression without `projection.official`. It compiled and
+`notifications::score_ignores_wrong_contest_hidden_and_unofficial_rows` failed rc 101
+with left `1` write against right `0`. The exact predicate was restored,
+`git diff --exit-code` on the file returned 0, and the owning test passed 1/0 again.
+
 Complexity measured over every touched Rust file after the follow-up: largest
 code-line counts 187 (`tests/proxy_service/notifications.rs`), 186 (`service/core.rs`
 and `tests/proxy_service/fixtures.rs`) and 156 (`service/database/backend.rs`);
@@ -1853,9 +1862,8 @@ each fixture keeps its own `TEMP` seeding; the fake backend proves orchestration
 and final batch parity rather than SQL execution; no host, socket or sweeper
 consumes the method table yet.
 
-Follow-up on `ba3116f9`: the production backend no longer knows the scratch-name
-rule, the two service task reads have live targets, the three live fixtures
-share one guard implementation, and direct notifications keep Python's read
-order. This follow-up is one separate logical commit at the tip of
-`feat/rust-proxy-service`; its own SHA is reported in the handback because a
-commit cannot contain its own hash.
+Follow-up `9f74ac37` on `ba3116f9`: the production backend no longer knows the
+scratch-name rule, the two service task reads have live targets, the three live
+fixtures share one guard implementation, and direct notifications keep Python's
+read order. Both lane commits are merged at `4aeeb5c7`; the parent mutation above
+is the final independent control.
