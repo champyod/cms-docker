@@ -1,9 +1,11 @@
 //! A synchronous database port over one multi-thread runtime and one lazy pool.
 //!
-//! The URL is parsed once to check the scratch database name, handed to the
-//! pool and never stored, logged or shown in an error. Each call acquires its
-//! own connection inside the one runtime so the pool decides concurrency. The
-//! contest is resolved per operation from the registry, not frozen at startup.
+//! The URL is parsed once, handed to the pool and never stored, logged or shown
+//! in an error. Every valid PostgreSQL URL is accepted, including production
+//! names; scratch-name enforcement belongs only to the live-test fixtures.
+//! Each call acquires its own connection inside the one runtime so the pool
+//! decides concurrency. The contest is resolved per operation from the
+//! registry, not frozen at startup.
 
 use std::str::FromStr;
 
@@ -26,9 +28,7 @@ use super::super::error::{ProxyError, TaskContestProjection};
 use super::super::ProxyBackend;
 use super::tasks::read_task_contest_projection;
 
-const REQUIRED_NAME_FRAGMENT: &str = "test";
 const INVALID_URL: &str = "refusing a database URL that cannot be parsed";
-const NOT_SCRATCH: &str = "refusing a pool whose database name lacks \"test\"";
 const NO_CONTEST: &str = "no contest bound for a single-contest service";
 
 /// The database-backed implementation of [`ProxyBackend`].
@@ -49,11 +49,14 @@ impl DatabaseBackend {
     /// `role`, `shard` and `contest_override` are the registry lookup keys used
     /// by [`ProxyBackend::contest_binding`] on every operation.
     ///
+    /// Any valid PostgreSQL URL is accepted; no connection is made during
+    /// construction and no database-name policy lives here.
+    ///
     /// # Errors
     ///
-    /// Returns [`ProxyError::Database`] for a malformed URL or a database name
-    /// without `test`, and [`ProxyError::Runtime`] when the runtime cannot be
-    /// built. No URL or credential appears in either message.
+    /// Returns [`ProxyError::Database`] for a malformed URL and
+    /// [`ProxyError::Runtime`] when the runtime cannot be built. No URL or
+    /// credential appears in either message.
     pub fn new(
         url: &str,
         role: &str,
@@ -62,12 +65,6 @@ impl DatabaseBackend {
     ) -> Result<Self, ProxyError> {
         let options = PgConnectOptions::from_str(url)
             .map_err(|_| ProxyError::Database(INVALID_URL.into()))?;
-        let is_scratch = options
-            .get_database()
-            .is_some_and(|name| name.to_ascii_lowercase().contains(REQUIRED_NAME_FRAGMENT));
-        if !is_scratch {
-            return Err(ProxyError::Database(NOT_SCRATCH.into()));
-        }
         let runtime = Runtime::new()
             .map_err(|error| ProxyError::Runtime(format!("building the runtime: {error}")))?;
         // WHY: sqlx starts pool maintenance on the ambient Tokio runtime when one exists.
@@ -178,16 +175,9 @@ mod tests {
     const ROLE: &str = "proxyservice";
 
     #[test]
-    fn a_production_name_is_refused_before_a_pool_exists() {
+    fn a_production_like_name_builds_a_pool_without_connecting() {
         let url = "postgres://user:secret@db.example.invalid:15433/cmsdb_evaluate";
-        let error = refused(DatabaseBackend::new(
-            url,
-            ROLE,
-            0,
-            ContestOverride::Registry,
-        ));
-        assert!(matches!(error, ProxyError::Database(_)));
-        assert!(!error.to_string().contains("secret"), "{error}");
+        assert!(DatabaseBackend::new(url, ROLE, 0, ContestOverride::Registry).is_ok());
     }
 
     fn refused(result: Result<DatabaseBackend, ProxyError>) -> ProxyError {
@@ -198,12 +188,6 @@ mod tests {
     }
 
     #[test]
-    fn a_scratch_name_builds_a_pool_without_connecting() {
-        let url = "postgres://user:secret@db.example.invalid:15433/cmsdb_test";
-        assert!(DatabaseBackend::new(url, ROLE, 0, ContestOverride::Registry).is_ok());
-    }
-
-    #[test]
     fn a_malformed_url_is_refused_without_echoing_credentials() {
         let error = refused(DatabaseBackend::new(
             "not a url with secret",
@@ -211,6 +195,7 @@ mod tests {
             0,
             ContestOverride::Registry,
         ));
+        assert!(matches!(error, ProxyError::Database(_)));
         assert!(!error.to_string().contains("secret"), "{error}");
     }
 }

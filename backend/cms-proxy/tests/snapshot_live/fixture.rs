@@ -1,22 +1,14 @@
-//! The live fixture: a URL guard and connection-local CMS tables.
+//! The snapshot live fixture: connection-local CMS tables.
 //!
 //! Every table is `TEMP`, so two runs against the same scratch server start
-//! from the same rows and leave no state behind. Only `CMS_DB_TEST_URL` is
-//! read; a production-like database name is refused with a named message
-//! before any connection is attempted.
+//! from the same rows and leave no state behind. The URL guard lives in the
+//! shared `support/scratch` module and is tested once in `scratch_guard.rs`.
 
-use sqlx::postgres::{PgConnectOptions, PgConnection};
+#[path = "../support/scratch.rs"]
+mod scratch;
+
+use sqlx::postgres::PgConnection;
 use sqlx::{AssertSqlSafe, Connection};
-use std::str::FromStr;
-
-/// The only environment variable this fixture consults.
-pub const URL_ENV: &str = "CMS_DB_TEST_URL";
-
-/// The message a missing, empty, malformed or production-like URL produces.
-pub const PRECONDITION: &str = "CMS_DB_TEST_URL must name a scratch database with \"test\" \
-    in its name; DATABASE_URL is never a fallback";
-
-const REQUIRED_NAME_FRAGMENT: &str = "test";
 
 const TABLES: &[&str] = &[
     "CREATE TEMP TABLE contests (id integer PRIMARY KEY, name varchar NOT NULL, \
@@ -78,26 +70,17 @@ const ROWS: &[&str] = &[
      VALUES (501, 7001, 101, 'AliasOne'), (502, 7001, 102, 'DeniedTwo')",
 ];
 
-fn require_scratch_url(url: &str) -> Result<String, String> {
-    if url.trim().is_empty() {
-        return Err(PRECONDITION.to_string());
-    }
-    let options = PgConnectOptions::from_str(url)
-        .map_err(|error| format!("{PRECONDITION}: invalid URL ({error})"))?;
-    let name = options.get_database().unwrap_or_default();
-    if !name.to_ascii_lowercase().contains(REQUIRED_NAME_FRAGMENT) {
-        return Err(format!("{PRECONDITION}: database {name:?} is not scratch"));
-    }
-    Ok(name.to_string())
+async fn connection() -> PgConnection {
+    let (url, database) = scratch::validated_url(std::env::var(scratch::URL_ENV))
+        .unwrap_or_else(|reason| panic!("{reason}"));
+    PgConnection::connect(&url)
+        .await
+        .unwrap_or_else(|error| panic!("connecting to scratch database {database}: {error}"))
 }
 
 /// Open the guarded scratch database and seed one connection-local contest.
 pub async fn open() -> PgConnection {
-    let url = std::env::var(URL_ENV).unwrap_or_else(|_| panic!("{PRECONDITION}"));
-    let database = require_scratch_url(&url).unwrap_or_else(|reason| panic!("{reason}"));
-    let mut connection = PgConnection::connect(&url)
-        .await
-        .unwrap_or_else(|error| panic!("connecting to scratch database {database}: {error}"));
+    let mut connection = connection().await;
     for statement in TABLES {
         sqlx::raw_sql(AssertSqlSafe(*statement))
             .execute(&mut connection)
@@ -111,39 +94,4 @@ pub async fn open() -> PgConnection {
             .expect("seeding the snapshot fixture row");
     }
     connection
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_scratch_name_is_accepted_and_the_host_is_ignored() {
-        let url = "postgres://user:***@db.example.invalid:15433/cmsdb_test_02";
-        assert_eq!(
-            require_scratch_url(url).expect("a scratch target"),
-            "cmsdb_test_02"
-        );
-    }
-
-    #[test]
-    fn a_production_name_is_refused_before_connecting() {
-        let url = "postgres://user:***@db.example.invalid:15433/cmsdb_evaluate";
-        let error = require_scratch_url(url).expect_err("a refusal");
-        assert!(error.contains("not scratch"), "{error}");
-    }
-
-    #[test]
-    fn an_empty_url_is_refused_by_name() {
-        assert_eq!(
-            require_scratch_url("").expect_err("a refusal"),
-            PRECONDITION
-        );
-    }
-
-    #[test]
-    fn a_malformed_url_is_refused_by_name() {
-        let error = require_scratch_url("not a url").expect_err("a refusal");
-        assert!(error.contains("invalid URL"), "{error}");
-    }
 }

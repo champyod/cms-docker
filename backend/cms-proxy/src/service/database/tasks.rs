@@ -17,7 +17,13 @@ struct TaskMembershipRow {
     active_dataset_id: Option<i32>,
 }
 
-pub(super) async fn read_task_contest_projection(
+/// Read one task's contest membership and active dataset.
+///
+/// # Errors
+///
+/// Returns [`ProxyError::Database`] when the statement or a column is refused.
+/// An absent task is `None`.
+pub async fn read_task_contest_projection(
     connection: &mut PgConnection,
     task_id: i32,
     contest_id: i32,

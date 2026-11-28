@@ -16,6 +16,9 @@
 //! [`DatabaseBackend`] resolves the contest binding per call over one runtime
 //! and one lazy pool; no socket, environment or sweeper belongs to the crate.
 //!
+//! `read_task_contest_projection` and `read_task_submission_projections` back
+//! the dataset refresh with two bound, connection-local reads.
+//!
 //! # Errors
 //!
 //! [`SnapshotError`] names a missing contest, a refused read, an unreadable
@@ -33,7 +36,10 @@ mod service;
 mod snapshot;
 mod submission;
 
-pub use service::{DatabaseBackend, ProxyBackend, ProxyError, ProxyService, TaskContestProjection};
+pub use service::{
+    read_task_contest_projection, DatabaseBackend, ProxyBackend, ProxyError, ProxyService,
+    TaskContestProjection,
+};
 pub use snapshot::{
     read_contest_snapshot, ContestSnapshot, SnapshotError, TaskProblem, TaskProblemReason,
 };

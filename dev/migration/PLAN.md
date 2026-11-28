@@ -1798,17 +1798,26 @@ Gate evidence, from `backend/` (`<scratch>` is the same database whose name cont
 |---|---|
 | `cargo fmt --all -- --check` | rc 0 |
 | `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
-| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 13 unit + 21 fake-backend + 6 snapshot live + 13 submission live + 0 doc-tests passed |
-| `cargo test -p cms-proxy --test proxy_service` | rc 0; 21 passed |
-| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test submission_projection_live` twice | rc 0; 13 passed each run against the same server |
-| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` | rc 0; 6 passed |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 12 unit + 22 fake-backend + 6 guard + 7 service-read live + 2 snapshot live + 8 submission live + 0 doc-tests passed |
+| `cargo test -p cms-proxy --test proxy_service` | rc 0; 22 passed |
+| `cargo test -p cms-proxy --test scratch_guard` | rc 0; 6 passed, once rather than once per live target |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test service_reads_live` twice | rc 0; 7 passed each run against the same server |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` twice | rc 0; 2 behavioral passed each run |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test submission_projection_live` twice | rc 0; 8 behavioral passed each run against the same server |
 | `cargo test -p cms-svc --lib` | rc 0; 56 passed |
 | `cargo test -p cms-db --test ranking_projection_identifier --test ranking_projection --test ranking_projection_sql` | rc 0; 4 + 13 + 16 passed |
 
-Precondition proof: three constructor unit tests refuse a production database name,
-a malformed URL and a URL containing `secret` without echoing it, and a scratch URL
-builds a lazy pool without connecting (`service/database/backend.rs`). Only
-`CMS_DB_TEST_URL` is read by the live fixtures; `DATABASE_URL` is never a fallback.
+Precondition proof: production code now accepts any valid PostgreSQL URL; two
+constructor unit tests cover a `cmsdb_evaluate` lazy pool and a malformed URL
+that refuses without echoing `secret` (`service/database/backend.rs`). The
+scratch-name guard lives only in `tests/support/scratch.rs`, is used by all
+three live fixtures and is proved once by the six `scratch_guard` tests;
+`DATABASE_URL` is never a fallback.
+
+Parity order: direct score and token notifications read the submission before
+resolving the binding, matching `ProxyService.py:656-662`, so
+`a_missing_submission_outranks_a_binding_failure` proves `Submission not found.`
+wins over an injected binding failure and no binding read occurs.
 
 Negative control: the hidden scope in `backend/cms-proxy/src/service/core.rs` was
 changed from `Scope::Id(contest_id)` to `Scope::Text(snapshot.contest_key.clone())`.
@@ -1821,11 +1830,32 @@ a byte copy: `cmp -s` rc 0 and sha256
 `78b8f12c9cd032b7353d9a3ea626f1cb71418db00e4d46f12eca5fd616087809` before and after;
 the target passed 21/0 again.
 
-Complexity measured over every touched Rust file: code lines 186 (`service/core.rs`,
-the largest), 175 (`service/database/backend.rs`), 186 (`tests/proxy_service/fixtures.rs`)
-and at most 173 elsewhere; every function at most 40 code lines; longest inline
-comment block 1; no added lint suppression; every removed doc line reappears
-verbatim. Remaining limitations: no live test exercises the task-membership query
-(it needs the full CMS schema, while the live fixtures use connection-local `TEMP`
-tables), the fake backend proves orchestration and final batch parity rather than
-SQL execution, and no host, socket or sweeper consumes the method table yet.
+Follow-up negative control: the task-membership SQL in
+`backend/cms-proxy/src/service/database/tasks.rs` was changed from `EXISTS` to
+`NOT EXISTS`. It compiled; `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy
+--test service_reads_live` returned rc 101 with 3 passed / 4 failed, and
+`task_in_contest_with_active_dataset_is_projected` showed left
+`Some(TaskContestProjection { in_contest: false, active_dataset_id: Some(801) })`
+against right `in_contest: true`. The file was restored byte-identically:
+`cmp -s` rc 0 and sha256
+`a6fcee8f629bb76c656b4ae97345700f435bdc53c4963c4018a73a2cf636f3a9` before and
+after; the live target passed 7/0 again.
+
+Complexity measured over every touched Rust file after the follow-up: largest
+code-line counts 187 (`tests/proxy_service/notifications.rs`), 186 (`service/core.rs`
+and `tests/proxy_service/fixtures.rs`) and 156 (`service/database/backend.rs`);
+every function at most 40 code lines (longest 27), longest inline comment block
+1, no added lint suppression. Documentation removed in the follow-up was either
+the scratch-only constructor policy or the frozen contest-id sentence, both
+replaced by the corrected text at the same location. Remaining limitations: the
+test infrastructure shares one guard implementation across three fixtures but
+each fixture keeps its own `TEMP` seeding; the fake backend proves orchestration
+and final batch parity rather than SQL execution; no host, socket or sweeper
+consumes the method table yet.
+
+Follow-up on `ba3116f9`: the production backend no longer knows the scratch-name
+rule, the two service task reads have live targets, the three live fixtures
+share one guard implementation, and direct notifications keep Python's read
+order. This follow-up is one separate logical commit at the tip of
+`feat/rust-proxy-service`; its own SHA is reported in the handback because a
+commit cannot contain its own hash.

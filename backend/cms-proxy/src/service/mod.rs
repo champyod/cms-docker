@@ -1,8 +1,9 @@
 //! The serialized proxy application service and the synchronous port it drives.
 //!
-//! [`ProxyService`] owns the contest id, a shared [`ProxyBackend`] and the state
-//! Python's `TriggeredService` serializes: the last pushed task key and the
-//! scored and tokened id sets a later sweeper reads. [`DatabaseBackend`] bridges
+//! [`ProxyService`] owns a shared [`ProxyBackend`] and the state Python's
+//! `TriggeredService` serializes: the last pushed task key and the scored and
+//! tokened id sets a later sweeper reads. The contest id resolves per pass
+//! from the registry, never at construction. [`DatabaseBackend`] bridges
 //! synchronous RPC handlers to `sqlx` through one runtime and one lazy pool.
 //!
 //! The method table composes the base `echo` and `quit` methods with the four
@@ -23,5 +24,5 @@ mod error;
 
 pub use backend::ProxyBackend;
 pub use core::ProxyService;
-pub use database::DatabaseBackend;
+pub use database::{read_task_contest_projection, DatabaseBackend};
 pub use error::{ProxyError, TaskContestProjection};

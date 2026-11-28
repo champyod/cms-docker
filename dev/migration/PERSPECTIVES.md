@@ -187,6 +187,12 @@ The decision records that `search_operations_not_done` is deferred to S6e5 with 
 sweeper; the S6e4 method table deliberately carries only echo, quit and the four
 direct `ProxyService` methods.
 
+Follow-up on `ba3116f9` confirms P-28 as test-only: production accepts every valid
+PostgreSQL URL, the one scratch guard runs once in `scratch_guard.rs`, and live
+targets now cover both service task reads (7/0 twice) plus the unchanged snapshot
+and submission payload targets. P-08 also covers Python's read order when a
+submission is missing.
+
 ## Retired
 
 (none)

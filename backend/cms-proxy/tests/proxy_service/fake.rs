@@ -23,6 +23,7 @@ pub struct RecordedWrite {
 /// An in-memory backend whose answers are set by the test.
 pub struct FakeBackend {
     binding: Mutex<i32>,
+    binding_error: Mutex<Option<ProxyError>>,
     snapshot: Mutex<Option<ContestSnapshot>>,
     projections: Mutex<BTreeMap<i32, Option<SubmissionProjection>>>,
     task_projection: Mutex<Option<TaskContestProjection>>,
@@ -38,6 +39,7 @@ impl FakeBackend {
     pub fn new(binding: i32) -> Self {
         Self {
             binding: Mutex::new(binding),
+            binding_error: Mutex::new(None),
             snapshot: Mutex::new(None),
             projections: Mutex::new(BTreeMap::new()),
             task_projection: Mutex::new(None),
@@ -47,6 +49,11 @@ impl FakeBackend {
             failures: Mutex::new(BTreeMap::new()),
             reads: Mutex::new(Vec::new()),
         }
+    }
+
+    /// Fail the next binding lookup with `error`.
+    pub fn fail_binding(&self, error: ProxyError) {
+        *self.binding_error.lock().unwrap() = Some(error);
     }
 
     /// Rebind the instance the next operation will read.
@@ -104,6 +111,9 @@ impl FakeBackend {
 
 impl ProxyBackend for FakeBackend {
     fn contest_binding(&self) -> Result<i32, ProxyError> {
+        if let Some(error) = self.binding_error.lock().unwrap().take() {
+            return Err(error);
+        }
         let contest_id = *self.binding.lock().unwrap();
         self.record(format!("binding:{contest_id}"));
         Ok(contest_id)

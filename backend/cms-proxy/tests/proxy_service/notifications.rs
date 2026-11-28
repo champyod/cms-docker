@@ -187,3 +187,18 @@ fn a_failed_token_write_does_not_record_the_id() {
         .expect("a state")
         .is_empty());
 }
+
+#[test]
+fn a_missing_submission_outranks_a_binding_failure() {
+    for call in [
+        ProxyService::submission_scored,
+        ProxyService::submission_tokened,
+    ] {
+        let (backend, service) = setup();
+        backend.fail_binding(ProxyError::Database("binding unavailable".to_owned()));
+        let error = call(&service, SubmissionId(SUBMISSION_ID)).expect_err("an absent submission");
+        assert_eq!(error.to_string(), "Submission not found.");
+        assert_eq!(backend.reads(), vec![format!("submission:{SUBMISSION_ID}")]);
+        assert_eq!(backend.write_calls(), 0);
+    }
+}

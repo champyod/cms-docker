@@ -1,23 +1,14 @@
-//! The live fixture: a scratch-URL guard and connection-local CMS tables.
+//! The submission live fixture: connection-local CMS tables.
 //!
 //! Every table is `TEMP`, so two runs against the same scratch server start
-//! from the same rows. Only `CMS_DB_TEST_URL` is read; the database name must
-//! contain `test` before a connection is attempted. Host and port stay free
-//! for lane isolation.
+//! from the same rows. The shared `support/scratch` module owns the URL guard
+//! and is tested once in `scratch_guard.rs`.
 
-use sqlx::postgres::{PgConnectOptions, PgConnection};
+#[path = "../support/scratch.rs"]
+mod scratch;
+
+use sqlx::postgres::PgConnection;
 use sqlx::{AssertSqlSafe, Connection};
-use std::env::VarError;
-use std::str::FromStr;
-
-/// The only environment variable this fixture consults.
-pub const URL_ENV: &str = "CMS_DB_TEST_URL";
-
-/// The message a missing, empty, malformed or production-like URL produces.
-pub const PRECONDITION: &str = "CMS_DB_TEST_URL must name a scratch database with \"test\" \
-    in its name; DATABASE_URL is never a fallback";
-
-const REQUIRED_NAME_FRAGMENT: &str = "test";
 
 const TABLES: &[&str] = &[
     "CREATE TEMP TABLE users (id integer PRIMARY KEY, first_name varchar NOT NULL, \
@@ -58,32 +49,17 @@ const ROWS: &[&str] = &[
     "INSERT INTO tokens VALUES (55, 40, '2026-11-28 09:45:00')",
 ];
 
-fn require_scratch_url(url: &str) -> Result<String, String> {
-    if url.trim().is_empty() {
-        return Err(PRECONDITION.to_string());
-    }
-    let options = PgConnectOptions::from_str(url)
-        .map_err(|error| format!("{PRECONDITION}: invalid URL ({error})"))?;
-    let name = options.get_database().unwrap_or_default();
-    if !name.to_ascii_lowercase().contains(REQUIRED_NAME_FRAGMENT) {
-        return Err(format!("{PRECONDITION}: database {name:?} is not scratch"));
-    }
-    Ok(name.to_string())
-}
-
-fn validated_url(value: Result<String, VarError>) -> Result<(String, String), String> {
-    let url = value.map_err(|_| PRECONDITION.to_string())?;
-    let name = require_scratch_url(&url)?;
-    Ok((url, name))
+async fn connection() -> PgConnection {
+    let (url, database) = scratch::validated_url(std::env::var(scratch::URL_ENV))
+        .unwrap_or_else(|reason| panic!("{reason}"));
+    PgConnection::connect(&url)
+        .await
+        .unwrap_or_else(|error| panic!("connecting to scratch database {database}: {error}"))
 }
 
 /// Open the guarded scratch database and seed one connection-local submission set.
 pub async fn open() -> PgConnection {
-    let (url, database) =
-        validated_url(std::env::var(URL_ENV)).unwrap_or_else(|reason| panic!("{reason}"));
-    let mut connection = PgConnection::connect(&url)
-        .await
-        .unwrap_or_else(|error| panic!("connecting to scratch database {database}: {error}"));
+    let mut connection = connection().await;
     for statement in TABLES {
         sqlx::raw_sql(AssertSqlSafe(*statement))
             .execute(&mut connection)
@@ -97,49 +73,4 @@ pub async fn open() -> PgConnection {
             .expect("seeding the submission fixture row");
     }
     connection
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_scratch_name_is_accepted_and_the_host_is_ignored() {
-        let url = "postgres://user:***@db.example.invalid:15433/cmsdb_test_02";
-        assert_eq!(
-            validated_url(Ok(url.to_owned()))
-                .expect("a scratch target")
-                .1,
-            "cmsdb_test_02"
-        );
-    }
-
-    #[test]
-    fn a_production_name_is_refused_before_connecting() {
-        let url = "postgres://user:***@db.example.invalid:15433/cmsdb_evaluate";
-        let error = validated_url(Ok(url.to_owned())).expect_err("a refusal");
-        assert!(error.contains("not scratch"), "{error}");
-    }
-
-    #[test]
-    fn an_empty_url_is_refused_by_name() {
-        assert_eq!(
-            validated_url(Ok(String::new())).expect_err("a refusal"),
-            PRECONDITION
-        );
-    }
-
-    #[test]
-    fn a_missing_url_has_no_database_url_fallback() {
-        assert_eq!(
-            validated_url(Err(VarError::NotPresent)).expect_err("a refusal"),
-            PRECONDITION
-        );
-    }
-
-    #[test]
-    fn a_malformed_url_is_refused_by_name() {
-        let error = validated_url(Ok("not a url".to_owned())).expect_err("a refusal");
-        assert!(error.contains("invalid URL"), "{error}");
-    }
 }

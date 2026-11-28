@@ -5,6 +5,8 @@
 //! contest is resolved from the registry once per pass, never frozen in the
 //! service: a rebind is observed by the next call. The stored task key keeps
 //! the previous prune scope across a rename or a rebind.
+//! Direct notifications read the submission before resolving the binding, so
+//! an absent submission outranks a binding failure as it does in Python.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
@@ -94,10 +96,10 @@ impl ProxyService {
     /// named read, payload or writer error otherwise. Ignored calls return `Ok`.
     pub fn submission_scored(&self, submission_id: SubmissionId) -> Result<(), ProxyError> {
         let mut state = self.state()?;
-        let contest_id = self.backend.contest_binding()?;
         let Some(projection) = self.backend.submission_projection(submission_id)? else {
             return Err(ProxyError::SubmissionNotFound);
         };
+        let contest_id = self.backend.contest_binding()?;
         if !is_visible_official(&projection, contest_id) {
             return Ok(());
         }
@@ -116,10 +118,10 @@ impl ProxyService {
     /// return `Ok`.
     pub fn submission_tokened(&self, submission_id: SubmissionId) -> Result<(), ProxyError> {
         let mut state = self.state()?;
-        let contest_id = self.backend.contest_binding()?;
         let Some(projection) = self.backend.submission_projection(submission_id)? else {
             return Err(ProxyError::SubmissionNotFound);
         };
+        let contest_id = self.backend.contest_binding()?;
         if !is_visible_official(&projection, contest_id) {
             return Ok(());
         }

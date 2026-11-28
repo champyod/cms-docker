@@ -4,3 +4,4 @@ mod backend;
 mod tasks;
 
 pub use backend::DatabaseBackend;
+pub use tasks::read_task_contest_projection;
