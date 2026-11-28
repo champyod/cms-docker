@@ -1946,3 +1946,53 @@ orchestration, not PostgreSQL execution; the live fixtures use connection-local
 `TEMP` tables; the daemon test uses one process-global stop slot and is therefore
 a single serialized test; registration enablement with empty `[proxy_service].rankings`
 is deferred to the compose cutover slice.
+
+Follow-up after `d7c65bfd` (same lane, separate logical commit): two lifecycle
+defects were closed. Readiness had been printed by the binary before
+`ProxyDaemon::run` announced anything, so a supervisor could see a listening
+address before the ranking had its tasks; `run` now takes a `ready: FnOnce()`
+callback fired after reinitialize, stop attachment and sweeper start, directly
+before `Host::run`. The binary supplies the print closure. The host error path
+also used `?` on `host.run()`, leaving the sweeper thread waiting 347 seconds
+after `run` returned; `finish` now wakes and joins on every path, keeps a host
+error as the deciding error, and reports a wake or join failure beside it in
+`DaemonError::HostAndCleanup`. `SweepWait::try_request` is the one wake
+implementation behind both the infallible RPC trigger and the fallible cleanup.
+
+The readiness barrier is the daemon test's synchronization point: the callback
+sends on a channel, and the test asserts exactly five snapshot batches in
+Contests, Teams, Users, Hidden, Tasks order before it dials. Three unit tests
+cover cleanup with an injected host error (wake consumed, sweeper flag set),
+a panicking sweeper after a clean host, and both failures together.
+
+Follow-up gate evidence from `backend/` (`<scratch>` is the same
+`CMS_DB_TEST_URL` database):
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 |
+| `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 19 unit + 5 settings + 1 daemon + 22 service + 18 sweeper + 6 guard + 7 service-read live + 4 snapshot live + 10 submission live + 0 doc-tests |
+| `cargo test -p cms-proxy --test proxy_daemon` | rc 0; 1 passed |
+| `cargo test -p cms-proxy --test proxy_sweeper` | rc 0; 18 passed |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` twice | rc 0; 4 passed each |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test submission_projection_live` twice | rc 0; 10 passed each |
+| `cargo test -p cms-svc --lib` | rc 0; 56 passed |
+| `cargo test -p cms-db --test ranking_projection_identifier --test ranking_projection --test ranking_projection_sql` | rc 0; 4 + 13 + 16 passed |
+| `cargo build -p cms-proxy --bin cms-proxy` | rc 0 |
+
+Follow-up negative control: `ready()` in `src/daemon/host.rs` was moved above
+`self.service.reinitialize()`. It compiled;
+`cargo test -p cms-proxy --test proxy_daemon` returned rc 101 with 0 passed and
+`a_host_initializes_answers_recovers_and_stops_with_its_sweeper` showing left
+`0` against right `5` for `five batches exist at readiness`. The file was
+restored from a byte copy: `cmp -s` rc 0 and sha256
+`29d90f0922d2db021e394b74a969da6d1e5c79dfe8d716dc122f7ce75752a572` before and
+after; the target passed 1/0 again. Complexity over the five changed Rust files:
+largest 195 code lines (`src/bin/cms-proxy.rs`), longest function 26, longest
+inline comment block 1, no added suppression or placeholder.
+
+Two commit SHAs belong to this row: `d7c65bfd` closed the original S6e5 slice
+and the follow-up commit at this lane's HEAD closes the lifecycle defects. A
+commit cannot name its own hash, so the follow-up SHA is carried in the handoff
+rather than inside its own diff.

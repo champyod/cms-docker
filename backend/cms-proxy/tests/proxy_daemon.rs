@@ -38,7 +38,11 @@ fn a_host_initializes_answers_recovers_and_stops_with_its_sweeper() {
     let backend = Arc::new(fake::FakeBackend::new(CONTEST_ID));
     backend.set_snapshot(fixtures::snapshot(CONTEST_ID, CONTEST_KEY));
     backend.set_task_snapshot(helpers::task_snapshot(CONTEST_ID, CONTEST_KEY));
-    let (address, receiver, runner) = started(&backend);
+    let (address, receiver, runner, ready) = started(&backend);
+    ready
+        .recv_timeout(Duration::from_secs(5))
+        .expect("the readiness callback fired");
+    assert_ready(&backend);
     let mut client =
         Client::connect(address, Some(SECRET.to_owned())).expect("a client connection");
     assert_initial(&mut client, &backend);
@@ -47,18 +51,49 @@ fn a_host_initializes_answers_recovers_and_stops_with_its_sweeper() {
     stop_host(&mut client, receiver, runner);
 }
 
-fn started(backend: &Backend) -> (SocketAddr, mpsc::Receiver<DaemonResult>, Runner) {
+fn started(
+    backend: &Backend,
+) -> (
+    SocketAddr,
+    mpsc::Receiver<DaemonResult>,
+    Runner,
+    mpsc::Receiver<()>,
+) {
     let service = ProxyService::new(backend.clone());
     let daemon =
         ProxyDaemon::bind(("127.0.0.1", 0), service, Some(SECRET)).expect("a bound gated host");
     let address = daemon.local_addr().expect("the bound address");
     assert_ne!(address.port(), 0, "the kernel chose an ephemeral port");
     let (sender, receiver) = mpsc::channel();
+    let (ready_sender, ready_receiver) = mpsc::channel();
     let runner = std::thread::spawn(move || {
-        let result = daemon.run();
+        let result = daemon.run(|| {
+            ready_sender
+                .send(())
+                .expect("the readiness receiver is alive");
+        });
         sender.send(result).expect("the receiver is alive");
     });
-    (address, receiver, runner)
+    (address, receiver, runner, ready_receiver)
+}
+
+fn assert_ready(backend: &Backend) {
+    assert_eq!(backend.writes().len(), 5, "five batches exist at readiness");
+    let resources: Vec<RankingResource> = backend
+        .writes()
+        .into_iter()
+        .map(|batch| batch.resource)
+        .collect();
+    assert_eq!(
+        resources,
+        vec![
+            RankingResource::Contests,
+            RankingResource::Teams,
+            RankingResource::Users,
+            RankingResource::Hidden,
+            RankingResource::Tasks,
+        ]
+    );
 }
 
 fn assert_initial(client: &mut Client, backend: &Backend) {

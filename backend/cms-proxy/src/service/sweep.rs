@@ -44,9 +44,19 @@ impl SweepWait {
 
     /// Sets the wake flag and notifies a waiting sweeper.
     pub fn request(&self) {
-        let mut wake = self.wake.lock().expect("the wake flag is not poisoned");
+        self.try_request().expect("the wake flag is not poisoned");
+    }
+
+    /// Sets the wake flag, reporting a poisoned signal to the caller.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ProxyError::Poisoned`] when a panic left the flag locked.
+    pub fn try_request(&self) -> Result<(), ProxyError> {
+        let mut wake = self.wake.lock().map_err(|_| ProxyError::Poisoned)?;
         *wake = true;
         self.changed.notify_all();
+        Ok(())
     }
 
     /// Whether a trigger is still pending for the next pass.
@@ -123,6 +133,15 @@ impl ProxyService {
     /// Sets the wake flag so a waiting sweeper fires a pass soon.
     pub fn request_sweep(&self) {
         self.shared_sweeper().request();
+    }
+
+    /// Sets the wake flag, reporting a poisoned signal to the cleanup path.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ProxyError::Poisoned`] when a panic left the signal locked.
+    pub fn try_request_sweep(&self) -> Result<(), ProxyError> {
+        self.shared_sweeper().try_request()
     }
 
     /// The shared signal the sweeper thread waits on.

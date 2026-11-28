@@ -52,8 +52,8 @@ fn run() -> Result<ExitCode, StartError> {
         service,
         settings.secret.as_deref(),
     )?;
-    println!("cms-proxy listening on {}", daemon.local_addr()?);
-    let outcome = daemon.run()?;
+    let address = daemon.local_addr()?;
+    let outcome = daemon.run(|| println!("cms-proxy listening on {address}"))?;
     Ok(if outcome.is_fatal() {
         ExitCode::FAILURE
     } else {

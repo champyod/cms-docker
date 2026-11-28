@@ -15,4 +15,12 @@ pub enum DaemonError {
     /// The sweeper thread did not return cleanly.
     #[error("the sweeper thread failed: {0}")]
     Join(String),
+    /// The host failed and the sweeper cleanup reported a second failure.
+    #[error("the RPC host failed: {host}; the sweeper cleanup also failed: {cleanup}")]
+    HostAndCleanup {
+        /// The host failure that decided the process exit.
+        host: String,
+        /// The wake or join failure seen while releasing the sweeper.
+        cleanup: String,
+    },
 }
