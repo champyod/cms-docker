@@ -7,8 +7,11 @@
 //!
 //! # Errors
 //!
-//! [`SecurityError`] names an unreachable Redis and a refused command without
-//! carrying a URL or a secret. The library never logs: the caller owns logs.
+//! [`SecurityError`] names an unreachable Redis, a refused command, a
+//! malformed stored value, a bad test URL, a non-finite span, a failed clock
+//! and a counter overflow, without carrying a URL or a secret. The library
+//! never logs: the caller owns logs. [`BackendSelection`] carries the exact
+//! fallback error, or none when Redis is disabled or healthy.
 
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
@@ -31,8 +34,8 @@ pub use refusal::{
 };
 
 pub use storage::{
-    build_backend, disposable_redis_config, local_backend_with_clock, CounterStorage, LocalBackend,
-    RedisBackend, SecurityConfig,
+    build_backend, disposable_redis_config, local_backend_with_clock, BackendSelection,
+    CounterStorage, LocalBackend, RedisBackend, SecurityConfig,
 };
 
 /// A named failure of the login-security store.
@@ -53,6 +56,9 @@ pub enum SecurityError {
     /// An expiry span was not finite.
     #[error("an expiry span is not finite")]
     InvalidSpan,
+    /// A counter increment would exceed the stored count range.
+    #[error("a login counter would overflow")]
+    Overflow,
     /// The monotonic clock could not supply a finite reading.
     #[error("the monotonic clock is unusable")]
     Clock,

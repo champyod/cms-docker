@@ -24,11 +24,11 @@ pub struct RedisBackend {
 
 impl RedisBackend {
     /// Open a connection, prove it with PING, and keep it reconnecting.
-    pub async fn connect(host: &str, port: u16, db: u8) -> Result<Self, SecurityError> {
+    pub async fn connect(host: &str, port: u16, db: i64) -> Result<Self, SecurityError> {
         let info = ConnectionInfo {
             addr: ConnectionAddr::Tcp(host.to_owned(), port),
             redis: RedisConnectionInfo {
-                db: i64::from(db),
+                db,
                 username: None,
                 password: None,
                 protocol: redis::ProtocolVersion::RESP2,

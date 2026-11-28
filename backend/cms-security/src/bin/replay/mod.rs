@@ -51,10 +51,11 @@ pub async fn run() -> Result<String, ReplayError> {
     }
     let url = std::env::var("CMS_REDIS_TEST_URL").map_err(|_| ReplayError::TestUrl)?;
     let config = cms_security::disposable_redis_config(&url).map_err(|_| ReplayError::TestUrl)?;
-    let (storage, degraded) = build_backend(&config).await;
-    if degraded {
+    let selection = build_backend(&config).await;
+    if selection.degraded {
         return Err(ReplayError::TestUrl);
     }
+    let storage = selection.storage;
     let client = redis::Client::open(url).map_err(|_| ReplayError::TestUrl)?;
     let mut connection = client
         .get_multiplexed_async_connection()

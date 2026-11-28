@@ -98,24 +98,24 @@ pub fn is_loopback(ip: &str) -> bool {
 }
 
 fn ipv6_loopback(address: Ipv6Addr) -> bool {
-    address
-        .to_ipv4_mapped()
-        .map_or_else(|| address.is_loopback(), |mapped| mapped.is_loopback())
+    address.is_loopback()
 }
 
 #[cfg(test)]
 mod tests {
+    //! Corpus printed by the production image's real `is_loopback` method.
+    //! Version evidence and the 3.12 versus 3.14 adjudication live in PLAN.md.
+
     use super::{attempt_entry, is_loopback, LoginAttemptContext};
 
-    // External oracle: python3.14.10 -c 'import ipaddress; ...' over this corpus.
-    const PYTHON_314_CORPUS: &[(&str, bool)] = &[
+    const PRODUCTION_CORPUS: &[(&str, bool)] = &[
         (":::1", false),
         ("0:0:0:0:0:0:00:1", true),
         ("::1%lo", true),
         ("::1%", false),
         ("::1%lo%extra", false),
-        ("::ffff:127.0.0.1", true),
-        ("::ffff:7f00:1", true),
+        ("::ffff:127.0.0.1", false),
+        ("::ffff:7f00:1", false),
         ("64:ff9b::127.0.0.1", false),
         ("::127.0.0.1", false),
         ("127.1", false),
@@ -128,7 +128,7 @@ mod tests {
         ("::1%eth0", true),
         ("::1%1", true),
         ("::ffff:0:1", false),
-        ("::ffff:7f00:2", true),
+        ("::ffff:7f00:2", false),
         ("::ffff:0:127.0.0.1", false),
         ("::ffff:192.0.2.10", false),
         ("2001:db8::1", false),
@@ -144,13 +144,19 @@ mod tests {
         ("[::1]", false),
         ("::1%lo%", false),
         ("%lo", false),
-        ("::ffff:127.0.0.1%lo", true),
-        ("0:0:0:0:0:ffff:7f00:1", true),
+        ("::ffff:127.0.0.1%lo", false),
+        ("0:0:0:0:0:ffff:7f00:1", false),
+        ("::01", true),
+        ("::001", true),
+        ("::0001", true),
+        ("fe80::1%lo", false),
+        ("127.0.0.2", true),
+        ("0.0.0.0", false),
     ];
 
     #[test]
-    fn every_python_314_corpus_value_is_classified_identically() {
-        for (address, expected) in PYTHON_314_CORPUS {
+    fn every_production_corpus_value_is_classified_identically() {
+        for (address, expected) in PRODUCTION_CORPUS {
             assert_eq!(is_loopback(address), *expected, "address {address:?}");
         }
     }

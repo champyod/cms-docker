@@ -80,7 +80,7 @@ impl LocalBackend {
             Some(bucket) if now < bucket.expires_at => bucket.count,
             _ => 0,
         };
-        let count = previous + 1;
+        let count = previous.checked_add(1).ok_or(SecurityError::Overflow)?;
         buckets.insert(
             key.to_owned(),
             Bucket {

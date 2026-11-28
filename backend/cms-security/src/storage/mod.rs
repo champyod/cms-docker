@@ -23,7 +23,7 @@ pub struct SecurityConfig {
     /// Port of the shared Redis.
     pub redis_port: u16,
     /// Numbered database of the shared Redis.
-    pub redis_db: u8,
+    pub redis_db: i64,
 }
 
 impl Default for SecurityConfig {
@@ -77,9 +77,9 @@ pub fn disposable_redis_config(url: &str) -> Result<SecurityConfig, SecurityErro
         return invalid;
     }
     let redis_db = database
-        .parse::<u8>()
+        .parse::<i64>()
         .map_err(|_| SecurityError::InvalidTestUrl)?;
-    if redis_db == 0 {
+    if redis_db <= 0 {
         return invalid;
     }
     let (raw_host, port) = authority
@@ -110,15 +110,48 @@ pub fn disposable_redis_config(url: &str) -> Result<SecurityConfig, SecurityErro
     })
 }
 
+/// The store chosen for a login-security deployment and why.
+pub struct BackendSelection {
+    /// The store the counters will use.
+    pub storage: CounterStorage,
+    /// Whether a configured shared store could not be reached.
+    pub degraded: bool,
+    /// The exact fallback error, absent when Redis is off or healthy.
+    pub error: Option<SecurityError>,
+}
+
+impl std::fmt::Debug for BackendSelection {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("BackendSelection")
+            .field("degraded", &self.degraded)
+            .field("error", &self.error)
+            .finish_non_exhaustive()
+    }
+}
+
 /// Return the local store when Redis is off, or on failure a local store
-/// marked degraded, so a Redis outage does not refuse every login.
-pub async fn build_backend(config: &SecurityConfig) -> (CounterStorage, bool) {
+/// marked degraded with the named error, so a Redis outage does not refuse
+/// every login and the caller can still diagnose it.
+pub async fn build_backend(config: &SecurityConfig) -> BackendSelection {
     if !config.redis_enabled {
-        return (CounterStorage::local(), false);
+        return BackendSelection {
+            storage: CounterStorage::local(),
+            degraded: false,
+            error: None,
+        };
     }
     match RedisBackend::connect(&config.redis_host, config.redis_port, config.redis_db).await {
-        Ok(backend) => (CounterStorage::Redis(backend), false),
-        Err(_) => (CounterStorage::local(), true),
+        Ok(backend) => BackendSelection {
+            storage: CounterStorage::Redis(backend),
+            degraded: false,
+            error: None,
+        },
+        Err(error) => BackendSelection {
+            storage: CounterStorage::local(),
+            degraded: true,
+            error: Some(error),
+        },
     }
 }
 
@@ -146,10 +179,9 @@ impl CounterStorage {
 
     /// Store a count for the next *expires_in* seconds.
     pub async fn write(&self, key: &str, count: u64, expires_in: f64) -> Result<(), SecurityError> {
-        let span = checked_span(expires_in)?;
         match self {
-            Self::Local(backend) => backend.write(key, count, span).await,
-            Self::Redis(backend) => backend.write(key, count, span).await,
+            Self::Local(backend) => backend.write(key, count, expires_in).await,
+            Self::Redis(backend) => backend.write(key, count, expires_in).await,
         }
     }
 
@@ -160,10 +192,9 @@ impl CounterStorage {
         window: f64,
         ban_threshold: u64,
     ) -> Result<u64, SecurityError> {
-        let span = checked_span(window)?;
         match self {
-            Self::Local(backend) => backend.increment(key, span, ban_threshold).await,
-            Self::Redis(backend) => backend.increment(key, span, ban_threshold).await,
+            Self::Local(backend) => backend.increment(key, window, ban_threshold).await,
+            Self::Redis(backend) => backend.increment(key, window, ban_threshold).await,
         }
     }
 

@@ -2223,20 +2223,19 @@ The first commit's hand-written IP parser and its transcribed oracle were
 wrong. It accepted malformed `:::1`, rejected valid zero-padded groups, and
 pinned `::ffff:127.0.0.1` as non-loopback. That pin came from a direct run in
 `cms-parity:local`, which is Python 3.12.3 and reports mapped addresses as
-false. The operator supplied direct Python 3.14.10 output as authoritative:
-mapped `::ffff:127.0.0.1` and `::ffff:7f00:1` are loopback, `:::1` is invalid,
-`0:0:0:0:0:0:00:1` is loopback, `::1%lo` is loopback, `::1%` and
-`::1%lo%extra` are invalid, `64:ff9b::127.0.0.1` and `::127.0.0.1` are
-non-loopback, and `127.1` and `127.000.0.1` are invalid. The correction is
-recorded rather than hidden.
+false. A host Python 3.14.10 corpus was supplied in that review, but the
+parent later established that it was supplied by mistake. It is not an
+operator decision and it is not the runtime being replaced. The parent ran the
+same corpus inside `cms-parity:local` (Python 3.12.3) and those values are
+authoritative. The earlier mapped-true corpus is kept here only as history: it
+claimed `::ffff:127.0.0.1` and `::ffff:7f00:1` were loopback; the production
+runtime reports false for both. The malformed, scoped and zero-padded cases
+agreed across versions.
 
-The parser now uses `std::net::IpAddr`/`Ipv6Addr`, strips one nonempty scope
-from IPv6, maps IPv4-mapped addresses to IPv4 before the loopback test, and
-falls closed to false for every malformed address. A 37-value corpus from
-Python 3.14.10 is pinned as a unit test in `policy.rs` and executed as the
-`loopback` operation in both replayers. The parity image cannot supply 3.14, so
-`login_security_replay.py` calls the real CMS method and extends it only for
-the mapped case, with the version disagreement stated in its docstring.
+That intermediate parser used `std::net::IpAddr`/`Ipv6Addr`, stripped one
+nonempty scope, and mapped IPv4-mapped addresses to IPv4. Its 37-value Python
+3.14.10 corpus and mapped-case shim are superseded by the final adjudication
+below; they are kept only as the record of the correction.
 
 TTL zero is now deterministic: the `(raw, ttl)` to bucket conversion is a pure
 helper in `storage/redis.rs`, unit-tested for ttl 0 as live zero, ttl -1 and -2
@@ -2272,13 +2271,11 @@ function 36 lines; largest Python file 191 code lines, longest function 22
 lines; one-line implementation comments only; no lint suppression, placeholder
 or new dependency.
 
-New negative control: `ipv6_loopback` was changed so a mapped address returns
-false. It compiled, and the harness exited 1 with
-`MISMATCH at $.steps[114].result.value[5]: python=True rust=False`, the mapped
-`::ffff:127.0.0.1` corpus value. `policy.rs` was restored byte-identically at
-sha256 `07b01ac2128045440a5c0277f0f80b729b564446a46d66744ca7a50889618288`
-before and after; the binary was rebuilt and two harness runs returned the
-same document hash. A second control made Redis I/O errors map to `Command`;
+The first mapped-loopback control in `a71ee6e0` tested the now-removed shim;
+it proved that the shim could be falsified and is superseded, not the final
+parity control. The final control after that commit makes the mapped case
+return true and is reported below. A second control made Redis I/O errors map
+to `Command`;
 `an_io_failure_maps_to_unreachable_not_a_command_failure` failed rc 101 and
 restored byte-identically at sha256
 `933592fe04677f13f0f93921c25e85676a7e73e8620925f67ae70606609c43ee`. The
@@ -2286,5 +2283,64 @@ prior IP-increment control remains in the history of `ddc88e3e`.
 
 Limitations unchanged: no DB ledger or exemptions, CAPTCHA provider or
 decision, web server, compose, production action or Python-source deletion.
-The 3.12-versus-3.14 mapped-address disagreement is recorded above and handled
-only in the parity shim, not in product Python.
+The 3.12-versus-3.14 mapped-address disagreement is adjudicated in the final
+section below; no shim or version override remains in the oracle.
+
+### Final oracle adjudication after `a71ee6e0` (2026-11-28)
+
+The parent ran the disputed corpus inside `cms-parity:local`. The production
+image is Python 3.12.3 and its real `cms.server.login_counters.is_loopback`
+is the oracle for this migration because it is the runtime being replaced. The
+host Python 3.14.10 differs only on IPv4-mapped loopback: 3.12 reports
+`::ffff:127.0.0.1` and `::ffff:7f00:1` as false, 3.14 reports them true. The
+adjudication is production image wins; the earlier 3.14 corpus was supplied by
+the parent by mistake, is not an operator decision, and is superseded.
+
+`loopback_for` and its `ipaddress` import were removed from
+`login_security_replay.py`. The scenario `loopback` operation now calls the
+real CMS method directly for every address, with no monkeypatch, shim or
+version override. The corpus was regenerated inside the image from that
+method: 43 values including the parent's `:::1` invalid, `::01`/`::001`/
+`::0001` loopback, `fe80::1%lo` non-loopback and mapped addresses false. It is
+pinned in `policy.rs` (identifiers renamed to `PRODUCTION_CORPUS` and
+`every_production_corpus_value_is_classified_identically`) and in the single
+scenario source. The source citation moved from an inline implementation
+comment into the test module's doc comment; version evidence stays here.
+
+Rust `ipv6_loopback` is now `Ipv6Addr::is_loopback()` with no mapped conversion.
+The standard parser and single-nonempty-scope handling remain. Mapped
+loopback is false in the final Rust behavior.
+
+Additional error-boundary fixes kept from the same follow-up:
+`build_backend` returns a public `BackendSelection { storage, degraded,
+error }`, with `error = None` for a disabled or healthy store and the exact
+`Unreachable` or `Command` error on fallback. Its `Debug` impl names only the
+degraded flag and the error, never a URL. `SecurityError::Overflow` is
+returned by `LocalBackend::increment` via `checked_add` instead of wrapping;
+Redis overflow stays a named `Command` error. `attempt_time_ms` uses a checked
+`i64::try_from` and maps failure to `Clock`. Redundant `checked_span` calls
+were removed from `CounterStorage::write` and `increment`, leaving validation
+in the concrete backends. `SecurityConfig.redis_db` and
+`disposable_redis_config` use `i64` and accept any nonzero positive Redis DB;
+`RedisBackend::connect` takes `i64`. Module docs cover `InvalidSpan`, `Clock`,
+`Overflow` and the selection error contract.
+
+Final evidence: `cargo fmt --all -- --check` rc 0; `cargo clippy -p
+cms-security --all-targets -- -D warnings` rc 0; crate tests 40 passed / 0
+failed (8 unit, 7 counters, 10 local store, 8 policy oracle, 7 live Redis);
+live target 7/0 twice; workspace check rc 0; cms-db 23/0; cms-proxy 92/0;
+config 53/0; expose 30/0; protocol rc 0; shell and Python syntax rc 0.
+Two parity harness invocations passed, each with two replays: 115 steps, 1137
+compared leaves, both canonical documents sha256
+`89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`.
+Quality over all touched Rust, Python and shell files: largest file 228 code
+lines, longest function 40 lines, zero inline implementation comment blocks,
+zero lint suppressions, no new dependency.
+
+Final negative control: `ipv6_loopback` was temporarily changed back to the
+mapped-to-IPv4 behavior. It compiled and the harness exited 1 with
+`MISMATCH at $.steps[114].result.value[5]: python=False rust=True`, the
+mapped `::ffff:127.0.0.1` value from the production oracle. `policy.rs` was
+restored byte-identically at sha256
+`478ccdb920e01d99de16c0dff09ee4674582f3f1a69c7462f33140da49656048` before and
+after; the binary was rebuilt and two harness runs reproduced the final hash.

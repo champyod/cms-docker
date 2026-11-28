@@ -168,8 +168,8 @@ impl LoginFailureCounters {
 }
 
 fn attempt_time_ms() -> Result<i64, SecurityError> {
-    SystemTime::now()
+    let elapsed = SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|elapsed| elapsed.as_millis() as i64)
-        .map_err(|_| SecurityError::Clock)
+        .map_err(|_| SecurityError::Clock)?;
+    i64::try_from(elapsed.as_millis()).map_err(|_| SecurityError::Clock)
 }

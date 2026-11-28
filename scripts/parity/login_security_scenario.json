@@ -904,11 +904,11 @@
         },
         {
           "ip": "::ffff:127.0.0.1",
-          "loopback": true
+          "loopback": false
         },
         {
           "ip": "::ffff:7f00:1",
-          "loopback": true
+          "loopback": false
         },
         {
           "ip": "64:ff9b::127.0.0.1",
@@ -960,7 +960,7 @@
         },
         {
           "ip": "::ffff:7f00:2",
-          "loopback": true
+          "loopback": false
         },
         {
           "ip": "::ffff:0:127.0.0.1",
@@ -1024,11 +1024,35 @@
         },
         {
           "ip": "::ffff:127.0.0.1%lo",
-          "loopback": true
+          "loopback": false
         },
         {
           "ip": "0:0:0:0:0:ffff:7f00:1",
+          "loopback": false
+        },
+        {
+          "ip": "::01",
           "loopback": true
+        },
+        {
+          "ip": "::001",
+          "loopback": true
+        },
+        {
+          "ip": "::0001",
+          "loopback": true
+        },
+        {
+          "ip": "fe80::1%lo",
+          "loopback": false
+        },
+        {
+          "ip": "127.0.0.2",
+          "loopback": true
+        },
+        {
+          "ip": "0.0.0.0",
+          "loopback": false
         }
       ]
     }

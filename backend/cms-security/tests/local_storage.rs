@@ -121,6 +121,19 @@ async fn delete_and_clear_forget_only_the_named_keys() {
 }
 
 #[tokio::test]
+async fn an_increment_at_the_count_ceiling_is_named_and_does_not_wrap() {
+    let (_, clock) = clock_at(0);
+    let storage = local_backend_with_clock(clock);
+    storage.write("key", u64::MAX, 900.0).await.expect("write");
+    assert_eq!(
+        storage.increment("key", 900.0, 5).await,
+        Err(SecurityError::Overflow)
+    );
+    let (count, _) = storage.read("key").await.expect("read").expect("live");
+    assert_eq!(count, u64::MAX);
+}
+
+#[tokio::test]
 async fn a_non_finite_span_is_refused_before_a_bucket_is_written() {
     let (_, clock) = clock_at(0);
     let storage = local_backend_with_clock(clock);

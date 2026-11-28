@@ -26,9 +26,10 @@ async fn live() -> (CounterStorage, redis::Client) {
         .query_async::<()>(&mut connection)
         .await
         .expect("flush disposable DB");
-    let (storage, degraded) = build_backend(&config).await;
-    assert!(!degraded, "the disposable Redis is reachable");
-    (storage, client)
+    let selection = build_backend(&config).await;
+    assert!(!selection.degraded, "the disposable Redis is reachable");
+    assert_eq!(selection.error, None);
+    (selection.storage, client)
 }
 
 #[test]
@@ -61,6 +62,10 @@ fn a_bad_test_url_is_refused_without_a_fallback() {
         disposable_redis_config("redis://localhost:6379/1?x=1"),
         Err(SecurityError::InvalidTestUrl)
     );
+    assert_eq!(
+        disposable_redis_config("redis://localhost:6379/-1"),
+        Err(SecurityError::InvalidTestUrl)
+    );
     assert!(disposable_redis_config("redis://localhost:6379/15").is_ok());
     assert!(disposable_redis_config("redis://[::1]:6379/15").is_ok());
     assert_eq!(
@@ -70,20 +75,23 @@ fn a_bad_test_url_is_refused_without_a_fallback() {
 }
 
 #[tokio::test]
-async fn a_disabled_backend_is_local_and_an_unreachable_one_is_degraded() {
+async fn a_selection_names_the_fallback_error_without_a_url() {
     let config = SecurityConfig::default();
-    let (storage, degraded) = build_backend(&config).await;
-    assert!(!degraded);
-    assert!(!storage.has_attempts());
+    let selection = build_backend(&config).await;
+    assert!(!selection.degraded);
+    assert_eq!(selection.error, None);
+    assert!(!selection.storage.has_attempts());
     let unreachable = SecurityConfig {
         redis_enabled: true,
         redis_host: "127.0.0.1".to_owned(),
         redis_port: 1,
         redis_db: 15,
     };
-    let (storage, degraded) = build_backend(&unreachable).await;
-    assert!(degraded);
-    assert!(!storage.has_attempts());
+    let selection = build_backend(&unreachable).await;
+    assert!(selection.degraded);
+    assert_eq!(selection.error, Some(SecurityError::Unreachable));
+    assert!(!format!("{selection:?}").contains("redis://"));
+    assert!(!selection.storage.has_attempts());
 }
 
 #[tokio::test]

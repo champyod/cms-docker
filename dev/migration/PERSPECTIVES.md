@@ -246,12 +246,20 @@ are `94baf4e3`.
 | P-45 complexity budget | proved — largest new file 193 code lines, longest function 36, no inline block over one line, no new suppression | measured over `backend/cms-security/**` |
 | P-48 record | proved — board S9e0 is verify at base `0f5fd4dd`; selection rules and negative control are written down | `coordination/BOARD.md`, `PLAN.md` S-9e0 |
 
-Follow-up on `ddc88e3e`: the parser and its mapped-loopback oracle were wrong.
-The 37-value Python 3.14.10 corpus is now authoritative in `policy.rs` and the
-scenario; the parity image is Python 3.12.3, so the replay applies the mapped
-rule explicitly. New parity hash `126a83f5be7664f96357841a7d21a00f072b0ba492f4813cdfb53a0ee5629503`,
-115 steps / 1131 leaves. TTL zero moved to a pure helper; mapped mutation
-restored byte-identically at `07b01ac2128045440a5c0277f0f80b729b564446a46d66744ca7a50889618288`.
+Follow-up on `ddc88e3e` corrected the hand-written parser, but its Python 3.14
+corpus and mapped-case shim were themselves superseded. The parent ran the
+corpus inside `cms-parity:local`: Python 3.12.3 is the production runtime and
+its real `cms.server.login_counters.is_loopback` is authoritative. The host
+3.14 corpus was supplied by mistake, not by the operator; the two runtimes
+disagree only on IPv4-mapped loopback, and the final Rust behavior follows 3.12
+with mapped loopback false. The shim was removed; the 43-value production
+corpus, new hash `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`
+(115 steps / 1137 leaves), `BackendSelection` and overflow proof are recorded
+in `PLAN.md` S-9e0. The mapped-true control now fails the real oracle with
+`python=False rust=True` and restored to sha256
+`478ccdb920e01d99de16c0dff09ee4674582f3f1a69c7462f33140da49656048`; the
+earlier false-mutation control tested the shim and remains in history as
+superseded.
 
 ## Retired
 

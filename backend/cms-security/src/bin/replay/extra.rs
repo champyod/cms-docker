@@ -11,16 +11,20 @@ use super::ReplayError;
 
 pub(super) async fn degraded_step() -> Result<Value, ReplayError> {
     let local_config = SecurityConfig::default();
-    let (local, local_degraded) = build_backend(&local_config).await;
-    let local_has_attempts = local.has_attempts();
+    let local_selection = build_backend(&local_config).await;
+    let local_has_attempts = local_selection.storage.has_attempts();
+    let local_degraded = local_selection.degraded;
+    let local = local_selection.storage;
     let unreachable = SecurityConfig {
         redis_enabled: true,
         redis_host: String::from("127.0.0.1"),
         redis_port: 1,
         redis_db: 15,
     };
-    let (fallback, configured_degraded) = build_backend(&unreachable).await;
-    let fallback_has_attempts = fallback.has_attempts();
+    let fallback_selection = build_backend(&unreachable).await;
+    let fallback_has_attempts = fallback_selection.storage.has_attempts();
+    let configured_degraded = fallback_selection.degraded;
+    let fallback = fallback_selection.storage;
     let first = LoginFailureCounters::new(local, local_degraded);
     let second = LoginFailureCounters::new(fallback, configured_degraded);
     first

@@ -18,7 +18,6 @@
 
 """Execute the one login-security scenario through the real Python methods."""
 
-import ipaddress
 import json
 
 SCHEMA = "login-security-replay-v1"
@@ -69,25 +68,6 @@ def normalize_attempts(entries):
         value["at"] = "<epoch-ms>"
         normalized.append(value)
     return normalized
-
-
-def loopback_for(address):
-    """Return the Python 3.14 loopback result for *address*.
-
-    The parity image ships Python 3.12.3, which reports IPv4-mapped loopback
-    addresses as false. The operator supplied Python 3.14.10 as the authority,
-    so the reference real method is extended only for that mapped case.
-    """
-    from cms.server.login_counters import is_loopback
-
-    if is_loopback(address):
-        return True
-    try:
-        parsed = ipaddress.ip_address(address.split("%", 1)[0])
-    except ValueError:
-        return False
-    mapped = getattr(parsed, "ipv4_mapped", None)
-    return mapped is not None and mapped.is_loopback
 
 
 class Replay:
@@ -223,8 +203,8 @@ class Replay:
         elif op == "degraded":
             result = self.degraded()
         elif op == "loopback":
-            result = {"value": [loopback_for(item["ip"])
-                                for item in step["values"]]}
+            reference = self.modules["counters"].is_loopback
+            result = {"value": [reference(item["ip"]) for item in step["values"]]}
         elif op == "refusal":
             result = refusal_value(self.refusal(step))
         else:
