@@ -1559,9 +1559,10 @@ No code failure remains from this slice.
 
 ### S-6e1 — the proxy identifier primitive (2026-11-28)
 
-Landed on `feat/rust-proxy-identifier` from `feat/rust-trunk-reconcile` @ `f8a67aa0`. The board
-had named `0a1de201` because its metadata predated the cut; S6e1 carries the real base. Scope
-ends before snapshot reads, RPC, daemon, compose, Dockerfile, config or Python deletion.
+Merged into `feat/rust-trunk-reconcile` at `3a5b04cf` from `feat/rust-proxy-identifier`, cut from
+`feat/rust-trunk-reconcile` @ `f8a67aa0`. The board had named `0a1de201` because its metadata predated
+the cut; S6e1 carries the real base. Scope ends before snapshot reads, RPC, daemon, compose,
+Dockerfile, config or Python deletion.
 
 Parity rule: `encode_ranking_id` preserves a character exactly when
 `char::is_ascii_alphanumeric` accepts it; every other Unicode scalar becomes `_` plus its
@@ -1601,6 +1602,11 @@ against `"a_5fb_2ec_2dd_20e"`) and `non_ascii_alphanumerics_are_encoded_not_pass
 sha256 before and after is
 `66efdd59c182dd1571e89793011cfc9a86b5f4d502caf59522007715674be7cb`. All four gates returned
 rc 0 again after restoration.
+
+Parent negative control 3: the escape prefix `encoded.push('_')` was changed to `encoded.push('-')`;
+the target compiled and returned rc 101 with 1 passed / 3 failed, showing `a-5fb-2ec-2dd-20e`
+against `a_5fb_2ec_2dd_20e` and `-e9` against `_e9`. The exact line was restored,
+`git diff --exit-code` on the file returned 0, and all four tests passed again.
 
 Complexity measured on the touched Rust files: `identifier.rs` 13 code lines and a 13-line
 longest function; the new test 101 code lines and a 14-line longest function; one-line inline
