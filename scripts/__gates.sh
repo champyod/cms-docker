@@ -21,6 +21,7 @@ GATES=(
   "RLS coverage|__check_rls_coverage.sh|"
   "RLS SQL freshness|__generate_rls_sql.sh|--check"
   "Coverage register|__check_coverage_register.sh|"
+  "Performance baseline|__check_performance_baseline.sh|"
   "Design law|__check_design_law.sh|"
 )
 
