@@ -2324,15 +2324,15 @@ in the concrete backends. `SecurityConfig.redis_db` and
 `RedisBackend::connect` takes `i64`. Module docs cover `InvalidSpan`, `Clock`,
 `Overflow` and the selection error contract.
 
-Final evidence after the cleanup: `cargo fmt --all -- --check` rc 0;
-`cargo clippy -p cms-security --all-targets -- -D warnings` rc 0; crate
-tests 42 passed / 0 failed (8 unit, 7 counters, 11 local store, 8 policy
-oracle, 8 live Redis); live target 8/0 twice; workspace check rc 0;
+Final evidence after the local-order correction: `cargo fmt --all -- --check`
+rc 0; `cargo clippy -p cms-security --all-targets -- -D warnings` rc 0; crate
+tests 48 passed / 0 failed (8 unit, 7 counters, 6 local order, 11 local store,
+8 policy oracle, 8 live Redis); live target 8/0 twice; workspace check rc 0;
 cms-db 23/0; cms-proxy 92/0; config 53/0; expose 30/0; protocol rc 0;
 shell and Python syntax rc 0. Two parity harness invocations passed, each
 with two replays: 115 steps, 1137 compared leaves, both canonical documents
 sha256 `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`.
-The cleanup changed no scenario, so the hash stayed the same.
+No scenario changed, so the Redis parity hash stayed the same.
 
 Final cleanup: `LocalBackend::increment` uses one clock reading for both the
 prior-expiry check and the new window; a counting-clock test proves one read
@@ -2346,6 +2346,42 @@ the wall-clock conversion in `attempt_time_ms`. The `set_ban_threshold` replay
 step now reads counter state: Rust through the new `ban_threshold()` getter
 using `Ordering::SeqCst`, Python through its real `_ban_threshold` attribute;
 neither recomputes `max(1, value)`.
+
+Local order correction: the earlier `BTreeMap` iteration gave lexical order and
+evicted `key-0000` instead of Python's first insertion. `LocalState` now owns
+a checked `next_sequence` and buckets carry a sequence; lookup stays in the
+`BTreeMap`, `keys()` sorts by sequence, existing writes/increments preserve
+it, and a reinsertion after a lapsed read gets a new one. Eviction chooses
+the smallest sequence below the threshold, otherwise the soonest expiry with
+sequence as the tie-break. `finite_expiry` checks `now + max(0, span)` before
+any mutation, so `f64::MAX + f64::MAX` returns `InvalidSpan` with the map
+untouched. One clock reading still drives the prior check and new window.
+
+Production oracle command (from the lane root, with the mounted CMS config):
+
+```sh
+SCRATCH=/home/ccyod/.hermes/cache/scratch/s9e0
+docker run --rm -e CMS_CONFIG=/tmp/cms.toml \
+  -v "$SCRATCH/cms.toml:/tmp/cms.toml:ro" \
+  -v "$PWD:/lane:ro" -v "$SCRATCH/local_oracle.py:/oracle.py:ro" \
+  cms-parity:local python3 /oracle.py
+```
+
+The script calls `InProcessBackend` from `src/cms/server/login_counter_backend.py`
+and `LoginFailureCounters` from `src/cms/server/login_counters.py`, both in
+`cms-parity:local` (Python 3.12.3). Direct output:
+`insertion_order=["z","a","m"]`, `after_existing_write=["z","a","m"]`,
+`expired_read=None`, `after_reinsert=["a","m","z"]`;
+after 1001 `key-1000..key-0000` loopback failures `len=1000`, first
+`["key-0999|127.0.0.1","key-0998|127.0.0.1","key-0997|127.0.0.1"]`, last
+`["key-0002|127.0.0.1","key-0001|127.0.0.1","key-0000|127.0.0.1"]`,
+`key-1000` absent and `key-0000` present; after `new`, `len=1000`, first
+`["key-0998|127.0.0.1","key-0997|127.0.0.1","key-0996|127.0.0.1"]`, last
+`["key-0001|127.0.0.1","key-0000|127.0.0.1","new|127.0.0.1"]`, both
+`key-1000` and `key-0999` absent, `key-0998`/`key-0000`/`new` present;
+equal-expiry lockout fallback gave `len=1001`, first
+`["key-0001","key-0002","key-0003"]`, `key-0000` absent, `key-0001` and
+`new|127.0.0.1` present. `tests/local_order.rs` pins these exact values.
 
 Quality re-measured over all touched Rust, Python and shell files with this
 command from the lane root:
@@ -2395,8 +2431,9 @@ PY
 Counts (file, code lines, longest function): `cms-security-replay.rs 15 12`,
 `replay/extra.rs 103 36`, `replay/mod.rs 93 33`, `replay/steps.rs 189 37`,
 `counters.rs 144 27`, `lib.rs 38 0`, `policy.rs 142 13`, `refusal.rs 107 13`,
-`storage/local.rs 125 24`, `storage/mod.rs 192 29`, `storage/redis.rs 234 23`,
-`tests/counters.rs 183 36`, `tests/local_storage.rs 190 26`,
+`storage/local.rs 189 32`, `storage/mod.rs 192 29`, `storage/redis.rs 234 23`,
+`tests/counters.rs 183 36`, `tests/local_order.rs 115 33`,
+`tests/local_storage.rs 190 26`,
 `tests/policy.rs 136 24`, `tests/redis_live.rs 225 36`,
 `login_security.py 106 22`, `login_security_diff.py 34 21`,
 `login_security_replay.py 175 21`, `test_login_security_parity.sh 67 14`.

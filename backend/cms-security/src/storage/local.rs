@@ -12,12 +12,18 @@ use crate::{SecurityError, MAX_BUCKETS};
 struct Bucket {
     count: u64,
     expires_at: f64,
+    sequence: u64,
+}
+
+struct LocalState {
+    buckets: BTreeMap<String, Bucket>,
+    next_sequence: u64,
 }
 
 /// Counters in a map owned by this process, lost on restart.
 #[derive(Clone)]
 pub struct LocalBackend {
-    buckets: Arc<Mutex<BTreeMap<String, Bucket>>>,
+    state: Arc<Mutex<LocalState>>,
     clock: Clock,
 }
 
@@ -37,7 +43,10 @@ impl LocalBackend {
     /// Build a store on an injected clock, for tests that lapse a window.
     pub fn with_clock(clock: Clock) -> Self {
         Self {
-            buckets: Arc::new(Mutex::new(BTreeMap::new())),
+            state: Arc::new(Mutex::new(LocalState {
+                buckets: BTreeMap::new(),
+                next_sequence: 0,
+            })),
             clock,
         }
     }
@@ -45,11 +54,11 @@ impl LocalBackend {
     /// Read the count and seconds left, dropping a lapsed bucket.
     pub async fn read(&self, key: &str) -> Result<Option<(u64, f64)>, SecurityError> {
         let now = self.now()?;
-        let mut buckets = self.buckets.lock().await;
-        let live = match buckets.get(key) {
+        let mut state = self.state.lock().await;
+        let live = match state.buckets.get(key) {
             Some(bucket) if now < bucket.expires_at => bucket,
             _ => {
-                buckets.remove(key);
+                state.buckets.remove(key);
                 return Ok(None);
             }
         };
@@ -59,10 +68,14 @@ impl LocalBackend {
     /// Store *count* under *key* for the next *expires_in* seconds.
     pub async fn write(&self, key: &str, count: u64, expires_in: f64) -> Result<(), SecurityError> {
         let span = checked_span(expires_in)?;
-        let now = self.now()?;
-        let expires_at = now + span.max(0.0);
-        let mut buckets = self.buckets.lock().await;
-        buckets.insert(key.to_owned(), Bucket { count, expires_at });
+        let expires_at = finite_expiry(self.now()?, span)?;
+        let mut state = self.state.lock().await;
+        if let Some(bucket) = state.buckets.get_mut(key) {
+            bucket.count = count;
+            bucket.expires_at = expires_at;
+            return Ok(());
+        }
+        Self::insert_new(&mut state, key, count, expires_at)?;
         Ok(())
     }
 
@@ -75,41 +88,55 @@ impl LocalBackend {
     ) -> Result<u64, SecurityError> {
         let span = checked_span(window)?;
         let now = self.now()?;
-        let mut buckets = self.buckets.lock().await;
-        let previous = match buckets.get(key) {
-            Some(bucket) if now < bucket.expires_at => bucket.count,
-            _ => 0,
-        };
-        let count = previous.checked_add(1).ok_or(SecurityError::Overflow)?;
-        buckets.insert(
-            key.to_owned(),
-            Bucket {
-                count,
-                expires_at: now + span.max(0.0),
-            },
-        );
-        self.evict_if_full(&mut buckets, ban_threshold, now);
+        let expires_at = finite_expiry(now, span)?;
+        let mut state = self.state.lock().await;
+        let live = state
+            .buckets
+            .get(key)
+            .filter(|bucket| now < bucket.expires_at)
+            .map(|bucket| bucket.count);
+        let count = live
+            .unwrap_or(0)
+            .checked_add(1)
+            .ok_or(SecurityError::Overflow)?;
+        if live.is_some() {
+            let bucket = state
+                .buckets
+                .get_mut(key)
+                .expect("the live bucket is present");
+            bucket.count = count;
+            bucket.expires_at = expires_at;
+        } else {
+            Self::insert_new(&mut state, key, count, expires_at)?;
+        }
+        self.evict_if_full(&mut state, ban_threshold, now);
         Ok(count)
     }
 
     /// Forget the named buckets.
     pub async fn delete(&self, keys: &[&str]) -> Result<(), SecurityError> {
-        let mut buckets = self.buckets.lock().await;
+        let mut state = self.state.lock().await;
         for key in keys {
-            buckets.remove(*key);
+            state.buckets.remove(*key);
         }
         Ok(())
     }
 
-    /// Return tracked keys in a stable order.
+    /// Return tracked keys in insertion order, as Python's dict does.
     pub async fn keys(&self) -> Result<Vec<String>, SecurityError> {
-        let buckets = self.buckets.lock().await;
-        Ok(buckets.keys().cloned().collect())
+        let state = self.state.lock().await;
+        let mut ordered: Vec<(u64, &String)> = state
+            .buckets
+            .iter()
+            .map(|(key, bucket)| (bucket.sequence, key))
+            .collect();
+        ordered.sort_by_key(|(sequence, _)| *sequence);
+        Ok(ordered.into_iter().map(|(_, key)| key.clone()).collect())
     }
 
     /// Forget every bucket.
     pub async fn clear(&self) -> Result<(), SecurityError> {
-        self.buckets.lock().await.clear();
+        self.state.lock().await.buckets.clear();
         Ok(())
     }
 
@@ -122,31 +149,72 @@ impl LocalBackend {
         }
     }
 
-    fn evict_if_full(&self, buckets: &mut BTreeMap<String, Bucket>, ban_threshold: u64, now: f64) {
-        if buckets.len() <= MAX_BUCKETS {
+    fn evict_if_full(&self, state: &mut LocalState, ban_threshold: u64, now: f64) {
+        if state.buckets.len() <= MAX_BUCKETS {
             return;
         }
-        if let Some(victim) = self.disposable(buckets, ban_threshold, now) {
-            buckets.remove(&victim);
+        if let Some(victim) = Self::disposable(state, ban_threshold, now) {
+            state.buckets.remove(&victim);
         }
     }
 
-    fn disposable(
-        &self,
-        buckets: &BTreeMap<String, Bucket>,
-        ban_threshold: u64,
-        now: f64,
-    ) -> Option<String> {
-        let mut fallback: Option<(&str, f64)> = None;
-        for (key, bucket) in buckets.iter() {
+    fn disposable(state: &LocalState, ban_threshold: u64, now: f64) -> Option<String> {
+        let mut below: Option<(u64, &str)> = None;
+        let mut fallback: Option<(f64, u64, &str)> = None;
+        for (key, bucket) in &state.buckets {
             if bucket.count < ban_threshold {
-                return Some(key.clone());
+                if below.is_none_or(|(sequence, _)| bucket.sequence < sequence) {
+                    below = Some((bucket.sequence, key));
+                }
+                continue;
             }
-            let left = bucket.expires_at - now;
-            if fallback.is_none_or(|(_, shortest)| left < shortest) {
-                fallback = Some((key, left));
+            let rank = (bucket.expires_at - now, bucket.sequence);
+            let best = fallback.map_or((f64::INFINITY, u64::MAX), |(left, sequence, _)| {
+                (left, sequence)
+            });
+            if rank < best {
+                fallback = Some((rank.0, rank.1, key));
             }
         }
-        fallback.map(|(key, _)| key.to_owned())
+        below
+            .map(|(_, key)| key.to_owned())
+            .or_else(|| fallback.map(|(_, _, key)| key.to_owned()))
+    }
+
+    fn insert_new(
+        state: &mut LocalState,
+        key: &str,
+        count: u64,
+        expires_at: f64,
+    ) -> Result<(), SecurityError> {
+        state.buckets.remove(key);
+        let sequence = allocate(state)?;
+        state.buckets.insert(
+            key.to_owned(),
+            Bucket {
+                count,
+                expires_at,
+                sequence,
+            },
+        );
+        Ok(())
+    }
+}
+
+fn allocate(state: &mut LocalState) -> Result<u64, SecurityError> {
+    let sequence = state
+        .next_sequence
+        .checked_add(1)
+        .ok_or(SecurityError::Overflow)?;
+    state.next_sequence = sequence;
+    Ok(sequence)
+}
+
+fn finite_expiry(now: f64, span: f64) -> Result<f64, SecurityError> {
+    let expires_at = now + span.max(0.0);
+    if expires_at.is_finite() {
+        Ok(expires_at)
+    } else {
+        Err(SecurityError::InvalidSpan)
     }
 }
