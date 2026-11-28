@@ -114,6 +114,22 @@ performing it. The daemon consumes that contract instead of restating it.
 | P-45 complexity budget | proved — largest touched file 237 code lines, longest function 35 lines, no added lint suppression | measured over every file in the diff |
 | P-48 record | proved — the corrected base, gate counts, mutation text, restore hash, URL-classifier rule and remaining limitation are written to `BOARD.md` S6e0 and `PLAN.md` S-6e0 | those two files |
 
+### S-6e1 — the proxy identifier primitive (2026-11-28)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-14 unicode | proved — every non-ASCII scalar becomes `_` plus lowercase unpadded hex; `é`, `ก`, `😀`, `٣`, `Ａ` and `中` are encoded, never passed through, and the docstring's `A-Za-z0-9_.` claim is contradicted by `_5f` and `_2e` in the pinned outputs | `tests/ranking_projection_identifier.rs`, `pinned_examples_match_the_python_source`, `non_ascii_alphanumerics_are_encoded_not_passed_through` |
+| P-11 idempotency | proved — the same input always encodes the same key, and 36 encoded-looking and Unicode inputs produce 36 distinct outputs | `distinct_inputs_have_distinct_encodings`, rc 0 with 4 target tests passed |
+| P-35 dependencies | proved — `std::fmt::Write` is in the standard library; `git diff` shows no manifest edge | `backend/cms-db/Cargo.toml` unchanged |
+| P-43 no duplicate implementation | n/a — a pure library primitive for a future snapshot reader; `ProxyService.encode_id` stays live because the slice stops before the daemon and Python deletion | scope recorded in `BOARD.md` S6e1 |
+| P-44 one concept, one definition | proved — one function owns the ASCII-versus-Unicode decision; the tests read the Python source's recorded outputs rather than restating the algorithm | `src/ranking_projection/identifier.rs`, test module documentation |
+| P-45 complexity budget | proved — largest touched Rust file 101 code lines, longest function 14 lines, one-line inline comment maximum, no added lint suppression; fmt and clippy rc 0 | measured over every file in the diff |
+| P-48 record | proved — corrected base `f8a67aa0`, both mutation failures with rc 101, byte-identical restore hash, gate counts and the dash-example correction are in `BOARD.md` S6e1 and `PLAN.md` S-6e1 | those two files |
+
+The oracle conflict is recorded rather than hidden: the brief's `a_b.c-d e -> a_5fb_2ec_2d_20e`
+drops the literal `d` that survives `-`'s `_2d`; the executed Python source prints
+`a_5fb_2ec_2dd_20e`, and the implementation treats the source as the specification.
+
 ## Retired
 
 (none)

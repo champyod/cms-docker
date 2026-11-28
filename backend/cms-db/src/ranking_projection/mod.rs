@@ -6,11 +6,13 @@
 //! statement rolls the whole push back, which is what the reference's retry of
 //! the whole push needs.
 
+mod identifier;
 mod mapping;
 mod prune;
 mod statement;
 mod writer;
 
+pub use identifier::encode_ranking_id;
 pub use mapping::{project_row, ProjectionRow, Value};
 pub use prune::{snapshot_prune, ProjectionPrune, Scope};
 pub use statement::{prune_statement, upsert_statement};

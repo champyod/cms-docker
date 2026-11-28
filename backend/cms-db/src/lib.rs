@@ -150,9 +150,9 @@ pub use judging::{
 };
 pub use large_object::{LargeObject, LargeObjectError, Mode};
 pub use ranking_projection::{
-    project_row, prune_statement, snapshot_prune, upsert_statement, write_projection,
-    ProjectionBatch, ProjectionError, ProjectionPrune, ProjectionRow, ProjectionScopes,
-    RankingResource, Scope, Value,
+    encode_ranking_id, project_row, prune_statement, snapshot_prune, upsert_statement,
+    write_projection, ProjectionBatch, ProjectionError, ProjectionPrune, ProjectionRow,
+    ProjectionScopes, RankingResource, Scope, Value,
 };
 pub use reads::{
     dataset_from_row, enumerate_files, get_datasets_to_judge, result_from_row, submission_from_row,

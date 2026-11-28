@@ -1556,3 +1556,54 @@ empty or production-like URL is a named failure before any connection, never a s
 suite's only failure on the PG16 scratch server is the test image's pg_dump version; the same schema
 test passes on the existing PG15 server, and the remaining 456 tests pass with that one test isolated.
 No code failure remains from this slice.
+
+### S-6e1 — the proxy identifier primitive (2026-11-28)
+
+Landed on `feat/rust-proxy-identifier` from `feat/rust-trunk-reconcile` @ `f8a67aa0`. The board
+had named `0a1de201` because its metadata predated the cut; S6e1 carries the real base. Scope
+ends before snapshot reads, RPC, daemon, compose, Dockerfile, config or Python deletion.
+
+Parity rule: `encode_ranking_id` preserves a character exactly when
+`char::is_ascii_alphanumeric` accepts it; every other Unicode scalar becomes `_` plus its
+lowercase unpadded hexadecimal code point (`{:x}`), with no normalization, percent encoding
+or URL handling. The oracle is `src/cms/service/ProxyService.py:59-72`. Its docstring claims
+`A-Za-z0-9_.`, but the loop encodes `_` (`_5f`) and `.` (`_2e`) too; the loop was treated as
+the specification and the docstring was not changed.
+
+Correction to the slice brief: the listed `a_b.c-d e -> a_5fb_2ec_2d_20e` drops the literal
+`d` that follows `-`'s `_2d`. Executing the Python source under Python 3 prints
+`a_5fb_2ec_2dd_20e`, which is the pinned expectation; every other listed example matched the
+source unchanged. The test module records the correction in its documentation.
+
+Selection (Tier B): writing hex into the preallocated `String` through `std::fmt::Write` was
+chosen over a per-scalar `format!` (one extra allocation per character) and a manual nibble
+table (more code for identical lowercase digits). No dependency was added.
+
+Gate evidence, all run from `backend/`:
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 (baseline rc 0 before the slice) |
+| `cargo clippy -p cms-db --all-targets -- -D warnings` | rc 0 |
+| `cargo test -p cms-db --test ranking_projection_identifier` | rc 0; 4 passed |
+| `cargo test -p cms-db --test ranking_projection --test ranking_projection_sql` | rc 0; 13 + 16 passed |
+
+Negative control 1: `is_ascii_alphanumeric()` was changed to `is_alphanumeric()`, which compiled;
+the target returned rc 101 with 1 passed / 3 failed —
+`pinned_examples_match_the_python_source`, `output_uses_only_ascii_alphanumeric_and_underscore`
+and `non_ascii_alphanumerics_are_encoded_not_passed_through`, the last two showing `"é"` where
+`"_e9"` was expected.
+
+Negative control 2: `{:x}` was changed to `{:X}`, which compiled; the target returned rc 101
+with 2 passed / 2 failed — `pinned_examples_match_the_python_source` (`"a_5Fb_2Ec_2Dd_20e"`
+against `"a_5fb_2ec_2dd_20e"`) and `non_ascii_alphanumerics_are_encoded_not_passed_through`
+(`"_E9"` against `"_e9"`). Both mutations were restored from a byte copy; `cmp -s` returned 0 and
+sha256 before and after is
+`66efdd59c182dd1571e89793011cfc9a86b5f4d502caf59522007715674be7cb`. All four gates returned
+rc 0 again after restoration.
+
+Complexity measured on the touched Rust files: `identifier.rs` 13 code lines and a 13-line
+longest function; the new test 101 code lines and a 14-line longest function; one-line inline
+comment maximum; no added lint suppression. Remaining limitation: the tests pin Python's
+recorded outputs rather than spawning Python at test time, and no snapshot read or daemon
+consumes the primitive yet.
