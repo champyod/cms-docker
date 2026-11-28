@@ -1870,9 +1870,10 @@ is the final independent control.
 
 ### S-6e5 — the proxy sweeper, inherited trigger and host (2026-11-28)
 
-Landed in `feat/rust-proxy-daemon`, cut from `feat/rust-trunk-reconcile` @
-`045077ee`: the board claim's `c946d635` predates the claim commit and is
-corrected here. One final logical commit; scope stops before compose, Dockerfile,
+Merged into `feat/rust-trunk-reconcile` at `60a6b8d3` from `feat/rust-proxy-daemon`, cut from
+`feat/rust-trunk-reconcile` @ `045077ee`: the board claim's `c946d635` predates the claim
+commit and is corrected here. The lane commits are `d7c65bfd` (sweeper and host) and
+`100b55db` (readiness and unconditional cleanup). Scope stops before compose, Dockerfile,
 deployment config, production swap and Python deletion.
 
 Selection (Tier B), from the code at this SHA — three candidates were generated
@@ -1992,7 +1993,12 @@ after; the target passed 1/0 again. Complexity over the five changed Rust files:
 largest 195 code lines (`src/bin/cms-proxy.rs`), longest function 26, longest
 inline comment block 1, no added suppression or placeholder.
 
+Parent negative control: `search_operations_not_done` was changed to return
+`Value::Null` without calling `service.request_sweep()`. It compiled and
+`methods::search_operations_not_done_sets_the_wake_flag_and_answers_null` failed
+rc 101 with 0 passed / 1 failed / 17 filtered. The exact handler was restored,
+`git diff --exit-code` on the file returned 0, and the owning test passed 1/0.
+
 Two commit SHAs belong to this row: `d7c65bfd` closed the original S6e5 slice
-and the follow-up commit at this lane's HEAD closes the lifecycle defects. A
-commit cannot name its own hash, so the follow-up SHA is carried in the handoff
-rather than inside its own diff.
+and `100b55db` closed the lifecycle defects. Both are merged at `60a6b8d3`; the
+parent trigger mutation above is the final independent control.
