@@ -1,10 +1,12 @@
 //! Live proof of the ranking-projection writer, against a real PostgreSQL.
 //!
-//! RUN: CMS_DB_TEST_URL=postgres://cmsuser:***@127.0.0.1:15433/cmsdb_test \
+//! RUN: CMS_DB_TEST_URL=postgres://user:***@<test-host>:<port>/cmsdb_test \
 //!        cargo test -p cms-db --test ranking_projection_live
 //!
-//! The schema is created as TEMP tables in this connection's scratch database.
-//! A missing URL is a failed precondition, never a skipped green test.
+//! The host and port are whatever the isolated lane's scratch server uses; the
+//! database name must contain `test` (`tests/schema_live.rs:27`). The schema is
+//! created as TEMP tables in that database. A missing or production-like URL is
+//! a failed precondition before any connection, never a skipped green test.
 
 #[path = "support/ranking_projection.rs"]
 mod support;
