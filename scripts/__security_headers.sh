@@ -153,8 +153,69 @@ ssl_stapling_verify on;"
   LOCATION_SECURITY_HEADERS="${HSTS_HEADER}
 ${CSP_HEADER}"
 
-  export SERVER_TOKENS_DIRECTIVE OCSP_STAPLING_DIRECTIVES OCSP_STAPLING_ANCHOR OCSP_STAPLING_NOTE CSP_HEADER HSTS_HEADER HSTS_PRELOADED LOCATION_SECURITY_HEADERS
+export SERVER_TOKENS_DIRECTIVE OCSP_STAPLING_DIRECTIVES OCSP_STAPLING_ANCHOR OCSP_STAPLING_NOTE CSP_HEADER HSTS_HEADER HSTS_PRELOADED LOCATION_SECURITY_HEADERS PROXY_IDENTITY_DIRECTIVES
 }
+# The four headers that identify the client to an origin, defined once.
+#
+# WHY they cannot live only at server level: nginx inherits `proxy_set_header` from the
+# enclosing block ONLY when the location declares none of its own, and the rule is per
+# directive, not per header. A location that adds the two websocket headers therefore
+# drops Host, X-Real-IP, X-Forwarded-For and X-Forwarded-Proto outright — the origin then
+# sees nginx's default Host and no client address, which collapses every per-address
+# limit and every audit row into one bucket (WS-100).
+#
+# WHY one string instead of four lines per location: the four values must stay identical
+# wherever they are re-declared, and a copy in each block drifts the moment one is edited.
+# Read as a heredoc with a quoted delimiter so the `$` values reach nginx as variables.
+read -r -d '' PROXY_IDENTITY_DIRECTIVES <<'IDENTITY' || true
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+IDENTITY
+
+# Locations in a RENDERED config that set a proxy header of their own but do not send the
+# client identity. Reported from the artifact rather than the template on purpose: the template
+# carries the placeholder, so a scan of it proves only that a line is written — a rendered file
+# that predates the template change still serves the dropped headers, and this is the only place
+# that difference is visible.
+_proxy_identity_violations() {
+  local file="$1"
+  [[ -r "$file" ]] || return 1
+  awk '
+    /location[[:space:]]/ && /{/ { inloc=1; depth=0; body=""; name=$0 }
+    inloc {
+      for (i=1;i<=length($0);i++) { c=substr($0,i,1); if (c=="{") depth++; else if (c=="}") depth-- }
+      body = body "\n" $0
+      if (depth==0) {
+        if (body ~ /proxy_set_header/ && body !~ /X-Forwarded-Proto/) {
+          gsub(/^[ \t]+/, "", name); gsub(/[ \t]+/, " ", name)
+          print name
+        }
+        inloc=0
+      }
+    }
+  ' "$file"
+}
+
+# Status row for the identity headers. A violation is a warning, not a failure: the deployment
+# still serves traffic, but every per-address limit and audit row behind that location collapse.
+_log_proxy_identity() {
+  local file="${1:-}" out count
+  if [[ -z "$file" || ! -r "$file" ]]; then
+    printf '  %-30s' "Proxy identity:"; printf 'UNKNOWN (no rendered config to inspect)\n'
+    return 0
+  fi
+  out="$(_proxy_identity_violations "$file")" || true
+  if [[ -z "$out" ]]; then
+    printf '  %-30s' "Proxy identity:"; printf 'PASS (every header-setting location sends the client identity)\n'
+  else
+    count="$(printf '%s\n' "$out" | wc -l | tr -d ' ')"
+    printf '  %-30s' "Proxy identity:"
+    printf 'WARN (%s location(s) drop it: %s)\n' "$count" "$(printf '%s' "$out" | tr '\n' ' ')"
+  fi
+}
+
 # The header the current levers produce, without the nginx directive wrapper. Exists so status
 # can report the rendered policy instead of re-deriving it from the config and disagreeing with
 # the file. Lives here, beside the builder, because it is a property of the header itself.

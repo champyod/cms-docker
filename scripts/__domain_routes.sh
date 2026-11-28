@@ -259,6 +259,9 @@ _routes_location_block() {
   local target_var
   target_var="$(_route_target_var "${ROUTE_LABEL[$index]}")"
   printf '    location %s {\n' "$matcher"
+  # A location that sets any proxy_set_header stops inheriting the server-level set, so the
+  # identity headers must be re-declared here or the origin loses the client address entirely.
+  [[ "${!directives_var:-}" != *proxy_set_header* ]] || printf '%s\n' "$PROXY_IDENTITY_DIRECTIVES"
   [[ -z "${!directives_var:-}" ]] || printf '%s\n' "${!directives_var}"
   printf '        set %s %s:%s;\n' "$target_var" "${!upstream_var}" "${!port_var}"
   # A variable proxy_pass does not strip the location prefix the way a literal one

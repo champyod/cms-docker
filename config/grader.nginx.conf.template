@@ -103,6 +103,9 @@ server {
     ${PRIMARY_ROUTE_BLOCKS}
 
     location /ws {
+        # Declared here as well: this block sets headers of its own, so nginx would otherwise
+        # drop the four the server level inherits.
+${PROXY_IDENTITY_DIRECTIVES}
         proxy_pass http://${PRIMARY_UPSTREAM};
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
