@@ -2005,10 +2005,12 @@ parent trigger mutation above is the final independent control.
 
 ### S-6e6: the repository proxy cutover (2026-11-28)
 
-Lane `feat/rust-proxy-cutover`, cut from `feat/rust-trunk-reconcile` @ `94baf4e3`.
-The board row originally named the pre-claim landing HEAD `91091119`; the
-actual board claim and lane base are `94baf4e3`. Scope stops before deployment,
-restart, live-contest swap and Python deletion.
+Lane `feat/rust-proxy-cutover`, cut from `feat/rust-trunk-reconcile` @ `94baf4e3`
+and merged at `2e1b0f9f`. The lane commits are `2124b3e8` (image, compose and
+projection oracle) and `b6a5c648` (direct command, no `CMS_CONFIG`, configured
+publish port and canary runbook). The board row originally named the pre-claim
+landing HEAD `91091119`; the actual board claim and lane base are `94baf4e3`.
+Scope stops before deployment, restart, live-contest swap and Python deletion.
 
 Selection (Tier B), from the code at this SHA. Three candidates were generated
 per question, no straw man was kept, and every question has one survivor:
@@ -2065,9 +2067,9 @@ submission, score or token request through the existing front and verify the
 row in `ranking_submissions` and `ranking_subchanges`; only then recreate
 `proxy-service` with the direct Rust command and restore scoring's normal
 `cms-proxy-service:28600` address; stop the canary and observe one full sweep.
-A failed front-door proof leaves Python on 28600 and removes the canary.
-No deploy, restart, contest change or Python deletion belongs to this
-repository cutover.
+A failed front-door proof restores scoring's Python address, leaves Python on
+28600 and removes the canary. No deploy, restart, contest change or Python
+deletion belongs to this repository cutover.
 
 Evidence from the lane (the scratch URL value is never written here):
 
@@ -2111,3 +2113,20 @@ Complexity over the new files: 235, 126 and 81 code lines; longest function 34;
 no new lint suppression, placeholder or dependency. Remaining limitation: the
 production swap is deliberately unexecuted, and a live process check is not a
 behaviour check, so the runbook's front-door request stays mandatory.
+
+Parent verification after merge `2e1b0f9f`: the cutover gate passed 25/0 with
+the same seven-table hash; `cargo test -p cms-proxy` passed 92/0 and the binary
+build passed; compose rendered direct `cms-proxy`, no `CMS_CONFIG`, host 28600
+to target 28600 by default and host 28600 to target 28601 when overridden;
+config sync 53/0, expose 30/0, service wiring 74/0 and agent protocol rc 0.
+The initial parent compose inspection used too short a grep window and the
+script invocation lacked `bash`; both were parent command errors, and the
+corrected JSON/`bash` reruns passed.
+
+Process deviations recorded without rewriting history: the lane amended its
+own unpushed `890cb5ac` to `2124b3e8` before handback, so the final branch has
+`2124b3e8` and `b6a5c648`; no shared branch was rewritten. One attempted patch
+to nonexistent `scripts/parity/projection.py` failed and changed nothing; the
+landed oracle is `scripts/parity/proxy_projection.py`. The parent merge body
+has one 73-character line because its length assertion did not stop the shell
+sequence; the merge was left intact rather than rewritten.
