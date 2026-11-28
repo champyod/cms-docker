@@ -15,9 +15,13 @@ import { readBannedAddresses, readLoginLockouts } from '@/app/actions/securityBl
 import { DashboardPage } from '@/components/patterns/DashboardPage';
 import { DashboardWorkbench } from '@/components/patterns/DashboardWorkbench';
 import { DailyActivityChart } from '@/components/dashboard/DailyActivityChart';
-import { AttentionList } from '@/components/dashboard/AttentionList';
+import { AttentionList, type AttentionItem } from '@/components/dashboard/AttentionList';
 import { SystemSummary, type SystemSummaryItem } from '@/components/dashboard/SystemSummary';
 import { TrendBars } from '@/components/core/charts/TrendBars';
+
+type DashboardAttentionItem = AttentionItem & {
+  readonly domain: 'contest' | 'security' | 'administration';
+};
 
 /** Whole hours and minutes between now and an instant, in the reader's words. */
 function distance(from: Date, to: Date): string {
@@ -67,10 +71,11 @@ export default async function DashboardRoute({
     ]);
 
   const now = new Date();
-  const attention = [
+  const attentionItems: readonly (DashboardAttentionItem | null)[] = [
     pending !== null && pending.count > 0
       ? {
           id: 'pending',
+          domain: 'contest',
           value: pending.count,
           sentence: copy.answersToCheck,
           detail:
@@ -83,6 +88,7 @@ export default async function DashboardRoute({
     clock !== null && clock.closingToday > 0
       ? {
           id: 'closing',
+          domain: 'contest',
           value: clock.closingToday,
           sentence: copy.contestEndsToday,
           detail:
@@ -93,11 +99,12 @@ export default async function DashboardRoute({
         }
       : null,
     canSeeEvaluation
-      ? { id: 'queue', value: copy.judgeQueue, sentence: copy.judgeQueue, action: copy.queue }
+      ? { id: 'queue', domain: 'contest', value: copy.judgeQueue, sentence: copy.judgeQueue, action: copy.queue }
       : null,
     lockouts !== null && lockouts.length > 0
       ? {
           id: 'lockouts',
+          domain: 'security',
           value: lockouts.length,
           sentence: copy.lockoutsCount,
           detail:
@@ -107,7 +114,28 @@ export default async function DashboardRoute({
           action: copy.open,
         }
       : null,
-  ].filter((item) => item !== null);
+  ];
+  const attention = attentionItems.filter(
+    (item): item is DashboardAttentionItem => item !== null,
+  );
+
+  const attentionGroups = [
+    {
+      id: 'contest',
+      label: copy.contestDomain,
+      items: attention.filter((item) => item.domain === 'contest'),
+    },
+    {
+      id: 'security',
+      label: copy.securityDomain,
+      items: attention.filter((item) => item.domain === 'security'),
+    },
+    {
+      id: 'administration',
+      label: copy.administrationDomain,
+      items: attention.filter((item) => item.domain === 'administration'),
+    },
+  ].filter((group) => group.items.length > 0);
 
   const system: SystemSummaryItem[] = [
     product !== null
@@ -194,7 +222,7 @@ export default async function DashboardRoute({
             />
           ) : undefined
         }
-        attention={<AttentionList title={copy.attentionTitle} items={attention} />}
+        attention={<AttentionList title={copy.attentionTitle} groups={attentionGroups} />}
         system={<SystemSummary title={copy.systemTitle} items={system} />}
       />
     </DashboardPage>
