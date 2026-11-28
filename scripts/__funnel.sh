@@ -104,11 +104,45 @@ cmd_remove() {
   done < <(funnel_ports)
 }
 
+# Whether the funnel gateways turn the published-port hop back into the end client.
+#
+# Reads the config the proxy actually rendered, not the template: the template carries a
+# placeholder, so a container started before this rule existed still serves one shared peer
+# address while the file on disk looks correct. A row that only ever printed "ok" would be
+# indistinguishable from a check that never ran.
+_log_client_identity() {
+  local cfg container="${FUNNEL_PROXY_CONTAINER:-cms-nginx-contest}"
+  cfg="$(docker exec "$container" cat /etc/nginx/conf.d/default.conf 2>/dev/null)" || true
+  if [ -z "$cfg" ]; then
+    printf '  %-28s' "client identity:"; printf 'UNKNOWN (cannot read the rendered config from %s)\n' "$container"
+    return 0
+  fi
+  if ! printf '%s' "$cfg" | grep -q 'listen 8892'; then
+    printf '  %-28s' "client identity:"; printf 'NOT RENDERED (FUNNEL_ENABLED is false, so no funnel gateway exists)\n'
+    return 0
+  fi
+  local out
+  out="$(printf '%s' "$cfg" | awk '
+    /server[[:space:]]*\{/ { inblk=1; depth=0; body=""; port="" }
+    inblk {
+      if ($0 ~ /listen[[:space:]]+889[23][;[:space:]]/) port=$0
+      for (i=1;i<=length($0);i++) { c=substr($0,i,1); if (c=="{") depth++; else if (c=="}") depth-- }
+      body = body "\n" $0
+      if (depth==0) { if (port != "" && body !~ /real_ip_header/) print port; inblk=0 }
+    }')"
+  if [ -z "$out" ]; then
+    printf '  %-28s' "client identity:"; printf 'PASS (both funnel gateways rewrite the client from the trusted hop)\n'
+  else
+    printf '  %-28s' "client identity:"; printf 'WARN (a funnel gateway keeps the shared peer address: %s)\n' "$(printf '%s' "$out" | tr -d ' ' | tr '\n' ' ')"
+  fi
+}
+
 cmd_status() {
   tailscale serve status 2>/dev/null || run_tailscale serve status 2>/dev/null || true
   echo "--- planned funnel mapping ---"
   funnel_ports | while IFS='|' read -r fp lp label; do
     printf '  https://<node>.ts.net:%-6s -> 127.0.0.1:%-6s (%s)\n' "$fp" "$lp" "$label"; done
+  _log_client_identity
   if grep -qE '^[a-zA-Z0-9_.]+:' "$HTPASSWD" 2>/dev/null; then
     log_info "htpasswd present ($(cut -d: -f1 "$HTPASSWD" | head -1))"
   else

@@ -31,6 +31,7 @@ render() {
       FUNNEL_ENABLED="false" \
       SSE_SNIPPET="${REPO_ROOT}/scripts/__nginx_sse.sh" \
       ADMIN_PANEL_SNIPPET="${REPO_ROOT}/scripts/__admin_panel_target.sh" \
+      FUNNEL_IDENTITY_SNIPPET="${REPO_ROOT}/scripts/__nginx_funnel_identity.sh" \
       bash -c "${body}
 printf '%s' \"\$HTTP_SERVER\""
 }
@@ -47,6 +48,7 @@ render_funnel() {
       RANKING_AUTH_DIRECTIVES="" \
       SSE_SNIPPET="${REPO_ROOT}/scripts/__nginx_sse.sh" \
       ADMIN_PANEL_SNIPPET="${REPO_ROOT}/scripts/__admin_panel_target.sh" \
+      FUNNEL_IDENTITY_SNIPPET="${REPO_ROOT}/scripts/__nginx_funnel_identity.sh" \
       bash -c "${body}
 printf '%s' \"\$FUNNEL_SERVERS\""
 }

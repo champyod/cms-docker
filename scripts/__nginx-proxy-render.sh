@@ -15,6 +15,11 @@ set -eu
 # shellcheck source=/dev/null
 . "${ADMIN_PANEL_SNIPPET:-/usr/local/bin/admin-panel-target.sh}"
 
+# WHY sourced: the trust rules that turn a published-port hop into the real client are one
+# definition shared with the funnel status report and the test that drives them.
+# shellcheck source=/dev/null
+. "${FUNNEL_IDENTITY_SNIPPET:-/usr/local/bin/nginx-funnel-identity.sh}"
+
 # The colour this proxy dials. It comes from compose (.env), so a restart of this proxy lands
 # on the colour the box is configured for; the live flip is the domain front's job, which can
 # re-render and reload without restarting.
@@ -65,6 +70,7 @@ SSE_LOCATION="$(printf '    location ~ ^/%s {\n%s\n        proxy_pass http://adm
 RANKING_LISTEN_PORT="${RANKING_LISTEN_PORT:-8890}"
 RANKING_AUTH="${RANKING_AUTH_DIRECTIVES:-}"
 
+FUNNEL_IDENTITY="$(funnel_client_identity)"
 FUNNEL_SERVERS=""
 if [ "${FUNNEL_ENABLED:-false}" = "true" ]; then
   FUNNEL_SERVERS="
@@ -72,6 +78,7 @@ if [ "${FUNNEL_ENABLED:-false}" = "true" ]; then
 server {
     listen 8892;
     server_name _;
+$FUNNEL_IDENTITY
     auth_basic           \"@FUNNEL_REALM@\";
     auth_basic_user_file /etc/nginx/funnel.htpasswd;
 $PROXY_ADMIN_PANEL
@@ -84,6 +91,7 @@ $SSE_LOCATION
 server {
     listen 8893;
     server_name _;
+$FUNNEL_IDENTITY
     auth_basic           \"@FUNNEL_REALM@\";
     auth_basic_user_file /etc/nginx/funnel.htpasswd;
 $PROXY_COMMON
@@ -214,7 +222,7 @@ fi
 # and a smaller fallback here would refuse the panel's 51MB upload while the domain proxy
 # accepted it, so the limit would move with which proxy fronts the request.
 PROXY_MAX_BODY_SIZE="${PROXY_MAX_BODY_SIZE:-100M}"
-export PROXY_COMMON HTTP_SERVER FUNNEL_SERVERS
+export PROXY_COMMON HTTP_SERVER FUNNEL_SERVERS FUNNEL_IDENTITY
 export ADMIN_PANEL_CONTAINER ADMIN_NEXT_LISTEN_PORT
 # The value the panel compares against, so a request the proxy did not stamp is not
 # believed. Empty means the panel trusts no chain at all, which is the safe default:

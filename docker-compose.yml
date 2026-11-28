@@ -518,6 +518,9 @@ services:
       - ./scripts/__nginx_sse.sh:/usr/local/bin/nginx-sse.sh:ro
       # WHY: render.sh sources this for the panel's container name, one naming rule shared with the domain route table and the swap script.
       - ./scripts/__admin_panel_target.sh:/usr/local/bin/admin-panel-target.sh:ro
+      # WHY: render.sh sources this for the funnel gateways' client-identity trust rules, and the
+      # funnel status report reads the same definition.
+      - ./scripts/__nginx_funnel_identity.sh:/usr/local/bin/nginx-funnel-identity.sh:ro
       - ./config/funnel.htpasswd:/etc/nginx/funnel.htpasswd:ro
       # Shared webroot so this proxy can answer the HTTP-01 challenge when it owns :80.
       - ./config/letsencrypt/www:/var/www/certbot:ro
