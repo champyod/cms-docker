@@ -16,7 +16,7 @@ static SERIAL: Mutex<()> = Mutex::const_new(());
 async fn live() -> (CounterStorage, redis::Client) {
     let url = std::env::var("CMS_REDIS_TEST_URL")
         .expect("CMS_REDIS_TEST_URL is required; no fallback URL is read");
-    let config = disposable_redis_config(&url, 15).expect("a disposable loopback Redis URL");
+    let config = disposable_redis_config(&url).expect("a disposable loopback Redis URL");
     let client = redis::Client::open(url).expect("the validated URL opens a client");
     let mut connection = client
         .get_multiplexed_async_connection()
@@ -26,7 +26,7 @@ async fn live() -> (CounterStorage, redis::Client) {
         .query_async::<()>(&mut connection)
         .await
         .expect("flush disposable DB");
-    let (storage, degraded) = build_backend(&config, FAILURE_WINDOW).await;
+    let (storage, degraded) = build_backend(&config).await;
     assert!(!degraded, "the disposable Redis is reachable");
     (storage, client)
 }
@@ -34,32 +34,45 @@ async fn live() -> (CounterStorage, redis::Client) {
 #[test]
 fn a_bad_test_url_is_refused_without_a_fallback() {
     assert_eq!(
-        disposable_redis_config("", 15),
+        disposable_redis_config(""),
         Err(SecurityError::InvalidTestUrl)
     );
     assert_eq!(
-        disposable_redis_config("redis://localhost:6379/0", 15),
+        disposable_redis_config("redis://localhost:6379/0"),
         Err(SecurityError::InvalidTestUrl)
     );
     assert_eq!(
-        disposable_redis_config("postgres://localhost/15", 15),
+        disposable_redis_config("postgres://localhost/15"),
         Err(SecurityError::InvalidTestUrl)
     );
     assert_eq!(
-        disposable_redis_config("redis://example.test:6379/15", 15),
+        disposable_redis_config("redis://example.test:6379/15"),
         Err(SecurityError::InvalidTestUrl)
     );
     assert_eq!(
-        disposable_redis_config("redis://user:pass@localhost:6379/15", 15),
+        disposable_redis_config("redis://user:***@localhost:6379/15"),
         Err(SecurityError::InvalidTestUrl)
     );
-    assert!(disposable_redis_config("redis://localhost:6379/15", 15).is_ok());
+    assert_eq!(
+        disposable_redis_config("redis://::1:6379/15"),
+        Err(SecurityError::InvalidTestUrl)
+    );
+    assert_eq!(
+        disposable_redis_config("redis://localhost:6379/1?x=1"),
+        Err(SecurityError::InvalidTestUrl)
+    );
+    assert!(disposable_redis_config("redis://localhost:6379/15").is_ok());
+    assert!(disposable_redis_config("redis://[::1]:6379/15").is_ok());
+    assert_eq!(
+        disposable_redis_config("redis://localhost:6379/7").map(|config| config.redis_db),
+        Ok(7)
+    );
 }
 
 #[tokio::test]
 async fn a_disabled_backend_is_local_and_an_unreachable_one_is_degraded() {
     let config = SecurityConfig::default();
-    let (storage, degraded) = build_backend(&config, FAILURE_WINDOW).await;
+    let (storage, degraded) = build_backend(&config).await;
     assert!(!degraded);
     assert!(!storage.has_attempts());
     let unreachable = SecurityConfig {
@@ -68,7 +81,7 @@ async fn a_disabled_backend_is_local_and_an_unreachable_one_is_degraded() {
         redis_port: 1,
         redis_db: 15,
     };
-    let (storage, degraded) = build_backend(&unreachable, FAILURE_WINDOW).await;
+    let (storage, degraded) = build_backend(&unreachable).await;
     assert!(degraded);
     assert!(!storage.has_attempts());
 }
@@ -99,33 +112,38 @@ async fn concurrent_increments_are_atomic_and_slide_the_ttl() {
 }
 
 #[tokio::test]
-async fn a_zero_second_ttl_is_live_and_a_missing_ttl_reads_absent() {
+async fn a_key_without_expiry_reads_absent() {
     let _guard = SERIAL.lock().await;
     let (storage, client) = live().await;
     let mut connection = client
         .get_multiplexed_async_connection()
         .await
         .expect("connect");
-    redis::cmd("PSETEX")
-        .arg(format!("{COUNTER_NAMESPACE}almost"))
-        .arg(100)
-        .arg("7")
-        .query_async::<()>(&mut connection)
-        .await
-        .expect("seed a half-second key");
-    let (count, ttl) = storage
-        .read("almost")
-        .await
-        .expect("read")
-        .expect("live at TTL 0");
-    assert_eq!(ttl, 0.0);
-    assert_eq!(count, 7);
     connection
         .set::<_, _, ()>(format!("{COUNTER_NAMESPACE}forever"), "3")
         .await
         .expect("seed");
     assert!(storage.read("forever").await.expect("read").is_none());
     assert!(storage.read("never").await.expect("read").is_none());
+}
+
+#[tokio::test]
+async fn a_non_finite_span_is_refused_by_the_redis_path() {
+    let _guard = SERIAL.lock().await;
+    let (storage, _) = live().await;
+    assert_eq!(
+        storage.write("key", 1, f64::NAN).await,
+        Err(SecurityError::InvalidSpan)
+    );
+    assert_eq!(
+        storage.increment("key", f64::NEG_INFINITY, 5).await,
+        Err(SecurityError::InvalidSpan)
+    );
+    assert_eq!(
+        storage.record_attempt("key", "entry", f64::NAN).await,
+        Err(SecurityError::InvalidSpan)
+    );
+    assert!(storage.keys().await.expect("keys").is_empty());
 }
 
 #[tokio::test]

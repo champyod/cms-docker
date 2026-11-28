@@ -1,6 +1,7 @@
 //! Request facts, attempt entries and the constants shared by both surfaces.
 
 use serde::Serialize;
+use std::net::{IpAddr, Ipv6Addr};
 
 /// Seconds a failure is counted before its window lapses.
 pub const FAILURE_WINDOW: u64 = 15 * 60;
@@ -83,70 +84,82 @@ fn truncate_ua(value: &str) -> String {
 
 /// Return whether an address is loopback, so only its account bucket counts.
 pub fn is_loopback(ip: &str) -> bool {
-    ipv4_loopback(ip) || ipv6_loopback(ip)
-}
-
-fn ipv4_loopback(ip: &str) -> bool {
-    let octets: Vec<&str> = ip.split('.').collect();
-    if octets.len() != 4 || octets[0] != "127" {
-        return false;
-    }
-    octets.iter().all(|part| valid_octet(part))
-}
-
-fn valid_octet(part: &str) -> bool {
-    if part.len() > 1 && part.starts_with('0') {
-        return false;
-    }
-    part.parse::<u8>().is_ok()
-}
-
-fn ipv6_loopback(ip: &str) -> bool {
-    if ip.contains('.') || ip.contains('%') {
-        return false;
-    }
-    let groups = match ip.split_once("::") {
-        Some((left, right)) if !right.contains("::") => expand_groups(left, right),
-        Some(_) => return false,
-        None => ip.split(':').collect(),
+    let Some((address, scope)) = ip.split_once('%') else {
+        return match ip.parse::<IpAddr>() {
+            Ok(IpAddr::V4(address)) => address.is_loopback(),
+            Ok(IpAddr::V6(address)) => ipv6_loopback(address),
+            Err(_) => false,
+        };
     };
-    groups.len() == 8
-        && groups[..7].iter().all(|group| group_is_zero(group))
-        && groups[7].parse::<u16>() == Ok(1)
+    if scope.is_empty() || scope.contains('%') || !address.contains(':') {
+        return false;
+    }
+    address.parse::<Ipv6Addr>().is_ok_and(ipv6_loopback)
 }
 
-fn expand_groups<'a>(left: &'a str, right: &'a str) -> Vec<&'a str> {
-    let left: Vec<&str> = left.split(':').filter(|part| !part.is_empty()).collect();
-    let right: Vec<&str> = right.split(':').filter(|part| !part.is_empty()).collect();
-    let mut groups = left;
-    let missing = 8usize.saturating_sub(groups.len() + right.len());
-    groups.extend(std::iter::repeat_n("0", missing));
-    groups.extend(right);
-    groups
-}
-
-fn group_is_zero(group: &str) -> bool {
-    group.eq_ignore_ascii_case("0") || group.eq_ignore_ascii_case("0000")
+fn ipv6_loopback(address: Ipv6Addr) -> bool {
+    address
+        .to_ipv4_mapped()
+        .map_or_else(|| address.is_loopback(), |mapped| mapped.is_loopback())
 }
 
 #[cfg(test)]
 mod tests {
     use super::{attempt_entry, is_loopback, LoginAttemptContext};
 
+    // External oracle: python3.14.10 -c 'import ipaddress; ...' over this corpus.
+    const PYTHON_314_CORPUS: &[(&str, bool)] = &[
+        (":::1", false),
+        ("0:0:0:0:0:0:00:1", true),
+        ("::1%lo", true),
+        ("::1%", false),
+        ("::1%lo%extra", false),
+        ("::ffff:127.0.0.1", true),
+        ("::ffff:7f00:1", true),
+        ("64:ff9b::127.0.0.1", false),
+        ("::127.0.0.1", false),
+        ("127.1", false),
+        ("127.000.0.1", false),
+        ("127.0.0.1", true),
+        ("127.255.255.255", true),
+        ("192.0.2.10", false),
+        ("::1", true),
+        ("0:0:0:0:0:0:0:1", true),
+        ("::1%eth0", true),
+        ("::1%1", true),
+        ("::ffff:0:1", false),
+        ("::ffff:7f00:2", true),
+        ("::ffff:0:127.0.0.1", false),
+        ("::ffff:192.0.2.10", false),
+        ("2001:db8::1", false),
+        ("fe80::1%eth0", false),
+        ("fe80::1", false),
+        ("", false),
+        ("not-an-ip", false),
+        ("256.1.1.1", false),
+        ("127.0.0.1 ", false),
+        ("0x7f.0.0.1", false),
+        ("127.0.0.01", false),
+        ("::ffff:127.1", false),
+        ("[::1]", false),
+        ("::1%lo%", false),
+        ("%lo", false),
+        ("::ffff:127.0.0.1%lo", true),
+        ("0:0:0:0:0:ffff:7f00:1", true),
+    ];
+
     #[test]
-    fn a_compressed_and_a_full_loopback_address_both_skip_the_ip_bucket() {
-        assert!(is_loopback("::1"));
-        assert!(is_loopback("0:0:0:0:0:0:0:1"));
+    fn every_python_314_corpus_value_is_classified_identically() {
+        for (address, expected) in PYTHON_314_CORPUS {
+            assert_eq!(is_loopback(address), *expected, "address {address:?}");
+        }
     }
 
     #[test]
-    fn an_ipv4_mapped_loopback_is_not_a_loopback() {
-        assert!(!is_loopback("::ffff:127.0.0.1"));
-    }
-
-    #[test]
-    fn a_leading_zero_octet_is_malformed() {
-        assert!(!is_loopback("127.000.0.1"));
+    fn an_invalid_address_does_not_skip_the_ip_bucket() {
+        assert!(!is_loopback(":::1"));
+        assert!(!is_loopback("::1%"));
+        assert!(!is_loopback("::1%lo%extra"));
     }
 
     #[test]

@@ -50,4 +50,10 @@ pub enum SecurityError {
     /// A test URL did not name a disposable loopback database.
     #[error("redis test URL must be redis scheme, loopback host and a nonzero database")]
     InvalidTestUrl,
+    /// An expiry span was not finite.
+    #[error("an expiry span is not finite")]
+    InvalidSpan,
+    /// The monotonic clock could not supply a finite reading.
+    #[error("the monotonic clock is unusable")]
+    Clock,
 }

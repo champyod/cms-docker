@@ -16,10 +16,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-# test_login_security_parity.sh: replay the shared login-security scenario
-# through the real Python methods and the real Rust crate, twice, against a
-# disposable Redis on a loopback port. A missing image or Docker failure is a
-# hard failure, never a skip.
+# WHY: parity evidence needs one disposable store seen by both replayers.
 
 set -uo pipefail
 
@@ -52,7 +49,18 @@ PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); p
 URL="redis://127.0.0.1:${PORT}/15"
 
 cleanup() {
-    docker rm -f "$NAME" >/dev/null 2>&1 || true
+    trap - EXIT INT TERM
+    if docker container inspect "$NAME" >/dev/null 2>&1; then
+        if docker rm -f "$NAME" >/dev/null; then
+            return
+        fi
+        printf 'FAIL: could not remove disposable container\n' >&2
+        exit 1
+    fi
+    if docker ps -a --format '{{.Names}}' | grep -qxF "$NAME"; then
+        printf 'FAIL: container exists but cannot be inspected\n' >&2
+        exit 1
+    fi
 }
 trap cleanup EXIT INT TERM
 

@@ -5,7 +5,7 @@ use std::sync::{
     Arc,
 };
 
-use cms_security::{local_backend_with_clock, FAILURE_WINDOW};
+use cms_security::{local_backend_with_clock, SecurityError, FAILURE_WINDOW};
 
 fn clock_at(start: u64) -> (Arc<AtomicU64>, Arc<dyn Fn() -> f64 + Send + Sync>) {
     let now = Arc::new(AtomicU64::new(start));
@@ -118,6 +118,36 @@ async fn delete_and_clear_forget_only_the_named_keys() {
     assert_eq!(storage.keys().await.expect("keys"), vec!["other"]);
     storage.clear().await.expect("clear");
     assert!(storage.keys().await.expect("keys").is_empty());
+}
+
+#[tokio::test]
+async fn a_non_finite_span_is_refused_before_a_bucket_is_written() {
+    let (_, clock) = clock_at(0);
+    let storage = local_backend_with_clock(clock);
+    assert_eq!(
+        storage.write("key", 1, f64::NAN).await,
+        Err(SecurityError::InvalidSpan)
+    );
+    assert_eq!(
+        storage.increment("key", f64::INFINITY, 5).await,
+        Err(SecurityError::InvalidSpan)
+    );
+    assert!(storage.keys().await.expect("keys").is_empty());
+}
+
+#[tokio::test]
+async fn a_non_finite_clock_reading_is_a_named_error() {
+    let clock: Arc<dyn Fn() -> f64 + Send + Sync> = Arc::new(|| f64::NAN);
+    let storage = local_backend_with_clock(clock);
+    assert_eq!(storage.read("key").await, Err(SecurityError::Clock));
+    assert_eq!(
+        storage.write("key", 1, 900.0).await,
+        Err(SecurityError::Clock)
+    );
+    assert_eq!(
+        storage.increment("key", 900.0, 5).await,
+        Err(SecurityError::Clock)
+    );
 }
 
 #[tokio::test]

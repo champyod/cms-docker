@@ -145,16 +145,6 @@ pub(super) async fn raw_step(
             Ok(json!({"ok": true}))
         }
         "seed_no_expiry" => seed(connection, text(step, "key")?, "3").await,
-        "seed_ttl_zero" => {
-            cmd("PSETEX")
-                .arg(text(step, "key")?)
-                .arg(100)
-                .arg("7")
-                .query_async::<()>(connection)
-                .await
-                .map_err(|_| ReplayError::Redis)?;
-            Ok(json!({"ok": true}))
-        }
         _ => {
             let value: Option<String> = cmd("GET")
                 .arg(text(step, "key")?)

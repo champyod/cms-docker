@@ -51,14 +51,20 @@ pub fn local_backend_with_clock(clock: Clock) -> CounterStorage {
     CounterStorage::Local(LocalBackend::with_clock(clock))
 }
 
+/// Return a finite expiry span, or a named error before any store is touched.
+pub(crate) fn checked_span(span: f64) -> Result<f64, SecurityError> {
+    if span.is_finite() {
+        Ok(span)
+    } else {
+        Err(SecurityError::InvalidSpan)
+    }
+}
+
 /// Parse a URL that names a disposable loopback Redis database.
 ///
 /// No credential is accepted: neither the URL nor its password can reach an
 /// error message or a log line.
-pub fn disposable_redis_config(
-    url: &str,
-    expected_db: u8,
-) -> Result<SecurityConfig, SecurityError> {
+pub fn disposable_redis_config(url: &str) -> Result<SecurityConfig, SecurityError> {
     let invalid = Err(SecurityError::InvalidTestUrl);
     let rest = url
         .strip_prefix("redis://")
@@ -67,13 +73,29 @@ pub fn disposable_redis_config(
         return invalid;
     }
     let (authority, database) = rest.split_once('/').ok_or(SecurityError::InvalidTestUrl)?;
-    if database.contains('/') || database.parse::<u8>() != Ok(expected_db) || expected_db == 0 {
+    if database.contains('/') {
         return invalid;
     }
-    let (host, port) = authority
+    let redis_db = database
+        .parse::<u8>()
+        .map_err(|_| SecurityError::InvalidTestUrl)?;
+    if redis_db == 0 {
+        return invalid;
+    }
+    let (raw_host, port) = authority
         .rsplit_once(':')
         .ok_or(SecurityError::InvalidTestUrl)?;
-    let host = host.trim_start_matches('[').trim_end_matches(']');
+    let host = if raw_host.starts_with('[') {
+        raw_host
+            .strip_suffix(']')
+            .ok_or(SecurityError::InvalidTestUrl)?
+            .trim_start_matches('[')
+    } else {
+        if raw_host.contains(':') {
+            return invalid;
+        }
+        raw_host
+    };
     if !matches!(host, "localhost" | "127.0.0.1" | "::1") {
         return invalid;
     }
@@ -84,13 +106,13 @@ pub fn disposable_redis_config(
         redis_enabled: true,
         redis_host: host.to_owned(),
         redis_port: port,
-        redis_db: expected_db,
+        redis_db,
     })
 }
 
 /// Return the local store when Redis is off, or on failure a local store
 /// marked degraded, so a Redis outage does not refuse every login.
-pub async fn build_backend(config: &SecurityConfig, _window: u64) -> (CounterStorage, bool) {
+pub async fn build_backend(config: &SecurityConfig) -> (CounterStorage, bool) {
     if !config.redis_enabled {
         return (CounterStorage::local(), false);
     }
@@ -124,9 +146,10 @@ impl CounterStorage {
 
     /// Store a count for the next *expires_in* seconds.
     pub async fn write(&self, key: &str, count: u64, expires_in: f64) -> Result<(), SecurityError> {
+        let span = checked_span(expires_in)?;
         match self {
-            Self::Local(backend) => backend.write(key, count, expires_in).await,
-            Self::Redis(backend) => backend.write(key, count, expires_in).await,
+            Self::Local(backend) => backend.write(key, count, span).await,
+            Self::Redis(backend) => backend.write(key, count, span).await,
         }
     }
 
@@ -137,9 +160,10 @@ impl CounterStorage {
         window: f64,
         ban_threshold: u64,
     ) -> Result<u64, SecurityError> {
+        let span = checked_span(window)?;
         match self {
-            Self::Local(backend) => backend.increment(key, window, ban_threshold).await,
-            Self::Redis(backend) => backend.increment(key, window, ban_threshold).await,
+            Self::Local(backend) => backend.increment(key, span, ban_threshold).await,
+            Self::Redis(backend) => backend.increment(key, span, ban_threshold).await,
         }
     }
 
@@ -174,9 +198,10 @@ impl CounterStorage {
         entry: &str,
         window: f64,
     ) -> Result<(), SecurityError> {
+        let span = checked_span(window)?;
         match self {
             Self::Local(_) => Ok(()),
-            Self::Redis(backend) => backend.record_attempt(key, entry, window).await,
+            Self::Redis(backend) => backend.record_attempt(key, entry, span).await,
         }
     }
 

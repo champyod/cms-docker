@@ -10,6 +10,7 @@ use redis::{
 };
 use tokio::time::timeout;
 
+use super::checked_span;
 use crate::{SecurityError, ATTEMPTS_NAMESPACE, ATTEMPT_LIMIT, COUNTER_NAMESPACE};
 
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(1);
@@ -33,11 +34,11 @@ impl RedisBackend {
                 protocol: redis::ProtocolVersion::RESP2,
             },
         };
-        let client = Client::open(info).map_err(|_| SecurityError::Unreachable)?;
+        let client = Client::open(info).map_err(connection_error)?;
         let manager = timeout(COMMAND_TIMEOUT, ConnectionManager::new(client))
             .await
             .map_err(|_| SecurityError::Unreachable)?
-            .map_err(|_| SecurityError::Unreachable)?;
+            .map_err(connection_error)?;
         let backend = Self {
             connection: manager,
         };
@@ -52,21 +53,16 @@ impl RedisBackend {
         let mut request = pipe();
         request.cmd("GET").arg(&name).cmd("TTL").arg(&name);
         let (raw, ttl): (Option<String>, i64) = self.run_pipe(&mut request).await?;
-        match (raw, ttl) {
-            (Some(value), ttl) if ttl >= 0 => {
-                let count = value.parse().map_err(|_| SecurityError::MalformedValue)?;
-                Ok(Some((count, ttl as f64)))
-            }
-            _ => Ok(None),
-        }
+        bucket_from_response(raw, ttl)
     }
 
-    /// Store a known count with a window, as Python's SETEX path does.
+    /// Store a known count with a window; Python uses SET plus EXPIRE here.
     pub async fn write(&self, key: &str, count: u64, expires_in: f64) -> Result<(), SecurityError> {
+        let span = checked_span(expires_in)?;
         let mut request = cmd("SETEX");
         request
             .arg(Self::counter_key(key))
-            .arg(expiry_seconds(expires_in))
+            .arg(expiry_seconds(span))
             .arg(count);
         self.run::<()>(&mut request).await
     }
@@ -78,6 +74,7 @@ impl RedisBackend {
         window: f64,
         _ban_threshold: u64,
     ) -> Result<u64, SecurityError> {
+        let span = checked_span(window)?;
         let name = Self::counter_key(key);
         let mut request = pipe();
         request
@@ -86,7 +83,7 @@ impl RedisBackend {
             .arg(&name)
             .cmd("EXPIRE")
             .arg(&name)
-            .arg(expiry_seconds(window));
+            .arg(expiry_seconds(span));
         let (count, _): (u64, i64) = self.run_pipe(&mut request).await?;
         Ok(count)
     }
@@ -98,6 +95,7 @@ impl RedisBackend {
         entry: &str,
         window: f64,
     ) -> Result<(), SecurityError> {
+        let span = checked_span(window)?;
         let name = Self::attempt_key(key);
         let mut request = pipe();
         request
@@ -107,7 +105,7 @@ impl RedisBackend {
             .arg(entry)
             .cmd("EXPIRE")
             .arg(&name)
-            .arg(expiry_seconds(window))
+            .arg(expiry_seconds(span))
             .cmd("LTRIM")
             .arg(&name)
             .arg(-(ATTEMPT_LIMIT as i64))
@@ -174,7 +172,7 @@ impl RedisBackend {
         timeout(COMMAND_TIMEOUT, request.query_async::<T>(&mut connection))
             .await
             .map_err(|_| SecurityError::Unreachable)?
-            .map_err(|_| SecurityError::Command)
+            .map_err(command_error)
     }
 
     async fn run_pipe<T: FromRedisValue>(
@@ -185,7 +183,7 @@ impl RedisBackend {
         timeout(COMMAND_TIMEOUT, request.query_async::<T>(&mut connection))
             .await
             .map_err(|_| SecurityError::Unreachable)?
-            .map_err(|_| SecurityError::Command)
+            .map_err(command_error)
     }
 
     fn counter_key(key: &str) -> String {
@@ -197,6 +195,78 @@ impl RedisBackend {
     }
 }
 
+fn connection_error(error: redis::RedisError) -> SecurityError {
+    use redis::ErrorKind;
+    match error.kind() {
+        ErrorKind::IoError
+        | ErrorKind::AuthenticationFailed
+        | ErrorKind::InvalidClientConfig
+        | ErrorKind::BusyLoadingError
+        | ErrorKind::ClusterDown
+        | ErrorKind::ClusterConnectionNotFound
+        | ErrorKind::MasterDown
+        | ErrorKind::MasterNameNotFoundBySentinel
+        | ErrorKind::NoValidReplicasFoundBySentinel => SecurityError::Unreachable,
+        _ => SecurityError::Command,
+    }
+}
+
+fn command_error(error: redis::RedisError) -> SecurityError {
+    if error.is_io_error() || connection_error(error) == SecurityError::Unreachable {
+        SecurityError::Unreachable
+    } else {
+        SecurityError::Command
+    }
+}
+
+fn bucket_from_response(
+    raw: Option<String>,
+    ttl: i64,
+) -> Result<Option<(u64, f64)>, SecurityError> {
+    match (raw, ttl) {
+        (Some(value), ttl) if ttl >= 0 => {
+            let count = value.parse().map_err(|_| SecurityError::MalformedValue)?;
+            Ok(Some((count, ttl as f64)))
+        }
+        _ => Ok(None),
+    }
+}
+
 fn expiry_seconds(span: f64) -> u64 {
     (span as u64).max(1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{bucket_from_response, command_error};
+    use crate::SecurityError;
+
+    #[test]
+    fn a_zero_second_ttl_is_a_live_zero_second_bucket() {
+        assert_eq!(
+            bucket_from_response(Some("7".to_owned()), 0),
+            Ok(Some((7, 0.0)))
+        );
+    }
+
+    #[test]
+    fn negative_ttls_read_absent() {
+        assert_eq!(bucket_from_response(Some("7".to_owned()), -1), Ok(None));
+        assert_eq!(bucket_from_response(Some("7".to_owned()), -2), Ok(None));
+        assert_eq!(bucket_from_response(None, 900), Ok(None));
+    }
+
+    #[test]
+    fn an_io_failure_maps_to_unreachable_not_a_command_failure() {
+        let error: redis::RedisError = std::io::Error::other("refused").into();
+        assert_eq!(command_error(error), SecurityError::Unreachable);
+    }
+
+    #[test]
+    fn a_malformed_count_is_a_named_error() {
+        assert_eq!(
+            bucket_from_response(Some("seven".to_owned()), 900),
+            Err(SecurityError::MalformedValue)
+        );
+    }
 }

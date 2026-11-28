@@ -246,6 +246,13 @@ are `94baf4e3`.
 | P-45 complexity budget | proved — largest new file 193 code lines, longest function 36, no inline block over one line, no new suppression | measured over `backend/cms-security/**` |
 | P-48 record | proved — board S9e0 is verify at base `0f5fd4dd`; selection rules and negative control are written down | `coordination/BOARD.md`, `PLAN.md` S-9e0 |
 
+Follow-up on `ddc88e3e`: the parser and its mapped-loopback oracle were wrong.
+The 37-value Python 3.14.10 corpus is now authoritative in `policy.rs` and the
+scenario; the parity image is Python 3.12.3, so the replay applies the mapped
+rule explicitly. New parity hash `126a83f5be7664f96357841a7d21a00f072b0ba492f4813cdfb53a0ee5629503`,
+115 steps / 1131 leaves. TTL zero moved to a pure helper; mapped mutation
+restored byte-identically at `07b01ac2128045440a5c0277f0f80b729b564446a46d66744ca7a50889618288`.
+
 ## Retired
 
 (none)

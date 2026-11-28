@@ -2216,3 +2216,75 @@ The DB lockout ledger and exemptions, CAPTCHA provider and decision, both web
 servers, compose, production and Python deletion remain outside this slice.
 The parity tool uses wall-clock timestamps, so attempt `at` and Redis TTL are
 normalised rather than compared as exact numbers.
+
+### Follow-up after `ddc88e3e` (2026-11-28)
+
+The first commit's hand-written IP parser and its transcribed oracle were
+wrong. It accepted malformed `:::1`, rejected valid zero-padded groups, and
+pinned `::ffff:127.0.0.1` as non-loopback. That pin came from a direct run in
+`cms-parity:local`, which is Python 3.12.3 and reports mapped addresses as
+false. The operator supplied direct Python 3.14.10 output as authoritative:
+mapped `::ffff:127.0.0.1` and `::ffff:7f00:1` are loopback, `:::1` is invalid,
+`0:0:0:0:0:0:00:1` is loopback, `::1%lo` is loopback, `::1%` and
+`::1%lo%extra` are invalid, `64:ff9b::127.0.0.1` and `::127.0.0.1` are
+non-loopback, and `127.1` and `127.000.0.1` are invalid. The correction is
+recorded rather than hidden.
+
+The parser now uses `std::net::IpAddr`/`Ipv6Addr`, strips one nonempty scope
+from IPv6, maps IPv4-mapped addresses to IPv4 before the loopback test, and
+falls closed to false for every malformed address. A 37-value corpus from
+Python 3.14.10 is pinned as a unit test in `policy.rs` and executed as the
+`loopback` operation in both replayers. The parity image cannot supply 3.14, so
+`login_security_replay.py` calls the real CMS method and extends it only for
+the mapped case, with the version disagreement stated in its docstring.
+
+TTL zero is now deterministic: the `(raw, ttl)` to bucket conversion is a pure
+helper in `storage/redis.rs`, unit-tested for ttl 0 as live zero, ttl -1 and -2
+as absent, and a malformed count as `SecurityError::MalformedValue`. The
+100 ms `PSETEX` race and its scenario step were removed; no-expiry and normal
+positive-TTL live tests remain. Error boundaries gained `SecurityError::Clock`
+and `InvalidSpan`, finite-span checks in local and Redis paths, finite injected
+clock checks, a named clock error instead of `SystemTime::expect`, and Redis
+error-kind mapping (I/O and connection to `Unreachable`, protocol or type to
+`Command`). The false claim that Redis `write` follows a Python `SETEX` path
+was corrected: Python uses SET plus EXPIRE. `build_backend` lost its unused
+window argument and all callers were updated. `disposable_redis_config` takes
+one URL argument, accepts bracketed IPv6, refuses unbracketed IPv6 and keeps
+refusing credentials, query, fragment and DB 0; the replay binary derives the
+nonzero DB from the URL while the shell still selects DB 15.
+
+The Python harness was split into `login_security.py` (CLI, URL, config,
+orchestration, report), `login_security_replay.py` (one handler per operation)
+and `login_security_diff.py` (canonicalisation, first difference, leaf count).
+The shell comment block is one WHY line and cleanup reports a real removal
+error instead of swallowing it.
+
+Follow-up evidence: `cargo fmt --all -- --check` rc 0; `cargo clippy -p
+cms-security --all-targets -- -D warnings` rc 0; crate tests 39 passed / 0
+failed (8 unit, 7 counters, 9 local store, 8 policy oracle, 7 live Redis);
+live target 7/0 twice; workspace check rc 0; cms-db 23/0; cms-proxy 92/0;
+config sync 53/0; expose 30/0; protocol rc 0; shell syntax rc 0. Two parity
+harness invocations passed, each with two replays: 115 steps, 1131 compared
+leaves, both Python and Rust canonical documents sha256
+`126a83f5be7664f96357841a7d21a00f072b0ba492f4813cdfb53a0ee5629503`.
+Quality over the follow-up diff: largest Rust file 228 code lines, longest
+function 36 lines; largest Python file 191 code lines, longest function 22
+lines; one-line implementation comments only; no lint suppression, placeholder
+or new dependency.
+
+New negative control: `ipv6_loopback` was changed so a mapped address returns
+false. It compiled, and the harness exited 1 with
+`MISMATCH at $.steps[114].result.value[5]: python=True rust=False`, the mapped
+`::ffff:127.0.0.1` corpus value. `policy.rs` was restored byte-identically at
+sha256 `07b01ac2128045440a5c0277f0f80b729b564446a46d66744ca7a50889618288`
+before and after; the binary was rebuilt and two harness runs returned the
+same document hash. A second control made Redis I/O errors map to `Command`;
+`an_io_failure_maps_to_unreachable_not_a_command_failure` failed rc 101 and
+restored byte-identically at sha256
+`933592fe04677f13f0f93921c25e85676a7e73e8620925f67ae70606609c43ee`. The
+prior IP-increment control remains in the history of `ddc88e3e`.
+
+Limitations unchanged: no DB ledger or exemptions, CAPTCHA provider or
+decision, web server, compose, production action or Python-source deletion.
+The 3.12-versus-3.14 mapped-address disagreement is recorded above and handled
+only in the parity shim, not in product Python.

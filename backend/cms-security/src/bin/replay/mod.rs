@@ -50,9 +50,8 @@ pub async fn run() -> Result<String, ReplayError> {
         return Err(ReplayError::Scenario);
     }
     let url = std::env::var("CMS_REDIS_TEST_URL").map_err(|_| ReplayError::TestUrl)?;
-    let config =
-        cms_security::disposable_redis_config(&url, 15).map_err(|_| ReplayError::TestUrl)?;
-    let (storage, degraded) = build_backend(&config, 900).await;
+    let config = cms_security::disposable_redis_config(&url).map_err(|_| ReplayError::TestUrl)?;
+    let (storage, degraded) = build_backend(&config).await;
     if degraded {
         return Err(ReplayError::TestUrl);
     }
@@ -96,10 +95,9 @@ async fn execute(
         "record_failure" | "clear_for" | "record_success" | "clear" | "count" | "is_limited"
         | "retry_after" | "keys" => counter_step(counters, step).await,
         "write" | "read" | "attempts" => store_step(storage, step).await,
-        "seed_foreign" | "seed_no_expiry" | "seed_ttl_zero" | "foreign" => {
-            raw_step(connection, step).await
-        }
+        "seed_foreign" | "seed_no_expiry" | "foreign" => raw_step(connection, step).await,
         "degraded" => degraded_step().await,
+        "loopback" => extra::loopback_step(step),
         "refusal" => refusal_step(step),
         _ => Err(ReplayError::Step),
     }

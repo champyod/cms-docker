@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use tokio::sync::Mutex;
 
-use super::Clock;
+use super::{checked_span, Clock};
 use crate::{SecurityError, MAX_BUCKETS};
 
 struct Bucket {
@@ -44,7 +44,7 @@ impl LocalBackend {
 
     /// Read the count and seconds left, dropping a lapsed bucket.
     pub async fn read(&self, key: &str) -> Result<Option<(u64, f64)>, SecurityError> {
-        let now = (self.clock)();
+        let now = self.now()?;
         let mut buckets = self.buckets.lock().await;
         let live = match buckets.get(key) {
             Some(bucket) if now < bucket.expires_at => bucket,
@@ -58,7 +58,9 @@ impl LocalBackend {
 
     /// Store *count* under *key* for the next *expires_in* seconds.
     pub async fn write(&self, key: &str, count: u64, expires_in: f64) -> Result<(), SecurityError> {
-        let expires_at = (self.clock)() + expires_in.max(0.0);
+        let span = checked_span(expires_in)?;
+        let now = self.now()?;
+        let expires_at = now + span.max(0.0);
         let mut buckets = self.buckets.lock().await;
         buckets.insert(key.to_owned(), Bucket { count, expires_at });
         Ok(())
@@ -71,7 +73,8 @@ impl LocalBackend {
         window: f64,
         ban_threshold: u64,
     ) -> Result<u64, SecurityError> {
-        let now = (self.clock)();
+        let span = checked_span(window)?;
+        let now = self.now()?;
         let mut buckets = self.buckets.lock().await;
         let previous = match buckets.get(key) {
             Some(bucket) if now < bucket.expires_at => bucket.count,
@@ -82,7 +85,7 @@ impl LocalBackend {
             key.to_owned(),
             Bucket {
                 count,
-                expires_at: (self.clock)() + window.max(0.0),
+                expires_at: self.now()? + span.max(0.0),
             },
         );
         self.evict_if_full(&mut buckets, ban_threshold, now);
@@ -108,6 +111,15 @@ impl LocalBackend {
     pub async fn clear(&self) -> Result<(), SecurityError> {
         self.buckets.lock().await.clear();
         Ok(())
+    }
+
+    fn now(&self) -> Result<f64, SecurityError> {
+        let reading = (self.clock)();
+        if reading.is_finite() {
+            Ok(reading)
+        } else {
+            Err(SecurityError::Clock)
+        }
     }
 
     fn evict_if_full(&self, buckets: &mut BTreeMap<String, Bucket>, ban_threshold: u64, now: f64) {

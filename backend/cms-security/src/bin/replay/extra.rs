@@ -1,8 +1,8 @@
 //! Degraded construction and refusal handlers for the scenario interpreter.
 
 use cms_security::{
-    build_backend, locked_refusal, refusal_for_outcome, registration_refusal, CaptchaOutcome,
-    LoginAttemptContext, LoginFailureCounters, SecurityConfig,
+    build_backend, is_loopback, locked_refusal, refusal_for_outcome, registration_refusal,
+    CaptchaOutcome, LoginAttemptContext, LoginFailureCounters, SecurityConfig,
 };
 use serde_json::{json, Value};
 
@@ -11,7 +11,7 @@ use super::ReplayError;
 
 pub(super) async fn degraded_step() -> Result<Value, ReplayError> {
     let local_config = SecurityConfig::default();
-    let (local, local_degraded) = build_backend(&local_config, 900).await;
+    let (local, local_degraded) = build_backend(&local_config).await;
     let local_has_attempts = local.has_attempts();
     let unreachable = SecurityConfig {
         redis_enabled: true,
@@ -19,7 +19,7 @@ pub(super) async fn degraded_step() -> Result<Value, ReplayError> {
         redis_port: 1,
         redis_db: 15,
     };
-    let (fallback, configured_degraded) = build_backend(&unreachable, 900).await;
+    let (fallback, configured_degraded) = build_backend(&unreachable).await;
     let fallback_has_attempts = fallback.has_attempts();
     let first = LoginFailureCounters::new(local, local_degraded);
     let second = LoginFailureCounters::new(fallback, configured_degraded);
@@ -40,6 +40,15 @@ pub(super) async fn degraded_step() -> Result<Value, ReplayError> {
         "degraded_count": second.count("degraded", "ip").await
             .map_err(|_| ReplayError::Storage)?,
     }))
+}
+
+pub(super) fn loopback_step(step: &Value) -> Result<Value, ReplayError> {
+    let values = step["values"].as_array().ok_or(ReplayError::Step)?;
+    let mut result = Vec::new();
+    for value in values {
+        result.push(Value::Bool(is_loopback(text(value, "ip")?)));
+    }
+    Ok(json!({"value": result}))
 }
 
 pub(super) fn refusal_step(step: &Value) -> Result<Value, ReplayError> {

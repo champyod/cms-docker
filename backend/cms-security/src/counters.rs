@@ -141,10 +141,7 @@ impl LoginFailureCounters {
         if !self.storage.has_attempts() {
             return Ok(());
         }
-        let now_ms = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("the system clock is after the epoch")
-            .as_millis() as i64;
+        let now_ms = attempt_time_ms()?;
         let entry = attempt_entry(ip, context, now_ms);
         self.storage
             .record_attempt(
@@ -168,4 +165,11 @@ impl LoginFailureCounters {
     fn ip_key(ip: &str) -> String {
         format!("ip#{ip}")
     }
+}
+
+fn attempt_time_ms() -> Result<i64, SecurityError> {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as i64)
+        .map_err(|_| SecurityError::Clock)
 }
