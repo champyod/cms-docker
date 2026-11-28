@@ -275,6 +275,8 @@ version = "0.1.0"
 dependencies = [
  "cms-db",
  "cms-grading",
+ "cms-proto",
+ "cms-svc",
  "serde_json",
  "sqlx",
  "thiserror",

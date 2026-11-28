@@ -1760,3 +1760,72 @@ suppression; all removed crate-doc lines reappear verbatim. Remaining limitation
 oracle pins Python's recorded payloads rather than spawning Python, the fixture uses
 connection-local `TEMP` tables instead of the full CMS schema, and no RPC host or
 daemon consumes this reader yet.
+
+### S-6e4 — the proxy service core and RPC table (2026-11-28)
+
+Landed on `feat/rust-proxy-service`, cut from `feat/rust-trunk-reconcile` @ `ab611c81`;
+the board claim named `f2a48fa8` from before the claim commit and now carries the real
+base. Scope stops before a bound socket, deployment environment, sweeper, compose,
+Dockerfile, config and Python deletion.
+
+Selection (Tier B), from the code at this SHA: three ways to bridge synchronous
+`cms-svc` handlers (`backend/cms-svc/src/service.rs:44-57`, `Method.handler` is a `fn`
+pointer) to async `sqlx` were considered. An async service behind a worker mailbox
+would add a second queue and reply correlation that `cms-svc::Host` has no use for;
+a new Tokio runtime per call would repeat runtime setup and pool work for every
+notification; one `ProxyBackend` over one shared multi-thread runtime and one lazy
+pool matches the synchronous precedent in `backend/cms-worker/src/api.rs:94-107` and
+keeps one serialized service state. Only the last survives, so no compare table and
+no operator question. The contest is not frozen in the constructor:
+`cms_db::contest_binding` (`backend/cms-db/src/binding/resolve.rs:37-56`) resolves it
+once per serialized pass, so a registry rebind is seen by the next call and the
+previous task key stays a prune scope just as it does on a rename. Dataset updates
+batch all eligible submissions into one writer transaction instead of Python's
+per-submission enqueue: the final projection rows are the same, there are fewer
+round-trips, and the refresh is all-or-nothing.
+
+State and API: the mutex owns `pushed_tasks` as the full encoded key and task map,
+plus `scores_sent_to_rankings` and `tokens_sent_to_rankings` as `BTreeSet<i32>`;
+ids enter a set only after their write succeeds. Duplicate direct notifications
+write again, as Python does. `search_operations_not_done` is inherited from
+`TriggeredService` in Python but deliberately absent here: it belongs to S6e5 with
+the sweeper, and no fake no-op method was added.
+
+Gate evidence, from `backend/` (`<scratch>` is the same database whose name contains
+`test`, used twice for the submission target):
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 |
+| `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 13 unit + 21 fake-backend + 6 snapshot live + 13 submission live + 0 doc-tests passed |
+| `cargo test -p cms-proxy --test proxy_service` | rc 0; 21 passed |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test submission_projection_live` twice | rc 0; 13 passed each run against the same server |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` | rc 0; 6 passed |
+| `cargo test -p cms-svc --lib` | rc 0; 56 passed |
+| `cargo test -p cms-db --test ranking_projection_identifier --test ranking_projection --test ranking_projection_sql` | rc 0; 4 + 13 + 16 passed |
+
+Precondition proof: three constructor unit tests refuse a production database name,
+a malformed URL and a URL containing `secret` without echoing it, and a scratch URL
+builds a lazy pool without connecting (`service/database/backend.rs`). Only
+`CMS_DB_TEST_URL` is read by the live fixtures; `DATABASE_URL` is never a fallback.
+
+Negative control: the hidden scope in `backend/cms-proxy/src/service/core.rs` was
+changed from `Scope::Id(contest_id)` to `Scope::Text(snapshot.contest_key.clone())`.
+It compiled; `cargo test -p cms-proxy --test proxy_service` returned rc 101 with
+19 passed / 2 failed, and
+`batches::reinitialize_writes_five_batches_in_python_order` showed left
+`[(Tasks, [Text("sum_contest")]), (Hidden, [Text("sum_contest")])]` against right
+`[(Tasks, [Text("sum_contest")]), (Hidden, [Id(7002)])]`. The file was restored from
+a byte copy: `cmp -s` rc 0 and sha256
+`78b8f12c9cd032b7353d9a3ea626f1cb71418db00e4d46f12eca5fd616087809` before and after;
+the target passed 21/0 again.
+
+Complexity measured over every touched Rust file: code lines 186 (`service/core.rs`,
+the largest), 175 (`service/database/backend.rs`), 186 (`tests/proxy_service/fixtures.rs`)
+and at most 173 elsewhere; every function at most 40 code lines; longest inline
+comment block 1; no added lint suppression; every removed doc line reappears
+verbatim. Remaining limitations: no live test exercises the task-membership query
+(it needs the full CMS schema, while the live fixtures use connection-local `TEMP`
+tables), the fake backend proves orchestration and final batch parity rather than
+SQL execution, and no host, socket or sweeper consumes the method table yet.
