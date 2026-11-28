@@ -103,8 +103,8 @@ fn ipv6_loopback(address: Ipv6Addr) -> bool {
 
 #[cfg(test)]
 mod tests {
-    //! Corpus printed by the production image's real `is_loopback` method.
-    //! Version evidence and the 3.12 versus 3.14 adjudication live in PLAN.md.
+    //! Corpus printed by `cms-parity:local` (Python 3.12.3) calling the real
+    //! `src/cms/server/login_counters.py::is_loopback`.
 
     use super::{attempt_entry, is_loopback, LoginAttemptContext};
 

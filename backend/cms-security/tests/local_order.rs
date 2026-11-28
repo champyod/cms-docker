@@ -1,8 +1,8 @@
 //! Production InProcessBackend order and eviction oracle.
 //!
 //! External values were printed by `cms-parity:local` (Python 3.12.3) from
-//! `src/cms/server/login_counter_backend.py` and `login_counters.py`; the
-//! command and full output are recorded in `dev/migration/PLAN.md` S-9e0.
+//! `src/cms/server/login_counter_backend.py` and
+//! `src/cms/server/login_counters.py`.
 
 use std::sync::{
     atomic::{AtomicU64, Ordering},
@@ -90,7 +90,9 @@ async fn reverse_lexical_failures_evict_the_first_inserted_bucket() {
 async fn equal_expiry_lockout_fallback_evicts_the_first_inserted_bucket() {
     let (_, clock) = clock_at(0);
     let storage = local_backend_with_clock(clock);
-    for index in 0..1001 {
+    storage.write("z-first", 5, 900.0).await.expect("write z");
+    storage.write("a-second", 5, 900.0).await.expect("write a");
+    for index in 0..999 {
         storage
             .write(&format!("key-{index:04}"), 5, 900.0)
             .await
@@ -108,9 +110,22 @@ async fn equal_expiry_lockout_fallback_evicts_the_first_inserted_bucket() {
         .expect("failure");
     let keys = counters.keys().await.expect("keys");
     assert_eq!(keys.len(), 1001);
-    assert_eq!(&keys[..3], ["key-0001", "key-0002", "key-0003"]);
-    assert!(!keys.iter().any(|key| key == "key-0000"));
+    assert_eq!(&keys[..4], ["a-second", "key-0000", "key-0001", "key-0002"]);
+    assert!(!keys.iter().any(|key| key == "z-first"));
+    assert!(keys.iter().any(|key| key == "a-second"));
     assert!(keys.iter().any(|key| key == "new|127.0.0.1"));
+}
+
+#[tokio::test]
+async fn clear_restarts_insertion_order_for_later_keys() {
+    let (_, clock) = clock_at(0);
+    let storage = local_backend_with_clock(clock);
+    storage.write("z", 1, 900.0).await.expect("write z");
+    storage.write("a", 1, 900.0).await.expect("write a");
+    storage.clear().await.expect("clear");
+    storage.write("m", 1, 900.0).await.expect("write m");
+    storage.write("b", 1, 900.0).await.expect("write b");
+    assert_eq!(storage.keys().await.expect("keys"), vec!["m", "b"]);
 }
 
 #[tokio::test]

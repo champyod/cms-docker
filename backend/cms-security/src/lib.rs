@@ -8,10 +8,11 @@
 //! # Errors
 //!
 //! [`SecurityError`] names an unreachable Redis, a refused command, a
-//! malformed stored value, a bad test URL, a non-finite span, a failed clock
-//! and a counter overflow, without carrying a URL or a secret. The library
-//! never logs: the caller owns logs. [`BackendSelection`] carries the exact
-//! fallback error, or none when Redis is disabled or healthy.
+//! malformed stored value, a bad test URL, a non-finite span or computed
+//! local expiry, a failed clock, and a counter or insertion sequence
+//! overflow, without carrying a URL or a secret. The library never logs: the
+//! caller owns logs. [`BackendSelection`] carries the exact fallback error, or
+//! none when Redis is disabled or healthy.
 
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
@@ -53,11 +54,11 @@ pub enum SecurityError {
     /// A test URL did not name a disposable loopback database.
     #[error("redis test URL must be redis scheme, loopback host and a nonzero database")]
     InvalidTestUrl,
-    /// An expiry span was not finite.
-    #[error("an expiry span is not finite")]
+    /// An input span or a computed local expiry was not finite.
+    #[error("an expiry span or computed expiry is not finite")]
     InvalidSpan,
-    /// A counter increment would exceed the stored count range.
-    #[error("a login counter would overflow")]
+    /// A counter increment or local insertion sequence would exceed its range.
+    #[error("a login counter or insertion sequence would overflow")]
     Overflow,
     /// A monotonic reading or wall-clock conversion was unusable.
     #[error("the clock is unusable")]

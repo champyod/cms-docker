@@ -2324,11 +2324,11 @@ in the concrete backends. `SecurityConfig.redis_db` and
 `RedisBackend::connect` takes `i64`. Module docs cover `InvalidSpan`, `Clock`,
 `Overflow` and the selection error contract.
 
-Final evidence after the local-order correction: `cargo fmt --all -- --check`
+Final evidence after the final correctness cleanup: `cargo fmt --all -- --check`
 rc 0; `cargo clippy -p cms-security --all-targets -- -D warnings` rc 0; crate
-tests 48 passed / 0 failed (8 unit, 7 counters, 6 local order, 11 local store,
-8 policy oracle, 8 live Redis); live target 8/0 twice; workspace check rc 0;
-cms-db 23/0; cms-proxy 92/0; config 53/0; expose 30/0; protocol rc 0;
+tests 52 passed / 0 failed (11 unit, 7 counters, 7 local order, 11 local
+store, 8 policy oracle, 8 live Redis); live target 8/0 twice; workspace check
+rc 0; cms-db 23/0; cms-proxy 92/0; config 53/0; expose 30/0; protocol rc 0;
 shell and Python syntax rc 0. Two parity harness invocations passed, each
 with two replays: 115 steps, 1137 compared leaves, both canonical documents
 sha256 `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`.
@@ -2383,6 +2383,24 @@ equal-expiry lockout fallback gave `len=1001`, first
 `["key-0001","key-0002","key-0003"]`, `key-0000` absent, `key-0001` and
 `new|127.0.0.1` present. `tests/local_order.rs` pins these exact values.
 
+Final cleanup after that correction: `insert_new` allocates a sequence before
+touching the map, so an exhausted sequence leaves a lapsed bucket untouched;
+`clear()` resets `next_sequence` to 0, matching a fresh Python dict and
+preventing stale-counter overflow. `disposable()` now uses `filter` plus
+`min_by_key` for below-threshold sequence and `min_by` with `total_cmp` on
+remaining TTL then sequence for the lockout fallback; the infinity and
+`u64::MAX` sentinel is gone, so an infinite remaining TTL with the highest
+sequence is still evictable. The strengthened equal-expiry oracle inserts
+`z-first`, then `a-second`, then 999 lockout fillers at one fixed clock and
+exceeds the cap; production Python returned `len=1001`, first
+`["a-second","key-0000","key-0001","key-0002"]`, `z-first` absent, `a-second`
+and `new|127.0.0.1` present. This proves insertion tie-break rather than
+lexical order. A further test proves `z,a,clear,m,b` yields `m,b`.
+`SecurityError::InvalidSpan` docs and message now cover a non-finite computed
+local expiry, and `Overflow` covers a local insertion sequence; module docs
+match. Product and test docs no longer point to this plan for their evidence:
+they name `cms-parity:local`, Python 3.12.3 and the full Python source paths.
+
 Quality re-measured over all touched Rust, Python and shell files with this
 command from the lane root:
 
@@ -2431,13 +2449,13 @@ PY
 Counts (file, code lines, longest function): `cms-security-replay.rs 15 12`,
 `replay/extra.rs 103 36`, `replay/mod.rs 93 33`, `replay/steps.rs 189 37`,
 `counters.rs 144 27`, `lib.rs 38 0`, `policy.rs 142 13`, `refusal.rs 107 13`,
-`storage/local.rs 189 32`, `storage/mod.rs 192 29`, `storage/redis.rs 234 23`,
-`tests/counters.rs 183 36`, `tests/local_order.rs 115 33`,
+`storage/local.rs 237 32`, `storage/mod.rs 192 29`, `storage/redis.rs 234 23`,
+`tests/counters.rs 183 36`, `tests/local_order.rs 129 33`,
 `tests/local_storage.rs 190 26`,
 `tests/policy.rs 136 24`, `tests/redis_live.rs 225 36`,
 `login_security.py 106 22`, `login_security_diff.py 34 21`,
 `login_security_replay.py 175 21`, `test_login_security_parity.sh 67 14`.
-Maxima: 234 code lines, 37-line longest function, zero inline implementation
+Maxima: 237 code lines, 37-line longest function, zero inline implementation
 comment blocks, zero lint suppressions, no new dependency. The earlier
 228-line and 40-line maxima in this file were stale and are replaced by these
 measured values.

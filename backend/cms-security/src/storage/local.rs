@@ -122,7 +122,7 @@ impl LocalBackend {
         Ok(())
     }
 
-    /// Return tracked keys in insertion order, as Python's dict does.
+    /// Return tracked keys in insertion order.
     pub async fn keys(&self) -> Result<Vec<String>, SecurityError> {
         let state = self.state.lock().await;
         let mut ordered: Vec<(u64, &String)> = state
@@ -136,7 +136,9 @@ impl LocalBackend {
 
     /// Forget every bucket.
     pub async fn clear(&self) -> Result<(), SecurityError> {
-        self.state.lock().await.buckets.clear();
+        let mut state = self.state.lock().await;
+        state.buckets.clear();
+        state.next_sequence = 0;
         Ok(())
     }
 
@@ -159,26 +161,23 @@ impl LocalBackend {
     }
 
     fn disposable(state: &LocalState, ban_threshold: u64, now: f64) -> Option<String> {
-        let mut below: Option<(u64, &str)> = None;
-        let mut fallback: Option<(f64, u64, &str)> = None;
-        for (key, bucket) in &state.buckets {
-            if bucket.count < ban_threshold {
-                if below.is_none_or(|(sequence, _)| bucket.sequence < sequence) {
-                    below = Some((bucket.sequence, key));
-                }
-                continue;
-            }
-            let rank = (bucket.expires_at - now, bucket.sequence);
-            let best = fallback.map_or((f64::INFINITY, u64::MAX), |(left, sequence, _)| {
-                (left, sequence)
-            });
-            if rank < best {
-                fallback = Some((rank.0, rank.1, key));
-            }
+        let below = state
+            .buckets
+            .iter()
+            .filter(|(_, bucket)| bucket.count < ban_threshold)
+            .min_by_key(|(_, bucket)| bucket.sequence)
+            .map(|(key, _)| key.clone());
+        if below.is_some() {
+            return below;
         }
-        below
-            .map(|(_, key)| key.to_owned())
-            .or_else(|| fallback.map(|(_, _, key)| key.to_owned()))
+        state
+            .buckets
+            .iter()
+            .min_by(|a, b| {
+                let ttl = (a.1.expires_at - now).total_cmp(&(b.1.expires_at - now));
+                ttl.then_with(|| a.1.sequence.cmp(&b.1.sequence))
+            })
+            .map(|(key, _)| key.clone())
     }
 
     fn insert_new(
@@ -187,7 +186,6 @@ impl LocalBackend {
         count: u64,
         expires_at: f64,
     ) -> Result<(), SecurityError> {
-        state.buckets.remove(key);
         let sequence = allocate(state)?;
         state.buckets.insert(
             key.to_owned(),
@@ -216,5 +214,60 @@ fn finite_expiry(now: f64, span: f64) -> Result<f64, SecurityError> {
         Ok(expires_at)
     } else {
         Err(SecurityError::InvalidSpan)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    fn backend() -> (Arc<AtomicU64>, LocalBackend) {
+        let now = Arc::new(AtomicU64::new(0));
+        let reader = now.clone();
+        let clock: Clock = Arc::new(move || reader.load(Ordering::SeqCst) as f64);
+        (now, LocalBackend::with_clock(clock))
+    }
+
+    #[tokio::test]
+    async fn an_exhausted_sequence_does_not_remove_a_lapsed_bucket() {
+        let (now, storage) = backend();
+        storage.write("lapsed", 1, 900.0).await.expect("write");
+        now.store(901, Ordering::SeqCst);
+        storage.state.lock().await.next_sequence = u64::MAX;
+        assert_eq!(
+            storage.increment("lapsed", 900.0, 5).await,
+            Err(SecurityError::Overflow)
+        );
+        assert_eq!(storage.keys().await.expect("keys"), vec!["lapsed"]);
+    }
+
+    #[tokio::test]
+    async fn clear_frees_the_sequence_counter() {
+        let (_, storage) = backend();
+        storage.state.lock().await.next_sequence = u64::MAX;
+        storage.clear().await.expect("clear");
+        storage.write("m", 1, 900.0).await.expect("write");
+        assert_eq!(storage.keys().await.expect("keys"), vec!["m"]);
+    }
+
+    #[test]
+    fn an_infinite_remaining_ttl_is_still_disposable() {
+        let mut state = LocalState {
+            buckets: BTreeMap::new(),
+            next_sequence: 0,
+        };
+        state.buckets.insert(
+            "infinite".to_owned(),
+            Bucket {
+                count: 5,
+                expires_at: f64::INFINITY,
+                sequence: u64::MAX,
+            },
+        );
+        assert_eq!(
+            LocalBackend::disposable(&state, 5, 0.0),
+            Some("infinite".to_owned())
+        );
     }
 }
