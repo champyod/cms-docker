@@ -1488,3 +1488,63 @@ guessed into a route:
   action.
 
 Documentation only: no code, no gate — the merge adds one markdown file.
+
+### S-6e0 — the ranking-projection prerequisite (2026-11-28)
+
+Landed on `feat/rust-proxy-projection`, cut from `feat/rust-trunk-reconcile` @ `eb242223`. The board
+had named `6b23384f` because its metadata predated the correction; S6e0 now carries the real base.
+The slice replaces `src/cms/service/ranking_projection.py` (205 lines) and
+`ProxyService.write_projection` (`src/cms/service/ProxyService.py:75-116`) as a **library only**: no
+daemon, RPC, HTTP, compose, Dockerfile, config or Python deletion is part of it. Python still owns
+the live push until the daemon slice switches over.
+
+Shape: a closed `RankingResource` with exactly the seven production resources; one `SPECS` table
+owns columns, required fields, owner scope and conflict target; `project_row` maps a `JsonValue`
+payload into typed binds with `order` → `display_order`, typed SQL NULL for absent optionals and a
+jsonb `Json` bind for the two JSON columns; seven static upserts quote `begin`, `end` and `user`,
+exclude their conflict columns from the assignment list and refresh `updated_at`; only tasks and
+hidden plan a sorted, scoped prune, including an empty payload with an explicit owner. `write_projection`
+executes all batches in `BTreeMap` key order and all prunes in one transaction, rolling the whole push
+back on a mapping or database error.
+
+Selection (Tier B): `sqlx::types::JsonValue` and `Json` were chosen because `sqlx` already carries the
+`json` feature and `cms-db` needs no new manifest edge; adding `serde_json` to `cms-db` was rejected as
+a new dependency, and binding JSON as raw text was rejected because it loses the jsonb type and the
+explicit `CAST(... AS jsonb)` the reference uses.
+
+Gate evidence, all run from `backend/`:
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 |
+| `cargo clippy -p cms-db --all-targets -- -D warnings` | rc 0 |
+| `cargo test -p cms-db --test ranking_projection --test ranking_projection_sql` | rc 0; 13 + 16 passed |
+| `CMS_DB_TEST_URL=<scratch name containing test> cargo test -p cms-db --test ranking_projection_live` | rc 0; 9 passed (6 live + 3 classifier), twice against the same server; host and port are free |
+| `env -u CMS_DB_TEST_URL -u DATABASE_URL cargo test -p cms-db --test ranking_projection_live` | rc 101; 6 failed with the named `CMS_DB_TEST_URL` precondition |
+| `CMS_DB_TEST_URL='' cargo test -p cms-db --test ranking_projection_live` | rc 101; 6 failed with the same named precondition |
+| `env -u CMS_DB_TEST_URL DATABASE_URL=<scratch> cargo test -p cms-db --test ranking_projection_live` | rc 101; 6 failed — `DATABASE_URL` is never consulted |
+| `CMS_DB_TEST_URL=<same server>/cmsdb_evaluate cargo test -p cms-db --test ranking_projection_live` | rc 101; 6 failed with `database "cmsdb_evaluate" is not scratch` before any connection |
+| `CMS_DB_TEST_URL=… cargo test -p cms-db --no-fail-fast -- --test-threads=1` | rc 101; 69 targets / 453 tests passed, one pre-existing `schema_live` failure: pg_dump 15.20 against server 16.16 |
+
+Review fix (same slice): `tests/support/ranking_projection.rs::require_scratch_url` parses the value of
+`CMS_DB_TEST_URL` with `sqlx::postgres::PgConnectOptions::from_str` — already available in `cms-db`,
+so no dependency was added — and reads only its database component. The acceptance rule is the
+project's existing one at `tests/schema_live.rs:26-37`: the name contains `test` (ASCII
+case-insensitive), which admits `cmsdb_test` and per-lane names such as `cmsdb_test_02` and refuses
+production names such as `cmsdb_evaluate`. Host, port and socket path are never pinned. Missing,
+empty and malformed URLs fail by name before connecting; `DATABASE_URL` is never read. Three
+`#[cfg(test)]` cases inside the support module cover acceptance, a production name and an empty URL
+without opening a connection; they ran under the live target because that is the only target that
+uses the rest of the fixture.
+
+Negative control: `ON CONFLICT (key, contest_id)` in `UPSERT_HIDDEN` was changed to `ON CONFLICT (key)`;
+grep proved mutant present 1 / original 0, and `the_hidden_upsert_conflicts_on_the_key_and_the_contest`
+failed 15 passed / 1 failed rc 101 with the exact left/right SQL strings. The file was restored from
+a byte copy; its sha256 before and after is `d8183fb87f8bb479b00d16c4a3b80736ed75720cf696e51f135fa155763a8a9d`,
+and both unit targets plus the live target passed again. The parent will plant a different mutation.
+
+Remaining limitation: the live gate needs a reachable PostgreSQL server whose name in
+`CMS_DB_TEST_URL` contains `test`; host and port are whatever the isolated lane uses. A missing,
+empty or production-like URL is a named failure before any connection, never a skip. The serial
+suite's one failure is the test image's pg_dump version, unrelated to this slice, and is left
+unrepaired.
