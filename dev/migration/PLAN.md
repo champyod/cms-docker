@@ -1491,8 +1491,9 @@ Documentation only: no code, no gate — the merge adds one markdown file.
 
 ### S-6e0 — the ranking-projection prerequisite (2026-11-28)
 
-Landed on `feat/rust-proxy-projection`, cut from `feat/rust-trunk-reconcile` @ `eb242223`. The board
-had named `6b23384f` because its metadata predated the correction; S6e0 now carries the real base.
+Merged into `feat/rust-trunk-reconcile` at `d79aec55` from `feat/rust-proxy-projection`, cut from
+`feat/rust-trunk-reconcile` @ `eb242223`. The board had named `6b23384f` because its metadata predated
+the correction; S6e0 carries the real base.
 The slice replaces `src/cms/service/ranking_projection.py` (205 lines) and
 `ProxyService.write_projection` (`src/cms/service/ProxyService.py:75-116`) as a **library only**: no
 daemon, RPC, HTTP, compose, Dockerfile, config or Python deletion is part of it. Python still owns
@@ -1524,7 +1525,9 @@ Gate evidence, all run from `backend/`:
 | `CMS_DB_TEST_URL='' cargo test -p cms-db --test ranking_projection_live` | rc 101; 6 failed with the same named precondition |
 | `env -u CMS_DB_TEST_URL DATABASE_URL=<scratch> cargo test -p cms-db --test ranking_projection_live` | rc 101; 6 failed — `DATABASE_URL` is never consulted |
 | `CMS_DB_TEST_URL=<same server>/cmsdb_evaluate cargo test -p cms-db --test ranking_projection_live` | rc 101; 6 failed with `database "cmsdb_evaluate" is not scratch` before any connection |
-| `CMS_DB_TEST_URL=… cargo test -p cms-db --no-fail-fast -- --test-threads=1` | rc 101; 69 targets / 453 tests passed, one pre-existing `schema_live` failure: pg_dump 15.20 against server 16.16 |
+| `CMS_DB_TEST_URL=… cargo test -p cms-db --no-fail-fast -- --test-threads=1` | rc 101; 69 targets / 456 passed, 2 ignored, 1 failed: `schema_live` compared pg_dump 15.20 with server 16.16 |
+| `CMS_DB_TEST_URL=… cargo test -p cms-db --no-fail-fast -- --test-threads=1 --skip the_created_schema_matches_the_frozen_dump` | rc 0; 456 passed, 2 ignored, 1 filtered |
+| `CMS_DB_TEST_URL=<PG15>/baseline_test cargo test -p cms-db --test schema_live` | rc 0; 1 passed, proving the frozen schema on the pinned major version |
 
 Review fix (same slice): `tests/support/ranking_projection.rs::require_scratch_url` parses the value of
 `CMS_DB_TEST_URL` with `sqlx::postgres::PgConnectOptions::from_str` — already available in `cms-db`,
@@ -1541,10 +1544,15 @@ Negative control: `ON CONFLICT (key, contest_id)` in `UPSERT_HIDDEN` was changed
 grep proved mutant present 1 / original 0, and `the_hidden_upsert_conflicts_on_the_key_and_the_contest`
 failed 15 passed / 1 failed rc 101 with the exact left/right SQL strings. The file was restored from
 a byte copy; its sha256 before and after is `d8183fb87f8bb479b00d16c4a3b80736ed75720cf696e51f135fa155763a8a9d`,
-and both unit targets plus the live target passed again. The parent will plant a different mutation.
+and both unit targets plus the live target passed again.
+
+Parent negative control: `scopes.extend_from_slice(explicit)` in `prune.rs` was replaced with a comment,
+which compiled and failed `an_empty_push_prunes_the_tombstone_of_the_owner_it_names` rc 101. The exact
+line was restored, `git diff --exit-code` on the file returned 0, and the owning test passed again.
 
 Remaining limitation: the live gate needs a reachable PostgreSQL server whose name in
 `CMS_DB_TEST_URL` contains `test`; host and port are whatever the isolated lane uses. A missing,
 empty or production-like URL is a named failure before any connection, never a skip. The serial
-suite's one failure is the test image's pg_dump version, unrelated to this slice, and is left
-unrepaired.
+suite's only failure on the PG16 scratch server is the test image's pg_dump version; the same schema
+test passes on the existing PG15 server, and the remaining 456 tests pass with that one test isolated.
+No code failure remains from this slice.
