@@ -26,6 +26,33 @@ pub(super) async fn counter_step(
     }
 }
 
+async fn record_failure_step(
+    counters: &LoginFailureCounters,
+    step: &Value,
+    username: &str,
+    ip: &str,
+) -> Result<Value, ReplayError> {
+    let context = attempt_context(step)?;
+    let crossing = counters
+        .record_failure(username, ip, context.as_ref())
+        .await
+        .map_err(|_| ReplayError::Storage)?;
+    let report = crossing.map(|value| {
+        json!({
+            "username": value.username,
+            "ip": value.ip,
+            "window_seconds": value.window_seconds,
+            "crossed_threshold": value.crossed_threshold,
+        })
+    });
+    Ok(json!({
+        "crossing": report,
+        "count": counters.count(username, ip).await.map_err(|_| ReplayError::Storage)?,
+        "limited": counters.is_limited(username, ip).await
+            .map_err(|_| ReplayError::Storage)?,
+    }))
+}
+
 async fn subject_step(
     counters: &LoginFailureCounters,
     step: &Value,
@@ -33,27 +60,7 @@ async fn subject_step(
     ip: &str,
 ) -> Result<Value, ReplayError> {
     match text(step, "op")? {
-        "record_failure" => {
-            let context = attempt_context(step)?;
-            let crossing = counters
-                .record_failure(username, ip, context.as_ref())
-                .await
-                .map_err(|_| ReplayError::Storage)?;
-            let report = crossing.map(|value| {
-                json!({
-                    "username": value.username,
-                    "ip": value.ip,
-                    "window_seconds": value.window_seconds,
-                    "crossed_threshold": value.crossed_threshold,
-                })
-            });
-            Ok(json!({
-                "crossing": report,
-                "count": counters.count(username, ip).await.map_err(|_| ReplayError::Storage)?,
-                "limited": counters.is_limited(username, ip).await
-                    .map_err(|_| ReplayError::Storage)?,
-            }))
-        }
+        "record_failure" => record_failure_step(counters, step, username, ip).await,
         "clear_for" => {
             counters
                 .clear_for(username, ip)

@@ -33,7 +33,7 @@ async fn live() -> (CounterStorage, redis::Client) {
 }
 
 #[test]
-fn a_bad_test_url_is_refused_without_a_fallback() {
+fn bad_schemes_hosts_and_credentials_are_refused() {
     assert_eq!(
         disposable_redis_config(""),
         Err(SecurityError::InvalidTestUrl)
@@ -62,10 +62,17 @@ fn a_bad_test_url_is_refused_without_a_fallback() {
         disposable_redis_config("redis://localhost:6379/1?x=1"),
         Err(SecurityError::InvalidTestUrl)
     );
-    assert_eq!(
-        disposable_redis_config("redis://localhost:6379/-1"),
-        Err(SecurityError::InvalidTestUrl)
-    );
+}
+
+#[test]
+fn only_positive_digit_databases_are_accepted() {
+    for database in ["-1", "+15", "0", "1/15", "abc"] {
+        let url = format!("redis://localhost:6379/{database}");
+        assert_eq!(
+            disposable_redis_config(&url),
+            Err(SecurityError::InvalidTestUrl)
+        );
+    }
     assert!(disposable_redis_config("redis://localhost:6379/15").is_ok());
     assert!(disposable_redis_config("redis://[::1]:6379/15").is_ok());
     assert_eq!(

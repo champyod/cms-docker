@@ -59,7 +59,7 @@ pub enum SecurityError {
     /// A counter increment would exceed the stored count range.
     #[error("a login counter would overflow")]
     Overflow,
-    /// The monotonic clock could not supply a finite reading.
-    #[error("the monotonic clock is unusable")]
+    /// A monotonic reading or wall-clock conversion was unusable.
+    #[error("the clock is unusable")]
     Clock,
 }

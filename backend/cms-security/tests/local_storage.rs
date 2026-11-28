@@ -1,7 +1,7 @@
 //! In-process storage behaves like `InProcessBackend` in the Python CMS.
 
 use std::sync::{
-    atomic::{AtomicU64, Ordering},
+    atomic::{AtomicU64, AtomicUsize, Ordering},
     Arc,
 };
 
@@ -63,6 +63,31 @@ async fn increment_slides_the_window_and_keeps_rising_past_the_threshold() {
     let (count, ttl) = storage.read("key").await.expect("read").expect("live");
     assert_eq!(count, 7);
     assert_eq!(ttl, 900.0);
+}
+
+#[tokio::test]
+async fn increment_uses_one_clock_reading_for_expiry_and_prior_check() {
+    let readings = Arc::new(vec![0.0, 1.0, 100.0, 101.0]);
+    let index = Arc::new(AtomicUsize::new(0));
+    let counter = index.clone();
+    let clock: Arc<dyn Fn() -> f64 + Send + Sync> = Arc::new(move || {
+        let position = counter.fetch_add(1, Ordering::SeqCst);
+        readings[position]
+    });
+    let storage = local_backend_with_clock(clock);
+    storage.write("key", 1, 900.0).await.expect("write");
+    assert_eq!(
+        storage.increment("key", 900.0, 5).await.expect("increment"),
+        2
+    );
+    assert_eq!(
+        index.load(Ordering::SeqCst),
+        2,
+        "increment reads the clock once"
+    );
+    let (count, ttl) = storage.read("key").await.expect("read").expect("live");
+    assert_eq!(count, 2);
+    assert_eq!(ttl, 801.0);
 }
 
 #[tokio::test]
@@ -143,6 +168,10 @@ async fn a_non_finite_span_is_refused_before_a_bucket_is_written() {
     );
     assert_eq!(
         storage.increment("key", f64::INFINITY, 5).await,
+        Err(SecurityError::InvalidSpan)
+    );
+    assert_eq!(
+        storage.record_attempt("key", "entry", f64::NAN).await,
         Err(SecurityError::InvalidSpan)
     );
     assert!(storage.keys().await.expect("keys").is_empty());

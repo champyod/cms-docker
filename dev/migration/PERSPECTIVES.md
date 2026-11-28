@@ -239,11 +239,11 @@ are `94baf4e3`.
 
 | Perspective | Status | Evidence |
 |---|---|---|
-| P-20 lockout/CAPTCHA parity | proved — 116-step Python/Rust replay, 1098 compared leaves, both sha256 `1c15b3fc8c705c7b232ded069b7198f8b925a2b84e707cc0cf4c635ee1eb6d62`, twice | `scripts/parity/login_security.py`, `tests/test_login_security_parity.sh` |
-| P-42 queue/cache semantics | proved — atomic INCR/EXPIRE, SETEX, SCAN, DEL of counters plus lists, TTL 0 live, negative TTL absent, degraded fallback | `tests/redis_live.rs` 6/0 twice |
+| P-20 lockout/CAPTCHA parity | proved — final 115-step replay, 1137 compared leaves, both sha256 `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`, two harness invocations with two replays each | `scripts/parity/login_security.py`, `tests/test_login_security_parity.sh` |
+| P-42 queue/cache semantics | proved — atomic INCR/EXPIRE, SETEX, SCAN, DEL of counters plus lists, deterministic pure TTL helper for ttl 0 and negative TTL, no-expiry and positive-TTL live checks, degraded fallback; live target 8/0 twice | `tests/redis_live.rs`, `storage/redis.rs` |
 | P-35 dependency supply chain | proved — exact redis 0.32.7, seven added crates and licences recorded with `cargo info` | `dev/migration/PLAN.md` S-9e0 |
 | P-28 secrets | proved — test URL parser rejects credentials and non-loopback hosts; errors never echo a URL | `disposable_redis_config`, replay stderr |
-| P-45 complexity budget | proved — largest new file 193 code lines, longest function 36, no inline block over one line, no new suppression | measured over `backend/cms-security/**` |
+| P-45 complexity budget | proved — final measured maxima 234 code lines and 37-line longest function, zero inline implementation comment blocks, zero suppressions | explicit command in `PLAN.md` S-9e0 final section |
 | P-48 record | proved — board S9e0 is verify at base `0f5fd4dd`; selection rules and negative control are written down | `coordination/BOARD.md`, `PLAN.md` S-9e0 |
 
 Follow-up on `ddc88e3e` corrected the hand-written parser, but its Python 3.14

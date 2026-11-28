@@ -37,8 +37,7 @@ pub enum ReplayError {
     Storage,
 }
 
-/// Run the scenario and return one canonical JSON document.
-pub async fn run() -> Result<String, ReplayError> {
+fn load_scenario() -> Result<Value, ReplayError> {
     let mut args = std::env::args().skip(1);
     let path = args.next().ok_or(ReplayError::Usage)?;
     if args.next().is_some() {
@@ -49,6 +48,12 @@ pub async fn run() -> Result<String, ReplayError> {
     if scenario["schema"] != json!("login-security-replay-v1") {
         return Err(ReplayError::Scenario);
     }
+    Ok(scenario)
+}
+
+/// Run the scenario and return one canonical JSON document.
+pub async fn run() -> Result<String, ReplayError> {
+    let scenario = load_scenario()?;
     let url = std::env::var("CMS_REDIS_TEST_URL").map_err(|_| ReplayError::TestUrl)?;
     let config = cms_security::disposable_redis_config(&url).map_err(|_| ReplayError::TestUrl)?;
     let selection = build_backend(&config).await;

@@ -73,7 +73,7 @@ pub fn disposable_redis_config(url: &str) -> Result<SecurityConfig, SecurityErro
         return invalid;
     }
     let (authority, database) = rest.split_once('/').ok_or(SecurityError::InvalidTestUrl)?;
-    if database.contains('/') {
+    if database.contains('/') || !database.bytes().all(|byte| byte.is_ascii_digit()) {
         return invalid;
     }
     let redis_db = database
@@ -82,6 +82,19 @@ pub fn disposable_redis_config(url: &str) -> Result<SecurityConfig, SecurityErro
     if redis_db <= 0 {
         return invalid;
     }
+    let (host, port) = split_authority(authority)?;
+    let port = port
+        .parse::<u16>()
+        .map_err(|_| SecurityError::InvalidTestUrl)?;
+    Ok(SecurityConfig {
+        redis_enabled: true,
+        redis_host: host.to_owned(),
+        redis_port: port,
+        redis_db,
+    })
+}
+
+fn split_authority(authority: &str) -> Result<(&str, &str), SecurityError> {
     let (raw_host, port) = authority
         .rsplit_once(':')
         .ok_or(SecurityError::InvalidTestUrl)?;
@@ -92,22 +105,14 @@ pub fn disposable_redis_config(url: &str) -> Result<SecurityConfig, SecurityErro
             .trim_start_matches('[')
     } else {
         if raw_host.contains(':') {
-            return invalid;
+            return Err(SecurityError::InvalidTestUrl);
         }
         raw_host
     };
     if !matches!(host, "localhost" | "127.0.0.1" | "::1") {
-        return invalid;
+        return Err(SecurityError::InvalidTestUrl);
     }
-    let port = port
-        .parse::<u16>()
-        .map_err(|_| SecurityError::InvalidTestUrl)?;
-    Ok(SecurityConfig {
-        redis_enabled: true,
-        redis_host: host.to_owned(),
-        redis_port: port,
-        redis_db,
-    })
+    Ok((host, port))
 }
 
 /// The store chosen for a login-security deployment and why.
@@ -229,10 +234,9 @@ impl CounterStorage {
         entry: &str,
         window: f64,
     ) -> Result<(), SecurityError> {
-        let span = checked_span(window)?;
         match self {
-            Self::Local(_) => Ok(()),
-            Self::Redis(backend) => backend.record_attempt(key, entry, span).await,
+            Self::Local(_) => checked_span(window).map(|_| ()),
+            Self::Redis(backend) => backend.record_attempt(key, entry, window).await,
         }
     }
 

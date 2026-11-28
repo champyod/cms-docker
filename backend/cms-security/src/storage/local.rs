@@ -85,7 +85,7 @@ impl LocalBackend {
             key.to_owned(),
             Bucket {
                 count,
-                expires_at: self.now()? + span.max(0.0),
+                expires_at: now + span.max(0.0),
             },
         );
         self.evict_if_full(&mut buckets, ban_threshold, now);

@@ -19,6 +19,7 @@
 """Execute the one login-security scenario through the real Python methods."""
 
 import json
+from types import SimpleNamespace
 
 SCHEMA = "login-security-replay-v1"
 ATTEMPTS_PREFIX = "cms:login-attempts:"
@@ -89,8 +90,8 @@ class Replay:
         raw = step.get("context")
         if raw is None:
             return None
-        from cms.server.login_counters import LoginAttemptContext
-        return LoginAttemptContext(
+        context = self.modules["counters"].LoginAttemptContext
+        return context(
             surface_key=raw["surface_key"], path=raw["path"], ua=raw["ua"])
 
     def outcome(self, step):
@@ -117,7 +118,6 @@ class Replay:
         return refusal.registration_refusal(self.outcome(step))
 
     def degraded(self):
-        from types import SimpleNamespace
         counters = self.modules["counters"]
         build = self.modules["build_backend"]
         local, local_degraded = build(SimpleNamespace(redis_enabled=False), 900)

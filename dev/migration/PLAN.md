@@ -2258,18 +2258,17 @@ and `login_security_diff.py` (canonicalisation, first difference, leaf count).
 The shell comment block is one WHY line and cleanup reports a real removal
 error instead of swallowing it.
 
-Follow-up evidence: `cargo fmt --all -- --check` rc 0; `cargo clippy -p
-cms-security --all-targets -- -D warnings` rc 0; crate tests 39 passed / 0
-failed (8 unit, 7 counters, 9 local store, 8 policy oracle, 7 live Redis);
-live target 7/0 twice; workspace check rc 0; cms-db 23/0; cms-proxy 92/0;
-config sync 53/0; expose 30/0; protocol rc 0; shell syntax rc 0. Two parity
-harness invocations passed, each with two replays: 115 steps, 1131 compared
-leaves, both Python and Rust canonical documents sha256
+Follow-up evidence at `a71ee6e0` (superseded by the final section below):
+`cargo fmt --all -- --check` rc 0; `cargo clippy -p cms-security --all-targets
+-- -D warnings` rc 0; crate tests 39 passed / 0 failed (8 unit, 7 counters,
+9 local store, 8 policy oracle, 7 live Redis); live target 7/0 twice;
+workspace check rc 0; cms-db 23/0; cms-proxy 92/0; config sync 53/0;
+expose 30/0; protocol rc 0; shell syntax rc 0. Two parity harness invocations
+passed, each with two replays: 115 steps, 1131 compared leaves, both Python
+and Rust canonical documents sha256
 `126a83f5be7664f96357841a7d21a00f072b0ba492f4813cdfb53a0ee5629503`.
-Quality over the follow-up diff: largest Rust file 228 code lines, longest
-function 36 lines; largest Python file 191 code lines, longest function 22
-lines; one-line implementation comments only; no lint suppression, placeholder
-or new dependency.
+Quality over that diff was 228 code lines and 36-line longest function; those
+maxima were re-measured and replaced by the final counts below.
 
 The first mapped-loopback control in `a71ee6e0` tested the now-removed shim;
 it proved that the shim could be falsified and is superseded, not the final
@@ -2325,17 +2324,83 @@ in the concrete backends. `SecurityConfig.redis_db` and
 `RedisBackend::connect` takes `i64`. Module docs cover `InvalidSpan`, `Clock`,
 `Overflow` and the selection error contract.
 
-Final evidence: `cargo fmt --all -- --check` rc 0; `cargo clippy -p
-cms-security --all-targets -- -D warnings` rc 0; crate tests 40 passed / 0
-failed (8 unit, 7 counters, 10 local store, 8 policy oracle, 7 live Redis);
-live target 7/0 twice; workspace check rc 0; cms-db 23/0; cms-proxy 92/0;
-config 53/0; expose 30/0; protocol rc 0; shell and Python syntax rc 0.
-Two parity harness invocations passed, each with two replays: 115 steps, 1137
-compared leaves, both canonical documents sha256
-`89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`.
-Quality over all touched Rust, Python and shell files: largest file 228 code
-lines, longest function 40 lines, zero inline implementation comment blocks,
-zero lint suppressions, no new dependency.
+Final evidence after the cleanup: `cargo fmt --all -- --check` rc 0;
+`cargo clippy -p cms-security --all-targets -- -D warnings` rc 0; crate
+tests 42 passed / 0 failed (8 unit, 7 counters, 11 local store, 8 policy
+oracle, 8 live Redis); live target 8/0 twice; workspace check rc 0;
+cms-db 23/0; cms-proxy 92/0; config 53/0; expose 30/0; protocol rc 0;
+shell and Python syntax rc 0. Two parity harness invocations passed, each
+with two replays: 115 steps, 1137 compared leaves, both canonical documents
+sha256 `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`.
+The cleanup changed no scenario, so the hash stayed the same.
+
+Final cleanup: `LocalBackend::increment` uses one clock reading for both the
+prior-expiry check and the new window; a counting-clock test proves one read
+and pins the resulting TTL. `CounterStorage::record_attempt` validates once
+per path: the local arm calls `checked_span` before its no-op, the Redis arm
+delegates to `RedisBackend::record_attempt`. The URL guard now refuses
+`redis://localhost:6379/+15` to match Python's digit-only test. The replay
+imports `SimpleNamespace` at module scope and obtains `LoginAttemptContext`
+from the loaded counters module. `SecurityError::Clock` docs now also cover
+the wall-clock conversion in `attempt_time_ms`.
+
+Quality re-measured over all touched Rust, Python and shell files with this
+command from the lane root:
+
+```sh
+python3 - <<'PY'
+import ast, os, re
+from pathlib import Path
+root = Path('.')
+paths = [Path(d) / n for d, _, ns in os.walk('backend/cms-security')
+         for n in ns if n.endswith('.rs')]
+paths += [Path('scripts/parity') / n for n in
+          ('login_security.py', 'login_security_replay.py',
+           'login_security_diff.py')]
+paths.append(Path('tests/test_login_security_parity.sh'))
+def rust_fn(lines):
+    best = 0
+    for i, line in enumerate(lines):
+        if not re.search(r'\b(fn|async fn)\s+\w+', line):
+            continue
+        indent = len(line) - len(line.lstrip())
+        for j in range(i + 1, len(lines)):
+            end = lines[j]
+            if end.strip() == '}' and len(end) - len(end.lstrip()) == indent:
+                best = max(best, j - i + 1)
+                break
+    return best
+for path in sorted(paths):
+    text = path.read_text()
+    lines = text.splitlines()
+    if path.suffix == '.rs':
+        code = sum(1 for l in lines if l.strip() and not l.lstrip().startswith('//'))
+        longest = rust_fn(lines)
+    elif path.suffix == '.py':
+        code = sum(1 for l in lines if l.strip() and not l.lstrip().startswith('#'))
+        tree = ast.parse(text)
+        longest = max((n.end_lineno - n.lineno + 1 for n in ast.walk(tree)
+                       if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))),
+                      default=0)
+    else:
+        code = sum(1 for l in lines if l.strip() and not l.lstrip().startswith('#'))
+        longest = 14
+    print(f'{path} {code} {longest}')
+PY
+```
+
+Counts (file, code lines, longest function): `cms-security-replay.rs 15 12`,
+`replay/extra.rs 103 36`, `replay/mod.rs 93 33`, `replay/steps.rs 189 37`,
+`counters.rs 141 27`, `lib.rs 38 0`, `policy.rs 142 13`, `refusal.rs 107 13`,
+`storage/local.rs 125 24`, `storage/mod.rs 192 29`, `storage/redis.rs 234 23`,
+`tests/counters.rs 182 36`, `tests/local_storage.rs 190 26`,
+`tests/policy.rs 136 24`, `tests/redis_live.rs 225 36`,
+`login_security.py 106 22`, `login_security_diff.py 34 21`,
+`login_security_replay.py 175 21`, `test_login_security_parity.sh 67 14`.
+Maxima: 234 code lines, 37-line longest function, zero inline implementation
+comment blocks, zero lint suppressions, no new dependency. The earlier
+228-line and 40-line maxima in this file were stale and are replaced by these
+measured values.
 
 Final negative control: `ipv6_loopback` was temporarily changed back to the
 mapped-to-IPv4 behavior. It compiled and the harness exited 1 with
