@@ -96,7 +96,7 @@ async fn execute(
         "set_ban_threshold" => {
             let value = step["value"].as_u64().ok_or(ReplayError::Step)?;
             counters.set_ban_threshold(value);
-            Ok(json!({"threshold": value.max(1)}))
+            Ok(json!({"threshold": counters.ban_threshold()}))
         }
         "record_failure" | "clear_for" | "record_success" | "clear" | "count" | "is_limited"
         | "retry_after" | "keys" => counter_step(counters, step).await,

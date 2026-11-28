@@ -144,6 +144,7 @@ async fn an_invalid_ban_threshold_clamps_to_one() {
     let (_, clock) = clock_at(0);
     let counters = LoginFailureCounters::new(local_backend_with_clock(clock), false);
     counters.set_ban_threshold(0);
+    assert_eq!(counters.ban_threshold(), 1);
     let crossing = counters
         .record_failure("alice", "ip", None)
         .await

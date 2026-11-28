@@ -39,6 +39,11 @@ impl LoginFailureCounters {
         self.ban_threshold.store(value.max(1), Ordering::SeqCst);
     }
 
+    /// Return the failure count currently stored as the ban threshold.
+    pub fn ban_threshold(&self) -> u64 {
+        self.ban_threshold.load(Ordering::SeqCst)
+    }
+
     /// Forget every recorded failure in this namespace.
     pub async fn clear(&self) -> Result<(), SecurityError> {
         let _guard = self.lock.lock().await;

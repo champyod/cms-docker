@@ -2342,7 +2342,10 @@ delegates to `RedisBackend::record_attempt`. The URL guard now refuses
 `redis://localhost:6379/+15` to match Python's digit-only test. The replay
 imports `SimpleNamespace` at module scope and obtains `LoginAttemptContext`
 from the loaded counters module. `SecurityError::Clock` docs now also cover
-the wall-clock conversion in `attempt_time_ms`.
+the wall-clock conversion in `attempt_time_ms`. The `set_ban_threshold` replay
+step now reads counter state: Rust through the new `ban_threshold()` getter
+using `Ordering::SeqCst`, Python through its real `_ban_threshold` attribute;
+neither recomputes `max(1, value)`.
 
 Quality re-measured over all touched Rust, Python and shell files with this
 command from the lane root:
@@ -2391,9 +2394,9 @@ PY
 
 Counts (file, code lines, longest function): `cms-security-replay.rs 15 12`,
 `replay/extra.rs 103 36`, `replay/mod.rs 93 33`, `replay/steps.rs 189 37`,
-`counters.rs 141 27`, `lib.rs 38 0`, `policy.rs 142 13`, `refusal.rs 107 13`,
+`counters.rs 144 27`, `lib.rs 38 0`, `policy.rs 142 13`, `refusal.rs 107 13`,
 `storage/local.rs 125 24`, `storage/mod.rs 192 29`, `storage/redis.rs 234 23`,
-`tests/counters.rs 182 36`, `tests/local_storage.rs 190 26`,
+`tests/counters.rs 183 36`, `tests/local_storage.rs 190 26`,
 `tests/policy.rs 136 24`, `tests/redis_live.rs 225 36`,
 `login_security.py 106 22`, `login_security_diff.py 34 21`,
 `login_security_replay.py 175 21`, `test_login_security_parity.sh 67 14`.

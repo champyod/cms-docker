@@ -164,7 +164,7 @@ class Replay:
     def counter_operation(self, op, step):
         if op == "set_ban_threshold":
             self.counters.set_ban_threshold(step["value"])
-            return {"threshold": max(1, step["value"])}
+            return {"threshold": self.counters._ban_threshold}
         if op in ("clear", "keys"):
             if op == "clear":
                 self.counters.clear()
