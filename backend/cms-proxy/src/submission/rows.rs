@@ -53,9 +53,11 @@ pub(crate) const SUBMISSION_FROM: &str = "\
 
 const BY_ID_WHERE: &str = " WHERE s.id = $1";
 const BY_TASK_WHERE: &str = " WHERE s.task_id = $1 ORDER BY s.id";
+const BY_CONTEST_WHERE: &str = " WHERE p.contest_id = $1 ORDER BY s.id";
 
 static BY_ID_SQL: OnceLock<String> = OnceLock::new();
 static BY_TASK_SQL: OnceLock<String> = OnceLock::new();
+static BY_CONTEST_SQL: OnceLock<String> = OnceLock::new();
 
 /// The one-submission statement, with one bound id.
 pub(crate) fn submission_by_id_sql() -> &'static str {
@@ -67,17 +69,37 @@ pub(crate) fn submission_by_task_sql() -> &'static str {
     BY_TASK_SQL.get_or_init(|| format!("{SUBMISSION_SELECT} {SUBMISSION_FROM} {BY_TASK_WHERE}"))
 }
 
+/// The contest statement, with one bound participation contest and a stable order.
+pub(crate) fn submission_by_contest_sql() -> &'static str {
+    BY_CONTEST_SQL
+        .get_or_init(|| format!("{SUBMISSION_SELECT} {SUBMISSION_FROM} {BY_CONTEST_WHERE}"))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{submission_by_id_sql, submission_by_task_sql, SUBMISSION_FROM, SUBMISSION_SELECT};
+    use super::{
+        submission_by_contest_sql, submission_by_id_sql, submission_by_task_sql, SUBMISSION_FROM,
+        SUBMISSION_SELECT,
+    };
 
     #[test]
     fn both_reads_share_the_columns_and_joins() {
-        for statement in [submission_by_id_sql(), submission_by_task_sql()] {
+        for statement in [
+            submission_by_id_sql(),
+            submission_by_task_sql(),
+            submission_by_contest_sql(),
+        ] {
             assert!(statement.starts_with(SUBMISSION_SELECT));
             assert!(statement.contains(SUBMISSION_FROM));
             assert_eq!(statement.matches("$1").count(), 1);
         }
         assert!(submission_by_task_sql().contains("ORDER BY s.id"));
+    }
+
+    #[test]
+    fn the_contest_read_filters_the_participation_and_orders_by_id() {
+        let statement = submission_by_contest_sql();
+        assert!(statement.contains("WHERE p.contest_id = $1"));
+        assert!(statement.ends_with("ORDER BY s.id"));
     }
 }

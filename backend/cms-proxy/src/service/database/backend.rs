@@ -20,8 +20,9 @@ use sqlx::Postgres;
 use tokio::runtime::{Handle, Runtime};
 
 use crate::{
-    read_contest_snapshot, read_submission_projection, read_task_submission_projections,
-    ContestSnapshot, SnapshotError, SubmissionProjection,
+    read_contest_snapshot, read_contest_submission_projections, read_submission_projection,
+    read_task_snapshot, read_task_submission_projections, ContestSnapshot, ContestTaskSnapshot,
+    SnapshotError, SubmissionProjection,
 };
 
 use super::super::error::{ProxyError, TaskContestProjection};
@@ -89,6 +90,13 @@ impl DatabaseBackend {
     }
 }
 
+fn snapshot_error(error: SnapshotError) -> ProxyError {
+    match error {
+        SnapshotError::ContestNotFound { .. } => ProxyError::ContestNotFound,
+        other => ProxyError::Snapshot { source: other },
+    }
+}
+
 impl ProxyBackend for DatabaseBackend {
     fn contest_binding(&self) -> Result<i32, ProxyError> {
         self.runtime.block_on(async {
@@ -111,10 +119,28 @@ impl ProxyBackend for DatabaseBackend {
             let mut connection = self.connection().await?;
             read_contest_snapshot(&mut connection, contest_id)
                 .await
-                .map_err(|error| match error {
-                    SnapshotError::ContestNotFound { .. } => ProxyError::ContestNotFound,
-                    other => ProxyError::Snapshot { source: other },
-                })
+                .map_err(snapshot_error)
+        })
+    }
+
+    fn task_snapshot(&self, contest_id: i32) -> Result<ContestTaskSnapshot, ProxyError> {
+        self.runtime.block_on(async {
+            let mut connection = self.connection().await?;
+            read_task_snapshot(&mut connection, contest_id)
+                .await
+                .map_err(snapshot_error)
+        })
+    }
+
+    fn contest_submission_projections(
+        &self,
+        contest_id: i32,
+    ) -> Result<Vec<SubmissionProjection>, ProxyError> {
+        self.runtime.block_on(async {
+            let mut connection = self.connection().await?;
+            read_contest_submission_projections(&mut connection, contest_id)
+                .await
+                .map_err(Into::into)
         })
     }
 

@@ -31,6 +31,17 @@ pub struct ContestSnapshot {
     pub task_problems: Vec<TaskProblem>,
 }
 
+/// The encoded contest key and task payloads, without the participation reads.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ContestTaskSnapshot {
+    /// The encoded contest name that keys the contest payload.
+    pub contest_key: String,
+    /// The task payloads by encoded task name.
+    pub tasks: BTreeMap<String, Value>,
+    /// The tasks left out of the task map, in contest-task order.
+    pub task_problems: Vec<TaskProblem>,
+}
+
 /// One task left out of the announcement.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TaskProblem {

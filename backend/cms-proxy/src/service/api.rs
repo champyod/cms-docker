@@ -2,7 +2,7 @@
 //!
 //! `echo` and `quit` come from `cms_svc::service` first, as they do for every
 //! Rust service. The four following entries are the direct `ProxyService`
-//! methods; `search_operations_not_done` waits for the sweeper slice.
+//! methods; `search_operations_not_done` asks the sweeper for an early pass.
 
 use cms_db::SubmissionId;
 use cms_proto::Method;
@@ -14,6 +14,7 @@ const REINITIALIZE_METHOD: &str = "reinitialize";
 const SUBMISSION_SCORED_METHOD: &str = "submission_scored";
 const SUBMISSION_TOKENED_METHOD: &str = "submission_tokened";
 const DATASET_UPDATED_METHOD: &str = "dataset_updated";
+const SEARCH_METHOD: &str = "search_operations_not_done";
 const SUBMISSION_ID_ARGUMENT: &str = "submission_id";
 const TASK_ID_ARGUMENT: &str = "task_id";
 
@@ -41,6 +42,11 @@ impl ProxyService {
             name: DATASET_UPDATED_METHOD,
             is_callable: true,
             handler: dataset_updated,
+        });
+        methods.push(Method {
+            name: SEARCH_METHOD,
+            is_callable: true,
+            handler: search_operations_not_done,
         });
         methods
     }
@@ -72,6 +78,11 @@ fn dataset_updated(data: &Value, service: &ProxyService) -> Result<Value, String
     service
         .dataset_updated(task_id)
         .map_err(|error| error.to_string())?;
+    Ok(Value::Null)
+}
+
+fn search_operations_not_done(_data: &Value, service: &ProxyService) -> Result<Value, String> {
+    service.request_sweep();
     Ok(Value::Null)
 }
 

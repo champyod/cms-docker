@@ -7,8 +7,7 @@
 //! synchronous RPC handlers to `sqlx` through one runtime and one lazy pool.
 //!
 //! The method table composes the base `echo` and `quit` methods with the four
-//! direct `ProxyService` notifications; the sweeper method belongs to a later
-//! slice and is deliberately absent here.
+//! direct `ProxyService` notifications and the inherited sweep trigger.
 //!
 //! # Errors
 //!
@@ -21,8 +20,11 @@ mod backend;
 mod core;
 mod database;
 mod error;
+mod notifications;
+mod sweep;
 
 pub use backend::ProxyBackend;
 pub use core::ProxyService;
 pub use database::{read_task_contest_projection, DatabaseBackend};
 pub use error::{ProxyError, TaskContestProjection};
+pub use sweep::{SweepReport, SweepWait};

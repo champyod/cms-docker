@@ -193,6 +193,28 @@ targets now cover both service task reads (7/0 twice) plus the unchanged snapsho
 and submission payload targets. P-08 also covers Python's read order when a
 submission is missing.
 
+### S-6e5 — the proxy sweeper and host (2026-11-28)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — the pass reads task snapshot before contest submissions, reinitializes before recovery, and writes one Submissions then Subchanges transaction; the daemon announces five batches before its first RPC answer | `a_changed_task_map_is_reannounced_before_recovery`, `a_host_initializes_answers_recovers_and_stops_with_its_sweeper`, 18/0 + 1/0 |
+| P-11 idempotency | proved — a second sweep with unchanged task map and sent sets writes nothing; live fixtures use connection-local `TEMP` tables and pass 4/0 and 10/0 twice | `a_second_sweep_with_unchanged_state_writes_nothing`, gate-live runs |
+| P-14 unicode | proved — live task and contest-submission reads keep the encoded contest key `proxy_2dsnapshot_5f2026` and the encoded real usernames while the projection keeps the real names | `a_task_snapshot_matches_the_literal_task_oracle`, `contest_rows_are_filtered_by_participation_and_ordered_by_id` |
+| P-21 SQL injection | proved — the contest submission statement shares one static SELECT/FROM with the by-id and by-task reads and binds only `$1`; the task snapshot reuses `CONTEST_BY_ID` and `CONTEST_TASKS` | `the_contest_read_filters_the_participation_and_orders_by_id` |
+| P-28 secrets | proved — production accepts `cmsdb_evaluate` and every valid URL; `DATABASE_URL`, `PROXY_SERVICE_PORT`, `PROXY_SERVICE_SHARD` are parsed by variable name without a connection, `RPC_SECRET` is optional, and no error carries a URL or secret | 5 binary-settings tests, 2 backend constructor tests, `DaemonError` strings |
+| P-33 RLS | n/a — the fake backend records batches in memory and live fixtures use `TEMP` tables; the production writer is the unchanged `cms_db::write_projection` | `tests/proxy_sweeper/fake.rs`, unchanged fixtures |
+| P-35 dependencies | proved — no new crate; the `[[bin]]` entry and sweeper use existing `cms-db`, `cms-proto`, `cms-svc`, `sqlx`, `serde_json`, `tokio` and `thiserror` edges | `cms-proxy/Cargo.toml`, clippy rc 0 |
+| P-43 no duplicate implementation | proved — both snapshot readers share `read_contest_basis`/`read_tasks`, all three submission reads share `SUBMISSION_SELECT`/`SUBMISSION_FROM`, and recovery calls the same payload builders as the direct RPCs | `snapshot/mod.rs`, `submission/{mod,rows}.rs`, `service/sweep.rs` |
+| P-44 one concept, one definition | proved — one `ServiceState` mutex owns pushed tasks and both sent sets behind `Arc`, and one `write_combined` performs every notification and recovery write | `service/core.rs`, `service/sweep.rs` |
+| P-45 complexity budget | proved — largest touched file 234 code lines, longest function 35, longest inline comment block 1, no added lint suppression or placeholder | measured over all 27 touched Rust files |
+| P-48 record | proved — corrected base `045077ee`, all gate counts, the official-filter mutation with rc 101 and its byte-identical sha256 restore, and the one-file test-scope deviation are in `BOARD.md` S6e5 and `PLAN.md` S-6e5 | those two files |
+
+The scope deviation is recorded rather than hidden: `tests/proxy_service/methods.rs`
+was outside the dispatch's file list, but its S6e4 assertion that
+`search_operations_not_done` is absent directly contradicted the required
+seven-method table, so the literal and that one assertion were updated and the
+rest of the file left byte-identical.
+
 ## Retired
 
 (none)

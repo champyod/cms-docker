@@ -14,8 +14,8 @@ mod fixture;
 
 use cms_db::SubmissionId;
 use cms_proxy::{
-    read_submission_projection, score_payloads, token_payloads, SubmissionPayloadError,
-    SubmissionPayloads, SubmissionProjection,
+    read_contest_submission_projections, read_submission_projection, score_payloads,
+    token_payloads, SubmissionPayloadError, SubmissionPayloads, SubmissionProjection,
 };
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -194,6 +194,50 @@ async fn a_missing_submission_is_none() {
             .expect("a readable projection"),
         None
     );
+}
+
+#[tokio::test]
+async fn contest_rows_are_filtered_by_participation_and_ordered_by_id() {
+    let mut connection = fixture::open().await;
+    let rows = read_contest_submission_projections(&mut connection, CONTEST_ID)
+        .await
+        .expect("readable contest submissions");
+    let ids: Vec<i32> = rows.iter().map(|row| row.id.0).collect();
+    assert_eq!(ids, vec![10, 20, 30, 40, 50]);
+    assert_eq!(
+        rows[0],
+        SubmissionProjection {
+            id: SubmissionId(10),
+            contest_id: CONTEST_ID,
+            hidden: false,
+            official: true,
+            timestamp: SCORE_TIME,
+            username: "alias.user".to_owned(),
+            task_name: "Sum".to_owned(),
+            scored: true,
+            score: Some(42.25),
+            ranking_score_details: Some(score_details()),
+            token_timestamp: None,
+        }
+    );
+    assert_eq!(rows[4].username, "hidden.user");
+    assert!(rows[4].hidden);
+    assert!(!rows[4].official);
+    let other = read_contest_submission_projections(&mut connection, 7003)
+        .await
+        .expect("readable other-contest submissions");
+    assert_eq!(other.len(), 1);
+    assert_eq!(other[0].id, SubmissionId(60));
+    assert_eq!(other[0].username, "other.user");
+}
+
+#[tokio::test]
+async fn a_missing_contest_has_no_submission_projections() {
+    let mut connection = fixture::open().await;
+    let rows = read_contest_submission_projections(&mut connection, 7999)
+        .await
+        .expect("a readable contest");
+    assert!(rows.is_empty());
 }
 
 #[tokio::test]

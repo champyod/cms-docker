@@ -12,7 +12,9 @@ mod payload;
 mod rows;
 
 pub use payload::{score_payloads, token_payloads, SubmissionPayloadError, SubmissionPayloads};
-use rows::{submission_by_id_sql, submission_by_task_sql, SubmissionRow};
+use rows::{
+    submission_by_contest_sql, submission_by_id_sql, submission_by_task_sql, SubmissionRow,
+};
 
 /// Why a submission projection could not be read.
 #[derive(Debug, thiserror::Error)]
@@ -82,6 +84,23 @@ pub async fn read_task_submission_projections(
 ) -> Result<Vec<SubmissionProjection>, SubmissionProjectionError> {
     let rows = sqlx::query_as::<_, SubmissionRow>(submission_by_task_sql())
         .bind(task_id)
+        .fetch_all(&mut *connection)
+        .await?;
+    Ok(rows.into_iter().map(SubmissionProjection::from).collect())
+}
+
+/// Read every projection of one contest's participations, ordered by submission id.
+///
+/// # Errors
+///
+/// Returns [`SubmissionProjectionError::Database`] when the statement or one
+/// of its typed columns is refused. An empty contest yields an empty vector.
+pub async fn read_contest_submission_projections(
+    connection: &mut PgConnection,
+    contest_id: i32,
+) -> Result<Vec<SubmissionProjection>, SubmissionProjectionError> {
+    let rows = sqlx::query_as::<_, SubmissionRow>(submission_by_contest_sql())
+        .bind(contest_id)
         .fetch_all(&mut *connection)
         .await?;
     Ok(rows.into_iter().map(SubmissionProjection::from).collect())
