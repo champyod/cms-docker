@@ -80,9 +80,13 @@ has "Dockerfile copies cms-proxy" Dockerfile \
 for key in DATABASE_URL RPC_SECRET PROXY_SERVICE_PORT PROXY_SERVICE_SHARD CONTEST_ID; do
     block_has "proxy-service exports $key" proxy-service "$key:"
 done
+block_lacks "proxy-service drops CMS_CONFIG" proxy-service "      CMS_CONFIG:"
 block_lacks "proxy-service drops SERVICE_TYPE" proxy-service "      SERVICE_TYPE:"
 block_lacks "proxy-service drops SERVICE_SHARD" proxy-service "      SERVICE_SHARD:"
-block_has "proxy-service execs cms-proxy" proxy-service "exec cms-proxy"
+block_has "proxy-service uses the direct exec form" proxy-service 'command: ["cms-proxy"]'
+block_lacks "proxy-service drops the shell wrapper" proxy-service "sh -c"
+block_has "proxy-service publishes the configured container port" proxy-service \
+    '127.0.0.1}:28600:${PROXY_SERVICE_PORT:-28600}"'
 block_has "proxy-service healthcheck uses pgrep" proxy-service 'pgrep", "-x", "cms-proxy'
 block_lacks "proxy-service healthcheck drops python3" proxy-service python3
 block_lacks "proxy-service healthcheck drops shell TCP probe" proxy-service CMD-SHELL

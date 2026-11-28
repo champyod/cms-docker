@@ -2006,9 +2006,9 @@ parent trigger mutation above is the final independent control.
 ### S-6e6: the repository proxy cutover (2026-11-28)
 
 Lane `feat/rust-proxy-cutover`, cut from `feat/rust-trunk-reconcile` @ `94baf4e3`.
-The board claim named `91091119`, which is the claim commit itself, so the actual
-cut is recorded here. Scope stops before deployment, restart, live-contest swap
-and Python deletion.
+The board row originally named the pre-claim landing HEAD `91091119`; the
+actual board claim and lane base are `94baf4e3`. Scope stops before deployment,
+restart, live-contest swap and Python deletion.
 
 Selection (Tier B), from the code at this SHA. Three candidates were generated
 per question, no straw man was kept, and every question has one survivor:
@@ -2054,13 +2054,20 @@ mounts a locally built binary without rebuilding the image. The URL guard reads
 only `CMS_DB_TEST_URL`, refuses a database name without `test`, and drops its own
 database and process on every exit path.
 
-Safe production runbook (not executed by this slice): build and tag the image
-from this commit; confirm in the registry that no contest is live; recreate only
-`proxy-service` and wait for its process check; send one score or token request
-through the existing front door and verify the row in `ranking_submissions` and
-`ranking_subchanges`; then stop the old Python path and observe the board for one
-full sweep. No deploy, restart, contest change or Python deletion belongs to
-this repository cutover.
+Safe production runbook (documentation only, not executed by this slice):
+build and tag the new image; confirm in CMS and in the monitor, not in the
+service registry, that no contest is live; start a temporary
+`cms-proxy-canary` from the new image on container and host port 28601 with the
+same `DATABASE_URL`, `RPC_SECRET` and shard, while Python still owns 28600;
+point `cms-scoring-service`'s `PROXY_SERVICE_ADDR` at `cms-proxy-canary:28601`
+and recreate only scoring inside the no-contest window; send one real
+submission, score or token request through the existing front and verify the
+row in `ranking_submissions` and `ranking_subchanges`; only then recreate
+`proxy-service` with the direct Rust command and restore scoring's normal
+`cms-proxy-service:28600` address; stop the canary and observe one full sweep.
+A failed front-door proof leaves Python on 28600 and removes the canary.
+No deploy, restart, contest change or Python deletion belongs to this
+repository cutover.
 
 Evidence from the lane (the scratch URL value is never written here):
 
@@ -2071,6 +2078,7 @@ Evidence from the lane (the scratch URL value is never written here):
 | `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 19 unit + 5 settings + 1 daemon + 22 service + 18 sweeper + 6 guard + 7 service-read live + 4 snapshot live + 10 submission live + 0 doc |
 | `docker build --build-arg APT_MIRROR=mirrors.tuna.tsinghua.edu.cn -t cms-parity:local .` | rc 0; the default archive mirror was aborted after repeated IPv6 fetch retries, the build arg only changes the fetch source |
 | `CMS_DB_TEST_URL=<scratch> CMS_IMAGE=cms-parity:local tests/test_proxy_cutover.sh`, twice | rc 0 both; 22 passed, 0 failed each |
+| follow-up `tests/test_proxy_cutover.sh` with the same URL and image | rc 0; 25 passed, 0 failed, one harness run with the same hash |
 | `docker compose --profile core --profile contest --profile proxy config` | rc 0; renders `PROXY_SERVICE_PORT: "28600"` and `PROXY_SERVICE_ADDR: cms-proxy-service:28600` |
 | `tests/test_config_sync.sh` | rc 0; 53 passed, 0 failed |
 | `tests/test_expose_wiring.sh` | rc 0; 30 passed, 0 failed |

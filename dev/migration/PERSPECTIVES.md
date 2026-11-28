@@ -231,8 +231,9 @@ rest of the file left byte-identical.
 | P-45 complexity budget | proved: largest new Python file 235 code lines, longest function 34; no lint suppression or placeholder | measured over every new file |
 | P-48 record | proved: the corrected base, gate counts, mismatch and byte-identical restore are in `BOARD.md` S6e6 and `PLAN.md` S-6e6 | those two files |
 
-The oracle conflict is recorded rather than hidden: the board claim named the
-claim commit `91091119` while the lane's actual cut is `94baf4e3`.
+The record is corrected rather than hidden: the board row named the
+pre-claim landing HEAD `91091119` while the actual board claim and lane base
+are `94baf4e3`.
 
 ## Retired
 

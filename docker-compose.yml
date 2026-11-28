@@ -389,14 +389,13 @@ services:
       log-service:
         condition: service_healthy
     environment:
-      CMS_CONFIG: ${CMS_CONFIG:-/usr/local/etc/cms.toml}
       DATABASE_URL: postgresql://${POSTGRES_USER:-cmsuser}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB:-cmsdb}
       RPC_SECRET: ${RPC_SECRET}
       PROXY_SERVICE_PORT: ${PROXY_SERVICE_PORT:-28600}
       PROXY_SERVICE_SHARD: ${PROXY_SERVICE_SHARD:-0}
       CONTEST_ID: ${CONTEST_ID:-1}
     ports:
-      - "${INNER_IP:-127.0.0.1}:28600:28600"
+      - "${INNER_IP:-127.0.0.1}:28600:${PROXY_SERVICE_PORT:-28600}"
     volumes:
       - ./config/cms.toml:/usr/local/etc/cms.toml:ro
       - cms-logs:/var/local/log/cms
@@ -404,11 +403,7 @@ services:
       - cms-data:/var/local/lib/cms
     networks:
       - cms-network
-    command: >
-      sh -c "sudo mkdir -p /var/local/log/cms/ProxyService-${PROXY_SERVICE_SHARD:-0} &&
-             sudo chown -R cmsuser:cmsuser /var/local/log/cms &&
-             sudo chmod -R 750 /var/local/log/cms &&
-             exec cms-proxy"
+    command: ["cms-proxy"]
     healthcheck:
       test: ["CMD", "pgrep", "-x", "cms-proxy"]
       interval: 10s
