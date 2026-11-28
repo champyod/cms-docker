@@ -1679,3 +1679,79 @@ lines; every function at most 40 code lines; longest inline comment block 0; no 
 suppression. Remaining limitation: the oracle pins Python's recorded payloads rather than
 spawning Python at test time, the fixture uses connection-local `TEMP` tables instead of the
 full CMS schema, and no daemon or daemon-side shuffling consumes this reader yet.
+
+### S-6e3 — the proxy submission payloads (2026-11-28)
+
+Landed on `feat/rust-proxy-submission` from `feat/rust-trunk-reconcile` @ `57e46037`; the
+board claim named `34b65573` before the claim commit and now carries the real base. Scope
+stops before RPC validation, sweeper, daemon, projection writes, compose, Dockerfile,
+config and Python deletion. No `cms-db`, `cms-grading`, `src/**`, snapshot or other lane
+file was touched; no manifest, dependency or new port was added.
+
+Selection (Tier B), from the code at this SHA: a `cms-db` projection would sit beside
+`backend/cms-db/src/submission/result.rs:57-66` but this slice may not touch `cms-db` and
+the read exists only for the proxy; two sequential proxy reads would add a round-trip and
+let the result or token change between them; one static joined proxy query follows the
+statement precedent in `backend/cms-proxy/src/snapshot/rows.rs:21-26` and uses the
+`sqlx`, `cms-db`, `serde_json` and `thiserror` edges already in
+`backend/cms-proxy/Cargo.toml:6-11`. The joined query is the survivor, so no compare
+table and no operator question. Pure builder placement had three candidates from the
+same tree: `cms-db` would export ranking payload shaping from the database crate, the
+Python `ProxyService` stays live until its later deletion slice, and a pure module next
+to `snapshot/payload.rs` keeps shaping in the crate that will own the daemon; the last
+is the survivor.
+
+Parity rule: `score_payloads` and `token_payloads` reproduce
+`src/cms/service/ProxyService.py:575-631` exactly. The submission id is decimal
+(`:578`), its payload is encoded username, encoded task name and submission time
+(`:579-582`); the score subchange key is submission time, submission id, `s`
+(`:584-585`) and the payload starts with submission and time (`:586-588`), gaining
+the unrounded score and `extra` only for a scored result (`:590-594`). The token
+subchange key is token time, submission id, `t` and its payload carries `token: true`
+(`:612-623`). `SubmissionResult.scored()` at `src/cms/db/submission.py:565-585` needs
+`score`, `score_details`, `public_score`, `public_score_details` and
+`ranking_score_details` all non-null; the joined read projects the two JSON documents
+as presence flags and decides the flag in one place. `scored_at` appears nowhere in
+this payload or read. The result join uses the task's `active_dataset_id`, matching
+`get_result()` at `src/cms/db/submission.py:139-158`. `contest_id`, `hidden` and
+`official` travel in the read model without contest or visibility enforcement; the
+later RPC host owns that policy. Both maps are `BTreeMap`s and every name uses
+`cms_db::encode_ranking_id`.
+
+Gate evidence, from `backend/` (`<scratch>` is a database whose name contains `test`):
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 |
+| `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 7 unit + 6 snapshot live + 13 submission live + 0 doc-tests passed |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test submission_projection_live` twice | rc 0; 13 passed each run against the same server |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` | rc 0; 6 passed |
+| `cargo test -p cms-db --test ranking_projection_identifier --test ranking_projection --test ranking_projection_sql` | rc 0; 4 + 13 + 16 passed |
+
+Precondition proof, each with rc 101 and 0 passed / 1 failed on
+`a_missing_submission_is_none`: unset `CMS_DB_TEST_URL` with a valid `DATABASE_URL`,
+empty `CMS_DB_TEST_URL` with a valid `DATABASE_URL`, `cmsdb_evaluate` and a malformed
+URL. All panic at the fixture's guard before connecting with
+`CMS_DB_TEST_URL must name a scratch database with "test" in its name; DATABASE_URL
+is never a fallback`; the last two add `database "cmsdb_evaluate" is not scratch` and
+`invalid URL (error with configuration: relative URL without a base)`. The five
+fixture unit tests also pass inside the live target and cover the named refusals
+without connecting.
+
+Negative control: the score subchange suffix in `format!("{}{}s", ...)` was changed to
+`t`. It compiled; `a_fully_scored_submission_matches_the_python_oracle` failed rc 101
+with left key `179585730010t` against right key `179585730010s` (0 passed, 1 failed,
+12 filtered out). The file was restored from a byte copy: `cmp -s` rc 0 and sha256
+`b15d2e8c21c43c667bd9991be648a2ee5d8f5a5d375f7e256f266b5423d1eb91` before and after;
+the live target passed 13/0 again. This control is distinct from the parent's planned
+mutation.
+
+Complexity measured over every touched Rust file: `lib.rs` 13, `submission/mod.rs` 63,
+`submission/payload.rs` 168, `submission/rows.rs` 34,
+`tests/submission_projection_live.rs` 183 and its `fixture.rs` 121 code lines; every
+function at most 25 code lines; longest inline comment block 0; no added lint
+suppression; all removed crate-doc lines reappear verbatim. Remaining limitation: the
+oracle pins Python's recorded payloads rather than spawning Python, the fixture uses
+connection-local `TEMP` tables instead of the full CMS schema, and no RPC host or
+daemon consumes this reader yet.

@@ -6,18 +6,31 @@
 //! it does not enqueue work, write a projection, open a socket or manage a
 //! transaction.
 //!
+//! [`read_submission_projection`] reads one submission and its notification
+//! fields; `score_payloads` and `token_payloads` shape the maps that
+//! `operations_for_score` and `operations_for_token` queue. Contest,
+//! visibility and officiality checks belong to the later RPC host.
+//!
 //! # Errors
 //!
 //! [`SnapshotError`] names a missing contest, a refused read, an unreadable
 //! score-type parameter document, a refused username row and an unreadable
 //! score mode. A task whose score type cannot be built is not an error: it is
 //! reported in [`ContestSnapshot::task_problems`] and left out of the task map.
+//! [`SubmissionProjectionError`] names a refused submission read;
+//! [`SubmissionPayloadError`] names a missing score or token needed by a
+//! notification.
 
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 
 mod snapshot;
+mod submission;
 
 pub use snapshot::{
     read_contest_snapshot, ContestSnapshot, SnapshotError, TaskProblem, TaskProblemReason,
+};
+pub use submission::{
+    read_submission_projection, score_payloads, token_payloads, SubmissionPayloadError,
+    SubmissionPayloads, SubmissionProjection, SubmissionProjectionError,
 };

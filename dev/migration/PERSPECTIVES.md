@@ -149,6 +149,25 @@ drops the literal `d` that survives `-`'s `_2d`; the executed Python source prin
 The oracle conflict is recorded rather than hidden: the brief's base `10cf3d0f` predates the
 board-claim commit, while the lane's actual cut is `ea882074`.
 
+### S-6e3 — the proxy submission payloads (2026-11-28)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — both payload maps are `BTreeMap`s; the score subchange key uses submission time and suffix `s`, the token key uses token time and suffix `t`, and the full maps equal the oracle | `a_fully_scored_submission_matches_the_python_oracle`, `a_token_subchange_uses_the_token_time_and_encoded_keys`, 13/0 twice |
+| P-11 idempotency | proved — the fixture's `TEMP` tables seed the same five submissions on every connection; two consecutive live runs against one server each pass 13/0 | gate-live1 and gate-live2 |
+| P-14 unicode | proved — `alias.user` encodes to `alias_2euser`, `hidden.user` to `hidden_2euser` and `token_user` to `token_5fuser`, while the projection keeps the real username | live oracle and `every_projection_field_matches_the_joined_rows` |
+| P-21 SQL injection | proved — one static statement with a bound submission id; no row-derived name is interpolated | `submission/rows.rs` |
+| P-28 secrets | proved — only `CMS_DB_TEST_URL` is parsed with `PgConnectOptions` and its name must contain `test`; missing, empty, `DATABASE_URL`-only, production-name and malformed URLs each fail rc 101 by name before connecting | 4 negative live runs plus 5 fixture unit tests |
+| P-33 RLS | n/a — the fixture creates connection-local `TEMP` tables; no production schema, role or policy is touched | `tests/submission_projection_live/fixture.rs` |
+| P-35 dependencies | proved — no manifest change; the reader uses the `cms-db`, `sqlx`, `serde_json` and `thiserror` edges already in `cms-proxy/Cargo.toml` | gate clippy and the staged path list |
+| P-43 no duplicate implementation | proved — `encode_ranking_id` comes from `cms-db`; the scored rule is decided once in `is_scored`, and SQL projects only the two detail-presence flags it needs | `submission/mod.rs`, `submission/payload.rs` |
+| P-44 one concept, one definition | proved — the submission map builder is shared by both notifications, and the five-field scored rule lives in one function rather than in the SQL and Rust layers both | `submission_map` and `is_scored` |
+| P-45 complexity budget | proved — largest touched file 183 code lines, longest function 25, no inline comment blocks, no added lint suppression, original crate docs preserved verbatim | measured over every touched Rust file |
+| P-48 record | proved — corrected base `57e46037`, the suffix mutation and its byte-identical restore hash, four URL refusals and all gate counts are in `BOARD.md` S6e3 and `PLAN.md` S-6e3 | those two files |
+
+The oracle conflict is recorded rather than hidden: the board claim's `34b65573` predates the
+claim commit, while the lane's actual cut is `57e46037`.
+
 ## Retired
 
 (none)
