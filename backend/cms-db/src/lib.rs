@@ -86,6 +86,7 @@ mod interval;
 mod judging;
 mod large_object;
 mod permission;
+mod ranking_projection;
 mod reads;
 mod schema;
 mod scoring;
@@ -148,6 +149,11 @@ pub use judging::{
     contest_languages, submission_inputs, JudgingError, JudgingReadError, SubmissionInputs,
 };
 pub use large_object::{LargeObject, LargeObjectError, Mode};
+pub use ranking_projection::{
+    project_row, prune_statement, snapshot_prune, upsert_statement, write_projection,
+    ProjectionBatch, ProjectionError, ProjectionPrune, ProjectionRow, ProjectionScopes,
+    RankingResource, Scope, Value,
+};
 pub use reads::{
     dataset_from_row, enumerate_files, get_datasets_to_judge, result_from_row, submission_from_row,
     testcase_from_row, testcases_by_dataset, DatasetId, DatasetRecord, DatasetRow, FileSkips,

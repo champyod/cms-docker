@@ -97,6 +97,23 @@ performing it. The daemon consumes that contract instead of restating it.
 | P-47 | accessibility and keyboard paths on every rendered surface that a human uses | D03 | browser seat |
 | P-48 | record: decision, rejected alternative, evidence line, written when it happened | all | epic file row |
 
+### S-6e0 — the ranking-projection prerequisite (2026-11-28)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — BTreeMap keys and sorted scopes; `rows_are_produced_in_a_stable_order` and the multi-owner prune case pass; live writes of `b`, `a` reach both rows | `ranking_projection.rs`, `ranking_projection_sql.rs`, `ranking_projection_live.rs` |
+| P-11 idempotency | proved — a repeated hidden push conflicts on `(key, contest_id)` and refreshes `updated_at` from a backdated row without inserting a second row | `a_conflict_updates_the_row_and_refreshes_updated_at` |
+| P-12 bulk and batch | proved — all seven batches commit in one transaction; a missing `l_name` in the second batch leaves the first batch's contest row absent | `all_seven_upserts_execute_against_the_production_shaped_tables`, `an_invalid_later_batch_rolls_back_the_earlier_batches` |
+| P-13 empty states | proved — a hidden batch with no payloads and an explicit owner reclaims that owner's tombstones while contest 8 survives | `an_empty_scoped_push_prunes_the_named_owner` |
+| P-21 SQL injection | proved — every statement is a static `&'static str` and every value is a bound parameter; no payload text reaches SQL | `src/ranking_projection/statement.rs`, `writer.rs::bind_value` |
+| P-28 secrets | proved — the live fixture reads `CMS_DB_TEST_URL` only and names it in the refusal; no `DATABASE_URL` fallback and no credential in the repo | absent URL → 6 failed rc 101 with `CMS_DB_TEST_URL must name 127.0.0.1:15433/cmsdb_test; DATABASE_URL is never a fallback` |
+| P-33 RLS | n/a — the fixture creates seven `TEMP` tables in a scratch database; no production schema, role or policy is touched | `tests/support/ranking_projection.rs` |
+| P-35 dependencies | proved — no manifest edge added; jsonb uses the existing `sqlx` `json` feature via `JsonValue`/`Json` | `backend/Cargo.toml` sqlx features; `git diff` shows no Cargo change |
+| P-43 no duplicate implementation | n/a — this slice is a library prerequisite; the Python module and `write_projection` remain the live implementation until the daemon slice replaces them | slice scope ends before daemon, RPC, HTTP or deletion |
+| P-44 one concept, one definition | proved — one `SPECS` table owns columns, required fields, scope and conflict target, and one statement per resource owns its SQL | `src/ranking_projection/mod.rs`, `statement.rs` |
+| P-45 complexity budget | proved — largest touched file 237 code lines, longest function 35 lines, no added lint suppression | measured over every file in the diff |
+| P-48 record | proved — the corrected base, gate counts, mutation text, restore hash and remaining limitation are written to `BOARD.md` S6e0 and `PLAN.md` S-6e0 | those two files |
+
 ## Retired
 
 (none)
