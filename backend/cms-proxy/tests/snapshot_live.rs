@@ -14,7 +14,8 @@
 mod fixture;
 
 use cms_proxy::{
-    read_contest_snapshot, ContestSnapshot, SnapshotError, TaskProblem, TaskProblemReason,
+    read_contest_snapshot, read_task_snapshot, ContestSnapshot, ContestTaskSnapshot, SnapshotError,
+    TaskProblem, TaskProblemReason,
 };
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -129,6 +130,36 @@ async fn every_payload_map_and_task_problem_matches_the_oracle() {
     assert!(snapshot.users.contains_key("alias_5fuser"));
     assert!(!snapshot.users.contains_key("aliasone"));
     assert!(!snapshot.teams.contains_key("secret_5fteam"));
+}
+
+#[tokio::test]
+async fn a_task_snapshot_matches_the_literal_task_oracle() {
+    let mut connection = fixture::open().await;
+    let snapshot = read_task_snapshot(&mut connection, CONTEST_ID)
+        .await
+        .expect("the seeded task snapshot");
+    let expected = oracle();
+    assert_eq!(
+        snapshot,
+        ContestTaskSnapshot {
+            contest_key: expected.contest_key,
+            tasks: expected.tasks,
+            task_problems: expected.task_problems,
+        }
+    );
+    assert_eq!(snapshot.contest_key, CONTEST_KEY);
+}
+
+#[tokio::test]
+async fn a_missing_contest_has_no_task_snapshot() {
+    let mut connection = fixture::open().await;
+    let error = read_task_snapshot(&mut connection, 7999)
+        .await
+        .expect_err("an absent contest");
+    assert!(matches!(
+        error,
+        SnapshotError::ContestNotFound { contest_id: 7999 }
+    ));
 }
 
 #[tokio::test]

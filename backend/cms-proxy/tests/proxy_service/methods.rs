@@ -26,7 +26,7 @@ fn find(methods: &[Method<ProxyService>], name: &str) -> Method<ProxyService> {
 }
 
 #[test]
-fn the_table_carries_echo_quit_and_four_direct_methods() {
+fn the_table_carries_echo_quit_four_notifications_and_the_trigger() {
     let names: Vec<&str> = ProxyService::methods()
         .iter()
         .map(|method| method.name)
@@ -40,12 +40,13 @@ fn the_table_carries_echo_quit_and_four_direct_methods() {
             "submission_scored",
             "submission_tokened",
             "dataset_updated",
+            "search_operations_not_done",
         ]
     );
     assert!(ProxyService::methods()
         .iter()
         .all(|method| method.is_callable));
-    assert!(!names.contains(&"search_operations_not_done"));
+    assert!(names.contains(&"search_operations_not_done"));
 }
 
 #[test]

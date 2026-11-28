@@ -18,7 +18,7 @@ use sqlx::postgres::PgConnection;
 mod payload;
 mod rows;
 
-pub use payload::{ContestSnapshot, TaskProblem, TaskProblemReason};
+pub use payload::{ContestSnapshot, ContestTaskSnapshot, TaskProblem, TaskProblemReason};
 use rows::{
     ContestRow, ContestTaskRow, ParticipationRow, CONTEST_BY_ID, CONTEST_TASKS, PARTICIPATIONS,
 };
@@ -63,6 +63,53 @@ pub enum SnapshotError {
     },
 }
 
+/// The contest row and task payloads both snapshot readers share.
+struct ContestBasis {
+    contest: ContestRow,
+    contest_key: String,
+    tasks: BTreeMap<String, Value>,
+    task_problems: Vec<TaskProblem>,
+}
+
+async fn read_contest_basis(
+    connection: &mut PgConnection,
+    contest_id: i32,
+) -> Result<ContestBasis, SnapshotError> {
+    let contest = sqlx::query_as::<_, ContestRow>(CONTEST_BY_ID)
+        .bind(contest_id)
+        .fetch_optional(&mut *connection)
+        .await?
+        .ok_or(SnapshotError::ContestNotFound { contest_id })?;
+    let contest_key = encode_ranking_id(&contest.name);
+    let (tasks, task_problems) = read_tasks(connection, contest_id, &contest_key).await?;
+    Ok(ContestBasis {
+        contest,
+        contest_key,
+        tasks,
+        task_problems,
+    })
+}
+
+/// The encoded contest key, task payloads and skipped tasks of one contest.
+///
+/// # Errors
+///
+/// Returns [`SnapshotError::ContestNotFound`] before any other read when the
+/// contest is absent, and the named read, JSON or score-mode error when a task
+/// row cannot be shaped. A score-type refusal is returned in
+/// [`ContestTaskSnapshot::task_problems`] instead.
+pub async fn read_task_snapshot(
+    connection: &mut PgConnection,
+    contest_id: i32,
+) -> Result<ContestTaskSnapshot, SnapshotError> {
+    let basis = read_contest_basis(connection, contest_id).await?;
+    Ok(ContestTaskSnapshot {
+        contest_key: basis.contest_key,
+        tasks: basis.tasks,
+        task_problems: basis.task_problems,
+    })
+}
+
 /// The five initial payload maps and the skipped tasks of one contest.
 ///
 /// # Errors
@@ -75,24 +122,21 @@ pub async fn read_contest_snapshot(
     connection: &mut PgConnection,
     contest_id: i32,
 ) -> Result<ContestSnapshot, SnapshotError> {
-    let contest = sqlx::query_as::<_, ContestRow>(CONTEST_BY_ID)
-        .bind(contest_id)
-        .fetch_optional(&mut *connection)
-        .await?
-        .ok_or(SnapshotError::ContestNotFound { contest_id })?;
-    let contest_key = encode_ranking_id(&contest.name);
-    let mut contest_map = BTreeMap::new();
-    contest_map.insert(contest_key.clone(), payload::contest_payload(&contest));
+    let basis = read_contest_basis(connection, contest_id).await?;
     let (users, teams, hidden) = read_people(connection, contest_id).await?;
-    let (tasks, task_problems) = read_tasks(connection, contest_id, &contest_key).await?;
+    let mut contest_map = BTreeMap::new();
+    contest_map.insert(
+        basis.contest_key.clone(),
+        payload::contest_payload(&basis.contest),
+    );
     Ok(ContestSnapshot {
-        contest_key,
+        contest_key: basis.contest_key,
         contest: contest_map,
-        tasks,
+        tasks: basis.tasks,
         teams,
         users,
         hidden,
-        task_problems,
+        task_problems: basis.task_problems,
     })
 }
 

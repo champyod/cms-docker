@@ -1867,3 +1867,132 @@ scratch-name rule, the two service task reads have live targets, the three live
 fixtures share one guard implementation, and direct notifications keep Python's
 read order. Both lane commits are merged at `4aeeb5c7`; the parent mutation above
 is the final independent control.
+
+### S-6e5 — the proxy sweeper, inherited trigger and host (2026-11-28)
+
+Landed in `feat/rust-proxy-daemon`, cut from `feat/rust-trunk-reconcile` @
+`045077ee`: the board claim's `c946d635` predates the claim commit and is
+corrected here. One final logical commit; scope stops before compose, Dockerfile,
+deployment config, production swap and Python deletion.
+
+Selection (Tier B), from the code at this SHA — three candidates were generated
+for each question and no straw man was kept:
+
+1. *What the 347-second pass reads.* Reading the full contest snapshot on every
+   pass repeats the participation, username-policy, alias, dataset and score-type
+   reads (`snapshot/mod.rs:74-97` before this slice). Building a separate raw
+   `contest_tasks` projection inside the service would duplicate the SQL and the
+   score-type interpretation that `read_tasks`/`build_task` already own. A
+   task-only `read_task_snapshot` that shares `read_contest_basis` with the full
+   reader, with the people read only on reinitialize, is the single survivor:
+   identical task payloads and `task_problems`, fewer reads per pass.
+2. *Who runs the loop.* A Tokio task cannot call `DatabaseBackend`'s
+   `Runtime::block_on` from inside that same runtime (`service/database/backend.rs`).
+   Driving the sweeper from an RPC handler leaves no thread to run it between
+   calls, and `cms-svc::Host` already uses `std` threads for connections. One
+   dedicated `std::thread` with a `Condvar` is the single survivor.
+3. *How recovery writes.* One write per missing row repeats the transaction N
+   times and can advance sent ids partially; reusing `dataset_updated` per row
+   re-announces the task set N times and reads by task, not by contest. One
+   combined `Submissions`/`Subchanges` transaction after all payloads are shaped
+   is the single survivor: same final rows, one round-trip, and both sent sets
+   advance together or not at all.
+
+No candidate ties on the ranking axes, so no operator question was opened. The
+trait's two new reads have defaults: a task snapshot projects the full snapshot,
+while a backend that cannot read contest-wide submissions refuses with a named
+error rather than reporting an empty sweep — the same rule
+`TriggeredService._missing_operations` applies when a subclass does not implement
+it. `ProxyService` is `Clone` over `Arc` backend, state and wake signal so a
+handler and the sweeper observe one service. The one file outside the dispatch
+scope, `tests/proxy_service/methods.rs`, had to change: its S6e4 assertion
+`!names.contains("search_operations_not_done")` contradicted this slice's required
+seven-method table. The edit adds the name to the literal and flips that one
+assertion; no other prior assertion was touched.
+
+Gate evidence from `backend/` (`<scratch>` is the same `CMS_DB_TEST_URL` database
+whose name contains `test`):
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 |
+| `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 16 unit + 5 binary-settings + 1 daemon + 22 service + 18 sweeper + 6 guard + 7 service-read live + 4 snapshot live + 10 submission live + 0 doc-tests passed |
+| `cargo test -p cms-proxy --test proxy_sweeper` | rc 0; 18 passed |
+| `cargo test -p cms-proxy --test proxy_daemon` | rc 0; 1 passed |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` twice | rc 0; 4 passed each run |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test submission_projection_live` twice | rc 0; 10 passed each run |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test service_reads_live` | rc 0; 7 passed |
+| `cargo test -p cms-svc --lib` | rc 0; 56 passed |
+| `cargo test -p cms-db --test ranking_projection_identifier --test ranking_projection --test ranking_projection_sql` | rc 0; 4 + 13 + 16 passed |
+| `cargo build -p cms-proxy --bin cms-proxy` | rc 0 |
+
+Negative control: `recover` in `src/service/sweep.rs` was changed from
+`if !is_visible_official(row, contest_id)` to `if row.contest_id != contest_id ||
+row.hidden`, dropping only the official check. It compiled;
+`cargo test -p cms-proxy --test proxy_sweeper` returned rc 101 with 17 passed and
+`recovery::excluded_rows_and_already_sent_ids_are_not_recovered` showing left
+`SweepReport { reinitialized: false, scores: 1, tokens: 1 }` against right
+`SweepReport { reinitialized: false, scores: 0, tokens: 0 }`. The file was restored
+from a byte copy: `cmp -s` rc 0 and sha256
+`3c6fe82266bdcc33c0c8734b91fecd1e041733d33e09159d58ad5de0ccda214f` before and
+after; the target passed 18/0 again.
+
+Complexity measured over all 27 touched Rust files: largest file 234 code lines
+(`tests/proxy_sweeper/fake.rs`), longest function 35, longest inline comment
+block 1, no added lint suppression or placeholder, and all crate-doc lines from
+the split reappear verbatim. Remaining limitations: the fake backend proves
+orchestration, not PostgreSQL execution; the live fixtures use connection-local
+`TEMP` tables; the daemon test uses one process-global stop slot and is therefore
+a single serialized test; registration enablement with empty `[proxy_service].rankings`
+is deferred to the compose cutover slice.
+
+Follow-up after `d7c65bfd` (same lane, separate logical commit): two lifecycle
+defects were closed. Readiness had been printed by the binary before
+`ProxyDaemon::run` announced anything, so a supervisor could see a listening
+address before the ranking had its tasks; `run` now takes a `ready: FnOnce()`
+callback fired after reinitialize, stop attachment and sweeper start, directly
+before `Host::run`. The binary supplies the print closure. The host error path
+also used `?` on `host.run()`, leaving the sweeper thread waiting 347 seconds
+after `run` returned; `finish` now wakes and joins on every path, keeps a host
+error as the deciding error, and reports a wake or join failure beside it in
+`DaemonError::HostAndCleanup`. `SweepWait::try_request` is the one wake
+implementation behind both the infallible RPC trigger and the fallible cleanup.
+
+The readiness barrier is the daemon test's synchronization point: the callback
+sends on a channel, and the test asserts exactly five snapshot batches in
+Contests, Teams, Users, Hidden, Tasks order before it dials. Three unit tests
+cover cleanup with an injected host error (wake consumed, sweeper flag set),
+a panicking sweeper after a clean host, and both failures together.
+
+Follow-up gate evidence from `backend/` (`<scratch>` is the same
+`CMS_DB_TEST_URL` database):
+
+| Command | Result |
+|---|---|
+| `cargo fmt --all -- --check` | rc 0 |
+| `cargo clippy -p cms-proxy --all-targets -- -D warnings` | rc 0 |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy` | rc 0; 19 unit + 5 settings + 1 daemon + 22 service + 18 sweeper + 6 guard + 7 service-read live + 4 snapshot live + 10 submission live + 0 doc-tests |
+| `cargo test -p cms-proxy --test proxy_daemon` | rc 0; 1 passed |
+| `cargo test -p cms-proxy --test proxy_sweeper` | rc 0; 18 passed |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test snapshot_live` twice | rc 0; 4 passed each |
+| `CMS_DB_TEST_URL=<scratch> cargo test -p cms-proxy --test submission_projection_live` twice | rc 0; 10 passed each |
+| `cargo test -p cms-svc --lib` | rc 0; 56 passed |
+| `cargo test -p cms-db --test ranking_projection_identifier --test ranking_projection --test ranking_projection_sql` | rc 0; 4 + 13 + 16 passed |
+| `cargo build -p cms-proxy --bin cms-proxy` | rc 0 |
+
+Follow-up negative control: `ready()` in `src/daemon/host.rs` was moved above
+`self.service.reinitialize()`. It compiled;
+`cargo test -p cms-proxy --test proxy_daemon` returned rc 101 with 0 passed and
+`a_host_initializes_answers_recovers_and_stops_with_its_sweeper` showing left
+`0` against right `5` for `five batches exist at readiness`. The file was
+restored from a byte copy: `cmp -s` rc 0 and sha256
+`29d90f0922d2db021e394b74a969da6d1e5c79dfe8d716dc122f7ce75752a572` before and
+after; the target passed 1/0 again. Complexity over the five changed Rust files:
+largest 195 code lines (`src/bin/cms-proxy.rs`), longest function 26, longest
+inline comment block 1, no added suppression or placeholder.
+
+Two commit SHAs belong to this row: `d7c65bfd` closed the original S6e5 slice
+and the follow-up commit at this lane's HEAD closes the lifecycle defects. A
+commit cannot name its own hash, so the follow-up SHA is carried in the handoff
+rather than inside its own diff.

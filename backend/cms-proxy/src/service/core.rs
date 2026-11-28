@@ -1,38 +1,41 @@
-//! The serialized application service behind the RPC table.
+//! The serialized application service and the state its passes share.
 //!
-//! All four notifications hold one mutex for the whole read, validate, shape
-//! and write pass, the way `TriggeredService` serializes operations. The
-//! contest is resolved from the registry once per pass, never frozen in the
-//! service: a rebind is observed by the next call. The stored task key keeps
-//! the previous prune scope across a rename or a rebind.
-//! Direct notifications read the submission before resolving the binding, so
-//! an absent submission outranks a binding failure as it does in Python.
+//! [`ProxyService`] owns a shared [`ProxyBackend`] and the state Python's
+//! `TriggeredService` serializes: the last pushed task key and the scored and
+//! tokened id sets a later sweeper reads. The contest id resolves per pass
+//! from the registry, never at construction. A clone shares the state and the
+//! sweep signal, so handlers and the sweeper observe one service.
+//!
+//! # Errors
+//!
+//! [`ProxyError`] names the absent row, refused read, payload, writer, runtime
+//! and poisoned-state failures. The three not-found variants carry Python's
+//! exact sentences.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 
-use cms_db::{ProjectionBatch, ProjectionScopes, RankingResource, Scope, SubmissionId};
+use cms_db::{ProjectionBatch, ProjectionScopes, RankingResource, Scope};
 use serde_json::Value;
 
-use crate::{
-    score_payloads, token_payloads, ContestSnapshot, SubmissionPayloads, SubmissionProjection,
-};
+use crate::{ContestSnapshot, SubmissionPayloads};
 
 use super::backend::ProxyBackend;
 use super::error::ProxyError;
+use super::sweep::SweepWait;
 
-struct ServiceState {
-    pushed_tasks: Option<(String, BTreeMap<String, Value>)>,
-    scores_sent_to_rankings: BTreeSet<i32>,
-    tokens_sent_to_rankings: BTreeSet<i32>,
+pub(crate) struct ServiceState {
+    pub(crate) pushed_tasks: Option<(String, BTreeMap<String, Value>)>,
+    pub(crate) scores_sent_to_rankings: BTreeSet<i32>,
+    pub(crate) tokens_sent_to_rankings: BTreeSet<i32>,
 }
 
-type ScoreBatches = (BTreeMap<String, Value>, BTreeMap<String, Value>, Vec<i32>);
-
 /// The proxy application service shared by the synchronous RPC handlers.
+#[derive(Clone)]
 pub struct ProxyService {
     backend: Arc<dyn ProxyBackend>,
-    state: Mutex<ServiceState>,
+    state: Arc<Mutex<ServiceState>>,
+    sweeper: Arc<SweepWait>,
 }
 
 impl ProxyService {
@@ -41,12 +44,25 @@ impl ProxyService {
     pub fn new(backend: Arc<dyn ProxyBackend>) -> Self {
         Self {
             backend,
-            state: Mutex::new(ServiceState {
+            state: Arc::new(Mutex::new(ServiceState {
                 pushed_tasks: None,
                 scores_sent_to_rankings: BTreeSet::new(),
                 tokens_sent_to_rankings: BTreeSet::new(),
-            }),
+            })),
+            sweeper: Arc::new(SweepWait::new()),
         }
+    }
+
+    pub(crate) fn backend(&self) -> &dyn ProxyBackend {
+        self.backend.as_ref()
+    }
+
+    pub(crate) fn shared_sweeper(&self) -> Arc<SweepWait> {
+        Arc::clone(&self.sweeper)
+    }
+
+    pub(crate) fn state(&self) -> Result<MutexGuard<'_, ServiceState>, ProxyError> {
+        self.state.lock().map_err(|_| ProxyError::Poisoned)
     }
 
     /// The encoded contest key of the last successful initial push.
@@ -76,95 +92,7 @@ impl ProxyService {
         Ok(self.state()?.tokens_sent_to_rankings.clone())
     }
 
-    /// Re-announce the five initial payloads of the currently bound contest.
-    ///
-    /// # Errors
-    ///
-    /// Returns the named binding, snapshot or writer error. A refused write
-    /// leaves the stored task key untouched.
-    pub fn reinitialize(&self) -> Result<(), ProxyError> {
-        let mut state = self.state()?;
-        let contest_id = self.backend.contest_binding()?;
-        self.reinitialize_for(contest_id, &mut state)
-    }
-
-    /// Announce a score after the Python contest, visibility and official checks.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`ProxyError::SubmissionNotFound`] for an absent submission, the
-    /// named read, payload or writer error otherwise. Ignored calls return `Ok`.
-    pub fn submission_scored(&self, submission_id: SubmissionId) -> Result<(), ProxyError> {
-        let mut state = self.state()?;
-        let Some(projection) = self.backend.submission_projection(submission_id)? else {
-            return Err(ProxyError::SubmissionNotFound);
-        };
-        let contest_id = self.backend.contest_binding()?;
-        if !is_visible_official(&projection, contest_id) {
-            return Ok(());
-        }
-        let payloads = score_payloads(&projection)?;
-        self.write_notification(&payloads)?;
-        state.scores_sent_to_rankings.insert(submission_id.0);
-        Ok(())
-    }
-
-    /// Announce a token after the Python contest, visibility and official checks.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`ProxyError::SubmissionNotFound`] for an absent submission and
-    /// [`ProxyError::Payload`] for a submission with no token. Ignored calls
-    /// return `Ok`.
-    pub fn submission_tokened(&self, submission_id: SubmissionId) -> Result<(), ProxyError> {
-        let mut state = self.state()?;
-        let Some(projection) = self.backend.submission_projection(submission_id)? else {
-            return Err(ProxyError::SubmissionNotFound);
-        };
-        let contest_id = self.backend.contest_binding()?;
-        if !is_visible_official(&projection, contest_id) {
-            return Ok(());
-        }
-        let payloads = token_payloads(&projection)?;
-        self.write_notification(&payloads)?;
-        state.tokens_sent_to_rankings.insert(submission_id.0);
-        Ok(())
-    }
-
-    /// Re-announce a contest and atomically rescore one task's visible rows.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`ProxyError::TaskNotFound`] for an absent task and the named
-    /// binding, writer or payload error otherwise. Other contests and tasks
-    /// without an active dataset are ignored.
-    pub fn dataset_updated(&self, task_id: i32) -> Result<(), ProxyError> {
-        let mut state = self.state()?;
-        let contest_id = self.backend.contest_binding()?;
-        let Some(membership) = self.backend.task_contest_projection(task_id, contest_id)? else {
-            return Err(ProxyError::TaskNotFound);
-        };
-        if !membership.in_contest || membership.active_dataset_id.is_none() {
-            return Ok(());
-        }
-        self.reinitialize_for(contest_id, &mut state)?;
-        let eligible: Vec<SubmissionProjection> = self
-            .backend
-            .task_submission_projections(task_id)?
-            .into_iter()
-            .filter(|row| is_visible_official(row, contest_id) && row.scored)
-            .collect();
-        let (submissions, subchanges, ids) = score_batches(&eligible)?;
-        self.write_combined(submissions, subchanges)?;
-        state.scores_sent_to_rankings.extend(ids);
-        Ok(())
-    }
-
-    fn state(&self) -> Result<std::sync::MutexGuard<'_, ServiceState>, ProxyError> {
-        self.state.lock().map_err(|_| ProxyError::Poisoned)
-    }
-
-    fn reinitialize_for(
+    pub(crate) fn reinitialize_for(
         &self,
         contest_id: i32,
         state: &mut ServiceState,
@@ -183,11 +111,14 @@ impl ProxyService {
         Ok(())
     }
 
-    fn write_notification(&self, payloads: &SubmissionPayloads) -> Result<(), ProxyError> {
+    pub(crate) fn write_notification(
+        &self,
+        payloads: &SubmissionPayloads,
+    ) -> Result<(), ProxyError> {
         self.write_combined(payloads.submission.clone(), payloads.subchanges.clone())
     }
 
-    fn write_combined(
+    pub(crate) fn write_combined(
         &self,
         submissions: BTreeMap<String, Value>,
         subchanges: BTreeMap<String, Value>,
@@ -201,7 +132,10 @@ impl ProxyService {
     }
 }
 
-fn batch(resource: RankingResource, payloads: &BTreeMap<String, Value>) -> ProjectionBatch {
+pub(crate) fn batch(
+    resource: RankingResource,
+    payloads: &BTreeMap<String, Value>,
+) -> ProjectionBatch {
     ProjectionBatch {
         resource,
         payloads: payloads.clone(),
@@ -218,23 +152,6 @@ fn snapshot_batches(snapshot: &ContestSnapshot) -> Vec<ProjectionBatch> {
     ]
 }
 
-fn score_batches(projections: &[SubmissionProjection]) -> Result<ScoreBatches, ProxyError> {
-    let mut submissions = BTreeMap::new();
-    let mut subchanges = BTreeMap::new();
-    let mut ids = Vec::new();
-    for projection in projections {
-        let payloads = score_payloads(projection)?;
-        submissions.extend(payloads.submission);
-        subchanges.extend(payloads.subchanges);
-        ids.push(projection.id.0);
-    }
-    Ok((submissions, subchanges, ids))
-}
-
-fn is_visible_official(projection: &SubmissionProjection, contest_id: i32) -> bool {
-    projection.contest_id == contest_id && !projection.hidden && projection.official
-}
-
 #[cfg(test)]
 mod tests {
     use super::{ProxyError, ProxyService};
@@ -245,7 +162,7 @@ mod tests {
     #[test]
     fn a_panicked_lock_is_reported_as_poisoned() {
         let backend = DatabaseBackend::new(
-            "postgres://user:secret@db.example.invalid:15433/cmsdb_test",
+            "postgres://user:***@db.example.invalid:15433/cmsdb_test",
             "proxyservice",
             0,
             ContestOverride::Registry,

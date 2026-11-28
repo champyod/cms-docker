@@ -31,9 +31,11 @@ const TABLES: &[&str] = &[
 const ROWS: &[&str] = &[
     "INSERT INTO users (id, first_name, last_name, username) VALUES \
      (101, 'Real', 'User', 'alias.user'), (102, 'Hidden', 'User', 'hidden.user'), \
-     (103, 'Token', 'User', 'token_user')",
+     (103, 'Token', 'User', 'token_user'), \
+     (104, 'Other', 'Contest', 'other.user')",
     "INSERT INTO participations VALUES (501, 7002, 101, NULL, false), \
-     (502, 7002, 102, NULL, true), (503, 7002, 103, NULL, false)",
+     (502, 7002, 102, NULL, true), (503, 7002, 103, NULL, false), \
+     (504, 7003, 104, NULL, false)",
     "INSERT INTO tasks VALUES (1, 'Sum', 'Sum of testcases', 801), \
      (2, 'Echo', 'Echo', 802)",
     "INSERT INTO submissions VALUES \
@@ -41,7 +43,8 @@ const ROWS: &[&str] = &[
      (20, 501, 1, '2026-11-28 09:30:00', true), \
      (30, 501, 1, '2026-11-28 09:35:00', true), \
      (40, 503, 2, '2026-11-28 09:30:00', true), \
-     (50, 502, 2, '2026-11-28 10:00:00', false)",
+     (50, 502, 2, '2026-11-28 10:00:00', false), \
+     (60, 504, 1, '2026-11-28 11:00:00', true)",
     "INSERT INTO submission_results VALUES \
      (10, 801, 42.25, '{\"total\": 42.25}', 40.0, '{\"public\": 40}', \
       ARRAY['Subtask 0 (30)', 'Subtask 1 (70)']::varchar[]), \

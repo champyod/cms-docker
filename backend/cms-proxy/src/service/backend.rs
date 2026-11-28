@@ -2,7 +2,7 @@
 
 use cms_db::{ProjectionBatch, ProjectionScopes, SubmissionId};
 
-use crate::{ContestSnapshot, SubmissionProjection};
+use crate::{ContestSnapshot, ContestTaskSnapshot, SubmissionProjection};
 
 use super::error::{ProxyError, TaskContestProjection};
 
@@ -26,6 +26,42 @@ pub trait ProxyBackend: Send + Sync {
     /// Returns [`ProxyError::ContestNotFound`] for an absent contest and the
     /// named read error for any refused row.
     fn contest_snapshot(&self, contest_id: i32) -> Result<ContestSnapshot, ProxyError>;
+
+    /// Read only the encoded contest key, task payloads and skipped tasks.
+    ///
+    /// A backend without a task-only statement may answer from its full
+    /// snapshot; the database backend overrides this to skip the people reads.
+    ///
+    /// # Errors
+    ///
+    /// Returns the named snapshot error when the contest or a task row cannot
+    /// be read.
+    fn task_snapshot(&self, contest_id: i32) -> Result<ContestTaskSnapshot, ProxyError> {
+        let snapshot = self.contest_snapshot(contest_id)?;
+        Ok(ContestTaskSnapshot {
+            contest_key: snapshot.contest_key,
+            tasks: snapshot.tasks,
+            task_problems: snapshot.task_problems,
+        })
+    }
+
+    /// Read every submission projection of one contest, ordered by submission id.
+    ///
+    /// A backend that cannot answer this must refuse rather than report an
+    /// empty sweep: nothing found and nothing looked must not look the same.
+    ///
+    /// # Errors
+    ///
+    /// Returns the named read error when the statement or a column is refused,
+    /// or a named refusal when the backend cannot read contest-wide rows.
+    fn contest_submission_projections(
+        &self,
+        _contest_id: i32,
+    ) -> Result<Vec<SubmissionProjection>, ProxyError> {
+        Err(ProxyError::Database(
+            "this backend cannot read contest-wide submissions".to_owned(),
+        ))
+    }
 
     /// Read one submission's notification projection.
     ///
