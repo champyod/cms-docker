@@ -41,7 +41,7 @@ Identity metadata that pages had put in the removed subtitle slot (team code and
 | list | empty | first-use empty, no-results, error | 23 | open |
 | detail | `facts` | identity band under the tabs | 16 | applied 2026-11-29 in `FactsBand`; the hand frame is gone and the card baseline fell to 3 |
 | detail | `tabs` | record tabs | 16, 20 | open |
-| detail | `sections` | content-only cards, the page owns the action | 15, 16 | card applied; 16 applied for the facts band and the list; save-as-page-action remains |
+| detail | `sections` | content-only cards, the page owns the action | 15, 16 | card applied; 16 applied for the facts band, the list action and the save |
 | settings | `groups` | one card per scope | 15, then 16 | card decided; code now on `Card`, `CardHeader`, `CardContent` |
 | board | `sections` | one card per record kind | 15, then 16 | card decided; code now on `Card` |
 | tab | `RecordTabSection` | one card per block | 15, then 16 | card decided; code now on `Card` |
@@ -68,14 +68,14 @@ A decision is not a change until the code carries it. This column is the honest 
 | 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
 | 15 card | yes | applied in this step; 3 hand frames remain in `scripts/card-baseline.json` |
-| 16 placement | yes (2026-11-29) | **partly**: the page band, the facts band, content-only cards, the page-level pager and the list action are applied and pinned by `design:placement`; the save as the page action remains |
+| 16 placement | yes (2026-11-29) | yes: the page band, the facts band, content-only cards, the page-level pager, the list action and the save published into the record header are applied and pinned by `design:placement` |
 | 17 table anatomy | yes | partly applied |
 
 ## 5. Order of work
 
 1. **16 placement** (recorded 2026-11-29): the band, the facts band, content-only cards, the
-   page-level pager and the list action are applied. What remains in 16: the save as the page action,
-   then 16a totals and 16b a block's own secondary actions, each as its own question.
+   page-level pager and the list action are applied. 16a totals is the open question (four forms rendered
+   2026-11-29, awaiting the owner); 16b a block's own secondary actions follows.
 2. **18 dialog, 19 tooltip, 20 overflow, 21 feedback, 22 bulk, 23 states** in that order: each is a
    surface every page reuses, so each is applied once, not per page.
 3. **Per-page exceptions**, one page at a time, against its archetype. A page may only be rebuilt

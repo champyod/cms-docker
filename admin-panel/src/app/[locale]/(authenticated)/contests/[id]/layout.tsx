@@ -7,6 +7,7 @@ import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { RouteDescriptor, RouteId, RouteTab } from '@/lib/navigation/types';
 import type { Dictionary } from '@/lib/dictionary';
+import { PageActionOutlet, PageActionScope } from '@/components/core/PageActionSlot';
 import { DetailPage } from '@/components/patterns/DetailPage';
 import { getContestDetailSummary } from '@/lib/queries/contest-detail';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
@@ -95,15 +96,22 @@ export default async function ContestDetailLayout({
   return (
     <TimezoneProvider timezone={summary.timezone}>
       <RecordTabRefreshRegistrar />
+      <PageActionScope>
       <DetailPage
         breadcrumbs={recordBreadcrumbs(locale, 'direct', 'contests.record', 'contests.list', dictionary)}
         title={summary.name}
-        actions={<ContestRecordHeader contestId={summary.id} name={summary.name} description={summary.description} isActive={summary.is_active} permissionKeys={summary.permissionKeys} />}
+        actions={
+          <>
+            <ContestRecordHeader contestId={summary.id} name={summary.name} description={summary.description} isActive={summary.is_active} permissionKeys={summary.permissionKeys} />
+            <PageActionOutlet />
+          </>
+        }
         tabs={buildContestTabs(locale, summary.id, effective, dictionary)}
         facts={facts}
       >
         {children}
       </DetailPage>
+      </PageActionScope>
     </TimezoneProvider>
   );
 }

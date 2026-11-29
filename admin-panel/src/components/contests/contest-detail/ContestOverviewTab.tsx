@@ -1,5 +1,8 @@
 'use client';
 
+import { useMemo } from 'react';
+
+import { usePublishPageAction } from '@/components/core/PageActionSlot';
 import { SaveButton } from '@/components/core/SaveButton';
 import type { ContestData } from '@/lib/contests-repo';
 import type { ContestOverviewData } from '@/lib/queries/contest-detail';
@@ -29,6 +32,24 @@ export function ContestOverviewTab({ data }: ContestOverviewTabProps): React.JSX
     toOverviewFormState(data.contest),
     buildOverviewPayload,
   );
+  // Topic 16 B: the save is the page action, so the tab publishes it into the record header instead
+  // of drawing it at the bottom of the block.
+  const saveAction = useMemo(
+    () => (
+      <SaveButton
+        saving={saving}
+        justSaved={justSaved}
+        idleLabel="Save Changes"
+        disabled={saving}
+        onClick={() => {
+          void handleSave();
+        }}
+      />
+    ),
+    [saving, justSaved, handleSave],
+  );
+  usePublishPageAction(saveAction);
+
   return (
     <div className="space-y-6">
       <ContestStatusCard
@@ -37,9 +58,6 @@ export function ContestOverviewTab({ data }: ContestOverviewTabProps): React.JSX
         onChange={(patch) => updateForm(patch)}
         timeErrors={timeErrors}
       />
-      <div className="flex justify-end">
-        <SaveButton saving={saving} justSaved={justSaved} idleLabel="Save Changes" disabled={saving} onClick={() => { void handleSave(); }} />
-      </div>
     </div>
   );
 }

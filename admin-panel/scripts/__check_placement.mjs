@@ -58,6 +58,22 @@ if (CONTEST_LIST.includes('ContestListHeader')) {
   problems.push('ContestList still imports the removed in-block header');
 }
 
+// The save is a page action, not a body row: the record shell owns the slot, the tab publishes it.
+const CONTESTS_RECORD_LAYOUT = read('src/app/[locale]/(authenticated)/contests/[id]/layout.tsx');
+if (!/<PageActionScope[\s>]/.test(CONTESTS_RECORD_LAYOUT)) {
+  problems.push('the contest record shell no longer mounts a page action scope');
+}
+if (!/<PageActionOutlet\s*\/>/.test(CONTESTS_RECORD_LAYOUT)) {
+  problems.push('the contest record shell no longer renders the page action outlet');
+}
+const CONTEST_OVERVIEW = read('src/components/contests/contest-detail/ContestOverviewTab.tsx');
+if (!/usePublishPageAction\(/.test(CONTEST_OVERVIEW)) {
+  problems.push('the contest overview no longer publishes its save as the page action');
+}
+if (/flex justify-end/.test(CONTEST_OVERVIEW)) {
+  problems.push('the contest overview draws its save inside the body again');
+}
+
 const CONTESTS_PAGE = read('src/app/[locale]/(authenticated)/contests/page.tsx');
 if (!/<ContestListActions/.test(CONTESTS_PAGE)) {
   problems.push('the contests page no longer owns the list action');
