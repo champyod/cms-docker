@@ -41,6 +41,14 @@ Measured at `feat/rust-trunk-reconcile` @ `0f5fd4dd` (register landed at `2b4dd2
 | P-15 | `cms-resource-service` startup | — | startup latency | ms | release binary to the "listening on" line, 3 runs | `RESOURCE_SERVICE_ADDR=127.0.0.1:0 RPC_SECRET=<scratch> RESOURCE_SERVICE_COORD=ResourceService,0 CMS_SERVICES=<service-table> backend/target/release/cms-resource-service` | **1 ms** median of 3 (8 cold, 1, 1); Python comparator unavailable (P-07) | fact | measured (Rust only) |
 | P-16 | `cms-scoring` startup | — | startup latency | ms | release binary to the "listening on" line, 3 runs, scratch DB | `DATABASE_URL=<scratch> SCORING_SERVICE_PORT=0 SCORING_SERVICE_SHARD=0 RPC_SECRET=<scratch> backend/target/release/cms-scoring` | **8 ms** median of 3 (15 cold, 8, 8); Python comparator unavailable (P-07) | fact | measured (Rust only) |
 
+## Run stability
+
+The merged parent gate was run three times on 2026-11-29. Run 1 failed
+`cms-grading --test sandbox_archive` after 719 passes (3 passed / 1 failed in that target); runs 2 and
+3 were **1,488 passed / 0 failed / 2 ignored**. `sandbox_archive` alone then passed **4/0 three times**
+with `--test-threads=1`. This is an open flake, not a proven permanent failure: do not call the
+full-suite result deterministic until the cross-test or environment trigger is found.
+
 ## What the first slice must add
 
 The first Rust slice closes at least one `gap` row with the same-workload rule. A slice that only
