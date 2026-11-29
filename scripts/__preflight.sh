@@ -740,16 +740,48 @@ nginx_size_to_bytes() {
 # and only a batch between the two limits is refused — with nginx's bare 413, so the
 # operator sees no explanation from the panel. It is a mismatch to reconcile, not a
 # deployment that will not come up.
+#
+# WHY the rendered artifact decides when there is one: the value in .env is what was asked for,
+# and the artifact is what nginx reads. F-501 was exactly that gap — the checkout and the template
+# carried one limit while the running vhost enforced another — so a row that reads only the
+# configured value agrees with itself while the served config disagrees with both.
 check_proxy_body_size() {
-  local configured panel_expr panel_bytes proxy_bytes
+  local configured rendered_file rendered_sizes rendered configured_bytes panel_expr
+  local panel_bytes proxy_bytes source
   configured="${PROXY_MAX_BODY_SIZE:-}"
-  if [[ -z "$configured" ]]; then
-    record_result "proxy body size" "PASS" "PROXY_MAX_BODY_SIZE unset — the proxy default applies"
+  rendered_file="${REPO_ROOT}/config/grader.nginx.conf"
+  rendered_sizes="$(awk '
+    /client_max_body_size/ {
+      for (i = 1; i <= NF; i++) {
+        if ($i == "client_max_body_size") { value = $(i + 1); sub(/;$/, "", value); print value }
+      }
+    }
+  ' "${rendered_file}" 2>/dev/null | LC_ALL=C sort -u || true)"
+  rendered="$(printf '%s\n' "${rendered_sizes}" | sed '/^$/d' | head -1)"
+  if [[ -n "${rendered_sizes}" ]] && [[ "$(printf '%s\n' "${rendered_sizes}" | sed '/^$/d' | wc -l | tr -d ' ')" -gt 1 ]]; then
+    record_result "proxy body size" "WARN" \
+      "the rendered vhosts disagree on client_max_body_size ($(printf '%s' "${rendered_sizes}" | tr '\n' ' ')) — nginx reads one of them"
     return 0
   fi
-  if ! proxy_bytes="$(nginx_size_to_bytes "$configured")"; then
-    record_result "proxy body size" "WARN" "PROXY_MAX_BODY_SIZE=${configured} is not a size nginx understands"
-    return 0
+  source="configured"
+  proxy_bytes=""
+  if [[ -n "${rendered}" ]]; then
+    source="rendered ${rendered_file#${REPO_ROOT}/}"
+    if ! proxy_bytes="$(nginx_size_to_bytes "$rendered")"; then
+      record_result "proxy body size" "WARN" \
+        "rendered client_max_body_size='${rendered}' in ${rendered_file#${REPO_ROOT}/} is not a size nginx understands"
+      return 0
+    fi
+  fi
+  if [[ -z "${proxy_bytes}" ]]; then
+    if [[ -z "$configured" ]]; then
+      record_result "proxy body size" "PASS" "PROXY_MAX_BODY_SIZE unset and no rendered config — the proxy default applies"
+      return 0
+    fi
+    if ! proxy_bytes="$(nginx_size_to_bytes "$configured")"; then
+      record_result "proxy body size" "WARN" "PROXY_MAX_BODY_SIZE=${configured} is not a size nginx understands"
+      return 0
+    fi
   fi
   # The panel's cap is a TypeScript constant, so it is read from the source rather than
   # restated here — a copy would drift and the warning would stop matching reality.
@@ -774,11 +806,24 @@ check_proxy_body_size() {
     record_result "proxy body size" "PASS" "panel upload cap not readable — nothing to compare against"
     return 0
   fi
+  local compared="${rendered:-$configured}"
+  if [[ "$source" != "configured" && -n "$configured" ]]; then
+    local configured_int
+    configured_int="$(nginx_size_to_bytes "$configured")" || configured_int=""
+    # A rendered value that differs from the configured one is a stale render, and the next
+    # reload of it moves the limit back — the operator has to see both numbers.
+    if [[ -n "$configured_int" && "$configured_int" != "$proxy_bytes" ]]; then
+      record_result "proxy body size" "WARN" \
+        "rendered ${compared} (${source}) differs from PROXY_MAX_BODY_SIZE=${configured} — re-render the front before the next reload"
+      return 0
+    fi
+  fi
   if (( proxy_bytes >= panel_bytes )); then
-    record_result "proxy body size" "PASS" "proxy ${configured} accepts the panel's ${panel_bytes}-byte upload cap"
+    record_result "proxy body size" "PASS" \
+      "proxy ${compared} (${source}) accepts the panel's ${panel_bytes}-byte upload cap"
   else
     record_result "proxy body size" "WARN" \
-      "proxy ${configured} is below the panel's ${panel_bytes}-byte cap — uploads in that range fail as a bare nginx 413"
+      "proxy ${compared} (${source}) is below the panel's ${panel_bytes}-byte cap — uploads in that range fail as a bare nginx 413"
   fi
 }
 
