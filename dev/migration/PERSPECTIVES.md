@@ -243,8 +243,8 @@ are `94baf4e3`.
 | P-42 queue/cache semantics | proved — atomic INCR/EXPIRE, SETEX, SCAN, DEL of counters plus lists, deterministic pure TTL helper for ttl 0 and negative TTL, no-expiry and positive-TTL live checks, degraded fallback; live target 8/0 twice; local buckets carry a checked insertion sequence matching Python dict order, allocation happens before any map mutation, `clear()` resets the sequence, and sentinel-free `total_cmp` eviction handles infinite remaining TTL | `tests/redis_live.rs`, `tests/local_order.rs`, `tests/local_storage.rs`, `storage/redis.rs`, `storage/local.rs` |
 | P-35 dependency supply chain | proved — exact redis 0.32.7, seven added crates and licences recorded with `cargo info` | `dev/migration/PLAN.md` S-9e0 |
 | P-28 secrets | proved — test URL parser rejects credentials and non-loopback hosts; errors never echo a URL | `disposable_redis_config`, replay stderr |
-| P-45 complexity budget | proved — final measured maxima 237 code lines and 37-line longest function over 20 files, including `storage/local.rs` 237/32 and `tests/local_order.rs` 129/33; zero inline implementation comment blocks, zero suppressions | explicit command in `PLAN.md` S-9e0 final section |
-| P-48 record | proved — board S9e0 is verify at base `0f5fd4dd`; selection rules and negative control are written down | `coordination/BOARD.md`, `PLAN.md` S-9e0 |
+| P-45 complexity budget | proved — final measured maxima 237 code lines and 37-line longest function over 20 files, including `storage/local.rs` 237/32 and `tests/local_order.rs` 129/33; no multi-line inline comment blocks, one retained shell WHY line, zero suppressions | explicit command in `PLAN.md` S-9e0 final section |
+| P-48 record | proved — board S9e0 is done at local merge `a962f52c` (lane `358951ca`, base `0f5fd4dd`, not pushed); first-commit base omission is preserved in the merge body; selection rules and parent negative control are written down | `coordination/BOARD.md`, `PLAN.md` S-9e0 |
 
 Follow-up on `ddc88e3e` corrected the hand-written parser, but its Python 3.14
 corpus and mapped-case shim were themselves superseded. The parent ran the

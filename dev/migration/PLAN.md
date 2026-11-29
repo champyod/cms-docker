@@ -2177,7 +2177,9 @@ the coverage gate must stay green at 395/202.
 ## S-9e0 — the shared login-security crate (2026-11-28)
 
 Lane `.worktrees/rust-login-security`, branch `feat/rust-login-security`, base
-`feat/rust-trunk-reconcile` @ `0f5fd4dd`. Status: verify. The crate owns the
+`feat/rust-trunk-reconcile` @ `0f5fd4dd`. Status: done — local merge
+`a962f52c` (lane `358951ca`, landing pre-merge `bbfa6ecd`), not pushed.
+The crate owns the
 account/IP counters, the attempt-ledger contract and every refusal body for
 both web surfaces; it does not own the database ledger, CAPTCHA provider, a web
 server, compose, a deploy or any Python deletion.
@@ -2496,8 +2498,9 @@ Counts (file, code lines, longest function): `cms-security-replay.rs 15 12`,
 `tests/policy.rs 136 24`, `tests/redis_live.rs 225 36`,
 `login_security.py 106 22`, `login_security_diff.py 34 21`,
 `login_security_replay.py 175 21`, `test_login_security_parity.sh 67 14`.
-Maxima: 237 code lines, 37-line longest function, zero inline implementation
-comment blocks, zero lint suppressions, no new dependency. The earlier
+Maxima: 237 code lines, 37-line longest function, no multi-line inline
+comment blocks (the shell gate retains one WHY line), zero lint suppressions,
+no new dependency. The earlier
 228-line and 40-line maxima in this file were stale and are replaced by these
 measured values.
 
@@ -2508,3 +2511,36 @@ mapped `::ffff:127.0.0.1` value from the production oracle. `policy.rs` was
 restored byte-identically at sha256
 `478ccdb920e01d99de16c0dff09ee4674582f3f1a69c7462f33140da49656048` before and
 after; the binary was rebuilt and two harness runs reproduced the final hash.
+
+### Parent verification and merge (2026-11-29)
+
+The parent removed `set_ban_threshold`'s `max(1)` clamp. The replay binary
+compiled and the harness exited 1 at `$.steps[24].result.threshold` with
+`python=1 rust=0`. `counters.rs` was restored byte-identically at sha256
+`797d94a8d9d15c85b237faf4d517a7273b8cc6324f78b99e4797035a4ad240de`;
+`git status --porcelain` returned 0 lines and two green harness invocations
+reproduced `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`.
+
+The merged tree is local merge `a962f52c` (lane `358951ca`, lane base
+`0f5fd4dd`, landing pre-merge `bbfa6ecd`), not pushed. Parent gates on that
+tree: fmt, clippy and workspace check rc 0; full serial workspace
+**1487 passed / 0 failed / 2 ignored** against disposable Postgres 15 and
+Redis; `cms-security` 52/0 with live Redis 8/0 twice; `cms-db` 23/0;
+`cms-proxy` 92/0; nine repository gates rc 0; coverage controls 4/0;
+performance controls 4/0; config 53/0; expose 30/0; protocol, shell and
+Python syntax rc 0. Two parity invocations each replayed twice: 115 steps,
+1137 leaves, both canonical documents at the hash above.
+
+Quality was re-read on the handed-back tree: maximum 237 code lines, longest
+function 37 lines, no multi-line inline comment blocks, one retained WHY line
+in the shell gate, zero lint suppressions, no removed Rust doc lines and no
+new dependency. Python and shell license headers match their existing project
+templates.
+
+The first lane commit omitted the base branch. No history was rewritten; the
+merge body, BOARD and this section preserve the provenance. Deliberate
+resilience divergence: Redis commands time out after one second and map
+I/O/timeouts to `Unreachable`; the parity Python client uses the same socket
+timeout, while production Python had no explicit command timeout. Scope is
+unchanged: no DB ledger or exemptions, CAPTCHA provider/decision, web server,
+compose, production action or Python-source deletion.
