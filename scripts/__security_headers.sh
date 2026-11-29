@@ -58,11 +58,28 @@ _ocsp_certificate_staplable() {
   [[ -n "$uri" ]]
 }
 
-# CSP is off by default so enabling it is a deliberate, tested step. Each *_SRC is
-# a space-separated source list; an empty list omits the directive entirely.
-CSP_ENABLED="${CSP_ENABLED:-0}"
-CSP_MODE="${CSP_MODE:-report-only}"
-CSP_REPORT_URI="${CSP_REPORT_URI:-}"
+# The policy is enforced by default, and it always names a report target.
+#
+# WHY enforced and not report-only: a report-only policy blocks nothing, so a page that needs a
+# source the policy omits keeps working — the deployment learns about it only if reports arrive,
+# and F-103 measured the live vhosts sending report-only with no report target at all, which
+# neither blocked nor collected. The tuning state is CSP_MODE=enforce+report-only: the policy is
+# enforced and a copy of it is observed at the same time, so the switch is not a leap.
+#
+# WHY an unknown lever value stops the render instead of falling back: the two failure modes this
+# closes are both silent — a typo that leaves the header off entirely (no protection, no report)
+# and a typo that leaves only the report-only copy (the state above). A build that refuses names
+# the value; a fallback would have served a policy nobody chose.
+CSP_ENABLED="${CSP_ENABLED:-1}"
+CSP_MODE="${CSP_MODE:-enforce}"
+# WHY not empty: "report-uri" is what makes a violation visible, and a policy without one collects
+# nothing. The default is the first-party path the template answers with a 204 sink; a deployment
+# that runs its own collector sets an absolute https URL instead.
+CSP_REPORT_URI="${CSP_REPORT_URI:-/csp-report}"
+# The one path this edge itself serves as a report sink (config/grader.nginx.conf.template). A
+# rooted target other than this one would be posted to and answered 404 by whichever route owns
+# the path, so it is refused rather than rendered as protection that reports nothing.
+CSP_REPORT_SINK_PATH="/csp-report"
 # Each list uses `${VAR-default}`, not `${VAR:-default}`: an operator drops a directive
 # by setting the list empty, and `:-` would treat that empty as unset and restore the
 # default. An unset variable still gets the default.
@@ -99,8 +116,32 @@ _security_csp_policy() {
   printf '%s' "$policy"
 }
 
+# The header names CSP_MODE asks for, one per line, or a refusal. Two headers is the tuning
+# state: enforcement stays on while the report copy collects what the policy would still block.
+_csp_header_names() {
+  case "${CSP_MODE}" in
+    enforce) printf '%s\n' "Content-Security-Policy" ;;
+    enforce+report-only) printf '%s\n%s\n' \
+      "Content-Security-Policy" "Content-Security-Policy-Report-Only" ;;
+    report-only) printf '%s\n' "Content-Security-Policy-Report-Only" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Whether a report target is one a browser can post to and something can answer. A rooted path is
+# accepted only when it is the sink this edge serves, because any other rooted path is posted to
+# and answered 404 by whichever route owns it — the report would be lost silently. A collector the
+# operator runs elsewhere is named as an absolute URL, which no path here can contradict.
+_csp_report_target_valid() {
+  local uri="$1"
+  [[ "$uri" != *[[:space:]]* ]] || return 1
+  [[ "$uri" == "${CSP_REPORT_SINK_PATH}" ]] && return 0
+  [[ "$uri" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?/[^[:space:]]*$ ]] && return 0
+  return 1
+}
+
 _security_headers_build() {
-  local csp_name
+  local csp_name csp_names csp_policy=""
   if [[ "${SERVER_TOKENS_OFF}" == "1" ]]; then
     SERVER_TOKENS_DIRECTIVE="server_tokens off;"
   else
@@ -132,16 +173,25 @@ ssl_stapling_verify on;"
   # regardless, and an empty value is dropped from the template rather than left blank.
   [[ -n "${OCSP_STAPLING_ANCHOR:-}" ]] || OCSP_STAPLING_ANCHOR="# OCSP trust anchor not emitted (stapling is off)"
 
-  if [[ "${CSP_ENABLED}" == "1" ]]; then
-    if [[ "${CSP_MODE}" == "enforce" ]]; then
-      csp_name="Content-Security-Policy"
-    else
-      csp_name="Content-Security-Policy-Report-Only"
-    fi
-    CSP_HEADER="add_header ${csp_name} \"$(_security_csp_policy)\" always;"
-  else
-    CSP_HEADER="# Content-Security-Policy disabled (CSP_ENABLED=0)"
-  fi
+  # The CSP decision is validated before any value is produced, so a refused render leaves no
+  # half-built header behind for a caller that ignores the status.
+  case "${CSP_ENABLED}" in
+    0) CSP_HEADER="# Content-Security-Policy disabled (CSP_ENABLED=0)" ;;
+    1)
+      csp_names="$(_csp_header_names)" \
+        || log_die "CSP_MODE='${CSP_MODE}' is not one of enforce, enforce+report-only, report-only — refusing to render a policy delivery nobody chose" 1
+      _csp_report_target_valid "${CSP_REPORT_URI}" \
+        || log_die "CSP_REPORT_URI='${CSP_REPORT_URI}' must be ${CSP_REPORT_SINK_PATH} (the sink this edge serves) or an absolute http(s) collector URL — a policy whose reports go nowhere is the defect F-103 measured" 1
+      csp_policy="$(_security_csp_policy)"
+      CSP_HEADER=""
+      while IFS= read -r csp_name; do
+        [[ -n "${csp_name}" ]] || continue
+        [[ -z "${CSP_HEADER}" ]] || CSP_HEADER+=$'\n'
+        CSP_HEADER+="add_header ${csp_name} \"${csp_policy}\" always;"
+      done <<<"${csp_names}"
+      ;;
+    *) log_die "CSP_ENABLED='${CSP_ENABLED}' must be 0 or 1 — neither 'on but unenforced' nor 'off silently' is a decision this renderer will take for the operator" 1 ;;
+  esac
 
   # The token follows the lever, so the header never promises a browser-side behaviour that the
   # operator has not declared.
