@@ -8,7 +8,7 @@ import { buildUserSearchWhere, safeUserSelect, usersPageSelect, type UsersPageRo
 import { formatStoredPassword, isPasswordKind, DEFAULT_PASSWORD_KIND } from '@/lib/password-format';
 import { NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { recordAudit } from '@/lib/audit';
+import { recordAudit, recordRefusal } from '@/lib/audit';
 import { normalizeLanguageCode } from '@/lib/constants/languages';
 
 const DEFAULT_USERS_PER_PAGE = 20;
@@ -62,6 +62,18 @@ export async function GET(req: NextRequest) {
   }
 }
 
+/**
+ * Every refusal on this route is filed as a failure row before it answers.
+ *
+ * WHY here and not only on the success path: the trail is the record that an administrative action
+ * was attempted. A create refused for its payload used to leave no row at all, which is what made
+ * the audit page look stale on a day an operator had acted (F-802).
+ */
+async function refuseCreate(reason: string, attempted: Record<string, unknown>): Promise<Response> {
+  await recordRefusal({ verb: 'user:create', entity: 'user', reason, afterValues: attempted });
+  return apiError({ message: reason, status: 400 });
+}
+
 export async function POST(req: NextRequest) {
   const { authorized, response } = await verifyApiPermission('user:create');
   if (!authorized) return response;
@@ -73,16 +85,17 @@ export async function POST(req: NextRequest) {
     const usernameTrimmed = typeof username === 'string' ? username.trim() : '';
     const firstNameTrimmed = typeof first_name === 'string' ? first_name.trim() : '';
     const lastNameTrimmed = typeof last_name === 'string' ? last_name.trim() : '';
-    if (!usernameTrimmed) return apiError({ message: 'Username is required', status: 400 });
-    if (!/^[A-Za-z0-9_.-]+$/.test(usernameTrimmed)) return apiError({ message: 'Username must contain only letters, numbers, dot, hyphen and underscore', status: 400 });
-    if (!firstNameTrimmed) return apiError({ message: 'First name is required', status: 400 });
-    if (!lastNameTrimmed) return apiError({ message: 'Last name is required', status: 400 });
+    const attempted = { username: usernameTrimmed || undefined, first_name: firstNameTrimmed || undefined, last_name: lastNameTrimmed || undefined };
+    if (!usernameTrimmed) return refuseCreate('Username is required', attempted);
+    if (!/^[A-Za-z0-9_.-]+$/.test(usernameTrimmed)) return refuseCreate('Username must contain only letters, numbers, dot, hyphen and underscore', attempted);
+    if (!firstNameTrimmed) return refuseCreate('First name is required', attempted);
+    if (!lastNameTrimmed) return refuseCreate('Last name is required', attempted);
     if (email && typeof email === 'string' && email.trim().length > 0) {
       const emailTrimmed = email.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) return apiError({ message: 'Invalid email format', status: 400 });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) return refuseCreate('Invalid email format', attempted);
     }
-    if (!password) return apiError({ message: 'Password is required', status: 400 });
-    if (typeof password !== 'string' || password.length < 4) return apiError({ message: 'Password must be at least 4 characters', status: 400 });
+    if (!password) return refuseCreate('Password is required', attempted);
+    if (typeof password !== 'string' || password.length < 4) return refuseCreate('Password must be at least 4 characters', attempted);
 
     const passwordKind = isPasswordKind(data.passwordKind) ? data.passwordKind : DEFAULT_PASSWORD_KIND;
     const storedPassword = await formatStoredPassword(passwordKind, password);
