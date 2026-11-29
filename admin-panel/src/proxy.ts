@@ -53,7 +53,9 @@ function isBypassedPath(pathname: string): boolean {
  */
 function isServerAction(request: NextRequest): boolean {
   return request.method === "POST" && request.headers.get(ACTION_HEADER) !== null;
+}
 
+/**
  * Whether the request is Next's image optimizer.
  *
  * WHY it needs its own check: the optimizer is not a static chunk. It fetches any same-origin path
