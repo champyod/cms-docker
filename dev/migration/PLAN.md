@@ -2544,3 +2544,225 @@ I/O/timeouts to `Unreachable`; the parity Python client uses the same socket
 timeout, while production Python had no explicit command timeout. Scope is
 unchanged: no DB ledger or exemptions, CAPTCHA provider/decision, web server,
 compose, production action or Python-source deletion.
+
+## S-9e1 — the cms-db security-block ledger (2026-11-29)
+
+Lane `.worktrees/rust-trunk-reconcile/.worktrees/rust-login-ledger` (the actual
+path on disk; the dispatch named `.worktrees/rust-login-ledger`), branch
+`feat/rust-login-ledger`, base `feat/rust-trunk-reconcile` @
+`a4a082b875bc1316872433d31446f48d51786e65`. Claimed on `coordination/BOARD.md`
+before the first edit. Status: in-flight; gate counts, hashes and the negative
+control are filled in after the last edit below.
+
+### Source disagreement and adjudication
+
+| Source | What it actually says | Consequence |
+|---|---|---|
+| `src/cms/db/security_block.py:24-56` | only an ORM declaration: `id`, `kind`, `source`, `ip`, `subject`, `detail`, `started_at`, `expires_at`, `ended_at`, `ended_by`, `active`, `created_at`; no `surface_id`, no ledger method | it is *not* the behavior owner; no Python method is invented and Python source is untouched |
+| `admin-panel/prisma/schema.prisma:833-856` | `surface_id Int?` between `subject` and `detail`, relation to `login_surfaces`, four named indexes, `started_at` and `created_at` default `now()` | the CMS declaration is corrected to include nullable `surface_id` in this order |
+| `20261009120000_security_blocks/migration.sql:3-24` | physical DDL: `BIGSERIAL`, `VARCHAR`, `JSONB`, `TIMESTAMP(3)`, defaults `CURRENT_TIMESTAMP`, `active BOOLEAN DEFAULT true`, three indexes | the declaration's key/default flags and timestamp kind are checked against this DDL |
+| `20261014030000_login_surfaces/migration.sql:35-45` | guarded `ADD COLUMN IF NOT EXISTS surface_id INTEGER`, `ix_security_blocks_surface_id`, FK `ON DELETE SET NULL ON UPDATE CASCADE` | nullable `surface_id` is real; physical column order puts it last, while Prisma's declaration puts it before `detail` |
+| `admin-panel/src/lib/security/block-ledger.ts:1-201` | the behavior owner: typed kinds/sources, exact error strings, close-then-insert transaction, `IS NULL`-equivalent identity match, wildcard exemption rule, 200 default cap | the Rust API reproduces these rules; the declaration's structural order follows Prisma, while both migrations' columns are all preserved |
+| `admin-panel/tests/security-block-ledger.test.ts` and `security-exemption-scopes.test.ts` | pin the transaction arguments, zero counts for unknown kinds, exact error messages and wildcard exclusion | transcribed into the live replay and Rust live tests |
+
+The disagreement is recorded, not averaged: Python is a declaration without
+methods; Prisma orders `surface_id` before `detail`, the migrations append it;
+Prisma leaves tie order unspecified, while the port adds `id DESC`. Adjudication:
+Prisma schema + both real migrations own the row shape, the TypeScript functions
+and their tests own behavior, and deliberate improvements are named below.
+
+### Selection (one survivor each; three candidates examined)
+
+- Detail type: `Option<sqlx::types::Json<serde_json::Value>>`, `Option<String>`
+  and a custom stringly enum. The typed JSON decodes nested/array/scalar/null
+  values exactly; `Option<String>` is the current defect and the enum would
+  lose values. No compare table: one survivor meets the fidelity requirement.
+- Identity closure: `IS NOT DISTINCT FROM`, `=` and `COALESCE` sentinels. Only
+  `IS NOT DISTINCT FROM` makes NULL match NULL without inventing a value that
+  could collide with a real address or account.
+- End-one: one `UPDATE ... RETURNING`, TypeScript's `updateMany` + `findUnique`,
+  and select-then-update. One statement is atomic and one round trip; the other
+  two have a read-after-write gap. Deliberate improvement over TypeScript,
+  recorded here and in the replay.
+- Ordering: `started_at DESC, id DESC` versus Prisma's `started_at DESC` alone
+  and an in-memory sort. The first is deterministic; an in-memory sort would
+  cap before sorting and disagree with the database. Deliberate divergence:
+  ties are broken by descending id, which Prisma leaves unspecified. The
+  cross-language scenario avoids ties; only Rust live tests exercise them.
+- Oracle substitution: a Bun `onResolve` plugin that replaces **only**
+  `@/lib/prisma` with a real unscoped `PrismaClient`, a copied ledger, and a
+  mocked model delegate. The first executes the unmodified
+  `admin-panel/src/lib/security/block-ledger.ts`; the other two would prove a
+  reimplementation. The actor-aware wrapper needs `next/headers` and request
+  identity, so substituting that one module dependency is required and is the
+  only substitution in the harness.
+- TypeScript runtime: host Bun 1.4.2 with the pinned `admin-panel` dependencies
+  (vitest 4.x), `bunx` resolution (which fetched vitest 5.1.2 from the network
+  against this lockfile) and a second container image. The first uses the
+  pinned dependency tree already present in the workspace and needs no new
+  image, port or service.
+
+The first oracle attempt used a Bun `onResolve` plugin. It compiled but did not
+intercept runtime ESM imports: every step answered with the actor error
+`no database actor: no withActor() scope…`, and the parity harness exited 1 at
+`$.steps[0].result.active` (`oracle=None rust=True`). The shipped script uses
+`mock.module('@/lib/prisma', …)` from `bun:test` instead; the same real
+`PrismaClient` is exported to the unmodified ledger and used for the two raw
+seed statements. No block-ledger function, statement or SQL is copied.
+
+### Public contract and deliberate divergences
+
+`record_block`, `end_block`, `end_active_blocks`, `list_blocks`,
+`find_active_login_exemption`, `list_active_login_exemptions`,
+`expire_stale_blocks` and `count_active_by_kind` all take
+`&mut PgConnection` and explicit `NaiveDateTime` values; no wall-clock read or
+default lives in the primitive. `DEFAULT_BLOCK_LIMIT` is 200 and `limit: Some(0)`
+returns zero rows; a negative limit reaches PostgreSQL and is refused by
+`LIMIT` rather than silently falling back. Unknown stored kind/source values
+are refused on read with the panel's exact message; `count_active_by_kind`
+ignores them as the panel test does. Errors are `UnknownKind`, `UnknownSource`,
+`Decoded` (the exact panel text) and `Database`; no error carries a URL,
+credential or identifier.
+
+- `end_block` uses one `UPDATE … RETURNING`, not TypeScript's `updateMany`
+  plus `findUnique`: one round trip and no read-after-write gap.
+- `list_blocks` orders by `started_at DESC, id DESC`. Prisma specifies only
+  `started_at DESC`; the extra key is deterministic and pinned only in Rust
+  live tests, never in the cross-language scenario.
+- `record_block` uses `IS NOT DISTINCT FROM` for both identity dimensions, so
+  NULL matches NULL. It never writes `surface_id`, `ended_by` or `created_at`
+  on insert; close operations set `ended_at` and, where the panel does,
+  `ended_by`.
+- `SecurityBlock` carries every column including `surface_id: Option<i32>`;
+  `detail` is `Option<Json<Value>>`, decoded by a hand-written `FromRow` so a
+  bad raw kind propagates the exact panel message rather than sqlx's decoder
+  wrapper. A derive with `#[sqlx(try_from)]` was tried and rejected: sqlx 0.9
+  turned the message into `error occurred while decoding column kind:
+  unprintable error: (unprintable type)`.
+
+### Scope deviations (recorded, not hidden)
+
+- `backend/cms-db/tests/identity.rs` is outside the dispatch list. Its
+  `SecurityBlock` literal and three assertions contradicted the required typed
+  fields, JSON detail, `surface_id` and `surfaces` relationship; only those
+  lines were updated so the crate's existing test still compiles. No other
+  line of that file changed.
+- `backend/Cargo.lock` gained one edge (`cms-db` → the already-locked
+  `serde_json` 1.0.151). No package, version or feature was added; `serde_json`
+  was already a workspace dependency and is required by the typed JSON detail
+  and the replay binary.
+- The lane exists on disk at
+  `.worktrees/rust-trunk-reconcile/.worktrees/rust-login-ledger`, not the
+  dispatch's `.worktrees/rust-login-ledger`. The branch and base SHA match the
+  dispatch, and the board row names the actual path.
+
+### Real oracle and scenario
+
+`tests/test_login_ledger_parity.sh` starts one disposable `postgres:15-alpine`
+container, bound to a random loopback port with a random password. For each of
+two runs it drops and recreates two scratch database names containing `test`,
+applies both real migrations from `admin-panel/prisma/migrations/` with
+`psql -v ON_ERROR_STOP=1`, runs the TypeScript oracle against one database and
+the Rust replay binary against the other, compares canonical documents with
+`scripts/parity/login_security_diff.py` helpers through
+`scripts/parity/login_ledger.py`, and removes the container on every exit.
+Cleanup ignores an absent container but fails on a real `docker rm` error.
+The report script accepts only explicit `CMS_LEDGER_PARITY_URL` and
+`CMS_DB_TEST_URL` values on loopback with `test` in the database name, passes
+only those variables to the children, and never prints a URL or password.
+The panel's local `node_modules` is a read-only symlink to the pinned
+dependencies already installed in the workspace; no dependency is installed by
+the gate.
+
+### Verification (all commands run on the final tree)
+
+| Gate | Command / evidence | Result |
+|---|---|---|
+| Format | `cd backend && cargo fmt --all -- --check` | exit 0 |
+| Lint | `cargo clippy -p cms-db --all-targets -- -D warnings` | exit 0 |
+| Crate tests | `CMS_DB_TEST_URL=<scratch> cargo test -p cms-db --quiet` | 75 targets, 475 passed, 0 failed, 2 ignored |
+| New live tests | `cargo test -p cms-db --test security_block_live --test security_block_query_live --test security_block_model -- --test-threads=1` | 5 + 7 + 2 = 14 passed, 0 failed |
+| Workspace check | `cargo check --workspace --all-targets` | exit 0 |
+| Workspace serial | disposable Postgres 15 + Redis 7, `cargo test --workspace --quiet -- --test-threads=1` | 229 targets, 1501 passed, 0 failed, 2 ignored; exit 0 |
+| Parity | `bash tests/test_login_ledger_parity.sh` twice | two exit 0, 37/37 steps matched both runs |
+| Panel tests | `cd admin-panel && bunx vitest run tests/security-block-ledger.test.ts tests/security-exemption-scopes.test.ts` | 2 files, 22 tests passed, 0 failed |
+| Panel types | `cd admin-panel && bunx tsc --noEmit` | exit 0 |
+| Repo gates | `scripts/__gates.sh`, `tests/test_coverage_register.sh`, `tests/test_performance_baseline.sh`, `tests/test_config_sync.sh`, `tests/test_expose_wiring.sh`, `scripts/__check_agent_protocol.sh` | 0, 4/0, 4/0, 53/0, 30/0, 0 (62-line protocol match) |
+| Syntax | `bash -n`, `python3 -m py_compile`, `bunx tsc --noEmit` | all exit 0 |
+
+The first workspace attempt ran with an environment that had lost the exported
+scratch URL in a background shell: `commit_invalidation_live` printed `SKIP:
+set CMS_DB_TEST_URL…` and failed 2/0, exit 101. That is a harness invocation
+error, not a gate result; a self-contained disposable Postgres/Redis wrapper
+set both URLs in the same shell and reran the same gate green (1501/0/2).
+
+### Parity and completeness
+
+| Item | Measured value |
+|---|---|
+| Scenario file | `scripts/parity/login_ledger_scenario.json`, sha256 `606f71a473aa0ea50d5c11020c6220768443a84dccda3c0dfea31f889bd804a4` |
+| Migrations | security_blocks `392e402a02748ef75f33b16338641b59d60af195f09d0da84f6a9695cb684e60`; login_surfaces `66d822dd3bf9076150d8516e6c8a1e5df4619a11313fff378f291ce727b99902` |
+| Canonical document | both sides sha256 `7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e` on both runs |
+| Steps / leaves | 37 steps, 366 compared leaves |
+| Step coverage | record 12, list 8, findExemption 5, raw 4, end 3, endActive 2, count 2, expire 1 |
+| Behavior covered | nested/object/array/scalar/JSON-null/omitted detail; NULL and non-NULL identities; duplicate closure; end existing/closed/nonnumeric; exact NULL-identity close; default/explicit/zero limit and kind/active filters; account/address/pair/global/nonmatch/closed exemptions; expired/equal/future/null expiry; all four counts plus an unknown raw kind; named unknown kind/source errors |
+| Excluded from projection | `surface_id`, `ended_at`, `ended_by`, `created_at`: the panel does not expose them |
+
+The TypeScript replay calls the unmodified `block-ledger.ts` functions and the
+real Prisma engine over one unscoped client; only the `@/lib/prisma` module is
+substituted by `mock.module`. The Rust replay calls the eight public cms-db
+functions. Neither replayer reimplements ledger SQL; the two `raw` steps seed
+unknown-kind/source rows with explicit literals that the scenario owns, and
+the report reuses `canonical`, `first_difference` and `leaf_count` from
+`scripts/parity/login_security_diff.py`.
+
+### Negative controls
+
+1. Parity control. `security_block.rs` was backed up at sha256
+   `e32b17d96aa4ff43f316ea0e3dbe5b4d5d951ac924c0ae17972d04283c491192` and the
+   wildcard exclusion `AND NOT (subject IS NULL AND ip IS NULL)` was removed
+   from `EXEMPTION`. The binary rebuilt (`Compiling cms-db`, exit 0) and the
+   real gate exited 1 at
+   `MISMATCH at $.steps[16].result: oracle=None rust={'active': True, … 'id':
+   '4', … 'subject': None}` — the both-NULL global exemption wrongly matched a
+   nonmatch attempt. The file was restored byte-identically (sha256 again
+   `e32b17d…`), rebuilt and two green parity invocations reproduced the final
+   hash.
+2. Live control. `IS NOT DISTINCT FROM` in the close identity was changed to
+   `=` for both fields. The crate rebuilt and
+   `a_duplicate_closes_the_previous_null_identity_row` failed at
+   `cms-db/tests/security_block_live.rs:85: assertion failed: !old.active`,
+   exit 101. Restore and rebuild returned the file to `e32b17d…` and the
+   14 new tests to 14/0.
+
+The original red phase is also recorded: before the API existed,
+`cargo test -p cms-db --test security_block_live --no-run` exited 101 with
+`unresolved imports cms_db::record_block …` and `unresolved import serde_json`;
+the API was then implemented against those tests.
+
+### Quality measurements
+
+Every touched Rust, TS, Python and shell file was measured with the same rule
+as S-9e0 (non-blank, non-comment lines; Rust/TS function length by brace
+matching; Python by `ast`). Largest files: `security_block.rs` 247/25,
+`security_block_query_live.rs` 233/38, `login_ledger.ts` 183/26,
+`login_ledger.py` 87/21, `test_login_ledger_parity.sh` 76/14, support
+`security_block.rs` 128/34 and `security_block_fixtures.rs` 43/22. Maxima:
+**247 code lines and a 38-line longest function**, below 250 and 40. No
+multi-line inline comment blocks were added; no lint suppression (`allow(`,
+`eslint-disable`, `@ts-ignore`, `noqa`, `shellcheck disable`) appears in any
+new file. AGPL headers are present in the new Python, TS and shell files;
+Rust files follow this repository's existing style (no backend Rust source
+carries a license header). No existing documentation was removed.
+
+### Limitations
+
+No CAPTCHA provider or decision, web server, compose, Dockerfile, config,
+production action, Python source deletion or public runtime cutover is part of
+this slice. Prisma's tie order is unspecified, so the cross-language scenario
+avoided ties; `id DESC` is proved only by Rust live tests. The actor-aware Prisma
+wrapper cannot run standalone, so the oracle substitutes that one module with
+a real unscoped client; production row-level-security stamping is unchanged and
+unproved here. The gate needs a pinned `admin-panel/node_modules` tree (a local
+symlink in this lane) and the prebuilt replay binary; it fails loudly when
+either is missing.

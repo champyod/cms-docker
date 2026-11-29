@@ -261,6 +261,24 @@ in `PLAN.md` S-9e0. The mapped-true control now fails the real oracle with
 earlier false-mutation control tested the shim and remains in history as
 superseded.
 
+### S-9e1 — cms-db security-block ledger (2026-11-29)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — close-then-insert runs in one transaction, `ended_at` equals the new `started_at`, one-statement `end_block`, and `started_at DESC, id DESC` ordering | `a_duplicate_closes_the_previous_null_identity_row`, `a_failed_insert_rolls_back_the_close_step`, `equal_timestamps_are_ordered_by_descending_id`, 14/0 new tests |
+| P-11 idempotency | proved — each repeat creates fresh uniquely named databases from both real migrations and drops them; two gate runs produced the same 37-step hash | gate logs, `LedgerDb` cleanup thread |
+| P-14 unicode | n/a — no localized text in the ledger scenario; JSON detail keeps nested, scalar, array and null values byte-exact through both runtimes | `json_detail_round_trips_nested_object_array_scalar_and_null`, parity step 1 |
+| P-20 login parity | proved — panel `block-ledger.ts` runs unmodified over a real unscoped Prisma client; 37/37 steps and 366 leaves match on two runs at sha256 `7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e` | `scripts/parity/login_ledger.py`, `tests/test_login_ledger_parity.sh` |
+| P-21 SQL injection | proved — all eight ledger functions use static statements with bound values; the two scenario `raw` steps use fixed literals owned by the scenario and are never built from user text | `security_block.rs` constants, `replay/steps.rs`, scenario file |
+| P-28 secrets | proved — the report requires explicit loopback URLs with `test` in the DB name, passes no `DATABASE_URL`, and prints only counts and hashes; disposable credentials never appear in output | `login_ledger.py::read_url`, two green gate runs |
+| P-33 RLS | n/a — no production schema, role or policy is touched; the oracle substitutes the actor-aware wrapper with an unscoped client inside a disposable database | `login_ledger.ts::substitutePrisma`, PRIS perspectives in PLAN |
+| P-35 dependencies | proved — no new package or version; `serde_json` was already in the workspace lock and only the `cms-db` dependency edge was added | `backend/Cargo.lock` one-line diff |
+| P-42 queue/cache semantics | n/a — no queue; expiry boundary and wildcard exclusion are pinned by live tests and by the parity nonmatch step | `expiry_closes_past_and_equal_but_not_future_or_null`, `wildcard_exemptions_match_only_one_blank_dimension` |
+| P-43 no duplicate implementation | proved — the oracle calls the panel functions, the replay calls the eight public cms-db functions, and both use the existing canonical helpers; no ledger SQL is copied | `login_ledger.ts`, `replay/{mod,steps}.rs`, `login_ledger.py` |
+| P-44 one concept, one definition | proved — one `SECURITY_BLOCK` declaration, one typed row decoder, one close statement shared by record and end-active, and one report comparator | `security_block.rs`, `lib.rs`, `login_ledger.py` |
+| P-45 complexity budget | proved — maximum 247 code lines and a 38-line longest function over every touched file; no multi-line inline comments, suppressions or placeholders | measurement command and counts in `PLAN.md` S-9e1 |
+| P-48 record | proved — board S9e1 names the exact scope, base and actual lane path; PLAN records source disagreement, adjudication, both scope deviations, gate counts, hashes and the two negative controls | `coordination/BOARD.md`, `dev/migration/PLAN.md` S-9e1 |
+
 ## Retired
 
 (none)

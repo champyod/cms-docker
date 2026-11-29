@@ -165,7 +165,47 @@ pub use scoring::{
     invalidate_score, read_result_bundle, scoring_candidates, write_score, ScoringBundle,
     ScoringCandidate, ScoringReadError, INVALIDATE_SCORE,
 };
-pub use security_block::{SecurityBlock, SECURITY_BLOCK};
+pub use security_block::{
+    count_active_by_kind, end_active_blocks, end_block, expire_stale_blocks,
+    find_active_login_exemption, list_active_login_exemptions, list_blocks, record_block,
+    BlockEventInput, BlockKind, BlockSource, SecurityBlock, SecurityBlockError,
+    DEFAULT_BLOCK_LIMIT, SECURITY_BLOCK,
+};
+
+/// The exact identity a close operation matches, NULL matching NULL.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BlockIdentity {
+    /// The kind to match.
+    pub kind: BlockKind,
+    /// The address to match.
+    pub ip: Option<String>,
+    /// The account to match.
+    pub subject: Option<String>,
+}
+
+/// Optional filters for [`list_blocks`]; `limit` defaults to 200.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct BlockQuery {
+    /// Restrict to one kind.
+    pub kind: Option<BlockKind>,
+    /// Restrict to active or closed rows.
+    pub active: Option<bool>,
+    /// Cap the rows returned; zero returns none.
+    pub limit: Option<i64>,
+}
+
+/// Active counts for all four registered kinds, with zeros present.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ActiveBlockCounts {
+    /// Active WAF blocks.
+    pub waf: u64,
+    /// Active fail2ban bans.
+    pub fail2ban: u64,
+    /// Active login lockouts.
+    pub login_lockout: u64,
+    /// Active login exemptions.
+    pub login_exemption: u64,
+}
 pub use session::{
     DedicatedConnection, Session, SessionConfig, SessionError, Transaction, UnhonouredOption,
 };
