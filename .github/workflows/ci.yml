@@ -274,7 +274,9 @@ jobs:
 
       # The harness fails (not skips) when a tool it stages is missing.
       - name: Install suite prerequisites
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends jq
+        # python3-tornado: tests/test_contest_xsrf_authorization.py drives the real
+        # ContestHandler XSRF check, and a bare runner stages no tornado.
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends jq python3-tornado
 
       # The proxy-body-size suite imports the panel's testcase limits via `bun -e`.
       - name: Install Bun
@@ -287,6 +289,16 @@ jobs:
         run: |
           set -o pipefail
           make test 2>&1 | tee "${RUNNER_TEMP}/suites.txt"
+
+      # WHY: that suite SKIPs when tornado is absent, so a bare `make test` still passes. This
+      # job stages tornado above; if the install regresses the suite would skip silently, so a
+      # skip here is a failure rather than a green tick that proved nothing.
+      - name: Fail if the XSRF suite skipped instead of running
+        run: |
+          if grep -q '^SKIP: tornado is not installed' "${RUNNER_TEMP}/suites.txt"; then
+            echo "::error::tests/test_contest_xsrf_authorization.py skipped — this job must stage tornado"
+            exit 1
+          fi
 
       # The last gate that only failed: the suite that broke was named only inside the job log.
       - name: Comment the failing suite on the pull request
