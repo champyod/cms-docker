@@ -7,8 +7,24 @@
 # Token at VAULT_TOKEN gitignored via .env.local; storage at config/vault/data gitignored.
 # Alternative without Vault: scripts/__secrets-rotate.sh — see header there.
 
+# Every container is bounded. The daemon's default json-file driver keeps an unbounded log per
+# container, and on a contest host the noisiest writers are the ones nobody watches (the checker,
+# the evaluator, the front proxy), so a single runaway service fills the disk and takes the stack
+# with it (F-306). One anchor, referenced by every service in this file, so a new service cannot
+# ship unbounded by forgetting a stanza.
+#
+# WHY the two numbers are literals here and repeated per file: a YAML anchor cannot cross files, and
+# a compose variable would be a new config.toml key this lane does not own. One value is still the
+# truth — tests/test_container_logging.sh fails if the anchors ever disagree.
+x-logging: &cms-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   vault:
+    logging: *cms-logging
     image: hashicorp/vault:1.15@sha256:0450896c43b13879b19442b204ce29dd19b5a10fce43d5cf38af17da20f56f4d
     container_name: grader-vault
     restart: unless-stopped

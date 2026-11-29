@@ -13,10 +13,26 @@
 # Image pin policy (docs/decisions/image-digest-pinning.md): third-party images carry a
 # readable tag plus an @sha256 digest. This file declares no image of our own.
 
+# Every container is bounded. The daemon's default json-file driver keeps an unbounded log per
+# container, and on a contest host the noisiest writers are the ones nobody watches (the checker,
+# the evaluator, the front proxy), so a single runaway service fills the disk and takes the stack
+# with it (F-306). One anchor, referenced by every service in this file, so a new service cannot
+# ship unbounded by forgetting a stanza.
+#
+# WHY the two numbers are literals here and repeated per file: a YAML anchor cannot cross files, and
+# a compose variable would be a new config.toml key this lane does not own. One value is still the
+# truth — tests/test_container_logging.sh fails if the anchors ever disagree.
+x-logging: &cms-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   # Runs once, then exits. The only container that writes a placeholder certificate,
   # and the only other one besides certbot allowed to write the store at all.
   cert-bootstrap:
+    logging: *cms-logging
     image: nginx:alpine@sha256:713fc2ebfd92e8217db451477182ee91944b123d2b1ee9fd5a8c6e91ca6c3a11
     container_name: grader-cert-bootstrap
     restart: "no"
@@ -42,6 +58,7 @@ services:
       - ./config/letsencrypt:/etc/letsencrypt
 
   grader-nginx-proxy:
+    logging: *cms-logging
     image: nginx:alpine@sha256:713fc2ebfd92e8217db451477182ee91944b123d2b1ee9fd5a8c6e91ca6c3a11
     container_name: grader-nginx-proxy
     restart: unless-stopped
@@ -102,6 +119,7 @@ services:
       - "${DOMAIN_NGINX_BIND_IP:-}:${DOMAIN_NGINX_HTTPS_PORT:-443}:443"
 
   certbot:
+    logging: *cms-logging
     # For DNS-01 set ACME_CERTBOT_IMAGE=certbot/dns-cloudflare; the webroot default
     # image carries no DNS plugin. The default pins tag+digest: `certbot/certbot` was
     # untagged (implicitly :latest) until the digest-pin pass fixed it to the v5.8.0 tag
@@ -253,6 +271,7 @@ services:
       while :; do certbot renew $$CHALLENGE; sleep 12h & wait $${!}; done;'
 
   redis-rate-limit:
+    logging: *cms-logging
     image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     container_name: grader-redis-rate-limit
     restart: unless-stopped
@@ -298,6 +317,7 @@ services:
   # Single source of truth is docker-compose.vault.yml — this inline entry mirrors it for convenience.
   # Secrets at VAULT_PATH (secret/cms); token at VAULT_TOKEN — both gitignored via .env.local
   vault-inline:
+    logging: *cms-logging
     image: hashicorp/vault:1.15@sha256:0450896c43b13879b19442b204ce29dd19b5a10fce43d5cf38af17da20f56f4d
     container_name: grader-vault-inline
     restart: unless-stopped

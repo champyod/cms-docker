@@ -28,11 +28,33 @@ GENERATED_COMPOSE_FLAGS = $(foreach f,$(wildcard docker-compose.*.generated.yml)
 # WHY waf carries --profile core only: grader-waf's BACKEND is http://grader-nginx-proxy:80, the domain stack's
 WAF_UP_PROFILES      := --profile core --profile waf
 
-.PHONY: expose setup audit help verify-images env core admin contest worker infra domain waf cert-timer-install proxy proxy-stop proxy-clean core-stop admin-stop contest-stop contest-down worker-stop infra-stop domain-stop waf-stop core-clean admin-clean contest-clean worker-clean infra-clean domain-clean waf-clean security-agent security-state security-unban security-up security-off security-check security-dry-run security-verify security-print db-clean clean pull pull-core pull-admin pull-contest pull-worker pull-infra core-img admin-img contest-img worker-img infra-img admin-dev admin-dev-stop contest-down cms-init admin-create prisma-sync lint test smoke-test preflight backup db-reset icons icons-check
+.PHONY: expose funnel-auth setup audit help verify-images env core admin contest worker infra domain waf cert-timer-install proxy proxy-stop proxy-clean core-stop admin-stop contest-stop contest-down worker-stop infra-stop domain-stop waf-stop core-clean admin-clean contest-clean worker-clean infra-clean domain-clean waf-clean security-agent security-state security-unban security-up security-off security-check security-dry-run security-verify security-print db-clean clean pull pull-core pull-admin pull-contest pull-worker pull-infra core-img admin-img contest-img worker-img infra-img admin-dev admin-dev-stop contest-down cms-init admin-create prisma-sync lint test smoke-test preflight backup db-reset icons icons-check
 
-# Regenerate the bind override from .env before a stack comes up.
+# Regenerate the bind override from .env before a stack comes up. The funnel's auth file is built
+# first and in the same step: every stack target depends on this one, so the file the proxy mounts
+# always exists by the time a container can mount it.
 expose:
+	@$(MAKE) --no-print-directory -s funnel-auth
 	@bash scripts/__render_expose.sh
+
+# The funnel's basic-auth file is generated, never tracked (config/funnel.htpasswd is in .gitignore).
+# WHY a target and not a mount guard: docker creates a *directory* in place of a missing bind
+# source, and nginx then refuses to start because its auth file is a directory (F-307). The deploy
+# path has to have the file before the container does, so the target that starts the proxy makes it.
+# The password is printed once here and only here: a generated credential nobody can read is a
+# lockout, and `./cms funnel passwd <user>` replaces it.
+funnel-auth:
+	@if [ ! -s config/funnel.htpasswd ]; then \
+		user="$${FUNNEL_USER:-admin}"; \
+		if ! command -v openssl >/dev/null 2>&1; then \
+			echo "[FAIL] openssl is required to generate config/funnel.htpasswd" >&2; exit 1; \
+		fi; \
+		pass="$$(openssl rand -base64 24 | tr -dc 'a-zA-Z0-9' | head -c 20)"; \
+		hash="$$(openssl passwd -apr1 "$$pass")" || { echo "[FAIL] could not hash the funnel password" >&2; exit 1; }; \
+		umask 077; printf '%s:%s\n' "$$user" "$$hash" > config/funnel.htpasswd; \
+		chmod 600 config/funnel.htpasswd; \
+		echo "[INFO] generated config/funnel.htpasswd (user: $$user, password: $$pass) — printed once; change it with ./cms funnel passwd"; \
+	fi
 
 # --------------------------------------------------------------------------- verify-images — run the signature
 verify-images:
