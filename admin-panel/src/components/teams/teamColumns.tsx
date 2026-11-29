@@ -1,4 +1,5 @@
 import { CellText } from '@/components/core/CellText';
+import { RecordIdentityCell } from '@/components/core/RecordIdentityCell';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import type { TeamSummary } from '@/lib/people-read-model-types';
 
@@ -13,12 +14,16 @@ export function leaderName(team: TeamSummary): string {
 export function buildTeamColumns(): ResponsiveColumn<TeamSummary>[] {
   return [
     {
-      key: 'id',
-      header: 'ID',
-      sortKey: 'id',
-      cellClassName: 'w-16',
-      hideOnMobile: true,
-      render: (team) => <CellText width="id" mono muted>#{team.id}</CellText>,
+      key: 'name',
+      header: 'Name',
+      sortKey: 'name',
+      cellClassName: 'min-w-[140px]',
+      render: (team) => (
+        <RecordIdentityCell
+          name={team.name ?? team.code ?? '#' + team.id}
+          reference={'#' + team.id}
+        />
+      ),
     },
     {
       key: 'code',
@@ -26,13 +31,6 @@ export function buildTeamColumns(): ResponsiveColumn<TeamSummary>[] {
       sortKey: 'code',
       cellClassName: 'w-24',
       render: (team) => <CellText width="sm" mono className="text-primary">{team.code ?? ', '}</CellText>,
-    },
-    {
-      key: 'name',
-      header: 'Name',
-      sortKey: 'name',
-      cellClassName: 'min-w-[140px]',
-      render: (team) => <CellText width="lg" bold>{team.name ?? ', '}</CellText>,
     },
     {
       key: 'registerable',

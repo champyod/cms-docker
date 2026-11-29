@@ -28,6 +28,18 @@ if (renderedNames < 2) problems.push('RecordIdentityCell no longer draws the nam
 const referenceLine = /font-mono text-xs text-muted-foreground">([\s\S]*?)<\/span>/.exec(cell)?.[1] ?? '';
 if (!referenceLine.includes('{reference}')) problems.push('RecordIdentityCell no longer draws the reference on the second line');
 
+// The same rule reaches every record list that shows a name and an id, one list at a time.
+const identityLists = [
+  ['src/components/admins/AdminList.tsx', 'the admins list'],
+  ['src/components/teams/teamColumns.tsx', 'the teams list'],
+  ['src/components/tasks/taskColumns.tsx', 'the tasks list'],
+];
+for (const [file, name] of identityLists) {
+  const source = read(file);
+  if (!/<RecordIdentityCell[\s>]/.test(source)) problems.push(name + ' draws its own identity cell again');
+  if (/key: 'id'/.test(source)) problems.push(name + ' leads with an id column again; topic 17 says never first');
+}
+
 const contestRows = read('src/components/contests/contest-list/ContestTableRows.tsx');
 if (!contestRows.includes('RecordIdentityCell')) {
   problems.push('the contests list no longer uses the shared identity cell');

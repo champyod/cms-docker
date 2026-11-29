@@ -1,8 +1,9 @@
 'use client';
 
-import { AlertTriangle, Database, ExternalLink, FileText } from 'lucide-react';
+import { AlertTriangle, Database, FileText } from 'lucide-react';
 
 import { buildSelectionColumn } from '@/components/core/SelectionColumn';
+import { RecordIdentityCell } from '@/components/core/RecordIdentityCell';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import type { ListSelection } from '@/hooks/useListSelection';
 import { cn } from '@/lib/utils';
@@ -41,39 +42,34 @@ export function buildTaskColumns({ selection, onOpen }: TaskColumnArgs): Respons
       onToggleOne: selection.toggleOne,
     }),
     {
-      key: 'id',
-      header: 'ID',
-      sortKey: 'id',
-      hideOnMobile: true,
-      render: (task) => <span className="font-mono text-muted-foreground text-xs text-nowrap">#{task.id}</span>,
-    },
-    {
       key: 'name',
       header: 'Name',
       sortKey: 'name',
       render: (task) => {
         const hasErrors = task.diagnostics.some((d) => d.type === 'error');
-        return (
-          <div className="flex items-center gap-2">
-            {task.diagnostics.length > 0 && (
-              <div className="group relative">
-                <AlertTriangle className={cn('w-4 h-4 cursor-help shrink-0', hasErrors ? 'text-destructive' : 'text-warning')} />
-                <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block z-50 min-w-48 p-2 bg-popover border border-border rounded-none shadow-xl text-xs space-y-1">
-                  <p className="font-bold border-b border-border pb-1 mb-1">Task Issues</p>
-                  {task.diagnostics.map((d, i) => (
-                    <div key={i} className={`flex gap-1.5 ${d.type === 'error' ? 'text-destructive' : 'text-warning'}`}>
-                      <span>•</span>
-                      <span>{d.message}</span>
-                    </div>
-                  ))}
-                </div>
+        const leading =
+          task.diagnostics.length > 0 ? (
+            <div className="group relative">
+              <AlertTriangle className={cn('w-4 h-4 cursor-help shrink-0', hasErrors ? 'text-destructive' : 'text-warning')} />
+              <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block z-50 min-w-48 p-2 bg-popover border border-border rounded-none shadow-xl text-xs space-y-1">
+                <p className="font-bold border-b border-border pb-1 mb-1">Task Issues</p>
+                {task.diagnostics.map((d, i) => (
+                  <div key={i} className={cn('flex gap-1.5', d.type === 'error' ? 'text-destructive' : 'text-warning')}>
+                    <span>•</span>
+                    <span>{d.message}</span>
+                  </div>
+                ))}
               </div>
-            )}
-            <button onClick={(event) => { event.stopPropagation(); onOpen(task.id); }} data-shortcut-primary className={cn('flex items-center gap-2 truncate transition-colors hover:underline', hasErrors && 'text-muted-foreground')}>
-              {task.name}
-              <ExternalLink className="w-3 h-3 opacity-50" />
-            </button>
-          </div>
+            </div>
+          ) : undefined;
+        return (
+          <RecordIdentityCell
+            name={task.name}
+            reference={'#' + task.id}
+            leading={leading}
+            primary
+            onOpen={() => onOpen(task.id)}
+          />
         );
       },
     },

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useSyncedState } from '@/hooks/useSyncedState';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
+import { RecordIdentityCell } from '@/components/core/RecordIdentityCell';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import { Button } from '@/components/core/Button';
 import { EmptyState } from '@/components/core/EmptyState';
@@ -136,23 +137,16 @@ export function AdminList({
 
   const columns = useMemo<ResponsiveColumn<AdminWithLogin>[]>(() => [
     {
-      key: 'id',
-      header: 'ID',
-      sortKey: 'id',
-      hideOnMobile: true,
-      render: (admin) => <span className="font-mono text-muted-foreground text-xs">#{admin.id}</span>,
+      key: 'name',
+      header: 'Name',
+      sortKey: 'name',
+      render: (admin) => <RecordIdentityCell name={admin.name} reference={'#' + admin.id} />,
     },
     {
       key: 'username',
       header: 'Username',
       sortKey: 'username',
       render: (admin) => <span className="font-mono text-sm text-foreground">{admin.username}</span>,
-    },
-    {
-      key: 'name',
-      header: 'Name',
-      sortKey: 'name',
-      render: (admin) => <span className="font-medium text-foreground">{admin.name}</span>,
     },
     {
       key: 'lastLogin',
