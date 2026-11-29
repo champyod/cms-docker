@@ -4,17 +4,37 @@
 //! `skipped_subchanges` were computed correctly for a long time and still reached
 //! nobody, because no route served them. The unit behaviour was never the bug.
 
+use std::net::SocketAddr;
+
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::extract::ConnectInfo;
+use axum::http::{header, Request, StatusCode};
+use cms_ranking::config::RankingConfig;
+use cms_ranking::trusted_proxy::TrustedProxy;
 use cms_ranking::{router, AppState};
 use tower::ServiceExt;
 
+/// The panel is a direct caller on the console's own network and holds no cookie, so the
+/// request is made on the operator surface; the declared proxy is a different peer.
+fn operator_config() -> RankingConfig {
+    RankingConfig {
+        trusted_proxies: vec![TrustedProxy::parse("198.51.100.0/24").expect("a proxy network")],
+        ..Default::default()
+    }
+}
+
 async fn status_of(uri: &str) -> StatusCode {
-    let request = Request::builder()
+    let mut request = Request::builder()
         .uri(uri)
+        .header(header::HOST, "ranking.test")
         .body(Body::empty())
         .expect("a well formed request");
-    router(AppState::without_db())
+    request.extensions_mut().insert(ConnectInfo(
+        "10.9.8.7:5000"
+            .parse::<SocketAddr>()
+            .expect("a socket address"),
+    ));
+    router(AppState::new(None, operator_config(), None))
         .oneshot(request)
         .await
         .expect("the router is infallible")
