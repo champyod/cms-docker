@@ -31,6 +31,21 @@ if (rows.includes('Deployed')) problems.push('the contests rows state the deploy
 if (/Calendar|Clock/.test(rows)) problems.push('the runs cell draws an icon again; topic 17 says dates only');
 if (rows.includes('bg-primary/5')) problems.push('the row tint restates the deployed flag a second time');
 
+// The same rule reaches every list whose cell states a state, one list at a time.
+const adminList = read('src/components/admins/AdminList.tsx');
+if (!/<StateChip tone=\{admin\.enabled/.test(adminList)) {
+  problems.push('the admins enabled state is no longer the shared outline chip');
+}
+
+const auditColumns = read('src/components/audit/auditColumns.tsx');
+if (!auditColumns.includes('<StateChip tone={helpers.resultBadgeVariant')) {
+  problems.push('the audit result is a badge again, not the outline chip');
+}
+
+const patching = read('src/components/security/PatchingPanel.tsx');
+if (!patching.includes('StateChip')) problems.push('the patching panel no longer uses the shared state chip');
+if (/\bBadge\b/.test(patching)) problems.push('the patching panel draws badges again beside its state chips');
+
 if (problems.length) {
   console.error('row anatomy: ' + problems.length + ' problem(s)');
   for (const problem of problems) console.error('  - ' + problem);

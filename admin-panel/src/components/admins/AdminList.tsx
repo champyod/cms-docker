@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
@@ -18,6 +18,7 @@ import { useFormatTimestamp } from '@/components/layout/TimezoneProvider';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
 import { type ListSortInput } from '@/lib/list-sorting';
 import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import { cn } from '@/lib/utils';
 import { AdminModal } from './AdminModal';
 import { AdminRowActions } from './AdminRowActions';
@@ -197,10 +198,9 @@ export function AdminList({
       header: 'Status',
       sortKey: 'enabled',
       render: (admin) => {
+        // Topic 17: one state chip, in the outline form topic 3 decided.
         const badge = (
-          <Badge variant={admin.enabled ? 'success' : 'destructive'}>
-            {admin.enabled ? 'Enabled' : 'Disabled'}
-          </Badge>
+          <StateChip tone={admin.enabled ? 'success' : 'destructive'} label={admin.enabled ? 'Enabled' : 'Disabled'} />
         );
         if (!canUpdate) return badge;
         return (

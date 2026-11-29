@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { createPatchingWaiver, endPatchingWaiver } from '@/app/actions/securityPatching';
-import { Badge } from '@/components/core/Badge';
+import { StateChip, type StateTone } from '@/components/core/StateChip';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Dialog } from '@/components/core/Dialog';
@@ -68,19 +68,19 @@ function filled(template: string, values: Record<string, number>): string {
   );
 }
 
-const SEVERITY_VARIANT: Record<string, 'red' | 'amber' | 'cyan' | 'neutral'> = {
-  CRITICAL: 'red',
-  HIGH: 'amber',
-  MEDIUM: 'cyan',
+const SEVERITY_TONE: Record<string, StateTone> = {
+  CRITICAL: 'destructive',
+  HIGH: 'warning',
+  MEDIUM: 'info',
   LOW: 'neutral',
   UNKNOWN: 'neutral',
 };
 
 // WHY unknown is amber and never neutral: an unanswered question must not read as a safe one.
-const REACHABILITY_VARIANT: Record<Reachability, 'red' | 'amber' | 'neutral'> = {
-  reachable: 'red',
+const REACHABILITY_TONE: Record<Reachability, StateTone> = {
+  reachable: 'destructive',
   unreachable: 'neutral',
-  unknown: 'amber',
+  unknown: 'warning',
 };
 
 // The badge a row shows: the stored verdict, exactly the value the reachability filter selects on.
@@ -92,9 +92,7 @@ function ReachabilityCell({
   copy: PatchingCopy;
 }): React.JSX.Element {
   return (
-    <Badge variant={REACHABILITY_VARIANT[finding.reachability]}>
-      {copy.reachability[finding.reachability]}
-    </Badge>
+    <StateChip tone={REACHABILITY_TONE[finding.reachability]} label={copy.reachability[finding.reachability]} />
   );
 }
 
@@ -115,11 +113,11 @@ function WaiverCell({ waiver, copy }: { waiver: WaiverState; copy: PatchingCopy 
     return <span className="text-xs text-muted-foreground">{copy.waiver.none}</span>;
   }
   if (waiver.status === 'active') {
-    return <Badge variant="emerald">{fill(copy.waiver.active, waiver.reviewBy)}</Badge>;
+    return <StateChip tone="success" label={fill(copy.waiver.active, waiver.reviewBy)} />;
   }
   // Why red and the word "expired": a lapsed decision is not a quiet state. It stays on the
   // row and in its own section below, because hiding it is what an ignore line used to do.
-  return <Badge variant="red">{fill(copy.waiver.expired, waiver.reviewBy)}</Badge>;
+  return <StateChip tone="destructive" label={fill(copy.waiver.expired, waiver.reviewBy)} />;
 }
 
 export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): React.JSX.Element {
@@ -215,7 +213,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
         finding.severity === null ? (
           <span className="text-xs text-muted-foreground">, </span>
         ) : (
-          <Badge variant={SEVERITY_VARIANT[finding.severity] ?? 'neutral'}>{finding.severity}</Badge>
+          <StateChip tone={SEVERITY_TONE[finding.severity] ?? 'neutral'} label={finding.severity} />
         ),
     },
     {

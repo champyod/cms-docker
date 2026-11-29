@@ -187,12 +187,12 @@ describe('security patching page', () => {
     };
     await renderPage(['security:read', 'patching:read'], {}, withKernel);
 
-    const [badge] = screen
+    const [chip] = screen
       .getAllByText('unknown')
-      .filter((element) => element.getAttribute('data-slot') === 'badge');
+      .filter((element) => element.getAttribute('data-chip') === 'state');
     // Amber, not green and not grey: an unanswered question must not read as a safe one.
-    expect(badge.className).toContain('warning');
-    expect(badge.className).not.toContain('success');
+    expect(chip.className).toContain('warning');
+    expect(chip.className).not.toContain('success');
   });
 
   it('surfaces an expired waiver distinctly and counts it, while an active one reads as active', async () => {

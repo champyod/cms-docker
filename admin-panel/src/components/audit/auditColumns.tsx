@@ -1,4 +1,5 @@
 import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import type { AuditLogRow } from '@/app/actions/audit';
 import type { AuditDict } from './auditTypes';
@@ -88,7 +89,7 @@ export function buildAuditColumns(
       header: dict.columns.result,
       sortKey: 'result',
       render: (entry) => (
-        <Badge variant={helpers.resultBadgeVariant(entry.result)}>{entry.result}</Badge>
+        <StateChip tone={helpers.resultBadgeVariant(entry.result)} label={entry.result} />
       ),
     },
     {
