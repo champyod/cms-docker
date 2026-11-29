@@ -198,7 +198,6 @@ services:
       - cms-cache:/var/local/cache/cms
     networks:
       - cms-network
-    privileged: true
     command: >
       sh -c "sudo mkdir -p /var/local/log/cms/ResourceService-${RESOURCE_SERVICE_SHARD:-0} &&
              sudo chown -R cmsuser:cmsuser /var/local/log/cms &&
@@ -283,7 +282,6 @@ services:
       - cms-data:/var/local/lib/cms
     networks:
       - cms-network
-    privileged: true
     command: >
       sh -c "sudo mkdir -p /var/local/log/cms/Checker-${CHECKER_SERVICE_SHARD:-0} &&
              sudo chown -R cmsuser:cmsuser /var/local/log/cms &&
@@ -431,7 +429,6 @@ services:
       - cms-network
     ports:
       - "127.0.0.1:${CONTEST_PORT_EXTERNAL:-8888}:${CONTEST_LISTEN_PORT:-8888}"
-    privileged: true
     command: >
       sh -c "sudo mkdir -p /var/local/log/cms/ContestWebServer-${CONTEST_WEB_SERVER_SHARD:-0} /var/local/cache/cms /var/local/lib/cms &&
              sudo chown -R cmsuser:cmsuser /var/local/log/cms /var/local/cache/cms /var/local/lib/cms &&
@@ -705,6 +702,11 @@ services:
       - "127.0.0.1:${WORKER_PORT:-26000}:${WORKER_PORT:-26000}"
     networks:
       - cms-network
+    # WHY the one remaining privileged service: `isolate --run` needs SYS_ADMIN and
+    #   a non-default seccomp profile (measured 2026-11-29: default seccomp -> ENOSYS,
+    #   unconfined without SYS_ADMIN -> EPERM), and the cgroup subtree is still created
+    #   under the host root rather than a delegated one. Revisit when the worker's cgroup
+    #   path moves to a delegated subtree and the sandbox runs on a narrow cap set.
     privileged: true
     cgroup: host
     security_opt:
