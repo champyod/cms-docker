@@ -831,11 +831,11 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /:/host:ro # Mount host root to /host to check disk usage
       - ./backups:/app/backups
-      # WHY both scripts are bind-mounted: they are host-side maintenance code that changes between releases, so the running monitor must not lag the checkout (the image copy stays as the fallback).
-      - ./scripts/__backup.sh:/usr/local/bin/cms-backup.sh:ro
-      - ./scripts/__monitor.sh:/usr/local/bin/monitor.sh:ro
-      # WHY the lib is mounted too: cms-backup.sh sources ${SCRIPT_DIR}/__lib/common.sh and SCRIPT_DIR is /usr/local/bin in the container, so the lib has to sit beside the scripts — without this mount the source fails and every backup cycle aborts.
-      - ./scripts/__lib:/usr/local/bin/__lib:ro
+      # WHY no ./scripts bind mounts here any more: the image already bakes monitor.sh,
+      # cms-backup.sh and __lib (docker/monitor/Dockerfile), and a host bind at the same
+      # path shadowed those copies — so the panel, which writes the whole repo, decided
+      # what this container executed on its next tick. Code now comes from the image only;
+      # ./config stays read-only because that is data the panel is meant to write.
       - ./config:/repo-root/config:ro # Mount config to read container restart settings
     networks:
       - cms-network

@@ -207,7 +207,10 @@ check_executable_file "scripts/__backup.sh is present, non-empty and executable"
 check_present "the monitor image installs it at the scheduler's path" \
   'COPY scripts/__backup.sh /usr/local/bin/cms-backup.sh' \
   "${SOURCE_ROOT}/docker/monitor/Dockerfile"
-check_present "compose bind-mounts it at the scheduler's path" \
+# WHY absent rather than present: the image installs the script at that path now. A host
+# bind at the same path would shadow the image copy, so a tree the panel can write would
+# decide what the scheduler's docker exec runs.
+check_absent "compose does not shadow the image copy with a host bind" \
   './scripts/__backup.sh:/usr/local/bin/cms-backup.sh' \
   "${SOURCE_ROOT}/docker-compose.yml"
 
