@@ -4,9 +4,14 @@ import { cn } from '@/lib/utils';
 
 // Why the surface lives here: this is the only place a card's base look is
 // written, so a core wrapper adds product policy on top instead of restating it.
-// The border is transparent at rest so the surface is defined by its fill, and
-// only gains a visible edge when the reader turns on high contrast.
-const CARD_SURFACE = 'rounded-xl border border-transparent bg-card text-card-foreground shadow-sm high-contrast:border-border';
+//
+// Topic 15: a card is the container for one named block. Its edge is 1px of ink,
+// it casts the same 4px hard offset a control does, every corner is square, and
+// its fill is the ground, so in light the edge is the only thing separating it.
+// The offset comes from `--shadow-hard` rather than a literal here, because the
+// per-mode weight is topic 6's token and not this file's to decide.
+const CARD_SURFACE =
+  'border border-border bg-card text-card-foreground shadow-[var(--shadow-hard)]';
 
 const Card = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(
   ({ className, children, ...props }, ref) => {
@@ -27,12 +32,19 @@ const Card = React.forwardRef<HTMLDivElement, React.ComponentProps<'div'>>(
 );
 Card.displayName = 'Card';
 
+/**
+ * The bar that names the block, separated from the body by one rule.
+ *
+ * Topic 15 puts the title inside the card and the body below it, so the title belongs to the block
+ * rather than floating above a frame. What may sit at the far end is still open: topic 16 decides
+ * where a block's actions, filters and counts go, and this bar only leaves room for them.
+ */
 function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-header"
       className={cn(
-        '@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6 has-data-[slot=card-action]:grid-rows-[auto_auto]',
+        'flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-3 py-2',
         className
       )}
       {...props}
@@ -64,21 +76,21 @@ function CardAction({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-action"
-      className={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)}
+      className={cn('justify-self-end self-baseline', className)}
       {...props}
     />
   );
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="card-content" className={cn('px-6', className)} {...props} />;
+  return <div data-slot="card-content" className={cn('p-3', className)} {...props} />;
 }
 
 function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-footer"
-      className={cn('flex items-center px-6', className)}
+      className={cn('flex items-center border-t border-border px-3 py-2', className)}
       {...props}
     />
   );

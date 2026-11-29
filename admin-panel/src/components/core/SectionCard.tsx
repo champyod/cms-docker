@@ -39,7 +39,12 @@ export function SectionCard({
   const bodyId = useId();
   return (
     <Card className={cn('overflow-hidden', className)}>
-      <div className="flex items-center justify-between p-4 transition-colors hover:bg-muted/50">
+      <div
+        className={cn(
+          'flex items-center justify-between p-4 transition-colors hover:bg-muted/50',
+          expanded && 'border-b border-border',
+        )}
+      >
         <button
           type="button"
           onClick={onToggle}

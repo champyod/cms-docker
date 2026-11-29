@@ -31,7 +31,8 @@ describe('Card', () => {
   it('layers the product padding over the adapter surface', () => {
     const html = renderToStaticMarkup(<Card>body</Card>);
     expect(html).toContain('bg-card');
-    expect(html).toContain('shadow-sm');
+    // Topic 15 replaced the adapter's flat shadow with the decided hard offset.
+    expect(html).toContain('shadow-[var(--shadow-hard)]');
     expect(html).toContain('p-6');
   });
 

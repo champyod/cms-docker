@@ -21,9 +21,11 @@ describe('high-contrast variant foundation', () => {
 });
 
 describe('high-contrast surfaces', () => {
-  it('keeps the card border invisible at rest and visible in high contrast', () => {
-    expect(card).toContain('border-transparent');
-    expect(card).toContain('high-contrast:border-border');
+  it('draws the card edge at rest, because topic 15 made the edge the separator', () => {
+    // The old assertion pinned a transparent border that only appeared in high contrast. Topic 15
+    // decided a 1px ink edge in every mode, so the edge is no longer a high-contrast-only affordance.
+    expect(card).toContain('border-border');
+    expect(card).not.toContain('border-transparent');
   });
 
   it('gives status badges a solid high-contrast background with a matching foreground', () => {

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { CardBlock } from '@/components/core/CardBlock';
+
 /** A record tab body. Draws no frame: its record already drew the header and the tabs. */
 export function RecordTab({
   children,
@@ -37,12 +39,8 @@ export function RecordTabSection({
   readonly children: ReactNode;
 }): React.JSX.Element {
   return (
-    <section className="space-y-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-lg font-medium text-foreground">{title}</h3>
-        {aside}
-      </div>
-      <div className="border-[3px] border-[var(--ink)] bg-card p-3">{children}</div>
-    </section>
+    <CardBlock title={title} aside={aside}>
+      {children}
+    </CardBlock>
   );
 }
