@@ -2202,3 +2202,17 @@ startup 1 ms median (8 cold, 1, 1). Delete set: `ResourceService.py` (481),
 `ResourceServiceTest.py` (98), `src/docker/_cms-stresstest-internal.sh` (35), and the setup entry.
 Both systemd units and `Running CMS.rst` now invoke `cms-resource-service`; register 394 → 392 Python;
 lines 73,030 → 72,451.
+
+### S-6g3 — retire the Python scoring service (2026-11-28)
+
+The Rust `cms-scoring` is the compose command (`docker-compose.yml:270`); the Python module's
+importers were the two launchers and its unit test. Candidates: delete the module, both launchers and
+the test, keep Rust only (**survivor**); keep Python as a fallback (rejected: duplicate score
+computer); keep it as an oracle (rejected: no Python path, and the Rust `api_live`, `service_live`,
+`run_live` and binary tests own the contract).
+
+Rust evidence: `backend/cms-scoring/src`, `tests/binary`, `tests/api_live.rs`,
+`tests/service_live.rs`, `tests/run_live.rs`, binary startup 8 ms median (15 cold, 8, 8) with the
+scratch database. Delete set: `ScoringService.py` (235), `src/scripts/cmsScoringService` (51),
+`scripts/__cmsScoringService` (51), `ScoringServiceTest.py` (146), the setup entry, and
+`CLAUDE.md`'s old entry-point line. Register 392 → 390 Python; lines 72,451 → 72,070.

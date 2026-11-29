@@ -41,7 +41,7 @@ awk -F'|' '
     }
   }
   END {
-    for (i = 1; i <= 15; i++) {
+    for (i = 1; i <= 16; i++) {
       id = sprintf("P-%02d", i)
       if (!seen[id]) {
         printf "matrix is missing %s\n", id
