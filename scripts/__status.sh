@@ -66,6 +66,47 @@ echo "Monitor Services:"
 stack_containers docker-compose.yml monitor
 echo ""
 
+# WHY this row reports from `docker inspect` and not from the compose file: a
+# compose file can be correct while the containers started before the fix still
+# carry the old flags until they are recreated, so the file alone cannot answer
+# what a host is actually running. `worker` is the one declared exception (its
+# sandbox needs SYS_ADMIN); anything else privileged is a regression.
+host_privilege() {
+  local name flag svc ids_raw
+  local -a ids=() offenders=() expected=()
+  if ! ids_raw=$(docker ps -q 2>/dev/null); then
+    echo "  host privilege: UNKNOWN (docker ps failed)"
+    return 0
+  fi
+  [ -n "$ids_raw" ] && ids=($ids_raw)
+  if [ "${#ids[@]}" -eq 0 ]; then
+    echo "  host privilege: UNKNOWN (nothing running to inspect)"
+    return 0
+  fi
+  # One inspect for every container: the flag lives in HostConfig, the service
+  # name in the compose label, and both are needed to tell a regression from the
+  # declared exception.
+  while IFS='|' read -r name flag svc; do
+    [ -n "$name" ] || continue
+    [ "$flag" = "true" ] || continue
+    if [ "$svc" = "worker" ]; then
+      expected+=("${name#/}")
+    else
+      offenders+=("${name#/}")
+    fi
+  done < <(docker inspect --format '{{.Name}}|{{.HostConfig.Privileged}}|{{index .Config.Labels "com.docker.compose.service"}}' "${ids[@]}" 2>/dev/null)
+
+  if [ "${#offenders[@]}" -gt 0 ]; then
+    echo "  host privilege: WARN privileged outside the declared exception: ${offenders[*]}"
+  elif [ "${#expected[@]}" -gt 0 ]; then
+    echo "  host privilege: PASS only the declared exception (worker: ${expected[*]})"
+  else
+    echo "  host privilege: PASS none privileged"
+  fi
+}
+host_privilege
+echo ""
+
 echo "==================================================================="
 echo "                    Resource Usage"
 echo "==================================================================="
