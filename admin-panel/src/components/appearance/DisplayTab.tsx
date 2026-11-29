@@ -1,5 +1,6 @@
 'use client';
 
+import { ThemeControl } from '@/components/appearance/ThemeControl';
 import { Card } from '@/components/core/Card';
 import { Tabs } from '@/components/core/Tabs';
 import { useDisplayDensity } from '@/hooks/useDisplayDensity';
@@ -23,14 +24,26 @@ const CONTRAST_OPTIONS: { key: ContrastPreference; label: string }[] = [
   { key: 'high', label: 'High' },
 ];
 
+/**
+ * Every control here is the same scope: this device, this browser. Topic 16 decided a settings page
+ * groups one card per scope, so the four display preferences share one card instead of four cards
+ * that each named a slice of the same scope.
+ */
 export function DisplayTab(): React.JSX.Element {
   const { display, setDisplay } = useDisplayDensity();
   const { highContrast, setHighContrast } = useHighContrast();
   const current = display ?? { density: 'comfortable' as const, textSize: 'medium' as const };
   const contrast: ContrastPreference = highContrast === true ? 'high' : 'standard';
   return (
-    <div className="space-y-6">
-      <Card className="space-y-4">
+    <Card className="space-y-6">
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">Theme</h2>
+          <p className="text-xs text-muted-foreground mt-1">System follows this device. Light or Dark outranks it until you choose System again. Applies instantly.</p>
+        </div>
+        <ThemeControl />
+      </div>
+      <div className="space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Density</h2>
           <p className="text-xs text-muted-foreground mt-1">Compact shrinks padding and gaps panel-wide. Applies instantly. (Stored on this device)</p>
@@ -41,8 +54,8 @@ export function DisplayTab(): React.JSX.Element {
           ariaLabel="Density"
           onSelect={(id) => setDisplay({ ...current, density: id as DensityPreference })}
         />
-      </Card>
-      <Card className="space-y-4">
+      </div>
+      <div className="space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Text size</h2>
           <p className="text-xs text-muted-foreground mt-1">Spacing follows the font size automatically. Applies instantly. (Stored on this device)</p>
@@ -53,8 +66,8 @@ export function DisplayTab(): React.JSX.Element {
           ariaLabel="Text size"
           onSelect={(id) => setDisplay({ ...current, textSize: id as TextSizePreference })}
         />
-      </Card>
-      <Card className="space-y-4">
+      </div>
+      <div className="space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Contrast</h2>
           <p className="text-xs text-muted-foreground mt-1">High outlines every card and field and makes status colours solid. Applies instantly. (Stored on this device)</p>
@@ -65,7 +78,7 @@ export function DisplayTab(): React.JSX.Element {
           ariaLabel="Contrast"
           onSelect={(id) => setHighContrast(id as ContrastPreference)}
         />
-      </Card>
-    </div>
+      </div>
+    </Card>
   );
 }

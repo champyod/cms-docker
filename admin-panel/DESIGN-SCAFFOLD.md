@@ -42,7 +42,7 @@ Identity metadata that pages had put in the removed subtitle slot (team code and
 | detail | `facts` | identity band under the tabs | 16 | applied 2026-11-29 in `FactsBand`; the hand frame is gone and the card baseline fell to 3 |
 | detail | `tabs` | record tabs | 16, 20 | open |
 | detail | `sections` | content-only cards, the page owns the action | 15, 16 | card applied; 16 applied for the facts band, the list action and the save |
-| settings | `groups` | one card per scope | 15, then 16 | card decided; code now on `Card`, `CardHeader`, `CardContent` |
+| settings | `groups` | one card per scope | 15, then 16 | the display page now groups its four device preferences into one card, because they share the scope "this device"; other settings pages are per-page follow-ups |
 | board | `sections` | one card per record kind | 15, then 16 | card decided; code now on `Card` |
 | tab | `RecordTabSection` | one card per block | 15, then 16 | card decided; code now on `Card` |
 | redirect | none | forwards only | 14a | applied (`design:archetypes`) |
@@ -63,7 +63,7 @@ A decision is not a change until the code carries it. This column is the honest 
 | 6 elevation | yes | yes, pinned by `design:elevation` (2026-11-29): 1px edge, 4px hard offset in the primitives, no 3px stroke anywhere; 11 overlay surfaces stay on topics 18/20 as a shrinking allowance |
 | 7 density, 9 motion | yes | yes (row and control tokens, one duration) |
 | 8 state and focus | yes | yes, pinned by `design:state` (2026-11-29): hover inverts the fill to the ground with accent ink, press to ink, focus is the 3px accent ring at 2px offset, disabled is .45. Selected (2px accent outline) has no consumer until topic 22 models selection |
-| 10 dark mode | yes | **partly**: light and dark are complete, the control is a two-state toggle rather than the decided three |
+| 10 dark mode | yes | yes, pinned by `design:darkmode` (2026-11-29): three states with System as the default, an explicit choice stored in the operator's browser (cookie + localStorage) and outranking the OS; the display settings carry the three-option control and the header control cycles all three |
 | 11 logo | yes | yes, pinned by `design:logo` (2026-11-29): outline mark in the accent (light maroon, dark pink), no badge fill, served icon matches its brand source, mark on sidebar, narrow nav and login. A dark-scheme favicon is not served yet: the generator also writes the ranking and CMS favicons, outside this lane |
 | 12a/12b navigation | yes | not re-measured in this pass |
 | 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |
