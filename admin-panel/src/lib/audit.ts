@@ -183,6 +183,38 @@ export class AuditTrailUnavailableError extends Error {
   }
 }
 
+/** A refused administrative action: who tried, on what, and why it stopped. */
+export interface AuditRefusal {
+  readonly verb: string;
+  readonly entity: string;
+  readonly entityId?: string;
+  readonly reason: string;
+  readonly afterValues?: unknown;
+}
+
+/**
+ * Records an administrative action that was refused before it changed anything.
+ *
+ * WHY this is its own entry point and never throws: every recordAudit call site sits on a mutation's
+ * success path, so a refusal — the one administrative event an operator most needs to see — used to
+ * leave the trail silent for that day (F-802). The refusal itself is the outcome, so a trail failure
+ * is logged and swallowed here instead of replacing the caller's answer.
+ */
+export async function recordRefusal(entry: AuditRefusal): Promise<void> {
+  try {
+    await recordAudit({
+      verb: entry.verb,
+      entity: entry.entity,
+      entityId: entry.entityId,
+      reason: entry.reason,
+      afterValues: entry.afterValues,
+      result: 'failure',
+    });
+  } catch (error) {
+    console.error('A refused action could not be recorded:', error instanceof Error ? error.name : typeof error);
+  }
+}
+
 export async function recordAudit(entry: AuditEntry): Promise<void> {
   try {
     const { prisma } = await import('@/lib/prisma');
