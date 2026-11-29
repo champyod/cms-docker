@@ -1034,7 +1034,7 @@ The Python CMS core (`/src/cms/`) handles:
 
 ```bash
 cmsLogService          # Central logging RPC
-cmsScoringService      # Score calculation
+cms-scoring             # Score calculation
 cmsEvaluationService   # Submission queue management
 cmsWorker              # Sandboxed evaluation
 cmsContestWebServer    # Contestant-facing web UI
