@@ -2975,3 +2975,81 @@ the column list and identity predicate remain single-source.
 Limitations unchanged: no CAPTCHA, web server, cms-svc, cms-security,
 compose, Dockerfile, config, Prisma/runtime TS source or Python source
 change; the parent closes the epic after merged-tree gates.
+
+
+## S-9e1 last guard/docs follow-up (2026-11-29)
+
+No prior commit was amended; BOARD S9e1 stays `verify`. The scenario file was
+not touched, so its hash stays
+`7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e` at
+37 steps / 366 leaves.
+
+### Final guard matrix
+
+| Rule | Rust replay | LedgerDb fixture | Python report | TypeScript oracle |
+|---|---|---|---|---|
+| loopback only | `validate_url` host set includes `::1` | `split_url` host set includes `::1` | `urlsplit` accept `[::1]` | `URL.hostname` includes `[::1]` |
+| bracketed IPv6 | unit test green | `split_url` strips brackets | probe accepted `[::1]` | `URL` normalises brackets |
+| no query or fragment | guard test + CLI exits before I/O | guard test in every live target | `read_url` probe | `requireUrl` throws before Prisma |
+| one DB segment with `test` | `scratch_name` rejects `/` | `split_url` rejects `/` and empty | `read_url` counts non-empty segments | `requireUrl` counts pathname segments |
+| no `DATABASE_URL` fallback | required env only | required env only | required env only | required env only |
+| failure before connect | replay rejects URL before reading the file | fixture refuses before `CREATE DATABASE` | `HarnessError` before subprocess | `requireUrl` before importing the ledger |
+
+TDD red evidence for this follow-up, all before the fixes: Rust replay
+`non_loopback_and_multi_segment_urls_are_refused` failed on
+`postgresql://u:p@127.0.0.1:5432/cms_test_x/extra`; the fixture guard test
+accepted the same multi-segment URL; Python `PY_MULTI_REJECTED` raised an
+`AssertionError` (multi-segment accepted); the targeted vitest file failed
+to resolve `login_ledger_time`. All four passed after the fixes with exit 0.
+Direct invocation probes with a non-loopback URL failed before connecting:
+Rust printed `URL: the scratch URL must use a loopback host`, exit 2, even
+though the scenario path did not exist; TypeScript printed
+`the oracle URL must use a loopback host`, exit 1, before Prisma connected.
+
+### Timestamp contract
+
+The new `login_ledger_time.ts` helper accepts only
+`YYYY-MM-DDTHH:mm:ss.sssZ` and requires `date.toISOString() === input`,
+matching the Rust parser. `login_ledger.ts` uses it for `startedAt`, `now`
+and `expiresAt`. The targeted vitest file passes 2 tests; a shell probe with
+a scratch scenario changed to `2026-10-09T10:00:00Z` made the real oracle
+return `timestamp must be YYYY-MM-DDTHH:mm:ss.sssZ` as the first step error,
+before any ledger call. The valid scenario is unchanged.
+
+### Expiry preservation
+
+`expire_stale_blocks` docs now say "without changing `ended_by`". A live test
+seeds an active expired raw row with `ended_by = 9`, calls the public
+function at the exact boundary timestamp and proves `active = false`,
+`ended_at = now` and `ended_by = Some(9)`. The test passed against the
+already-correct SQL on its first run, so its red side was manufactured by
+the compiling control below.
+
+### Final TDD, gates and control
+
+- fmt `--check` 0; clippy `-p cms-db --all-targets -D warnings` 0;
+  `cargo check --workspace --all-targets` 0;
+  `CMS_DB_TEST_URL=<scratch> cargo test -p cms-db --quiet`: 76 targets,
+  488 passed, 0 failed, 2 ignored; digest-pinned disposable PG15 + Redis7
+  serial workspace: 230 targets, 1514 passed, 0 failed, 2 ignored.
+- Parity gate twice, before and after the control: 37/37 steps, 366 leaves,
+  both documents sha256
+  `7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e`.
+- Local pinned vitest 4.1.12 over the two pinned panel tests plus the new
+  timestamp test: 3 files, 24 passed, 0 failed; tsc 5.9.3 0; `__gates.sh`,
+  coverage 4/0, performance 4/0, config 53/0, expose 30/0, protocol 0;
+  shell and Python syntax 0. Temporary ignored `node_modules` symlink was
+  removed afterwards.
+- Compiling semantic control: `EXPIRE` was mutated to set `ended_by = NULL`;
+  the live test failed at `security_block_query_live.rs:130` with
+  `left: None, right: Some(9)`, exit 101. `sql.rs` was restored byte-identically
+  at sha256
+  `1b0669ee6438690e2bbaef0f4bc354ea1deca6323c7f07d9a744a8106070a2ec`,
+  rebuilt by the self-building parity gate, and two green parity invocations
+  followed.
+- Final quality over every touched Rust/TS/Python/shell file: maxima
+  **219 code lines and a 38-line longest function**; no suppression,
+  placeholder or new dependency; AGPL headers on all new Python/TS/shell
+  files. No production, web server, cms-svc, cms-security, compose,
+  Dockerfile, config, Prisma schema/migration, runtime TS source or Python
+  source change.

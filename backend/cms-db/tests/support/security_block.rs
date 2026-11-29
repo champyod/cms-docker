@@ -66,10 +66,21 @@ fn split_url(raw: &str) -> Option<(&str, &str)> {
     if raw.contains('?') || raw.contains('#') {
         return None;
     }
-    let rest = raw.split_once("://")?.1;
-    let (authority, path) = rest.split_once('/')?;
-    let name = path.rsplit('/').next().unwrap_or("");
-    if authority.is_empty() || name.is_empty() {
+    let (scheme, rest) = raw.split_once("://")?;
+    if scheme != "postgres" && scheme != "postgresql" {
+        return None;
+    }
+    let (authority, name) = rest.split_once('/')?;
+    let hostport = authority.rsplit('@').next()?;
+    let host = if let Some(bracketed) = hostport.strip_prefix('[') {
+        bracketed.split_once(']')?.0
+    } else {
+        hostport.split(':').next()?
+    };
+    if !matches!(host, "127.0.0.1" | "localhost" | "::1") {
+        return None;
+    }
+    if name.is_empty() || name.contains('/') || !name.contains("test") {
         return None;
     }
     Some((&raw[..raw.len() - name.len()], name))
@@ -178,5 +189,7 @@ mod guard_tests {
     fn query_and_fragment_are_refused() {
         assert!(split_url("postgresql://cms@127.0.0.1:5432/cms_test_x?sslmode=disable").is_none());
         assert!(split_url("postgresql://cms@127.0.0.1:5432/cms_test_x#fragment").is_none());
+        assert!(split_url("postgresql://cms@203.0.113.10:5432/cms_test_x").is_none());
+        assert!(split_url("postgresql://cms@127.0.0.1:5432/cms_test_x/extra").is_none());
     }
 }

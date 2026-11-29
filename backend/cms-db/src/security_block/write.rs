@@ -85,7 +85,7 @@ pub async fn end_active_blocks(
     Ok(result.rows_affected())
 }
 
-/// Close active rows whose expiry has passed or equals `now`, leaving `ended_by` NULL.
+/// Close active rows whose expiry has passed or equals `now`, without changing `ended_by`.
 ///
 /// # Errors
 ///

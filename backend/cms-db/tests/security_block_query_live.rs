@@ -103,6 +103,34 @@ async fn expiry_closes_past_and_equal_but_not_future_or_null() {
 }
 
 #[tokio::test]
+async fn expiry_preserves_ended_by_on_a_raw_active_row() {
+    let db = LedgerDb::new().await;
+    let mut connection = db.connect().await;
+    sqlx::query(
+        r#"INSERT INTO security_blocks
+           (kind, source, ip, started_at, expires_at, ended_by, active)
+           VALUES ('waf', 'app', '10.2.9.9', '2026-10-09 14:00:00',
+                   '2026-10-09 15:00:00', 9, true)"#,
+    )
+    .execute(&mut connection)
+    .await
+    .expect("seeding an expired active row with ended_by set");
+    assert_eq!(
+        expire_stale_blocks(&mut connection, stamp("2026-10-09T15:00:00"))
+            .await
+            .expect("expiring the raw row"),
+        1
+    );
+    let rows = list_blocks(&mut connection, BlockQuery::default())
+        .await
+        .expect("listing expired rows");
+    assert_eq!(rows.len(), 1);
+    assert!(!rows[0].active);
+    assert_eq!(rows[0].ended_at, Some(stamp("2026-10-09T15:00:00")));
+    assert_eq!(rows[0].ended_by, Some(9));
+}
+
+#[tokio::test]
 async fn equal_timestamps_are_ordered_by_descending_id() {
     let db = LedgerDb::new().await;
     let mut connection = db.connect().await;

@@ -22,6 +22,8 @@ import { readFileSync } from 'node:fs';
 
 import { Prisma, PrismaClient } from '@prisma/client';
 import { mock } from 'bun:test';
+
+import { scenarioDate } from './login_ledger_time';
 import type {
   BlockEventInput,
   BlockIdentity,
@@ -71,12 +73,18 @@ function requireUrl(): void {
     throw new Error('CMS_LEDGER_PARITY_URL is required; no default URL is used');
   }
   const parsed = new URL(url);
+  if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') {
+    throw new Error('the oracle URL must name PostgreSQL');
+  }
   if (parsed.search || parsed.hash) {
     throw new Error('the oracle URL must not carry a query or fragment');
   }
-  const name = parsed.pathname.slice(1);
-  if (!name || !name.includes('test')) {
-    throw new Error('the oracle URL must name a disposable database with test in it');
+  if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(parsed.hostname)) {
+    throw new Error('the oracle URL must use a loopback host');
+  }
+  const segments = parsed.pathname.split('/').filter((segment) => segment.length > 0);
+  if (segments.length !== 1 || !segments[0].includes('test')) {
+    throw new Error('the oracle URL must name one disposable database with test in it');
   }
 }
 
@@ -92,20 +100,12 @@ function required(step: Step, key: RequiredStringKey): string {
 }
 
 function requiredDate(step: Step, key: 'startedAt' | 'now'): Date {
-  const date = new Date(required(step, key));
-  if (Number.isNaN(date.getTime())) {
-    throw new Error(`the scenario ${key} is not a timestamp`);
-  }
-  return date;
+  return scenarioDate(required(step, key));
 }
 
 function expiry(step: Step): Date | null {
   if (step.expiresAt === undefined || step.expiresAt === null) return null;
-  const date = new Date(step.expiresAt);
-  if (Number.isNaN(date.getTime())) {
-    throw new Error('the scenario expiresAt is not a timestamp');
-  }
-  return date;
+  return scenarioDate(step.expiresAt);
 }
 
 function requiredAdmin(step: Step): number {

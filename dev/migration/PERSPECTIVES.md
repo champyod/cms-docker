@@ -315,6 +315,24 @@ superseded.
 | P-45 complexity budget | proved — maxima 219 code lines and 38-line function; no suppression or placeholder; raw SQL literals reformatted for readability | measurement command in PLAN final section |
 | P-48 record | proved — BOARD S9e1 canonical path with `verify` status, refreshed counts, control SHA and corrections recorded; no history rewritten | `coordination/BOARD.md`, `PLAN.md` final section |
 
+### S-9e1 last guard/docs follow-up (2026-11-29)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — expiry closes at the boundary and holds `ended_by = Some(9)` on a raw legacy row | `expiry_preserves_ended_by_on_a_raw_active_row` |
+| P-11 idempotency | proved — guard failure is one test in the live target; DB drop guard still owns cleanup | `security_block_live.rs`, `support/security_block.rs` |
+| P-14 unicode | n/a — no localized text; scenario unchanged at 37/366 and hash `7ac9d152…` | parity report |
+| P-20 login parity | proved — strict TS timestamp helper matches Rust parser; scenario unchanged; parity twice 37/37 | `login_ledger_time.ts`, `tests/login_ledger_time.test.ts` |
+| P-21 SQL injection | proved — all mutations remain static bound SQL; only `EXPIRE` was mutated by the control and restored byte-identically | `sql.rs`, control SHA |
+| P-28 secrets | proved — loopback + one DB segment + no query/fragment on all four guards, including bracketed IPv6; direct calls fail before connecting | guard matrix in PLAN final section |
+| P-33 RLS | n/a — scratch database only; no production role, policy or schema touched | PLAN final section |
+| P-35 dependencies | proved — no manifest/lock change; pinned vitest 4.1.12 / tsc 5.9.3; temporary symlink removed | panel gate logs |
+| P-42 cache semantics | n/a — no queue; boundary and count tests still pass in the 488-test cms-db run | `security_block_query_live.rs` |
+| P-43 no duplicate implementation | proved — one guard rule set expressed per language, no copied ledger logic; new time helper is the single TS parser | `login_ledger_time.ts` |
+| P-44 one concept, one definition | proved — `scenarioDate` owns timestamp parsing; `EXPIRE` is the single expiry statement | helper and `sql.rs` |
+| P-45 complexity budget | proved — maxima 219 code lines / 38-line function; no suppressions or placeholders | measurement command in PLAN final section |
+| P-48 record | proved — BOARD S9e1 canonical path stays `verify`; counts, control SHA and guard matrix refreshed | `coordination/BOARD.md`, `PLAN.md` final section |
+
 ## Retired
 
 (none)

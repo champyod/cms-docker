@@ -49,8 +49,9 @@ def read_url(name):
         raise HarnessError("%s must not carry a query or fragment" % name)
     if parts.hostname not in ("localhost", "127.0.0.1", "::1"):
         raise HarnessError("%s must use a loopback host" % name)
-    if "test" not in parts.path.lstrip("/"):
-        raise HarnessError("%s must name a database containing test" % name)
+    segments = [segment for segment in parts.path.split("/") if segment]
+    if len(segments) != 1 or "test" not in segments[0]:
+        raise HarnessError("%s must name one database containing test" % name)
     return raw
 
 

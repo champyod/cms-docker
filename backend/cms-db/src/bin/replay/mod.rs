@@ -89,7 +89,7 @@ fn loopback_host(authority: &str) -> Result<&str, ReplayError> {
 }
 
 fn scratch_name(path: &str) -> Result<&str, ReplayError> {
-    let name = path.split('/').next().unwrap_or("");
+    let name = path;
     if name.is_empty() || name.contains('/') {
         return Err(ReplayError::Url(
             "the scratch URL must name one database".to_owned(),
@@ -161,6 +161,16 @@ mod tests {
     fn bracketed_ipv6_loopback_is_accepted() {
         let raw = "postgresql://u:p@[::1]:5432/cms_test_v6";
         assert!(validate_url(raw).is_ok());
+    }
+
+    #[test]
+    fn non_loopback_and_multi_segment_urls_are_refused() {
+        for raw in [
+            "postgresql://u:p@203.0.113.10:5432/cms_test_x",
+            "postgresql://u:p@127.0.0.1:5432/cms_test_x/extra",
+        ] {
+            assert!(validate_url(raw).is_err(), "URL {raw} was accepted");
+        }
     }
 
     #[test]
