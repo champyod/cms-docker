@@ -213,6 +213,84 @@ else
   no "the rotation path can generate a fresh pair"
 fi
 
+printf '\n== the core config samples carry no pair in the ranking URL ==\n'
+# The proxy posts scores to the URL this line holds, so a userinfo pair here is a working credential
+# in every deployment — the server-side file L18 cleaned was only half of the pair (F-102/F-309).
+for sample in config/cms.sample.toml config/cms.conf.sample; do
+  ranking_line="$(grep -E 'rankings"?[[:space:]]*[:=]' "${REPO_ROOT}/${sample}" | head -1)"
+  if [[ -z "${ranking_line}" ]]; then
+    no "${sample} still lists a ranking URL to check"
+  elif grep -qE '@' <<<"${ranking_line}"; then
+    no "${sample}: the ranking URL carries no credential (got: ${ranking_line})"
+  else
+    ok "${sample}: the ranking URL carries no credential"
+  fi
+  if grep -qF -e "${PASS_NEEDLE}" "${REPO_ROOT}/${sample}"; then
+    no "${sample} carries the committed password"
+  else
+    ok "${sample} carries neither half of the committed pair"
+  fi
+done
+
+printf '\n== the deploy renders the pair into that URL, or refuses ==\n'
+CORE_FILE="${WORK}/cms.toml"
+write_core() { printf '[proxy_service]\nrankings = ["http://cms-ranking-web-server:8890/"]\n' > "${CORE_FILE}"; }
+write_core
+if env -u CMS_RANKING_USERNAME -u CMS_RANKING_PASSWORD bash "${RENDERER}" render-core --out "${CORE_FILE}" >/dev/null 2>&1; then
+  no "render-core refuses to run without the pair"
+else
+  ok "render-core refuses to run without the pair"
+fi
+if grep -qE 'rankings = \["http://cms-ranking-web-server:8890/"\]' "${CORE_FILE}"; then
+  ok "a refused render leaves the core config untouched"
+else
+  no "a refused render leaves the core config untouched"
+fi
+if CMS_RANKING_USERNAME=grader CMS_RANKING_PASSWORD="$(usable_password)" \
+     bash "${RENDERER}" render-core --out "${CORE_FILE}" >/dev/null 2>&1; then
+  ok "render-core writes the pair when it is given one"
+else
+  no "render-core writes the pair when it is given one"
+fi
+core_line="$(grep -E 'rankings[[:space:]]*=' "${CORE_FILE}" | head -1)"
+if [[ "${core_line}" == *"http://grader:$(usable_password)@cms-ranking-web-server:8890/"* ]]; then
+  ok "the rendered ranking URL carries the environment's pair"
+else
+  no "the rendered ranking URL carries the environment's pair (got: ${core_line})"
+fi
+if [[ "${core_line}" != *"${PASS_NEEDLE}"* ]]; then
+  ok "the rendered URL is not the committed default"
+else
+  no "the rendered URL is not the committed default"
+fi
+write_core
+CMS_RANKING_USERNAME=grader CMS_RANKING_PASSWORD='p@ss/word:1234' \
+  bash "${RENDERER}" render-core --out "${CORE_FILE}" >/dev/null 2>&1 || true
+if grep -qF 'p%40ss%2Fword%3A1234@cms-ranking-web-server' "${CORE_FILE}"; then
+  ok "a password with URL delimiters is percent-encoded, not spliced into the host"
+else
+  no "a password with URL delimiters is percent-encoded (got: $(grep -E 'rankings' "${CORE_FILE}" | head -1))"
+fi
+write_core
+if CMSS_RANKING_UNSET=1 env -u CMS_RANKING_USERNAME -u CMS_RANKING_PASSWORD \
+     bash "${RENDERER}" render-core --out "${REPO_ROOT}/config/cms.sample.toml" >/dev/null 2>&1; then
+  no "render-core refuses a git-tracked target"
+else
+  ok "render-core refuses a git-tracked target"
+fi
+printf '[core]\nCMS_DOMAIN = "cms.example.org"\n' > "${CORE_FILE}"
+if CMS_RANKING_USERNAME=grader CMS_RANKING_PASSWORD="$(usable_password)" \
+     bash "${RENDERER}" render-core --out "${CORE_FILE}" >/dev/null 2>&1; then
+  ok "a core config with no ranking URL is left alone rather than demanding a pair"
+else
+  no "a core config with no ranking URL is left alone rather than demanding a pair"
+fi
+if grep -qF 'render-core' "${REPO_ROOT}/scripts/__config_sync.sh"; then
+  ok "the config sync runs the proxy-side render"
+else
+  no "the config sync runs the proxy-side render"
+fi
+
 printf '\n== summary ==\n'
 printf 'PASS: %d  FAIL: %d\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then exit 1; fi

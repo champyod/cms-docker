@@ -144,8 +144,13 @@ redis_port = 6379
 
 
 [proxy_service]
-# List of URLs (with embedded username and password) of the RWSs where the scores are to be sent.
-rankings = ["http://usern4me:passw0rd@cms-ranking-web-server:8890/"]
+# List of URLs of the RWSs where the scores are to be sent. The username and password are NOT
+# written here: this file is the template every deploy copies, so a pair here would be a working
+# credential in a public repository (F-102/F-309). ./cms config sync renders the real pair into
+# config/cms.toml from CMS_RANKING_USERNAME and CMS_RANKING_PASSWORD
+# (scripts/__ranking_credentials.sh render-core) and refuses to finish when either is unset, so a
+# deployment can never send this URL as-is: without the pair the ranking server rejects it.
+rankings = ["http://cms-ranking-web-server:8890/"]
 # If any ranking uses HTTPS, specify a file with the certificates you trust.
 
 
