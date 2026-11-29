@@ -18,6 +18,8 @@ export interface RecordListProps<Row> {
   readonly getRecordHref: (row: Row) => string;
   readonly renderRowActions?: (row: Row) => ReactNode;
   readonly emptyState: ReactNode;
+  /** What the table holds; topic 17 requires it on every list table. */
+  readonly caption: string;
   readonly sort?: ListSortInput;
   readonly onSortChange?: (sort: ListSortInput) => void;
 }
@@ -49,6 +51,7 @@ export function RecordList<Row>({
   getRecordHref,
   renderRowActions,
   emptyState,
+  caption,
   sort,
   onSortChange,
 }: RecordListProps<Row>): React.JSX.Element {
@@ -58,6 +61,7 @@ export function RecordList<Row>({
   };
   return (
     <ResponsiveTable
+      caption={caption}
       columns={[...columns]}
       rows={[...rows]}
       getRowKey={getRowKey}

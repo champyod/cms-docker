@@ -12,6 +12,8 @@ interface ShardContestBindingsProps {
   readonly bindings: readonly ShardContestBinding[];
   readonly contests: readonly NamedContest[];
   readonly emptyText: string;
+  /** What the table holds; topic 17 requires it on every list table. */
+  readonly caption: string;
 }
 
 /**
@@ -23,7 +25,7 @@ interface ShardContestBindingsProps {
  * what a running instance serves. It is read-only on purpose: changing a binding is the registry
  * editor's job, and nothing here restarts a stack.
  */
-export function ShardContestBindings({ bindings, contests, emptyText }: ShardContestBindingsProps): React.JSX.Element {
+export function ShardContestBindings({ bindings, contests, emptyText, caption }: ShardContestBindingsProps): React.JSX.Element {
   const nameOf = new Map(contests.map((contest) => [contest.id, contest.name]));
   const label = (contestId: number): string => {
     const name = nameOf.get(contestId);
@@ -36,6 +38,7 @@ export function ShardContestBindings({ bindings, contests, emptyText }: ShardCon
   ];
   return (
     <ResponsiveTable
+      caption={caption}
       columns={columns}
       rows={[...bindings]}
       getRowKey={(binding) => binding.id}

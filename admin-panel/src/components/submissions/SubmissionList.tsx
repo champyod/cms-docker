@@ -302,6 +302,7 @@ export function SubmissionList({ initialSubmissions, totalPages, currentPage, na
         canComment={canComment}
       />
       <RecordList
+        caption={dict.tables.submissionsList}
         rows={submissions}
         columns={columns}
         getRowKey={(submission) => submission.id}

@@ -13,6 +13,8 @@ interface RegistrySectionProps<Row> {
   readonly count: number;
   readonly empty: string;
   readonly addLabel: string;
+  /** What this registry table holds; topic 17 requires a caption on every list table. */
+  readonly caption: string;
   readonly onAdd: () => void;
   readonly canAdd: boolean;
   readonly columns: readonly ResponsiveColumn<Row>[];
@@ -34,6 +36,7 @@ export function RegistrySection<Row>({
   count,
   empty,
   addLabel,
+  caption,
   onAdd,
   canAdd,
   columns,
@@ -49,6 +52,7 @@ export function RegistrySection<Row>({
         {canAdd && <Button size="sm" icon={Plus} onClick={onAdd}>{addLabel}</Button>}
       </div>
       <ResponsiveTable
+        caption={caption}
         columns={[...columns]}
         rows={[...rows]}
         getRowKey={(row) => getRowKey(row)}

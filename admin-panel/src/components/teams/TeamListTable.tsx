@@ -2,6 +2,8 @@
 
 import { Users } from 'lucide-react';
 
+import { useDictionary } from '@/hooks/useDictionary';
+
 import { EmptyState } from '@/components/core/EmptyState';
 import { RecordList } from '@/components/list/RecordList';
 import type { ListSortInput } from '@/lib/list-sorting';
@@ -41,6 +43,7 @@ export function TeamListTable({
 }: TeamListTableProps): React.JSX.Element {
   return (
     <RecordList
+      caption={useDictionary().tables.teamsList}
       rows={teams}
       columns={buildTeamColumns()}
       getRowKey={(team) => team.id}

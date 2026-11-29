@@ -6,6 +6,7 @@ import { Stack } from '@/components/core/Layout';
 import { Rocket, AlertTriangle } from 'lucide-react';
 import type { ShardContestBinding } from '@/lib/service-wiring-contract';
 import { ShardContestBindings } from '@/components/deployments/ShardContestBindings';
+import { useDictionary } from '@/hooks/useDictionary';
 
 export interface ContestOption {
   id: number;
@@ -51,6 +52,7 @@ export function ActiveContestCard({
                 <ShardContestBindings
                     bindings={shardBindings}
                     contests={availableContests}
+                    caption={useDictionary().tables.shardBindings}
                     emptyText="No enabled registry row binds a shard to a contest."
                 />
 

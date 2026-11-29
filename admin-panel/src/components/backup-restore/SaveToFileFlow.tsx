@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+
+import { useDictionary } from '@/hooks/useDictionary';
 import { FileDown } from 'lucide-react';
 
 import { Badge } from '@/components/core/Badge';
@@ -102,6 +104,7 @@ export function SaveToFileFlow(): React.JSX.Element {
                     </Stack>
                 )}
                 <SelectableGridTable
+                    caption={useDictionary().tables.backupTables}
                     rows={BACKUP_TABLES}
                     columns={COLUMNS}
                     getRowKey={(row) => row.name}

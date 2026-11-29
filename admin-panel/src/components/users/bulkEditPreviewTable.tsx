@@ -23,6 +23,8 @@ interface BulkEditPreviewTableProperties {
   onToggleRevealRow: (rowId: number) => void;
   onToggleAllRevealed: () => void;
   allRevealed: boolean;
+  /** What the table holds; topic 17 requires it on every list table. */
+  caption: string;
 }
 
 function passwordContent(row: BulkEditPreviewRow, revealed: boolean, revealing: boolean, onToggleRevealRow: (rowId: number) => void): React.JSX.Element {
@@ -128,6 +130,7 @@ export function BulkEditPreviewTable({
   onToggleRevealRow,
   onToggleAllRevealed,
   allRevealed,
+  caption,
 }: BulkEditPreviewTableProperties): React.JSX.Element {
   const columns = useMemo(
     () => buildBulkEditColumns({ revealedIds, revealingIds, allRevealed, onToggleRevealRow, onToggleAllRevealed }),
@@ -136,6 +139,7 @@ export function BulkEditPreviewTable({
 
   return (
     <ResponsiveTable
+      caption={caption}
       columns={columns}
       rows={rows}
       getRowKey={(row) => row.id}

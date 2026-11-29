@@ -88,6 +88,7 @@ describe('RowActionLink', () => {
 function renderList(rows: readonly Row[] = ROWS): HTMLElement {
   const { container } = render(
     <RecordList
+      caption="Teams, with code and member count"
       rows={rows}
       columns={COLUMNS}
       getRowKey={(row) => row.id}

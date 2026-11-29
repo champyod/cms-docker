@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import { FileSpreadsheet } from 'lucide-react';
 
+import { useDictionary } from '@/hooks/useDictionary';
+
 import { Button } from '@/components/core/Button';
 import { CredentialTemplateField } from '@/components/core/CredentialTemplateField';
 import { Dialog } from '@/components/core/Dialog';
@@ -170,6 +172,7 @@ export function UserBulkCreateCsv({ isOpen, onClose, onSuccess, contests, canRea
         />
 
         <PreviewTable
+          caption={useDictionary().tables.bulkCreatePreview}
           rows={preview.previewRows.slice(0, 100)}
           totalRowCount={preview.previewRows.length}
           selectedRowIndices={preview.selectedRowIndices}

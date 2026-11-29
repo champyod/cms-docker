@@ -1890,6 +1890,16 @@
     "patchingFindings": "Findings, with severity, reachability, version, host and waiver state",
     "patchingWaivers": "Waivers, with producer, reason, expiry and reachability",
     "trafficLogs": "Proxy traffic lines, newest first",
-    "taskStatements": "Statements, with language, size and upload day"
+    "taskStatements": "Statements, with language, size and upload day",
+    "submissionsList": "Submissions, newest first, with language and judging state",
+    "teamsList": "Teams, with code, name, member count and organisation",
+    "registryServices": "Registered services, with role, host, ports and enabled state",
+    "registryWirings": "Service wirings, with the relation each one states",
+    "registryExposures": "Service exposures, with hostname, path, owner and TLS",
+    "backupTables": "Tables selected for backup, with row count and size",
+    "restorePreview": "Tables this restore will change, with the action chosen for each",
+    "shardBindings": "Shards, and the contest each registry binding serves",
+    "bulkEditPreview": "Users this edit will change, with the value each one gets",
+    "bulkCreatePreview": "Accounts this file will create, one row per user"
   }
 }

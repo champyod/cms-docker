@@ -11,6 +11,8 @@ const MAX_VISIBLE_PREVIEW_ROWS = 100;
 const CHECKBOX_CLASS = 'size-4 accent-primary cursor-pointer';
 
 interface PreviewTableProps {
+  /** What the table holds; topic 17 requires it on every list table. */
+  caption: string;
   rows: PreviewRow[];
   totalRowCount: number;
   selectedRowIndices: ReadonlySet<number>;
@@ -64,7 +66,7 @@ function buildPreviewColumns(args: {
   ];
 }
 
-export function PreviewTable({ rows, totalRowCount, selectedRowIndices, onSelectAll, onToggleRow }: PreviewTableProps) {
+export function PreviewTable({ caption, rows, totalRowCount, selectedRowIndices, onSelectAll, onToggleRow }: PreviewTableProps) {
   const rowsLeft = Math.max(totalRowCount - MAX_VISIBLE_PREVIEW_ROWS, 0);
 
   const columns = useMemo(
@@ -75,6 +77,7 @@ export function PreviewTable({ rows, totalRowCount, selectedRowIndices, onSelect
   return (
     <div>
       <ResponsiveTable
+        caption={caption}
         columns={columns}
         rows={rows}
         getRowKey={(row) => row.rowIndex}

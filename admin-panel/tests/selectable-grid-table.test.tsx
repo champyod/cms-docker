@@ -29,6 +29,7 @@ function grid(): { readonly onToggle: ReturnType<typeof vi.fn> } {
     const onToggle = vi.fn();
     render(
         <SelectableGridTable
+            caption="Tables to restore"
             rows={ROWS}
             columns={COLUMNS}
             getRowKey={(row) => row.id}

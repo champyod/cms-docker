@@ -2,6 +2,8 @@
 
 import { Eye } from 'lucide-react';
 
+import { useDictionary } from '@/hooks/useDictionary';
+
 import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { Stack } from '@/components/core/Layout';
@@ -129,6 +131,7 @@ export function RestorePreviewTable({
                 {`Click a table to include it in the restore. ${selection.length} of ${rows.length} selected. A table the archive does not carry cannot be applied and is not clickable.`}
             </Text>
             <SelectableGridTable
+                caption={useDictionary().tables.restorePreview}
                 rows={rows}
                 columns={columns}
                 getRowKey={(row) => row.table}

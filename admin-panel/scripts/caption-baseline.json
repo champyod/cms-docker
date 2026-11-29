@@ -1,11 +1,3 @@
 {
-  "tables": {
-    "src/components/backup-restore/SelectableGridTable.tsx": "topic 17: a caption naming what the table holds is per-page copy; not written yet",
-    "src/components/deployments/ShardContestBindings.tsx": "topic 17: a caption naming what the table holds is per-page copy; not written yet",
-    "src/components/infrastructure/RegistrySection.tsx": "topic 17: a caption naming what the table holds is per-page copy; not written yet",
-    "src/components/list/RecordList.tsx": "topic 17: a caption naming what the table holds is per-page copy; not written yet",
-    "src/components/ranking/RankingOverrideList.tsx": "topic 17: a caption naming what the table holds is per-page copy; not written yet",
-    "src/components/users/bulkCreatePreviewTable.tsx": "topic 17: a caption naming what the table holds is per-page copy; not written yet",
-    "src/components/users/bulkEditPreviewTable.tsx": "topic 17: a caption naming what the table holds is per-page copy; not written yet"
-  }
+  "tables": {}
 }

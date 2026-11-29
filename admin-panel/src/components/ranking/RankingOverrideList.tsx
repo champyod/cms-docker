@@ -13,6 +13,7 @@ import { Input } from '@/components/core/Input';
 import { Stack } from '@/components/core/Layout';
 import { ReasonDialog } from '@/components/core/ReasonDialog';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
+import { useDictionary } from '@/hooks/useDictionary';
 import { SELECTION_CHECKBOX_CLASS, buildSelectionColumn } from '@/components/core/SelectionColumn';
 import { AttributionMark } from '@/components/ranking/AttributionMark';
 import { useAppRouter } from '@/hooks/useAppRouter';
@@ -335,6 +336,7 @@ interface OverrideTableProps {
 function OverrideTable({ copy, columns, rows, canOverride, onEnd }: OverrideTableProps): React.JSX.Element {
   return (
     <ResponsiveTable
+      caption={useDictionary().tables.rankingOverrides}
       columns={columns}
       rows={[...rows]}
       getRowKey={(row) => row.id}

@@ -303,15 +303,17 @@ describe('the bulk user dialogs lead with their hint and outline cancel', () => 
 
   function openBulkEdit(onClose: () => void): void {
     render(
-      <UserBulkEditDialog
-        isOpen
-        onClose={onClose}
-        selectedUsers={SELECTED}
-        contests={[]}
-        canReadContests={false}
-        navigation={en.navigation}
-        onSuccess={() => undefined}
-      />,
+      withDictionary(
+        <UserBulkEditDialog
+          isOpen
+          onClose={onClose}
+          selectedUsers={SELECTED}
+          contests={[]}
+          canReadContests={false}
+          navigation={en.navigation}
+          onSuccess={() => undefined}
+        />,
+      ),
     );
   }
 
@@ -325,14 +327,16 @@ describe('the bulk user dialogs lead with their hint and outline cancel', () => 
 
   it('leads the bulk create row with the credential-template hint', () => {
     render(
-      <UserBulkCreateCsv
-        isOpen
-        onClose={() => undefined}
-        onSuccess={() => undefined}
-        contests={[]}
-        canReadContests={false}
-        navigation={en.navigation}
-      />,
+      withDictionary(
+        <UserBulkCreateCsv
+          isOpen
+          onClose={() => undefined}
+          onSuccess={() => undefined}
+          contests={[]}
+          canReadContests={false}
+          navigation={en.navigation}
+        />,
+      ),
     );
     expect(footerRow()?.firstElementChild?.textContent).toContain('Credential templates:');
     expect(isLocked(buttonNamed('Create Users from Preview'))).toBe(true);

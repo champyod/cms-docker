@@ -64,7 +64,8 @@ export function ServiceRegistryView({
   contests,
   permissionKeys,
 }: ServiceRegistryViewProps): React.JSX.Element {
-  const copy = useDictionary().infrastructure.services;
+  const dictionary = useDictionary();
+  const copy = dictionary.infrastructure.services;
   const router = useRouter();
   const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState<TabId>('service');
@@ -153,6 +154,7 @@ export function ServiceRegistryView({
 
       {activeTab === 'service' && (
         <RegistrySection
+          caption={dictionary.tables.registryServices}
           title={copy.kinds.service}
           count={services.length}
           empty={copy.empty.service}
@@ -172,6 +174,7 @@ export function ServiceRegistryView({
 
       {activeTab === 'wiring' && (
         <RegistrySection
+          caption={dictionary.tables.registryWirings}
           title={copy.kinds.wiring}
           count={wirings.length}
           empty={copy.empty.wiring}
@@ -198,6 +201,7 @@ export function ServiceRegistryView({
         <div className="space-y-4">
           <ExposureApplyNotice report={applyReport} />
           <RegistrySection
+            caption={dictionary.tables.registryExposures}
             title={copy.kinds.exposure}
             count={exposures.length}
             empty={copy.empty.exposure}

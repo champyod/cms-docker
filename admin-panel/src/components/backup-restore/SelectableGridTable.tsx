@@ -13,6 +13,8 @@ export interface SelectableGridTableProps<Row> {
     /** A row that carries no choice: it stays visible but is not selectable and the keyboard skips it. */
     readonly isDisabled?: (row: Row) => boolean;
     readonly emptyState?: React.ReactNode;
+    /** What the table holds; topic 17 requires it on every list table. */
+    readonly caption: string;
     readonly className?: string;
 }
 
@@ -30,6 +32,7 @@ export function SelectableGridTable<Row>({
     onToggle,
     isDisabled,
     emptyState,
+    caption,
     className,
 }: SelectableGridTableProps<Row>): React.JSX.Element {
     const getRowProps = (row: Row): ResponsiveRowProps => {
@@ -57,6 +60,7 @@ export function SelectableGridTable<Row>({
 
     return (
         <ResponsiveTable
+            caption={caption}
             columns={[...columns]}
             rows={[...rows]}
             getRowKey={getRowKey}

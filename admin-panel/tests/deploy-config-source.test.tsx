@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { markupWithDictionary } from './support/markup-with-dictionary';
 import { MismatchBanner } from '@/components/deployments/MismatchBanner';
 import { ActiveContestCard } from '@/components/deployments/ActiveContestCard';
 
@@ -25,7 +25,7 @@ const BINDINGS = [
 ];
 
 describe('the served-contest card offers no restart lever', () => {
-  const cardHtml = renderToStaticMarkup(
+  const cardHtml = markupWithDictionary(
     <ActiveContestCard
       shardBindings={BINDINGS}
       activeContestId={12}
@@ -50,7 +50,7 @@ describe('the served-contest card offers no restart lever', () => {
 });
 
 describe('mismatch banner names the sources it actually compares', () => {
-  const bannerHtml = renderToStaticMarkup(
+  const bannerHtml = markupWithDictionary(
     <MismatchBanner activeContestId={12} activeContestName="Autumn" dbActiveContestId={12} containerContestId={1} boundContestId={3} boundContestSource="registry" />,
   );
 
@@ -72,7 +72,7 @@ describe('mismatch banner names the sources it actually compares', () => {
 });
 
 describe('the active-contest view shows the per-shard registry truth', () => {
-  const cardHtml = renderToStaticMarkup(
+  const cardHtml = markupWithDictionary(
     <ActiveContestCard
       shardBindings={BINDINGS}
       activeContestId={12}
@@ -98,7 +98,7 @@ describe('the active-contest view shows the per-shard registry truth', () => {
   });
 
   it('shows the empty table and the fallback note when no shard is bound', () => {
-    const emptyHtml = renderToStaticMarkup(
+    const emptyHtml = markupWithDictionary(
       <ActiveContestCard
         shardBindings={[]}
         activeContestId={12}

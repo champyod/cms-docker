@@ -9,6 +9,7 @@ import { InlineAlert } from '@/components/core/InlineAlert';
 import { PasswordKindSelector } from '@/components/core/PasswordFieldWithKind';
 import type { Dictionary } from '@/lib/dictionary';
 import { BulkEditPreviewTable, ContestSection, IpAllowlistSection, ProfileSection, TeamSection } from './bulkEditSections';
+import { useDictionary } from '@/hooks/useDictionary';
 import { buildEditExportCsv, type ContestOption, type SelectedUser } from './bulkEditActions';
 import { useBulkEditActions } from './useBulkEditActions';
 
@@ -183,6 +184,7 @@ export function UserBulkEditDialog({ isOpen, onClose, selectedUsers, unavailable
         )}
 
         <BulkEditPreviewTable
+          caption={useDictionary().tables.bulkEditPreview}
           rows={rows}
           revealedIds={revealedIds}
           revealingIds={revealingIds}

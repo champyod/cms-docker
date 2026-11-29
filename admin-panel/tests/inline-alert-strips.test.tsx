@@ -116,7 +116,7 @@ function openContainerSettings(config: typeof CONTAINER, onClose: () => void = N
 }
 
 function openBulkUserEdit(): void {
-  render(<UserBulkEditDialog isOpen onClose={NOOP} selectedUsers={BULK_USERS} contests={[]} canReadContests={false} navigation={en.navigation} onSuccess={NOOP} />);
+  render(<DictionaryProvider dict={en}><UserBulkEditDialog isOpen onClose={NOOP} selectedUsers={BULK_USERS} contests={[]} canReadContests={false} navigation={en.navigation} onSuccess={NOOP} /></DictionaryProvider>);
 }
 
 function openBulkDialogs(isDiscordConfigured: boolean | null): void {
