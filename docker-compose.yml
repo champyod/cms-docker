@@ -6,7 +6,7 @@ x-admin-panel: &admin-panel
   build:
     context: ./admin-panel
     dockerfile: Dockerfile
-  image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-major-admin-panel}
+  image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-unpinned}
   restart: unless-stopped
   depends_on:
     database:
@@ -135,7 +135,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-log-service
     restart: unless-stopped
     profiles:
@@ -176,7 +176,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-resource-service
     restart: unless-stopped
     profiles:
@@ -217,7 +217,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-scoring-service
     restart: unless-stopped
     profiles:
@@ -259,7 +259,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-checker-service
     restart: unless-stopped
     profiles:
@@ -301,7 +301,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-evaluation-service
     restart: unless-stopped
     profiles:
@@ -344,7 +344,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-proxy-service
     restart: unless-stopped
     profiles:
@@ -387,7 +387,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-contest-web-server
     # survive daemon/host restarts like every other service; admin-panel lifecycle actions still work (stop/start overrides policy at runtime)
     restart: unless-stopped
@@ -557,7 +557,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-admin-web-server
     restart: unless-stopped
     profiles:
@@ -601,7 +601,7 @@ services:
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-ranking-web-server
     restart: unless-stopped
     profiles:
@@ -662,7 +662,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ghcr.io/champyod/cms-docker-worker:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-worker:${IMG_TAG:-unpinned}
     container_name: cms-worker-${WORKER_SHARD:-0}
     restart: unless-stopped
     profiles:
@@ -796,7 +796,7 @@ services:
       # WHY: the monitor writes backups through the ./backups bind mount, so the image's runtime uid must match that directory's owner on this host (stat -c %u backups).
       args:
         DOCKER_UID: ${DOCKER_UID:-1000}
-    image: ghcr.io/champyod/cms-docker-monitor:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-monitor:${IMG_TAG:-unpinned}
     container_name: cms-monitor
     restart: unless-stopped
     profiles:
@@ -845,7 +845,7 @@ services:
     build:
       context: .
       dockerfile: docker/scheduler/Dockerfile
-    image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-unpinned}
     container_name: cms-scheduler
     restart: unless-stopped
     profiles:
@@ -871,7 +871,7 @@ services:
 
   # Audit-log retention — the ONE thing allowed to delete an audit row, on its own profile.
   audit-retention:
-    image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-unpinned}
     container_name: cms-audit-retention
     restart: unless-stopped
     profiles:
@@ -899,7 +899,7 @@ services:
 
   # The exposure reconciler: a row written outside the panel (a migration, a seed, another agent, a raw SQL fix) reaches the front through this loop, which re-renders from the database and reloads only when the rendered set differs.
   exposure-reconciler:
-    image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-unpinned}
     container_name: cms-exposure-reconciler
     restart: unless-stopped
     profiles:
