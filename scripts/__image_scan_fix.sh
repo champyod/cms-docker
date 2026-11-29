@@ -14,6 +14,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null
+source "${SCRIPT_DIR}/__lib/common.sh"
+
 # IMAGE_SCAN_REPO exists so the test can point the rewrite at a fixture tree instead of the checkout.
 REPO_ROOT="${IMAGE_SCAN_REPO:-$(cd -- "${SCRIPT_DIR}/.." && pwd)}"
 
@@ -22,20 +25,18 @@ COMMAND="${1:-}"
 OUT_DIR=""
 CHANGED=0
 
-die() { printf 'image-scan fix: %s\n' "$*" >&2; exit 2; }
-
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --out) OUT_DIR="${2:-}"; shift 2 ;;
     --out=*) OUT_DIR="${1#*=}"; shift ;;
-    *) die "unknown argument: $1" ;;
+    *) log_die "image-scan fix: unknown argument: $1" 2 ;;
   esac
 done
 
-[[ "$COMMAND" == "plan" || "$COMMAND" == "apply" ]] || die "usage: $0 plan|apply [--out <dir>]"
+[[ "$COMMAND" == "plan" || "$COMMAND" == "apply" ]] || log_die "image-scan fix: usage: $0 plan|apply [--out <dir>]" 2
 [[ -n "$OUT_DIR" ]] || OUT_DIR="${TMPDIR:-/tmp}/image-scan"
 DRIFT="${OUT_DIR}/drift.tsv"
-[[ -s "$DRIFT" ]] || die "no drift table at ${DRIFT} — run: __image_scan.sh drift"
+[[ -s "$DRIFT" ]] || log_die "image-scan fix: no drift table at ${DRIFT} — run: __image_scan.sh drift" 2
 
 # compose_pins <digest> — the files that pin this digest, one per line.
 compose_pins() {
