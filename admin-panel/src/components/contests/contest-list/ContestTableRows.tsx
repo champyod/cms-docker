@@ -1,6 +1,7 @@
 'use client';
 
 import { Badge } from '@/components/core/Badge';
+import { RecordIdentityCell } from '@/components/core/RecordIdentityCell';
 import { RowActions, rowActionGroupLabel } from '@/components/core/RowActions';
 import type { ResponsiveColumn, ResponsiveRowProps } from '@/components/core/ResponsiveTable';
 import { useAppRouter } from '@/hooks/useAppRouter';
@@ -8,7 +9,7 @@ import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
 import { useDictionary } from '@/hooks/useDictionary';
-import { Calendar, CheckCircle2, Clock, ExternalLink, Pencil, Power, Trash2 } from 'lucide-react';
+import { Calendar, Clock, Pencil, Power, Trash2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { formatListMomentInZone } from '@/lib/timezone';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
@@ -46,22 +47,14 @@ function getContestStatus(start: Date, stop: Date): { label: string; variant: St
  * first column unreadable at a glance and pushes the thing being looked for one column right.
  */
 function renderNameCell(contest: ContestRowData, onOpenContest: (id: number) => void): React.JSX.Element {
-  const isActive = contest.is_active === true;
+  // Topic 17 with the owner's 2026-11-29 amendment to row 7: the shared identity cell, 40px, id beneath.
   return (
-    <span className="flex min-w-0 flex-col gap-0.5">
-      <button
-        onClick={(event) => { event.stopPropagation(); onOpenContest(contest.id); }}
-        className="flex min-w-0 items-center gap-2 truncate text-left font-medium text-foreground transition-colors hover:underline"
-        title={contest.name}
-      >
-        {contest.name}
-        <ExternalLink className="h-3 w-3 shrink-0 opacity-50" />
-      </button>
-      <span className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-        #{contest.id}
-        {isActive && <CheckCircle2 className="h-3 w-3 text-primary" />}
-      </span>
-    </span>
+    <RecordIdentityCell
+      name={contest.name}
+      reference={'#' + contest.id}
+      active={contest.is_active === true}
+      onOpen={() => onOpenContest(contest.id)}
+    />
   );
 }
 

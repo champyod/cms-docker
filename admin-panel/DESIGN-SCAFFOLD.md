@@ -61,7 +61,7 @@ A decision is not a change until the code carries it. This column is the honest 
 | 4 type scale | yes | **no**: `globals.css` still carries Carbon 12 x 1.2, and `design:tokens` pins that chain, so applying topic 4 needs the gate changed with it |
 | 5 shape | yes | yes, pinned by `design:shape` (2026-11-29): six radius tokens at 0, 418 rounded utilities replaced across 174 files, and the two non-zero CSS radii squared |
 | 6 elevation | yes | yes, pinned by `design:elevation` (2026-11-29): 1px edge, 4px hard offset in the primitives, no 3px stroke anywhere; 11 overlay surfaces stay on topics 18/20 as a shrinking allowance |
-| 7 density, 9 motion | yes | yes (row and control tokens, one duration) |
+| 7 density, 9 motion | yes | yes: 32px row and control with one duration, and the identity row's 40px amendment of 2026-11-29 |
 | 8 state and focus | yes | yes, pinned by `design:state` (2026-11-29): hover inverts the fill to the ground with accent ink, press to ink, focus is the 3px accent ring at 2px offset, disabled is .45. Selected (2px accent outline) has no consumer until topic 22 models selection |
 | 10 dark mode | yes | yes, pinned by `design:darkmode` (2026-11-29): three states with System as the default, an explicit choice stored in the operator's browser (cookie + localStorage) and outranking the OS; the display settings carry the three-option control and the header control cycles all three |
 | 11 logo | yes | yes, pinned by `design:logo` (2026-11-29): outline mark in the accent (light maroon, dark pink), no badge fill, served icon matches its brand source, mark on sidebar, narrow nav and login. A dark-scheme favicon is not served yet: the generator also writes the ranking and CMS favicons, outside this lane |
@@ -70,7 +70,7 @@ A decision is not a change until the code carries it. This column is the honest 
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
 | 15 card | yes | applied; the stroke sweep emptied `scripts/card-baseline.json` of hand frames (0 left, 1 surface over cap) |
 | 16 placement | yes (2026-11-29) | yes: the page band, the facts band, content-only cards, the page-level pager, the list action and the save published into the record header are applied and pinned by `design:placement` |
-| 17 table anatomy | yes | partly applied |
+| 17 table anatomy | yes | identity rule applied 2026-11-29: one shared `RecordIdentityCell` (name, id beneath) with the owner's 40px identity row amending row 7; captions exist on 1 of 17 list tables and the remaining anatomy is per-page |
 
 ## 5. Order of work
 
