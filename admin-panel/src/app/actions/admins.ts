@@ -25,7 +25,7 @@ import {
   wouldRemoveLastSuperadmin,
   type UpdateAdminInput,
 } from '@/lib/admin-helpers';
-import { formatBcryptPassword } from '@/lib/password-format';
+import { formatAdminCredential } from '@/lib/password-format';
 import { ROOT_ACTOR_USERNAME } from '@/lib/permission-groups';
 import { handleAdminUpdateWrite } from './admin-update-helpers';
 
@@ -88,7 +88,7 @@ export async function createAdmin(data: CreateAdminInput): Promise<ActionResult>
       data: {
         name: data.name,
         username: data.username,
-        authentication: await formatBcryptPassword(data.password),
+        authentication: await formatAdminCredential(data.password),
         enabled: true,
       },
       select: { id: true },
