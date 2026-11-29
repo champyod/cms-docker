@@ -64,7 +64,8 @@ A decision is not a change until the code carries it. This column is the honest 
 | 7 density, 9 motion | yes | yes (row and control tokens, one duration) |
 | 8 state and focus | yes | yes, pinned by `design:state` (2026-11-29): hover inverts the fill to the ground with accent ink, press to ink, focus is the 3px accent ring at 2px offset, disabled is .45. Selected (2px accent outline) has no consumer until topic 22 models selection |
 | 10 dark mode | yes | **partly**: light and dark are complete, the control is a two-state toggle rather than the decided three |
-| 11 logo, 12a/12b navigation | yes | not re-measured in this pass |
+| 11 logo | yes | yes, pinned by `design:logo` (2026-11-29): outline mark in the accent (light maroon, dark pink), no badge fill, served icon matches its brand source, mark on sidebar, narrow nav and login. A dark-scheme favicon is not served yet: the generator also writes the ranking and CMS favicons, outside this lane |
+| 12a/12b navigation | yes | not re-measured in this pass |
 | 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
 | 15 card | yes | applied; the stroke sweep emptied `scripts/card-baseline.json` of hand frames (0 left, 1 surface over cap) |
