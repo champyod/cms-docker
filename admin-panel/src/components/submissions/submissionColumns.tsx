@@ -1,6 +1,6 @@
 import { Clock, FileCode, User as UserIcon } from 'lucide-react';
 
-import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import type { SubmissionListItem } from '@/types';
 
@@ -22,17 +22,15 @@ function firstResult(submission: SubmissionListItem): SubmissionResult | undefin
 export function submissionStatus(submission: SubmissionListItem): React.JSX.Element {
   const result = firstResult(submission);
   const score = result?.score;
-  if (result?.compilation_outcome === 'fail') return <Badge variant="destructive">Compilation Failed</Badge>;
-  if (result?.compilation_outcome === null) return <Badge variant="info" className="animate-pulse">Compiling</Badge>;
+  // Topic 17: one state chip, and a score is a number, not a chip. Topic 9: no motion draws attention,
+  // so the running states are static chips rather than a pulse.
+  if (result?.compilation_outcome === 'fail') return <StateChip tone="destructive" label="Compilation Failed" />;
+  if (result?.compilation_outcome === null) return <StateChip tone="info" label="Compiling" />;
   if (result?.compilation_outcome !== undefined && result.evaluation_outcome === null) {
-    return <Badge variant="indigo" className="animate-pulse">Evaluating</Badge>;
+    return <StateChip tone="info" label="Evaluating" />;
   }
-  if (score === null || score === undefined) return <Badge variant="neutral">Pending</Badge>;
-  return (
-    <Badge variant={score > 0 ? 'success' : 'destructive'} className="font-mono">
-      {score.toFixed(0)} / 100
-    </Badge>
-  );
+  if (score === null || score === undefined) return <StateChip tone="neutral" label="Pending" />;
+  return <span className="text-sm tabular-nums text-foreground">{score.toFixed(0)} / 100</span>;
 }
 
 /** 'failed' once compilation is known-failed, 'scored' once a result carries a score, else still running. */

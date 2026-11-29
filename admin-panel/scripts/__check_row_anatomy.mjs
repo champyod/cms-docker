@@ -42,6 +42,20 @@ if (!auditColumns.includes('<StateChip tone={helpers.resultBadgeVariant')) {
   problems.push('the audit result is a badge again, not the outline chip');
 }
 
+const userColumns = read('src/components/users/userColumns.tsx');
+if (!/<StateChip tone=\{user\.status/.test(userColumns)) {
+  problems.push('the users list states its status with a badge again');
+}
+
+const submissionColumns = read('src/components/submissions/submissionColumns.tsx');
+if (!/<StateChip tone="destructive" label="Compilation Failed"/.test(submissionColumns)) {
+  problems.push('the submissions list states its judging with a badge again');
+}
+if (submissionColumns.includes('animate-pulse')) problems.push('a running state pulls attention with a pulse again; topic 9 forbids it');
+if (!/<span className="text-sm tabular-nums text-foreground">\{score\.toFixed\(0\)\}/.test(submissionColumns)) {
+  problems.push('a score is drawn as a chip again instead of a plain number');
+}
+
 const patching = read('src/components/security/PatchingPanel.tsx');
 if (!patching.includes('StateChip')) problems.push('the patching panel no longer uses the shared state chip');
 if (/\bBadge\b/.test(patching)) problems.push('the patching panel draws badges again beside its state chips');

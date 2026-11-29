@@ -1,4 +1,4 @@
-import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import { CellText } from '@/components/core/CellText';
 import type { ResponsiveColumn, ResponsiveRowProps } from '@/components/core/ResponsiveTable';
 import type { UsersPageRow } from '@/lib/prisma-selects';
@@ -105,7 +105,7 @@ export function buildUserColumns(args: BuildUserColumnsArgs): ResponsiveColumn<U
       cellClassName: 'w-24',
       render: ({ user }) =>
         user.status ? (
-          <Badge variant={user.status === 'active' ? 'success' : 'warning'}>{user.status}</Badge>
+          <StateChip tone={user.status === 'active' ? 'success' : 'warning'} label={user.status} />
         ) : (
           ', '
         ),
