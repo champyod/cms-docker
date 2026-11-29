@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { Badge } from '@/components/core/Badge';
 import { EmptyState } from '@/components/core/EmptyState';
+import { useDictionary } from '@/hooks/useDictionary';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import { AttributionMark } from '@/components/ranking/AttributionMark';
 import type { Dictionary } from '@/lib/dictionary';
@@ -123,9 +124,11 @@ export interface RankingHidesListProps {
  * the two cannot drift in selection, empty state or mobile layout.
  */
 export function RankingHidesList({ copy, hides }: RankingHidesListProps): React.JSX.Element {
+  const dict = useDictionary();
   const columns = useMemo(() => buildColumns(copy), [copy]);
   return (
     <ResponsiveTable
+      caption={dict.tables.rankingHides}
       columns={columns}
       rows={[...hides]}
       getRowKey={(hide) => hide.id}

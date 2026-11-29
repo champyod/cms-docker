@@ -1882,5 +1882,14 @@
     "manageUploads": "Manage uploads on the Ranking page",
     "noLogo": "No logo configured, upload it on the Ranking page.",
     "logoNote": "Logo assets live in the database and reload across instances without a restart."
+  },
+  "tables": {
+    "rankingHides": "Rows the ranking board hides, with the write that hides each",
+    "rankingOverrides": "Ranking overrides, with target, contest, reason, author and state",
+    "contestRanking": "Standings, with each participant's score per task and total",
+    "patchingFindings": "Findings, with severity, reachability, version, host and waiver state",
+    "patchingWaivers": "Waivers, with producer, reason, expiry and reachability",
+    "trafficLogs": "Proxy traffic lines, newest first",
+    "taskStatements": "Statements, with language, size and upload day"
   }
 }

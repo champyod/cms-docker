@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { renderWithDictionary } from './support/render-with-dictionary';
+import { cleanup } from '@testing-library/react';
 
 import { RankingHidesList } from '@/components/ranking/RankingHidesList';
 import en from '@/dictionaries/en.json';
@@ -24,7 +25,7 @@ afterEach(cleanup);
 
 describe('ranking hides list', () => {
   it('names the hidden row the way the board does', () => {
-    const { container } = render(<RankingHidesList copy={COPY} hides={[hide({})]} />);
+    const { container } = renderWithDictionary(<RankingHidesList copy={COPY} hides={[hide({})]} />);
 
     expect(container.textContent).toContain('Ada Lovelace');
     expect(container.textContent).toContain(HIDES.sourceOverride);
@@ -33,7 +34,7 @@ describe('ranking hides list', () => {
   });
 
   it('marks a hide whose target the board no longer has', () => {
-    const { container } = render(
+    const { container } = renderWithDictionary(
       <RankingHidesList copy={COPY} hides={[hide({ label: null, targetKey: 'ghost' })]} />,
     );
 
@@ -42,7 +43,7 @@ describe('ranking hides list', () => {
   });
 
   it('marks a hide nobody signed, because that is the write the panel never made', () => {
-    const { container } = render(
+    const { container } = renderWithDictionary(
       <RankingHidesList
         copy={COPY}
         hides={[
@@ -57,7 +58,7 @@ describe('ranking hides list', () => {
   });
 
   it('reports a hidden participation as its own source', () => {
-    const { container } = render(
+    const { container } = renderWithDictionary(
       <RankingHidesList
         copy={COPY}
         hides={[hide({ sources: [{ source: 'participation' }], label: null, targetKey: 'bob' })]}
@@ -69,7 +70,7 @@ describe('ranking hides list', () => {
   });
 
   it('lists both writers when they hide the same row', () => {
-    const { container } = render(
+    const { container } = renderWithDictionary(
       <RankingHidesList
         copy={COPY}
         hides={[
@@ -88,7 +89,7 @@ describe('ranking hides list', () => {
   });
 
   it('says the board hides nothing rather than drawing an empty table', () => {
-    const { container } = render(<RankingHidesList copy={COPY} hides={[]} />);
+    const { container } = renderWithDictionary(<RankingHidesList copy={COPY} hides={[]} />);
 
     expect(container.textContent).toContain(HIDES.empty);
   });

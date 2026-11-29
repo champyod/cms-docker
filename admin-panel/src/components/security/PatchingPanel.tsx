@@ -11,6 +11,7 @@ import { Dialog } from '@/components/core/Dialog';
 import { EmptyState } from '@/components/core/EmptyState';
 import { Input } from '@/components/core/Input';
 import { SelectField } from '@/components/core/FormField';
+import { useDictionary } from '@/hooks/useDictionary';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import { RecordListPager } from '@/components/list/RecordListPager';
 import { BulkWaiveDialog } from '@/components/security/BulkWaiveDialog';
@@ -122,6 +123,7 @@ function WaiverCell({ waiver, copy }: { waiver: WaiverState; copy: PatchingCopy 
 }
 
 export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): React.JSX.Element {
+  const dict = useDictionary();
   const [waiveTarget, setWaiveTarget] = useState<{ source: string; match: string } | null>(null);
   const [endTarget, setEndTarget] = useState<PatchingWaiver | null>(null);
   const [match, setMatch] = useState('');
@@ -334,6 +336,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
           <span className="font-mono text-sm text-muted-foreground">{group.findings.length}</span>
         </div>
         <ResponsiveTable
+          caption={dict.tables.patchingFindings}
           columns={findingColumns}
           rows={[...group.findings]}
           getRowKey={(finding) => finding.id}
@@ -534,6 +537,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
           <p className="mb-3 text-sm text-destructive">{counted(copy.expiredNotice, expired.length)}</p>
         )}
         <ResponsiveTable
+          caption={dict.tables.patchingWaivers}
           columns={waiverColumns}
           rows={[...state.waivers]}
           getRowKey={(waiver) => waiver.id}

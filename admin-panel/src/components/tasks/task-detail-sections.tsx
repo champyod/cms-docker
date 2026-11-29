@@ -6,6 +6,7 @@ import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { HelpCircle, Settings, FileText, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/core/Button';
 import { SectionCard } from '@/components/core/SectionCard';
+import { useDictionary } from '@/hooks/useDictionary';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import { EmptyState } from '@/components/core/EmptyState';
 import { apiClient } from '@/lib/apiClient';
@@ -107,6 +108,7 @@ function buildStatementColumns(formatDay: TimestampFormatter): ResponsiveColumn<
 }
 
 export function StatementsSection({ statements, expanded, onToggle, onUpload, onDeleteStatement }: StatementsSectionProps): React.JSX.Element {
+  const dict = useDictionary();
   const refresh = useTaskTabRefresh();
   const confirm = useConfirm();
   const { destructiveConfirm } = useTaskConfirmationCopy();
@@ -161,6 +163,7 @@ export function StatementsSection({ statements, expanded, onToggle, onUpload, on
               ))}
             </div>
             <ResponsiveTable
+              caption={dict.tables.taskStatements}
               columns={columns}
               rows={filtered}
               getRowKey={(stmt) => stmt.id}

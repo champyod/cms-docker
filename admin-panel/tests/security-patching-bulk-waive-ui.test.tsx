@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+
+import { renderWithDictionary } from './support/render-with-dictionary';
 
 import en from '@/dictionaries/en.json';
 import th from '@/dictionaries/th.json';
@@ -70,8 +72,8 @@ const PLAN: BulkWaiveResult = {
   failures: [],
 };
 
-function renderPanel(canWaive: boolean): ReturnType<typeof render> {
-  return render(<PatchingPanel state={STATE} copy={en.security.patching} canWaive={canWaive} />);
+function renderPanel(canWaive: boolean): ReturnType<typeof renderWithDictionary> {
+  return renderWithDictionary(<PatchingPanel state={STATE} copy={en.security.patching} canWaive={canWaive} />);
 }
 
 /** The dialog's date field: the shared Input does not wire `label` to an id, so it is found by type. */
@@ -122,7 +124,7 @@ describe('the bulk waiver on the patching page', () => {
   });
 
   it('renders the action in Thai from the Thai dictionary', () => {
-    render(<PatchingPanel state={STATE} copy={th.security.patching} canWaive />);
+    renderWithDictionary(<PatchingPanel state={STATE} copy={th.security.patching} canWaive />);
     expect(screen.getByRole('button', { name: th.security.patching.bulkWaive.button })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: th.security.patching.bulkWaive.button }));
     expect(screen.getByText(th.security.patching.bulkWaive.title)).toBeTruthy();

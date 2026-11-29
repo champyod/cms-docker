@@ -4,6 +4,7 @@ import { Card } from '@/components/core/Card';
 import { SkeletonText } from '@/components/core/Skeleton';
 import { EmptyState } from '@/components/core/EmptyState';
 import { RowFreshness } from '@/components/core/RowFreshness';
+import { useDictionary } from '@/hooks/useDictionary';
 import {
   ResponsiveTable,
   type ResponsiveColumn,
@@ -43,8 +44,10 @@ const TRAFFIC_COLUMNS: ResponsiveColumn<TrafficLog>[] = [
 ];
 
 function TrafficTable({ logs }: { logs: TrafficLog[] }): React.JSX.Element {
+  const dict = useDictionary();
   return (
     <ResponsiveTable
+        caption={dict.tables.trafficLogs}
       columns={TRAFFIC_COLUMNS}
       rows={logs}
       getRowKey={(log) => log.id}

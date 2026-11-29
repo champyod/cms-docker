@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { markupWithDictionary } from './support/markup-with-dictionary';
 import { TaskDatasetsTab } from '@/components/tasks/task-detail/TaskDatasetsTab';
 import { TaskFilesTab } from '@/components/tasks/task-detail/TaskFilesTab';
 import { TaskOverviewTab } from '@/components/tasks/task-detail/TaskOverviewTab';
@@ -44,7 +44,7 @@ describe('task detail parity', () => {
   const DOCS_LINK_LABEL = 'View Documentation';
 
   it('renders overview config, statements, and statement upload/delete controls', () => {
-    const html = renderToStaticMarkup(
+    const html = markupWithDictionary(
       <TaskOverviewTab
         docsLinkLabel={DOCS_LINK_LABEL}
         data={{
@@ -62,7 +62,7 @@ describe('task detail parity', () => {
   });
 
   it('renders datasets with testcase, activate, clone, rename, autojudge, delete, and bulk controls', () => {
-    const html = renderToStaticMarkup(
+    const html = markupWithDictionary(
       <TaskDatasetsTab
         docsLinkLabel={DOCS_LINK_LABEL}
         data={{
@@ -110,7 +110,7 @@ describe('task detail parity', () => {
   });
 
   it('renders files with attachment upload and delete controls', () => {
-    const html = renderToStaticMarkup(
+    const html = markupWithDictionary(
       <TaskFilesTab
         data={{ taskId: 9, attachments: [{ id: 5, filename: 'harness.zip' }], permissionKeys: ['task:read', 'attachment:read'] }}
       />,
@@ -122,7 +122,7 @@ describe('task detail parity', () => {
   });
 
   it('renders Task settings without statement, dataset, or attachment data', () => {
-    const html = renderToStaticMarkup(
+    const html = markupWithDictionary(
       <TaskSettingsTab
         data={{
           task: {

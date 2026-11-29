@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { renderWithDictionary } from './support/render-with-dictionary';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 
 import en from '@/dictionaries/en.json';
 import {
@@ -136,7 +137,7 @@ async function renderPage(
   const { default: SecurityPatchingPage } = await import(
     '@/app/[locale]/(authenticated)/security/patching/page'
   );
-  render(
+  renderWithDictionary(
     await SecurityPatchingPage({
       params: Promise.resolve({ locale: 'en' }),
       searchParams: Promise.resolve(searchParams),

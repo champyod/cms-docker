@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { CellText } from '@/components/core/CellText';
+import { useDictionary } from '@/hooks/useDictionary';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
 
 export interface TaskCol { id: number; name: string; title: string; score_precision: number; }
@@ -56,10 +57,12 @@ function buildRankingColumns(tasks: TaskCol[]): ResponsiveColumn<RankingEntry>[]
 }
 
 export function RankingTable({ ranking }: Props): React.JSX.Element | null {
+  const dict = useDictionary();
   const columns = useMemo(() => buildRankingColumns(ranking?.tasks ?? []), [ranking?.tasks]);
   if (!ranking) return null;
   return (
     <ResponsiveTable
+      caption={dict.tables.contestRanking}
       columns={columns}
       rows={ranking.ranking}
       getRowKey={(entry) => entry.participationId}
