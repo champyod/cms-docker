@@ -267,7 +267,7 @@ new_sandbox 1 t 5 "" 'web-3|ContestWebServer|0|web-3|8894|21000|default||missing
 run_sync
 rc=$?
 [[ ${rc} -eq 0 ]] && ok "sync exits 0" || no "sync exit ${rc}: $(tail -2 "${SB}/sync.log" | tr '\n' ' ')"
-grep -q 'image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}' "${SB}/docker-compose.registry.generated.yml" 2>/dev/null \
+grep -q 'image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}' "${SB}/docker-compose.registry.generated.yml" 2>/dev/null \
   && ok "leaves the IMG_TAG for compose to resolve" || no "did not fall back to IMG_TAG"
 grep -q 'pull_policy: missing' "${SB}/docker-compose.registry.generated.yml" 2>/dev/null \
   && ok "carries the row's pull policy" || no "missing the row's pull policy"
