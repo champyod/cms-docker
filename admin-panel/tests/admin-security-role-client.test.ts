@@ -250,6 +250,7 @@ describe('runtime — the mutations use the security delegates', () => {
     vi.doMock('@/lib/prisma', () => ({
       getAdminSecurityClient: () => ({ admins: security }),
       getAdminReadClient: () => ({ admins: { findMany: security.findMany } }),
+      hasAdminSecurityRole: () => true,
       prisma: { admins: application },
     }));
     vi.doMock('next/cache', () => ({ revalidatePath: vi.fn() }));
