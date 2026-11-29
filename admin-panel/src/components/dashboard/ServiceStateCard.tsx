@@ -1,10 +1,10 @@
-import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import { cn } from '@/lib/utils';
 
 export type ServiceState = 'ok' | 'degraded' | 'down';
 
 /** The badge treatment per state: only a state may take a status colour. */
-const STATE_BADGE: Record<ServiceState, 'success' | 'warning' | 'destructive'> = {
+const STATE_TONE: Record<ServiceState, 'success' | 'warning' | 'destructive'> = {
   ok: 'success',
   degraded: 'warning',
   down: 'destructive',
@@ -33,7 +33,7 @@ export function ServiceStateCard({
     >
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</span>
-        <Badge variant={STATE_BADGE[status]}>{status}</Badge>
+        <StateChip tone={STATE_TONE[status]} label={status} />
       </div>
       <p className="text-sm font-normal text-foreground">{detail}</p>
     </section>

@@ -12,7 +12,7 @@ import { Text } from '@/components/core/Typography';
 import { useFormatTimeOfDay, type TimestampFormatter } from '@/components/layout/TimezoneProvider';
 import { cn } from '@/lib/utils';
 import type { DeployState, DeployPhase } from '@/hooks/useDeployContest';
-import { Badge, type BadgeVariant } from '@/components/core/Badge';
+import { StateChip, type StateTone } from '@/components/core/StateChip';
 
 interface DeployStatusPanelProps {
   state: DeployState;
@@ -20,14 +20,14 @@ interface DeployStatusPanelProps {
   onReset: () => void;
 }
 
-const PHASE_META: Record<DeployPhase, { label: string; icon: LucideIcon; variant: BadgeVariant; barClass: string }> = {
-  idle: { label: 'Idle', icon: Clock3, variant: 'neutral', barClass: 'bg-muted-foreground' },
-  deploying: { label: 'Starting', icon: Activity, variant: 'info', barClass: 'bg-foreground' },
-  polling: { label: 'Running', icon: Activity, variant: 'info', barClass: 'bg-foreground' },
-  completed: { label: 'Completed', icon: CheckCircle2, variant: 'success', barClass: 'bg-success' },
-  failed: { label: 'Failed', icon: XCircle, variant: 'destructive', barClass: 'bg-destructive' },
-  timeout: { label: 'Timed Out', icon: Clock3, variant: 'destructive', barClass: 'bg-destructive' },
-  already_running: { label: 'Already Running', icon: OctagonAlert, variant: 'warning', barClass: 'bg-warning' },
+const PHASE_META: Record<DeployPhase, { label: string; icon: LucideIcon; tone: StateTone; barClass: string }> = {
+  idle: { label: 'Idle', icon: Clock3, tone: 'neutral', barClass: 'bg-muted-foreground' },
+  deploying: { label: 'Starting', icon: Activity, tone: 'info', barClass: 'bg-foreground' },
+  polling: { label: 'Running', icon: Activity, tone: 'info', barClass: 'bg-foreground' },
+  completed: { label: 'Completed', icon: CheckCircle2, tone: 'success', barClass: 'bg-success' },
+  failed: { label: 'Failed', icon: XCircle, tone: 'destructive', barClass: 'bg-destructive' },
+  timeout: { label: 'Timed Out', icon: Clock3, tone: 'destructive', barClass: 'bg-destructive' },
+  already_running: { label: 'Already Running', icon: OctagonAlert, tone: 'warning', barClass: 'bg-warning' },
 };
 
 function isActivePhase(phase: DeployPhase): boolean {
@@ -182,7 +182,7 @@ export function DeployStatusPanel({ state, onCancel, onReset }: DeployStatusPane
           <Stack direction="row" align="center" gap={3}>
             <meta.icon className="h-5 w-5 text-muted-foreground" aria-hidden />
             <Text variant="h3">Deployment Status</Text>
-            <Badge variant={meta.variant}>{meta.label}</Badge>
+            <StateChip tone={meta.tone} label={meta.label} />
           </Stack>
           <Text variant="small" color="text-muted-foreground">{formatStartTime(state.startedAt, formatTimeOfDay)}</Text>
         </Stack>

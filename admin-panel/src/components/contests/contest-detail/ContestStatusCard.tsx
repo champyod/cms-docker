@@ -1,7 +1,7 @@
 'use client';
 
 import { Card } from '@/components/core/Card';
-import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import { resolveContestPhase } from '@/lib/contest-countdown';
 import { cn } from '@/lib/utils';
 import { Zap } from 'lucide-react';
@@ -40,23 +40,19 @@ function TimeField({ label, value, error, onChange }: TimeFieldProps) {
   );
 }
 
-type StatusVariant = 'neutral' | 'success' | 'info' | 'destructive';
-
-function getStatus(contest: ContestTiming): { label: string; variant: StatusVariant; pulsing: boolean } {
+function getStatus(contest: ContestTiming): { label: string; tone: 'neutral' | 'success' | 'info' | 'destructive' } {
   switch (resolveContestPhase(contest, new Date())) {
-    case 'not_started': return { label: 'Not Started', variant: 'neutral', pulsing: false };
-    case 'running': return { label: 'Running', variant: 'success', pulsing: true };
-    case 'analysis': return { label: 'Analysis Mode', variant: 'info', pulsing: false };
-    case 'ended': return { label: 'Ended', variant: 'destructive', pulsing: false };
+    case 'not_started': return { label: 'Not Started', tone: 'neutral' };
+    case 'running': return { label: 'Running', tone: 'success' };
+    case 'analysis': return { label: 'Analysis Mode', tone: 'info' };
+    case 'ended': return { label: 'Ended', tone: 'destructive' };
   }
 }
 
 function StatusBadge({ contest }: { contest: ContestTiming }) {
   const status = getStatus(contest);
   return (
-    <Badge variant={status.variant} className={status.pulsing ? 'animate-pulse' : undefined}>
-      {status.label}
-    </Badge>
+    <StateChip tone={status.tone} label={status.label} />
   );
 }
 

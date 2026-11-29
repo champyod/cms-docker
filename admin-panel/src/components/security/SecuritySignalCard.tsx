@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { Badge } from '@/components/core/Badge';
+import { StateChip, type StateTone } from '@/components/core/StateChip';
 import { Card } from '@/components/core/Card';
 import type { Dictionary } from '@/lib/dictionary';
 import { buildRoute } from '@/lib/navigation/routes';
@@ -14,11 +14,11 @@ interface SecuritySignalCardProps {
   readonly copy: SignalCopy;
 }
 
-const TONE_VARIANT: Record<SignalTone, 'red' | 'amber' | 'cyan' | 'emerald'> = {
-  act: 'red',
-  unevaluable: 'amber',
-  watch: 'cyan',
-  clear: 'emerald',
+const TONE_CHIP: Record<SignalTone, StateTone> = {
+  act: 'destructive',
+  unevaluable: 'warning',
+  watch: 'info',
+  clear: 'success',
 };
 
 function fill(template: string, values: Record<string, number>): string {
@@ -62,7 +62,7 @@ export function SecuritySignalCard({ digest, locale, copy }: SecuritySignalCardP
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-medium">{copy.title}</h2>
-          <Badge variant={TONE_VARIANT[digest.tone]}>{copy.tone[digest.tone]}</Badge>
+          <StateChip tone={TONE_CHIP[digest.tone]} label={copy.tone[digest.tone]} />
         </div>
         <Link className="text-sm underline underline-offset-4" href={buildRoute(locale, 'security.patching')}>
           {copy.detail}
