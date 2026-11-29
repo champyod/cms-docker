@@ -91,9 +91,12 @@ STUB
   chmod +x "${SB}/bin/docker"
 }
 
-run_sync() {
+run_sync() { # [<ADMIN_PRIMARY_ROUTE_ENABLED>]
   : > "${SB}/sql.log"
-  CMS_DOCKER_ROOT="${SB}" PATH="${SB}/bin:${PATH}" bash "${SYNC}" > "${SB}/sync.log" 2>&1
+  # The panel's mirror on the contest vhost is a lever (L02/F-001): the default render must not
+  # publish /admin there, and the lever is what keeps the mirrored line provable.
+  CMS_DOCKER_ROOT="${SB}" ADMIN_PRIMARY_ROUTE_ENABLED="${1:-0}" PATH="${SB}/bin:${PATH}" \
+    bash "${SYNC}" > "${SB}/sync.log" 2>&1
 }
 
 echo "=== Test 1: rows present renders the generated route artifacts ==="
@@ -103,7 +106,7 @@ rc=$?
 [[ ${rc} -eq 0 ]] && ok "sync exits 0" || no "sync exit ${rc}: $(tail -2 "${SB}/sync.log" | tr '\n' ' ')"
 grep -q 'server_name routes.example.com;' "${SB}/config/generated/contest-routes.conf" 2>/dev/null \
   && ok "renders the contest server block" || no "missing contest server block"
-grep -q '^primary|a.example.com|/ /admin /ranking /login /ws|/=CONTEST_ROUTE_PATH /admin=ADMIN_ROUTE_PATH /ranking=RANKING_ROUTE_PATH /login=- /ws=-$' "${SB}/config/generated/front-vhosts.txt" 2>/dev/null \
+grep -q '^primary|a.example.com|/ /ranking /login /ws|/=CONTEST_ROUTE_PATH /ranking=RANKING_ROUTE_PATH /login=- /ws=-$' "${SB}/config/generated/front-vhosts.txt" 2>/dev/null \
   && ok "publishes the front's own vhosts with the label that names the fragment, the paths it serves and the key behind each" || no "missing the front vhost map"
 grep -q 'proxy_pass http://web-1:8888;' "${SB}/config/generated/contest-routes.conf" 2>/dev/null \
   && ok "proxies to the registered upstream" || no "wrong or missing upstream"
@@ -367,7 +370,7 @@ printf '%s\n' 'server {' '    server_name a.example.com;' '}' > "${SB}/config/gr
 run_sync
 rc=$?
 [[ ${rc} -ne 0 ]] && ok "refuses the path the renamed key now claims" || no "the guard did not follow RANKING_ROUTE_PATH"
-grep -q '^primary|a.example.com|/ /admin /board /login /ws|/=CONTEST_ROUTE_PATH /admin=ADMIN_ROUTE_PATH /board=RANKING_ROUTE_PATH /login=- /ws=-$' "${SB}/config/generated/front-vhosts.txt" 2>/dev/null \
+grep -q '^primary|a.example.com|/ /board /login /ws|/=CONTEST_ROUTE_PATH /board=RANKING_ROUTE_PATH /login=- /ws=-$' "${SB}/config/generated/front-vhosts.txt" 2>/dev/null \
   && ok "publishes the paths the vhost's own block serves, each with the key that owns it" || no "the map does not carry the vhost's paths"
 
 FREED_PAYLOAD='{"services":[{"id":4,"name":"web-9","role":"ContestWebServer","shard":0,"host":"web-9","http_port":8888,"rpc_port":21000,"db_profile":"default","contest_id":9,"enabled":true}],"wirings":[],"exposures":[{"service_id":4,"hostname":"a.example.com","path":"/ranking","tls":true,"tailnet":null}]}'
@@ -379,6 +382,25 @@ rc=$?
 [[ ${rc} -eq 0 ]] && ok "accepts a path no key claims any more" || no "sync exit ${rc}: $(tail -2 "${SB}/sync.log" | tr '\n' ' ')"
 grep -q 'location ^~ /ranking/ {' "${SB}/config/generated/locations-primary.conf" 2>/dev/null \
   && ok "renders the freed path into the vhost's fragment" || no "missing the freed path's fragment location"
+
+echo "=== Test 13: the panel mirror is a lever, and the map follows it ==="
+# WHY the mirror is still pinned: it is a real deployment choice an operator can switch on, so the
+# line it publishes has to be asserted somewhere - behind the lever, where it exists, instead of in
+# the default map, where it would be a claim about a path the vhost does not serve.
+new_sandbox 1 t
+run_sync 1
+rc=$?
+[[ ${rc} -eq 0 ]] && ok "sync exits 0 with the mirror on" || no "sync exit ${rc}: $(tail -2 "${SB}/sync.log" | tr '\n' ' ')"
+grep -q '^primary|a.example.com|/ /admin /ranking /login /ws|/=CONTEST_ROUTE_PATH /admin=ADMIN_PRIMARY_ROUTE_PATH /ranking=RANKING_ROUTE_PATH /login=- /ws=-$' "${SB}/config/generated/front-vhosts.txt" 2>/dev/null \
+  && ok "the lever publishes the mirrored path with the key that owns it" || no "the lever did not publish the mirrored path"
+grep -q '^primary|a.example.com|/ /ranking /login /ws|' "${SB}/config/generated/front-vhosts.txt" 2>/dev/null \
+  && no "the lever still publishes an /admin-free map" || ok "the lever changes the map rather than shadowing it"
+
+new_sandbox 1 t
+sed -i 's|^RANKING_ROUTE_PATH = .*|RANKING_ROUTE_PATH = "/board"|' "${SB}/config.toml"
+run_sync 1
+grep -q '^primary|a.example.com|/ /admin /board /login /ws|/=CONTEST_ROUTE_PATH /admin=ADMIN_PRIMARY_ROUTE_PATH /board=RANKING_ROUTE_PATH /login=- /ws=-$' "${SB}/config/generated/front-vhosts.txt" 2>/dev/null \
+  && ok "the lever keeps the operator's ranking path beside the mirror" || no "the lever lost the ranking path"
 
 echo ""
 printf 'service-wiring-render: %d passed, %d failed\n' "${pass}" "${fail}"

@@ -18,12 +18,18 @@
 # nothing keeps every existing link working.
 #
 # Placement. Every row is mounted twice: once at the root of the vhost its domain_var
-# names, and once on the primary vhost at its path_var. So a service is reachable both
-# on a vhost of its own and as a sub-path of the contest site. The first row to name a
+# names, and once on the primary vhost at its primary_path_var. So a service is reachable
+# both on a vhost of its own and as a sub-path of the contest site. The first row to name a
 # domain claims that vhost root; a later row naming the same domain is a sub-route of
 # it, which is how a second service joins a vhost. A row whose path_var is empty is
 # mounted on no sub-path at all, which is how a service is taken off the primary vhost
 # without editing the table.
+#
+# The admin panel is the one row whose second mount is a lever, because that mount is a
+# public exposure rather than a convenience: the panel's login form and API answered on the
+# contest vhost (F-001), where nobody administers anything. ADMIN_PRIMARY_ROUTE_ENABLED holds
+# it at 0, so the panel answers only on ADMIN_DOMAIN; 1 restores the mirror for a deployment
+# that wants one, and any other value stops the render rather than choosing for the operator.
 #
 # The map. `_routes_front_vhost_map` answers the same table as `label|hostname|paths`, one
 # line per vhost root, so a writer can publish which fragment file each vhost includes, and
@@ -44,7 +50,7 @@ _NGINX_ROUTES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # differ from the vhost path.
 _ROUTES_TABLE="$(cat <<'EOF'
 primary|DOMAIN_NAME|CONTEST_ROUTE_PATH|CONTEST_UPSTREAM|CONTEST_LISTEN_PORT|
-admin|ADMIN_DOMAIN|ADMIN_ROUTE_PATH|ADMIN_UPSTREAM|ADMIN_NEXT_LISTEN_PORT|ADMIN_ROUTE_PATH
+admin|ADMIN_DOMAIN|ADMIN_ROUTE_PATH|ADMIN_UPSTREAM|ADMIN_NEXT_LISTEN_PORT|ADMIN_PRIMARY_ROUTE_PATH
 oj|OJ_DOMAIN|OJ_ROUTE_PATH|OJ_UPSTREAM|OJ_BACKEND_PORT|
 ranking|RANKING_DOMAIN|RANKING_ROUTE_PATH|RANKING_UPSTREAM|RANKING_LISTEN_PORT|RANKING_ROUTE_PATH
 admin_classic|ADMIN_DOMAIN|ADMIN_CLASSIC_ROUTE_PATH|ADMIN_CLASSIC_UPSTREAM|ADMIN_LISTEN_PORT|PRIMARY_CLASSIC_ROUTE_PATH
@@ -53,6 +59,7 @@ EOF
 
 CONTEST_ROUTE_PATH="${CONTEST_ROUTE_PATH:-/}"
 ADMIN_ROUTE_PATH="${ADMIN_ROUTE_PATH:-/admin}"
+ADMIN_PRIMARY_ROUTE_ENABLED="${ADMIN_PRIMARY_ROUTE_ENABLED:-0}"
 ADMIN_CLASSIC_ROUTE_PATH="${ADMIN_CLASSIC_ROUTE_PATH:-/classic}"
 RANKING_ROUTE_PATH="${RANKING_ROUTE_PATH:-/ranking}"
 OJ_ROUTE_PATH="${OJ_ROUTE_PATH:-}"
@@ -148,6 +155,21 @@ _route_normalize_path() {
   printf -v "$out_name" '%s' "${trimmed:-/}"
 }
 
+# The panel's mirror path on the contest vhost, decided by ADMIN_PRIMARY_ROUTE_ENABLED.
+#
+# WHY the value is resolved here and not at source time: the renderers are command substitutions,
+# so a lever that refuses has to refuse in the shell that drives them — a log_die inside a
+# subshell ends only the subshell, and the mirror the operator did not ask for would be emitted
+# anyway. WHY it is read before the table: the table names variables and the sixth column of the
+# admin row is this one, so filling it here is what the collect loop dereferences.
+_routes_resolve_admin_primary_path() {
+  case "${ADMIN_PRIMARY_ROUTE_ENABLED}" in
+    0) ADMIN_PRIMARY_ROUTE_PATH="" ;;
+    1) ADMIN_PRIMARY_ROUTE_PATH="${ADMIN_ROUTE_PATH}" ;;
+    *) log_die "ADMIN_PRIMARY_ROUTE_ENABLED='${ADMIN_PRIMARY_ROUTE_ENABLED}' must be 0 or 1 — 0 keeps the admin panel off the contest vhost, 1 restores the mirror" 1 ;;
+  esac
+}
+
 # The location matcher for a normalised path. A trailing slash on a prefix match
 # makes nginx match the whole segment rather than any string starting with it, and
 # the root is already its own segment, so it takes no second one.
@@ -187,6 +209,7 @@ _routes_collect() {
   # because every reader of the table comes through this function — the domain renderer and
   # the config sync alike — and a second call site would be a second chance to forget it.
   _admin_panel_resolve_upstream
+  _routes_resolve_admin_primary_path
   ROUTE_LABEL=() ROUTE_DOMAIN_VAR=() ROUTE_PATH_VAR=()
   ROUTE_UPSTREAM_VAR=() ROUTE_PORT_VAR=() ROUTE_OWNER=() ROUTE_PATH=() ROUTE_PRIMARY_PATH=() ROUTE_PRIMARY_PATH_VAR=()
   while IFS='|' read -r label domain_var path_var upstream_var port_var primary_path_var; do
