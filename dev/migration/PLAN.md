@@ -3075,15 +3075,16 @@ the compiling control below.
   `cargo check --workspace --all-targets` 0;
   `CMS_DB_TEST_URL=<scratch> cargo test -p cms-db --quiet`: 76 targets,
   488 passed, 0 failed, 2 ignored; digest-pinned disposable PG15 + Redis7
-  serial workspace: 230 targets, 1514 passed, 0 failed, 2 ignored.
+  serial workspace: 230 targets, 1514 passed, 0 failed, 2 ignored on the lane
+  before the trunk reconcile.
 - Parity gate twice, before and after the control: 37/37 steps, 366 leaves,
   both documents sha256
   `7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e`.
 - Local pinned vitest 4.1.12 over the two pinned panel tests plus the new
-  timestamp test: 3 files, 24 passed, 0 failed; tsc 5.9.3 0; `__gates.sh`,
-  coverage 4/0, performance 4/0, config 53/0, expose 30/0, protocol 0;
-  shell and Python syntax 0. Temporary ignored `node_modules` symlink was
-  removed afterwards.
+  timestamp test: 3 files, 24 passed, 0 failed; tsc 5.9.3 0; `__gates.sh`
+  (nine gates) 0, coverage 4/0, performance 4/0, config 53/0, expose 30/0,
+  protocol 0; shell and Python syntax 0. Temporary ignored `node_modules`
+  symlink was removed afterwards.
 - Compiling semantic control: `EXPIRE` was mutated to set `ended_by = NULL`;
   the live test failed at `security_block_query_live.rs:130` with
   `left: None, right: Some(9)`, exit 101. `sql.rs` was restored byte-identically
@@ -3097,3 +3098,27 @@ the compiling control below.
   files. No production, web server, cms-svc, cms-security, compose,
   Dockerfile, config, Prisma schema/migration, runtime TS source or Python
   source change.
+
+## S-9e1 parent landing (2026-11-29)
+
+The parent merged `feat/rust-trunk-reconcile` @ `61015f79` into the lane
+(`5c9812c0`) before landing, keeping the S-6g service-retirement sections and
+the S-9e1 ledger sections in order. The merged tree was gated on disposable
+PG15 + Redis7: fmt, clippy and `cargo check --workspace --all-targets` 0;
+`cms-db` 76 targets / 488 passed / 0 failed / 2 ignored; workspace 230
+targets / 1,515 passed / 0 failed / 2 ignored; parity twice 37/37 steps and
+366 leaves at `7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e`;
+panel 3 files / 24 tests and tsc 5.9.3 0; `__gates.sh` nine gates 0, config
+53/0, expose 30/0 + render expose 11/0, agent protocol and syntax 0.
+
+The parent's distinct control bound `ended_by` to NULL in `end_block`; the
+admin-attribution test failed at `security_block_query_live.rs:189` with
+`left: None, right: Some(42)`, exit 101. `write.rs` was restored
+byte-identically at SHA256
+`a88e06f1e8e93692ca954e979f19fc287803e31f201e6d0cb2ce8da8648165f7`;
+the targeted test and full `cms-db` were green after.
+
+The lane landed as `96e46b5b0dd5585e326fd566bfcdcc98ee199fcc` (no-ff; parents
+`61015f79` and `5c9812c0`). The landing checkout's untracked `.worktrees/`
+was left untouched. S9e1 is closed; the next slice starts from the landed
+tree.
