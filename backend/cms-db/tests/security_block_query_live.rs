@@ -10,7 +10,7 @@ use cms_db::{
 #[path = "support/security_block.rs"]
 mod support;
 
-use support::{cleanup_error_is_named, event, stamp, LedgerDb};
+use support::{event, stamp, LedgerDb};
 
 #[tokio::test]
 async fn negative_limit_is_refused_before_sql() {
@@ -37,7 +37,9 @@ async fn end_active_closes_every_matching_active_row() {
     let db = LedgerDb::new().await;
     let mut connection = db.connect().await;
     sqlx::query(
-        "INSERT INTO security_blocks (kind, source, ip, subject, started_at)          VALUES ('fail2ban', 'app', '10.7.0.1', 'dup', '2026-10-09 20:00:00'),                 ('fail2ban', 'agent', '10.7.0.1', 'dup', '2026-10-09 20:01:00')",
+        r#"INSERT INTO security_blocks (kind, source, ip, subject, started_at)
+           VALUES ('fail2ban', 'app', '10.7.0.1', 'dup', '2026-10-09 20:00:00'),
+                  ('fail2ban', 'agent', '10.7.0.1', 'dup', '2026-10-09 20:01:00')"#,
     )
     .execute(&mut connection)
     .await
@@ -66,13 +68,6 @@ async fn end_active_closes_every_matching_active_row() {
         .len(),
         0
     );
-}
-
-#[test]
-fn cleanup_failure_names_only_the_database() {
-    let message = cleanup_error_is_named();
-    assert!(message.contains("cms_test_cleanup_probe"));
-    assert!(!message.contains("not-a-url"));
 }
 
 #[tokio::test]

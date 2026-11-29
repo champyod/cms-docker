@@ -45,6 +45,8 @@ def read_url(name):
     parts = urllib.parse.urlsplit(raw)
     if parts.scheme not in ("postgres", "postgresql"):
         raise HarnessError("%s must name PostgreSQL" % name)
+    if parts.query or parts.fragment:
+        raise HarnessError("%s must not carry a query or fragment" % name)
     if parts.hostname not in ("localhost", "127.0.0.1", "::1"):
         raise HarnessError("%s must use a loopback host" % name)
     if "test" not in parts.path.lstrip("/"):

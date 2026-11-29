@@ -297,6 +297,24 @@ superseded.
 | P-45 complexity budget | proved — maxima 187 code lines and 38-line function over every touched file; no suppressions or placeholders | measurement command in `PLAN.md` S-9e1 hardening |
 | P-48 record | proved — BOARD S9e1 canonical path and `verify` status, PLAN corrections (including the 74-character base line in `fa226b1c`) and counts recorded | `coordination/BOARD.md`, `dev/migration/PLAN.md` |
 
+### S-9e1 final correction (2026-11-29)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — `CLOSE_RECORD` deactivates old rows without touching `ended_by`, while `CLOSE_IDENTITY` records the admin for `endActiveBlocks`; the preserved-value live test proves `ended_by = Some(9)` survives a duplicate record | `sql.rs`, `write.rs`, `record_preserves_ended_by_on_a_raw_active_row` |
+| P-11 idempotency | proved — one cleanup failure test remains in the live target; the guard is built immediately after `CREATE DATABASE` and panics with the safe name only | `security_block_live.rs`, `support/security_block.rs::Cleanup` |
+| P-14 unicode | n/a — no localized text introduced; scenario unchanged at 37 steps / 366 leaves | parity report log |
+| P-20 login parity | proved — fail-closed TypeScript fields and typed Rust error sources still produce the same 37-step document twice at sha256 `7ac9d152…` | `login_ledger.ts`, `login_ledger.py`, `replay/mod.rs` |
+| P-21 SQL injection | proved — all statements are static and bound; one predicate macro and one column macro are the only shared SQL fragments; raw literals are fixed scenario data | `sql.rs`, `replay/steps.rs` |
+| P-28 secrets | proved — Python/TS/Rust guards reject query and fragment, accept bracketed IPv6 loopback, require `test` in the DB name and never fall back to `DATABASE_URL`; CLI prints source chain without URLs | guard unit tests, Python probe, CLI probe |
+| P-33 RLS | n/a — only a disposable DB and the substituted unscoped oracle client are touched; no production role, schema or policy changed | PLAN final section |
+| P-35 dependencies | proved — no manifest or lock change; local pinned vitest 4.1.12 / tsc 5.9.3 used with a temporary ignored symlink removed afterwards | panel gate logs |
+| P-42 cache semantics | n/a — no queue; wildcard, expiry and count boundaries remain pinned by live tests | `security_block_query_live.rs`, `security_block_count_live.rs` |
+| P-43 no duplicate implementation | proved — `identity_where!` and `columns!` are single-source; two close statements replace the incorrect shared one; cleanup probe consolidated to one test | `sql.rs`, test files |
+| P-44 one concept, one definition | proved — `Step(#[source] SecurityBlockError)` keeps one domain error type and exact panel text; `StepMessage` handles only scenario shape errors | `replay/mod.rs` |
+| P-45 complexity budget | proved — maxima 219 code lines and 38-line function; no suppression or placeholder; raw SQL literals reformatted for readability | measurement command in PLAN final section |
+| P-48 record | proved — BOARD S9e1 canonical path with `verify` status, refreshed counts, control SHA and corrections recorded; no history rewritten | `coordination/BOARD.md`, `PLAN.md` final section |
+
 ## Retired
 
 (none)

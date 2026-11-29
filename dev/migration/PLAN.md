@@ -2891,3 +2891,87 @@ Limitations remain unchanged: no CAPTCHA provider, web server, cms-svc,
 cms-security, compose, Dockerfile, config, Prisma/runtime TS source or Python
 deletion. The actor-aware Prisma wrapper is substituted only in the oracle,
 and the parent closes the epic after merged-tree gates.
+
+
+## S-9e1 final correction (2026-11-29)
+
+This section supersedes the error and guard descriptions in the hardening
+section above. `b5a5a34f` was not amended; this is a separate logical fix.
+BOARD S9e1 stays `verify` for the parent after merged-tree gates.
+
+### Behavioral correction: `ended_by` on a record
+
+The panel's `recordBlock` sets only `active=false` and `ended_at=startedAt`;
+it never touches `ended_by`. The single unified close statement bound NULL for
+`ended_by`, which erased a value already present on an active legacy or raw
+row. `sql.rs` now has two statements sharing one `identity_where!` predicate
+(and one `columns!` projection): `CLOSE_RECORD` sets only `active` and
+`ended_at`, while `CLOSE_IDENTITY` also sets `ended_by` for
+`endActiveBlocks`. `record_block` owns its transaction — it opens, closes,
+inserts and commits — and its docs say so. The new live test seeds an active
+row with `ended_by = 9`, records the same identity, and proves `ended_at`
+changed to the new `started_at` while `ended_by` stayed `Some(9)`.
+
+### Error and input hardening
+
+`ReplayError::Step(String)` became `Step(#[source] SecurityBlockError)` with
+Display still equal to the exact panel text, plus `StepMessage(String)` for
+scenario-only malformed fields. All `map_err(|e| e.to_string())` on ledger
+errors were removed in favour of `?`/`#[from]`; `Io(#[from] std::io::Error)`
+keeps file/runtime failures, and the CLI prints the whole source chain. A
+probe with a missing scenario file printed
+`security_block_replay: I/O: No such file or directory (os error 2)` followed
+by `caused by: No such file or directory (os error 2)`, exit 2.
+
+The TypeScript executor now requires `op`, `id`, `adminId`, `now`, `sql` and
+the `findExemption` subject/ip; `?? ''` and `?? 0` defaults are gone.
+`adminId` must be a safe integer in the i32 range, and `startedAt`/`now` must
+parse as dates. The scenario file is unchanged, so the parity hash remains
+`7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e` with 37
+steps and 366 leaves.
+
+All three URL guards now reject query and fragment and require an explicit
+scratch database name containing `test`. The Rust hand parser accepts
+bracketed IPv6 loopback (`[::1]`); the fixture keeps its IPv4/localhost
+contract but refuses query/fragment instead of silently dropping them. Rust
+unit tests prove bracketed acceptance and query/fragment refusal; a Python
+probe with a fake password also passed `[::1]` and rejected both suffixes.
+No guard falls back to `DATABASE_URL`.
+
+The duplicated cleanup-failure tests in the query and count live targets were
+removed; one remains in `security_block_live.rs`, constructing the now-public
+`Cleanup` guard directly. Long raw SQL literals in the tests and every SQL
+constant in `security_block/sql.rs` are readable multi-line raw strings while
+the column list and identity predicate remain single-source.
+
+### Final TDD, gates and controls
+
+- Red first: the `ended_by` test failed with `left: None, right: Some(9)`; the
+  bracketed IPv6 guard test failed `validate_url(raw).is_ok()`; the fixture
+  query/fragment guard test failed on `?sslmode=disable`, all exit 101.
+- fmt 0; clippy `-p cms-db --all-targets -D warnings` 0;
+  `cargo check --workspace --all-targets` 0;
+  `CMS_DB_TEST_URL=<scratch> cargo test -p cms-db --quiet`: 76 targets,
+  486 passed, 0 failed, 2 ignored; full serial workspace on disposable
+  digest-pinned PG15 + Redis7: 230 targets, 1512 passed, 0 failed, 2 ignored.
+- Parity gate twice green after the final code edit: 37/37 steps, 366 leaves,
+  both documents sha256 `7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e`.
+- Local pinned vitest 4.1.12: 22/0; tsc 5.9.3: 0; `__gates.sh` 0, coverage
+  4/0, performance 4/0, config 53/0, expose 30/0, protocol 0; shell, Python
+  and TypeScript syntax 0.
+- Compiling semantic control: `CLOSE_RECORD` was mutated to set
+  `ended_by = NULL`; the preserved-value test failed at
+  `assertion left: None, right: Some(9)`, exit 101. The file was restored
+  byte-identically at sha256
+  `1b0669ee6438690e2bbaef0f4bc354ea1deca6323c7f07d9a744a8106070a2ec`,
+  rebuilt by the self-building gate, and two green parity invocations
+  followed.
+- Final quality over every touched Rust/TS/Python/shell file: maxima
+  **219 code lines and a 38-line longest function** (`sql.rs` 62/0,
+  `write.rs` 68/28, `replay/mod.rs` 120/38, `login_ledger.ts` 205/26,
+  `login_ledger.py` 99/21, gate 79/14). No suppression or placeholder was
+  added; AGPL headers remain on the new Python/TS/shell files.
+
+Limitations unchanged: no CAPTCHA, web server, cms-svc, cms-security,
+compose, Dockerfile, config, Prisma/runtime TS source or Python source
+change; the parent closes the epic after merged-tree gates.

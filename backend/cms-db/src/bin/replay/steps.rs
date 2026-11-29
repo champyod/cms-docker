@@ -11,15 +11,15 @@ use sqlx::AssertSqlSafe;
 
 use super::{project, timestamp, ReplayError};
 
-fn step_error(message: impl Into<String>) -> ReplayError {
-    ReplayError::Step(message.into())
+fn step_message(message: impl Into<String>) -> ReplayError {
+    ReplayError::StepMessage(message.into())
 }
 
 /// Read a required string from a step without echoing it.
 pub fn text<'a>(step: &'a Value, key: &str) -> Result<&'a str, ReplayError> {
     step.get(key)
         .and_then(Value::as_str)
-        .ok_or_else(|| step_error(format!("a {key} string is required")))
+        .ok_or_else(|| step_message(format!("a {key} string is required")))
 }
 
 fn optional_text(step: &Value, key: &str) -> Option<String> {
@@ -29,9 +29,7 @@ fn optional_text(step: &Value, key: &str) -> Option<String> {
 fn optional_kind(step: &Value) -> Result<Option<BlockKind>, ReplayError> {
     match step.get("kind").and_then(Value::as_str) {
         None => Ok(None),
-        Some(value) => BlockKind::parse(value)
-            .map(Some)
-            .map_err(|error| step_error(error.to_string())),
+        Some(value) => BlockKind::parse(value).map(Some).map_err(Into::into),
     }
 }
 
@@ -39,8 +37,8 @@ fn admin_id(step: &Value) -> Result<i32, ReplayError> {
     let raw = step
         .get("adminId")
         .and_then(Value::as_i64)
-        .ok_or_else(|| step_error("an adminId is required"))?;
-    i32::try_from(raw).map_err(|_| step_error("an adminId does not fit in i32"))
+        .ok_or_else(|| step_message("an adminId is required"))?;
+    i32::try_from(raw).map_err(|_| step_message("an adminId does not fit in i32"))
 }
 
 /// Execute one step; ledger errors become result objects, as in the oracle.
@@ -52,18 +50,13 @@ pub async fn run_step(step: &Value, connection: &mut PgConnection) -> Result<Val
         "list" => list(step, connection).await,
         "findExemption" => find(step, connection).await,
         "listExemptions" => Ok(list_active_login_exemptions(connection)
-            .await
-            .map_err(|error| step_error(error.to_string()))?
+            .await?
             .iter()
             .map(project)
             .collect()),
         "expire" => {
             let now = timestamp(text(step, "now")?)?;
-            Ok(Value::from(
-                expire_stale_blocks(connection, now)
-                    .await
-                    .map_err(|error| step_error(error.to_string()))?,
-            ))
+            Ok(Value::from(expire_stale_blocks(connection, now).await?))
         }
         "count" => counts(connection).await,
         "raw" => {
@@ -73,15 +66,14 @@ pub async fn run_step(step: &Value, connection: &mut PgConnection) -> Result<Val
                 .await?;
             Ok(Value::Null)
         }
-        other => Err(step_error(format!("unknown scenario operation: {other}"))),
+        other => Err(step_message(format!("unknown scenario operation: {other}"))),
     }
 }
 
 async fn record(step: &Value, connection: &mut PgConnection) -> Result<Value, ReplayError> {
-    let source =
-        BlockSource::parse(text(step, "source")?).map_err(|error| step_error(error.to_string()))?;
+    let source = BlockSource::parse(text(step, "source")?)?;
     let input = BlockEventInput {
-        kind: optional_kind(step)?.ok_or_else(|| step_error("a kind is required"))?,
+        kind: optional_kind(step)?.ok_or_else(|| step_message("a kind is required"))?,
         source,
         ip: optional_text(step, "ip"),
         subject: optional_text(step, "subject"),
@@ -93,10 +85,7 @@ async fn record(step: &Value, connection: &mut PgConnection) -> Result<Value, Re
             .map(timestamp)
             .transpose()?,
     };
-    let block = record_block(connection, input)
-        .await
-        .map_err(|error| step_error(error.to_string()))?;
-    Ok(project(&block))
+    Ok(project(&record_block(connection, input).await?))
 }
 
 async fn end(step: &Value, connection: &mut PgConnection) -> Result<Value, ReplayError> {
@@ -104,23 +93,20 @@ async fn end(step: &Value, connection: &mut PgConnection) -> Result<Value, Repla
         return Ok(Value::Null);
     };
     let now = timestamp(text(step, "now")?)?;
-    let closed = end_block(connection, id, admin_id(step)?, now)
-        .await
-        .map_err(|error| step_error(error.to_string()))?;
+    let closed = end_block(connection, id, admin_id(step)?, now).await?;
     Ok(closed.as_ref().map(project).unwrap_or(Value::Null))
 }
 
 async fn end_active(step: &Value, connection: &mut PgConnection) -> Result<Value, ReplayError> {
     let identity = BlockIdentity {
-        kind: optional_kind(step)?.ok_or_else(|| step_error("a kind is required"))?,
+        kind: optional_kind(step)?.ok_or_else(|| step_message("a kind is required"))?,
         ip: optional_text(step, "ip"),
         subject: optional_text(step, "subject"),
     };
     let now = timestamp(text(step, "now")?)?;
-    let count = end_active_blocks(connection, identity, admin_id(step)?, now)
-        .await
-        .map_err(|error| step_error(error.to_string()))?;
-    Ok(Value::from(count))
+    Ok(Value::from(
+        end_active_blocks(connection, identity, admin_id(step)?, now).await?,
+    ))
 }
 
 async fn list(step: &Value, connection: &mut PgConnection) -> Result<Value, ReplayError> {
@@ -129,23 +115,21 @@ async fn list(step: &Value, connection: &mut PgConnection) -> Result<Value, Repl
         active: step.get("active").and_then(Value::as_bool),
         limit: step.get("limit").and_then(Value::as_i64),
     };
-    let rows = list_blocks(connection, query)
-        .await
-        .map_err(|error| step_error(error.to_string()))?;
-    Ok(rows.iter().map(project).collect())
+    Ok(list_blocks(connection, query)
+        .await?
+        .iter()
+        .map(project)
+        .collect())
 }
 
 async fn find(step: &Value, connection: &mut PgConnection) -> Result<Value, ReplayError> {
-    let found = find_active_login_exemption(connection, text(step, "subject")?, text(step, "ip")?)
-        .await
-        .map_err(|error| step_error(error.to_string()))?;
+    let found =
+        find_active_login_exemption(connection, text(step, "subject")?, text(step, "ip")?).await?;
     Ok(found.as_ref().map(project).unwrap_or(Value::Null))
 }
 
 async fn counts(connection: &mut PgConnection) -> Result<Value, ReplayError> {
-    let counts = count_active_by_kind(connection)
-        .await
-        .map_err(|error| step_error(error.to_string()))?;
+    let counts = count_active_by_kind(connection).await?;
     Ok(serde_json::json!({
         "waf": counts.waf,
         "fail2ban": counts.fail2ban,

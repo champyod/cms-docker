@@ -28,17 +28,17 @@ pub struct LedgerDb {
     pub url: String,
 }
 
-struct Cleanup {
+pub struct Cleanup {
     base: String,
     name: String,
 }
 
 impl Cleanup {
-    fn new(base: String, name: String) -> Self {
+    pub fn new(base: String, name: String) -> Self {
         Self { base, name }
     }
 
-    fn run_sync(&self) -> Result<(), String> {
+    pub fn run_sync(&self) -> Result<(), String> {
         let base = self.base.clone();
         let name = self.name.clone();
         std::thread::spawn(move || {
@@ -62,17 +62,12 @@ impl Cleanup {
     }
 }
 
-/// Probe the loud failure path with a safe name and a non-URL base.
-pub fn cleanup_error_is_named() -> String {
-    Cleanup::new("not-a-url".to_owned(), "cms_test_cleanup_probe".to_owned())
-        .run_sync()
-        .unwrap_err()
-}
-
 fn split_url(raw: &str) -> Option<(&str, &str)> {
+    if raw.contains('?') || raw.contains('#') {
+        return None;
+    }
     let rest = raw.split_once("://")?.1;
-    let (authority, with_path) = rest.split_once('/')?;
-    let path = with_path.split('?').next().unwrap_or("");
+    let (authority, path) = rest.split_once('/')?;
     let name = path.rsplit('/').next().unwrap_or("");
     if authority.is_empty() || name.is_empty() {
         return None;
@@ -172,5 +167,16 @@ pub fn event(
         detail: None,
         started_at: stamp(at),
         expires_at: None,
+    }
+}
+
+#[cfg(test)]
+mod guard_tests {
+    use super::split_url;
+
+    #[test]
+    fn query_and_fragment_are_refused() {
+        assert!(split_url("postgresql://cms@127.0.0.1:5432/cms_test_x?sslmode=disable").is_none());
+        assert!(split_url("postgresql://cms@127.0.0.1:5432/cms_test_x#fragment").is_none());
     }
 }

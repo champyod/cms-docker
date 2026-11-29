@@ -12,11 +12,18 @@ use std::fs;
 use sqlx::postgres::PgConnection;
 use sqlx::Connection;
 
+use std::error::Error;
+
 use replay::ReplayError;
 
 fn main() {
     if let Err(error) = run() {
         eprintln!("security_block_replay: {error}");
+        let mut source: Option<&(dyn std::error::Error + 'static)> = error.source();
+        while let Some(cause) = source {
+            eprintln!("  caused by: {cause}");
+            source = cause.source();
+        }
         std::process::exit(2);
     }
 }
@@ -32,13 +39,11 @@ fn run() -> Result<(), ReplayError> {
     let path = env::args()
         .nth(1)
         .ok_or_else(|| ReplayError::Env("a scenario path is required".to_owned()))?;
-    let raw = fs::read_to_string(&path)
-        .map_err(|_| ReplayError::Env("the scenario could not be read".to_owned()))?;
+    let raw = fs::read_to_string(&path)?;
     let scenario = replay::Scenario::parse(&raw)?;
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
-        .build()
-        .map_err(|_| ReplayError::Env("the replay runtime could not be built".to_owned()))?;
+        .build()?;
     let document = runtime.block_on(async {
         let mut connection = PgConnection::connect(&url)
             .await

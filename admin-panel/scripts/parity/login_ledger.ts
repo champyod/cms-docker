@@ -70,10 +70,55 @@ function requireUrl(): void {
   if (!url) {
     throw new Error('CMS_LEDGER_PARITY_URL is required; no default URL is used');
   }
-  const name = new URL(url).pathname.slice(1);
-  if (!name.includes('test')) {
+  const parsed = new URL(url);
+  if (parsed.search || parsed.hash) {
+    throw new Error('the oracle URL must not carry a query or fragment');
+  }
+  const name = parsed.pathname.slice(1);
+  if (!name || !name.includes('test')) {
     throw new Error('the oracle URL must name a disposable database with test in it');
   }
+}
+
+
+type RequiredStringKey = 'op' | 'id' | 'sql' | 'now' | 'startedAt' | 'subject' | 'ip';
+
+function required(step: Step, key: RequiredStringKey): string {
+  const value = step[key];
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`the scenario must supply a ${key} string`);
+  }
+  return value;
+}
+
+function requiredDate(step: Step, key: 'startedAt' | 'now'): Date {
+  const date = new Date(required(step, key));
+  if (Number.isNaN(date.getTime())) {
+    throw new Error(`the scenario ${key} is not a timestamp`);
+  }
+  return date;
+}
+
+function expiry(step: Step): Date | null {
+  if (step.expiresAt === undefined || step.expiresAt === null) return null;
+  const date = new Date(step.expiresAt);
+  if (Number.isNaN(date.getTime())) {
+    throw new Error('the scenario expiresAt is not a timestamp');
+  }
+  return date;
+}
+
+function requiredAdmin(step: Step): number {
+  const value = step.adminId;
+  if (
+    value === undefined ||
+    !Number.isSafeInteger(value) ||
+    value < -2147483648 ||
+    value > 2147483647
+  ) {
+    throw new Error('the scenario adminId must be a safe i32 integer');
+  }
+  return value;
 }
 
 function project(block: SecurityBlock): Projected {
@@ -104,8 +149,8 @@ async function record(step: Step, ledger: Ledger): Promise<unknown> {
     ip: step.ip ?? null,
     subject: step.subject ?? null,
     detail,
-    startedAt: new Date(step.startedAt ?? ''),
-    expiresAt: step.expiresAt === undefined ? null : step.expiresAt === null ? null : new Date(step.expiresAt),
+    startedAt: requiredDate(step, 'startedAt'),
+    expiresAt: expiry(step),
   };
   return project(await ledger.recordBlock(input));
 }
@@ -113,21 +158,21 @@ async function record(step: Step, ledger: Ledger): Promise<unknown> {
 async function mutation(step: Step, ledger: Ledger, prisma: PrismaClient): Promise<Handled | null> {
   if (step.op === 'record') return { value: await record(step, ledger) };
   if (step.op === 'end') {
-    const block = await ledger.endBlock(step.id ?? '', step.adminId ?? 0, new Date(step.now ?? ''));
+    const block = await ledger.endBlock(required(step, 'id'), requiredAdmin(step), requiredDate(step, 'now'));
     return { value: block === null ? null : project(block) };
   }
   if (step.op === 'endActive') {
     return {
       value: await ledger.endActiveBlocks(
         { kind: kind(step.kind, ledger), ip: step.ip ?? null, subject: step.subject ?? null },
-        step.adminId ?? 0,
-        new Date(step.now ?? ''),
+        requiredAdmin(step),
+        requiredDate(step, 'now'),
       ),
     };
   }
-  if (step.op === 'expire') return { value: await ledger.expireStaleBlocks(new Date(step.now ?? '')) };
+  if (step.op === 'expire') return { value: await ledger.expireStaleBlocks(requiredDate(step, 'now')) };
   if (step.op === 'raw') {
-    await prisma.$executeRawUnsafe(step.sql ?? '');
+    await prisma.$executeRawUnsafe(required(step, 'sql'));
     return { value: null };
   }
   return null;
@@ -143,7 +188,7 @@ async function query(step: Step, ledger: Ledger): Promise<unknown> {
     return (await ledger.listBlocks(blockQuery)).map(project);
   }
   if (step.op === 'findExemption') {
-    const found = await ledger.findActiveLoginExemption(step.subject ?? '', step.ip ?? '');
+    const found = await ledger.findActiveLoginExemption(required(step, 'subject'), required(step, 'ip'));
     return found === null ? null : project(found);
   }
   if (step.op === 'listExemptions') return (await ledger.listActiveLoginExemptions()).map(project);
@@ -152,6 +197,7 @@ async function query(step: Step, ledger: Ledger): Promise<unknown> {
 }
 
 async function runStep(step: Step, ledger: Ledger, prisma: PrismaClient): Promise<unknown> {
+  required(step, 'op');
   const handled = await mutation(step, ledger, prisma);
   return handled === null ? query(step, ledger) : handled.value;
 }

@@ -5,7 +5,7 @@ use sqlx::postgres::PgConnection;
 use sqlx::Connection;
 
 use super::model::decode;
-use super::sql::{CLOSE_IDENTITY, END_ONE, EXPIRE, INSERT_BLOCK};
+use super::sql::{CLOSE_IDENTITY, CLOSE_RECORD, END_ONE, EXPIRE, INSERT_BLOCK};
 use super::{BlockEventInput, BlockIdentity, SecurityBlock, SecurityBlockError};
 
 /// Close every active row with this identity, then insert the new row.
@@ -13,16 +13,16 @@ use super::{BlockEventInput, BlockIdentity, SecurityBlock, SecurityBlockError};
 /// # Errors
 ///
 /// Returns a named kind/source error or the driver's error with its source
-/// intact. The caller owns the transaction: a failed insert leaves the old
-/// row active because both statements commit together or not at all.
+/// intact. This function owns the transaction: it opens it, closes the old
+/// row without touching `ended_by`, inserts the new row and commits both, so
+/// a failed insert leaves the old row active.
 pub async fn record_block(
     connection: &mut PgConnection,
     input: BlockEventInput,
 ) -> Result<SecurityBlock, SecurityBlockError> {
     let mut transaction = connection.begin().await?;
-    sqlx::query(CLOSE_IDENTITY)
+    sqlx::query(CLOSE_RECORD)
         .bind(input.started_at)
-        .bind(Option::<i32>::None)
         .bind(input.kind.as_str())
         .bind(input.ip.as_deref())
         .bind(input.subject.as_deref())

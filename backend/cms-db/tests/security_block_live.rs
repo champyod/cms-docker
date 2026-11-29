@@ -18,11 +18,13 @@ mod fixtures;
 mod support;
 
 use fixtures::{install_refusing_trigger, seed_exemptions};
-use support::{cleanup_error_is_named, event, stamp, LedgerDb};
+use support::{event, stamp, Cleanup, LedgerDb};
 
 #[test]
 fn cleanup_failure_names_only_the_database() {
-    let message = cleanup_error_is_named();
+    let message = Cleanup::new("not-a-url".to_owned(), "cms_test_cleanup_probe".to_owned())
+        .run_sync()
+        .unwrap_err();
     assert!(message.contains("cms_test_cleanup_probe"));
     assert!(!message.contains("not-a-url"));
 }
@@ -122,6 +124,38 @@ async fn a_duplicate_closes_the_previous_null_identity_row() {
             .expect("the new row")
             .active
     );
+}
+
+#[tokio::test]
+async fn record_preserves_ended_by_on_a_raw_active_row() {
+    let db = LedgerDb::new().await;
+    let mut connection = db.connect().await;
+    sqlx::query(
+        "INSERT INTO security_blocks          (kind, source, ip, subject, started_at, ended_at, ended_by, active)          VALUES ('waf', 'app', '10.8.0.1', 'dup', '2026-10-09 20:00:00',          '2026-10-09 21:00:00', 9, true)",
+    )
+    .execute(&mut connection)
+    .await
+    .expect("seeding an active row with ended_by already set");
+    let replacement = record_block(
+        &mut connection,
+        event(
+            BlockKind::Waf,
+            Some("10.8.0.1"),
+            Some("dup"),
+            "2026-10-09T21:30:00",
+        ),
+    )
+    .await
+    .expect("recording the duplicate");
+    let rows = list_blocks(&mut connection, BlockQuery::default())
+        .await
+        .expect("listing the rows");
+    let old = rows
+        .iter()
+        .find(|row| row.id != replacement.id)
+        .expect("the old row");
+    assert_eq!(old.ended_at, Some(replacement.started_at));
+    assert_eq!(old.ended_by, Some(9));
 }
 
 #[tokio::test]
