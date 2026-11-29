@@ -52,8 +52,6 @@ function renderView(): void {
         wirings={[]}
         exposures={[]}
         contests={[]}
-        title="Services"
-        description="The service registry"
         permissionKeys={['container:control']}
         frontVhosts={[]}
       />

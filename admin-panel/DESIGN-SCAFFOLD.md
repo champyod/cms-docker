@@ -22,7 +22,9 @@ Header slots: `breadcrumbs`, `title`, `description`, `actions`, `ownsHeader`.
 
 | Piece | Decided by | State |
 |---|---|---|
-| split header, one title, no subtitle, 16px padding, full width, first block 20px | topic 13 (2026-11-27) | recorded; not applied: `PageSurface` still `max-w-7xl` and `space-y-6`, and pages still pass `description` |
+| split header, one title, no subtitle, 16px padding, full width, first block 20px | topic 13 (2026-11-27) | applied 2026-11-29: the three surfaces are `w-full space-y-5`, the `description` slot is gone from the header and from every archetype, and the shell inset is 16px; pinned by `design:frame`, falsified five ways |
+
+Identity metadata that pages had put in the removed subtitle slot (team code and organisation, a user's meta line, a task's internal name, a submission's related records) now sits in the header's right side, which topic 13 allows for read metadata. Where identity finally lives is the `facts` slot, and topic 16 decides it.
 
 ## 3. Pieces by archetype
 
@@ -63,7 +65,7 @@ A decision is not a change until the code carries it. This column is the honest 
 | 8 state and focus | yes | partly: the focus ring and hover exist, the press/hover vocabulary is per-component |
 | 10 dark mode | yes | **partly**: light and dark are complete, the control is a two-state toggle rather than the decided three |
 | 11 logo, 12a/12b navigation | yes | not re-measured in this pass |
-| 13 page frame | yes | **no**: `max-w-7xl`, `space-y-6`, and `description` is still passed |
+| 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
 | 15 card | yes | applied in this step; 4 hand frames remain in `scripts/card-baseline.json` |
 | 17 table anatomy | yes | partly applied |

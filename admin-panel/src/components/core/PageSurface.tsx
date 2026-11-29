@@ -8,17 +8,17 @@ import { cn } from '@/lib/utils';
 export interface PageSurfaceProps {
   readonly breadcrumbs: readonly BreadcrumbItem[];
   readonly title: ReactNode;
-  readonly description?: ReactNode;
   readonly actions?: ReactNode;
   readonly status?: SurfaceStatus;
   readonly children: ReactNode;
   readonly className?: string;
 }
 
+// Topic 13: full width, one title, no subtitle, and the first block 20px below the header.
+// The gap is a frame value, not a ladder step, so it is written as the 20px utility.
 export function PageSurface({
   breadcrumbs,
   title,
-  description,
   actions,
   status,
   children,
@@ -29,14 +29,13 @@ export function PageSurface({
     <section
       data-surface="page"
       className={cn(
-        'mx-auto w-full max-w-7xl space-y-6 pb-[env(safe-area-inset-bottom)] md:pb-0',
+        'w-full space-y-5 pb-[env(safe-area-inset-bottom)] md:pb-0',
         className,
       )}
     >
       <SurfaceHeader
         breadcrumbs={breadcrumbs}
         title={title}
-        description={description}
         actions={actions}
         status={<SurfaceState status={status} />}
       />

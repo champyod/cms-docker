@@ -87,15 +87,17 @@ export default async function UserRecordLayout({
   const props = {
     breadcrumbs: recordBreadcrumbs(locale, 'people', 'people.user-record', 'people.users', dictionary),
     title: summary.username,
-    description: (
-      <UserDetailFrame
-        summary={summary}
-        participationsLabel={interpolate(dictionary.users.participations, {
-          count: summary.participationCount,
-        })}
-      />
+    actions: (
+      <>
+        <UserDetailFrame
+          summary={summary}
+          participationsLabel={interpolate(dictionary.users.participations, {
+            count: summary.participationCount,
+          })}
+        />
+        <UserRecordHeader userId={summary.id} permissionKeys={[...effective]} navigation={dictionary.navigation} />
+      </>
     ),
-    actions: <UserRecordHeader userId={summary.id} permissionKeys={[...effective]} navigation={dictionary.navigation} />,
     tabs: buildUserTabs(locale, id, effective, dictionary),
     children,
     className: 'space-y-6',

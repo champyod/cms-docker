@@ -47,8 +47,6 @@ interface ServiceRegistryViewProps {
   wirings: WiringRecord[];
   exposures: ExposureRecord[];
   contests: ContestOption[];
-  title: string;
-  description: string;
   permissionKeys: readonly string[];
   /** The hostnames the deployment's own front declares: an exposure must not claim one. */
   frontVhosts?: readonly string[];
@@ -64,8 +62,6 @@ export function ServiceRegistryView({
   frontVhosts = [],
   exposures,
   contests,
-  title,
-  description,
   permissionKeys,
 }: ServiceRegistryViewProps): React.JSX.Element {
   const copy = useDictionary().infrastructure.services;
@@ -146,11 +142,6 @@ export function ServiceRegistryView({
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-lg font-medium text-foreground">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </header>
-
       <RegistryProblems problems={problems} copy={copy} />
 
       <Tabs

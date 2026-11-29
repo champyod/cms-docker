@@ -237,14 +237,15 @@ describe('official flag confirmation copy', () => {
   });
 });
 
-describe('Lanes page description', () => {
-  it('reads the description from the dictionary instead of a hard-coded sentence', () => {
+describe('Lanes page header', () => {
+  it('carries no subtitle, and no hard-coded sentence in place of one', () => {
     const source = readFileSync(
       resolve(__dirname, '..', 'src/app/[locale]/(authenticated)/evaluation/lanes/page.tsx'),
       'utf8',
     );
 
-    expect(source).toContain('dict.submissions.lanesDescription');
+    // Topic 13: the header is one title. The lanes copy stays in the dictionary, unused by the frame.
+    expect(source).not.toContain('description=');
     expect(source).not.toContain('Drag submissions between lanes');
   });
 });

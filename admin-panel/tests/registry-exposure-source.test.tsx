@@ -56,8 +56,6 @@ function renderExposures(exposures: ExposureRecord[]): HTMLElement {
         wirings={[]}
         exposures={exposures}
         contests={[]}
-        title="Services"
-        description="The service registry"
         permissionKeys={['container:control']}
         frontVhosts={FRONT_VHOSTS}
       />

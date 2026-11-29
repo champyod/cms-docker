@@ -15,6 +15,7 @@ whatever he decides, and no agent-written gate may fix it in place while his top
 | `design:banned` | The owner banned the em dash and the middle dot from anything a reader sees. Measured, with a baseline of zero. |
 | `design:tokens` (contrast half) | WCAG 1.4.3 and 1.4.11: text at 4.5:1, graphical objects at 3:1. An accessibility floor, not a style. It stays whatever palette he picks; only the values it measures will change. |
 | `design:cards` | Topic 15 is decided (2026-11-29): the card's edge, offset, radius, fill and header rule are pinned, and the hand-drawn frames may only fall. The per-surface count is a ratchet against `scripts/card-baseline.json`. |
+| `design:frame` | Topic 13 is decided (2026-11-27): full width, 16px content inset, one title, no subtitle, and the first block 20px below the header. It measures the three surfaces and the shell that carries the inset, and was falsified five ways (max-width, 24px gap, subtitle slot, inset removed, inset broken at a breakpoint). |
 
 ## 2. Gates over an open topic — must not fail the build while the topic is undecided
 

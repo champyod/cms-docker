@@ -136,7 +136,8 @@ describe('direct page surfaces', () => {
 
     expect(header).toContain('data-testid="surface-header"');
     expect(header).toContain(dict.contests.title);
-    expect(header).toContain(dict.contests.subtitle);
+    // Topic 13: one title, no subtitle, so the dictionary's subtitle must not reach the header.
+    expect(header).not.toContain(dict.contests.subtitle);
   });
 
   it.each(LOCALES)('renders the tasks list on the shared surface in %s', async (locale) => {
@@ -145,7 +146,7 @@ describe('direct page surfaces', () => {
 
     expect(header).toContain('data-testid="surface-header"');
     expect(header).toContain(dict.tasks.title);
-    expect(header).toContain(dict.tasks.subtitle);
+    expect(header).not.toContain(dict.tasks.subtitle);
   });
 
   it.each(LOCALES)('renders the dashboard on the shared surface in %s', async (locale) => {

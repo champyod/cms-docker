@@ -33,8 +33,6 @@ export default async function InfrastructureServicesPage({
       wirings={registry.wirings}
       exposures={registry.exposures}
       contests={contests}
-      title={copy.label}
-      description={copy.description}
       permissionKeys={[...permissions]}
       frontVhosts={frontVhosts}
     />

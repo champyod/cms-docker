@@ -1,6 +1,6 @@
 import { Book } from 'lucide-react';
 
-import { ModuleShell, type ModuleActions, type ModuleDescriptions } from '@/components/navigation/ModuleShell';
+import { ModuleShell, type ModuleActions } from '@/components/navigation/ModuleShell';
 import { getDictionary } from '@/i18n';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { buildModuleFields, concealedPermissions } from '@/lib/navigation/module-nav';
@@ -24,14 +24,6 @@ export default async function SystemLayout({
   const fields = buildModuleFields(GROUP_ID, locale, dict, effective);
   const systemNav = dict['navigation']['system'];
   // Only the dictionary knows which page the URL opened and what it is for.
-  const descriptions: ModuleDescriptions = {
-    [APPEARANCE_FIELD_ID]: systemNav['appearance']['description'],
-    'system.maintenance': systemNav['maintenance']['description'],
-    'system.backup-restore': systemNav['backup-restore']['description'],
-    'system.settings': systemNav['settings']['description'],
-    [DOCS_FIELD_ID]: dict.docs.subtitle,
-    'system.about': systemNav['about']['description'],
-  };
   // A field whose action needs no panel state contributes it here.
   const actionsMap: ModuleActions = {
     [DOCS_FIELD_ID]: (
@@ -50,7 +42,6 @@ export default async function SystemLayout({
     <ModuleShell
       breadcrumbs={listBreadcrumbs(locale, GROUP_ID, APPEARANCE_FIELD_ID, dict)}
       fields={fields}
-      descriptions={descriptions}
       actionsMap={actionsMap}
       fallbackTitle={dict['navigation']['groups'][GROUP_ID]}
     >

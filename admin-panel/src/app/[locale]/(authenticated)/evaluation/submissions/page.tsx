@@ -122,7 +122,6 @@ export default async function EvaluationSubmissionsPage({
     <PageSurface
       breadcrumbs={listBreadcrumbs(locale, 'evaluation', 'evaluation.submissions', dict)}
       title={submissionsLabel}
-      description={dict.submissions.subtitle}
       actions={<LiveRefresh url="/api/submissions/stream" />}
     >
       <SubmissionList

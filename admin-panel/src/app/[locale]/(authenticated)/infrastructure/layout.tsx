@@ -1,4 +1,4 @@
-import { ModuleShell, type ModuleActions, type ModuleDescriptions } from '@/components/navigation/ModuleShell';
+import { ModuleShell, type ModuleActions } from '@/components/navigation/ModuleShell';
 import { getDictionary } from '@/i18n';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { buildModuleFields, concealedPermissions } from '@/lib/navigation/module-nav';
@@ -19,19 +19,12 @@ export default async function InfrastructureLayout({
     concealedPermissions(),
   ]);
   const fields = buildModuleFields(GROUP_ID, locale, dict, effective);
-  const descriptions: ModuleDescriptions = {
-    'infrastructure.deployments': dict['navigation']['infrastructure']['deployments']['description'],
-    'infrastructure.containers': dict['navigation']['infrastructure']['containers']['description'],
-    'infrastructure.resources': dict['navigation']['infrastructure']['resources']['description'],
-    'infrastructure.services': dict['navigation']['infrastructure']['services']['description'],
-  };
   // Every control is bound to state its own panel owns, so each publishes its own.
   const actionsMap: ModuleActions = {};
   return (
     <ModuleShell
       breadcrumbs={listBreadcrumbs(locale, GROUP_ID, DEPLOYMENTS_FIELD_ID, dict)}
       fields={fields}
-      descriptions={descriptions}
       actionsMap={actionsMap}
       fallbackTitle={dict['navigation']['groups'][GROUP_ID]}
     >

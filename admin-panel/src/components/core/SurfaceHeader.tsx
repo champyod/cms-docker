@@ -7,7 +7,6 @@ import type { BreadcrumbItem } from '@/lib/navigation/types';
 interface SurfaceHeaderProps {
   readonly breadcrumbs: readonly BreadcrumbItem[];
   readonly title: ReactNode;
-  readonly description?: ReactNode;
   readonly actions?: ReactNode;
   readonly status?: ReactNode;
 }
@@ -37,7 +36,6 @@ function Breadcrumbs({ items }: { readonly items: readonly BreadcrumbItem[] }): 
 export function SurfaceHeader({
   breadcrumbs,
   title,
-  description,
   actions,
   status,
 }: SurfaceHeaderProps): React.JSX.Element {
@@ -46,7 +44,6 @@ export function SurfaceHeader({
       <Breadcrumbs items={breadcrumbs} />
       <PageHeader
         title={title}
-        description={description}
         actions={actions}
       />
       {status && <div data-testid="surface-status">{status}</div>}

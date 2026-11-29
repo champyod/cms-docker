@@ -41,7 +41,6 @@ export default async function ContestsPage({
     <ListPage
       breadcrumbs={listBreadcrumbs(locale, 'direct', 'contests.list', dict)}
       title={dict.contests.title}
-      description={dict.contests.subtitle}
       controls={
         <ListSearch label={copy.searchLabel} placeholder={copy.searchPlaceholder} initial={search} />
       }

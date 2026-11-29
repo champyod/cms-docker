@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils';
 export interface DetailSurfaceProps {
   readonly breadcrumbs: readonly BreadcrumbItem[];
   readonly title: ReactNode;
-  readonly description?: ReactNode;
   readonly status?: SurfaceStatus;
   readonly tabs: readonly RouteTab[];
   readonly actions?: ReactNode;
@@ -20,7 +19,6 @@ export interface DetailSurfaceProps {
 export function DetailSurface({
   breadcrumbs,
   title,
-  description,
   status,
   tabs,
   actions,
@@ -32,14 +30,13 @@ export function DetailSurface({
     <section
       data-surface="detail"
       className={cn(
-        'mx-auto w-full max-w-7xl space-y-6 pb-[env(safe-area-inset-bottom)] md:pb-0',
+        'w-full space-y-5 pb-[env(safe-area-inset-bottom)] md:pb-0',
         className,
       )}
     >
       <SurfaceHeader
         breadcrumbs={breadcrumbs}
         title={title}
-        description={description}
         actions={actions}
         status={<SurfaceState status={status} />}
       />

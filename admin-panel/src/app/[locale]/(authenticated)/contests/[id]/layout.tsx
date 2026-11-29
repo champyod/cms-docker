@@ -98,7 +98,6 @@ export default async function ContestDetailLayout({
       <DetailPage
         breadcrumbs={recordBreadcrumbs(locale, 'direct', 'contests.record', 'contests.list', dictionary)}
         title={summary.name}
-        description={summary.description}
         actions={<ContestRecordHeader contestId={summary.id} name={summary.name} description={summary.description} isActive={summary.is_active} permissionKeys={summary.permissionKeys} />}
         tabs={buildContestTabs(locale, summary.id, effective, dictionary)}
         facts={facts}

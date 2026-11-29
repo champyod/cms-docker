@@ -71,7 +71,7 @@ export default async function AuthenticatedLayout({
               <DeployContestProvider>
                 <Header className="z-10" username={session.username} permissionKeys={permissionKeys} />
 
-                <div id={MAIN_SCROLL_CONTAINER_ID} className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8 z-10 scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
+                <div id={MAIN_SCROLL_CONTAINER_ID} className="flex-1 overflow-y-auto p-4 pb-24 z-10 scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
                   {children}
                 </div>
                 <ScrollReset containerId={MAIN_SCROLL_CONTAINER_ID} />

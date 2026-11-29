@@ -71,8 +71,12 @@ export default async function TaskDetailLayout({
   const props = {
     breadcrumbs: recordBreadcrumbs(locale, 'direct', 'tasks.record', 'tasks.list', dictionary),
     title: summary.title,
-    description: summary.name,
-    actions: <TaskRecordHeader taskId={summary.id} name={summary.name} contest={summary.contest} permissionKeys={summary.permissionKeys} />,
+    actions: (
+      <>
+        <span className="text-sm text-muted-foreground">{summary.name}</span>
+        <TaskRecordHeader taskId={summary.id} name={summary.name} contest={summary.contest} permissionKeys={summary.permissionKeys} />
+      </>
+    ),
     tabs: buildTaskTabs(locale, summary.id, effective, dictionary),
     children,
     className: 'space-y-6',

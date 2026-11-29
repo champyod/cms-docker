@@ -52,8 +52,6 @@ function renderView(services: ServiceRecord[] = [SERVICE], permissionKeys: reado
         wirings={[]}
         exposures={[]}
         contests={[]}
-        title="Services"
-        description="The service registry"
         permissionKeys={permissionKeys}
       />
     </DictionaryProvider>,

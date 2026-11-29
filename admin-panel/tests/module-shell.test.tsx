@@ -22,11 +22,10 @@ const BREADCRUMBS: readonly BreadcrumbItem[] = [
   { label: 'Administration' },
 ];
 
-function renderShell(descriptions: ModuleShellProps['descriptions'] = {}): string {
+function renderShell(): string {
   const props = {
     breadcrumbs: BREADCRUMBS,
     fields: ADMIN_FIELDS,
-    descriptions,
     actionsMap: {
       'administration.admins': <button type="button">Add Admin</button>,
       'administration.groups': <button type="button">Add Group</button>,
@@ -50,6 +49,15 @@ describe('ModuleShell', () => {
     expect(html).toContain('Home');
     expect(html).toContain('Field content');
     expect(html).toContain('fixture-module');
+  });
+
+  it('carries the decided frame: full width, one title, no subtitle', () => {
+    const html = renderShell();
+    expect(html).toContain('w-full');
+    expect(html).not.toContain('max-w-');
+    expect(html).toContain('space-y-5');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).not.toContain('<p class="text-muted-foreground"');
   });
 
   it('renders no tab strip, because the sidebar owns field navigation', () => {
@@ -84,30 +92,5 @@ describe('ModuleShell', () => {
     expect(html).not.toContain('Add Admin');
     expect(html).not.toContain('Add Group');
     expect(html).toContain('Field content');
-  });
-});
-
-describe('ModuleShell field descriptions', () => {
-  const DESCRIPTIONS = {
-    'administration.admins': 'Manage administrator accounts.',
-    'administration.groups': 'Assign permissions to each group.',
-    'administration.audit': 'Browse every recorded action.',
-  } satisfies ModuleShellProps['descriptions'];
-
-  it.each([
-    ['/en/administration/admins', 'Manage administrator accounts.'],
-    ['/en/administration/groups', 'Assign permissions to each group.'],
-    ['/en/administration/audit', 'Browse every recorded action.'],
-  ])('names the field %s opened', (path, expected) => {
-    pathname = path;
-    const html = renderShell(DESCRIPTIONS);
-    expect(html).toContain(expected);
-  });
-
-  it('renders no line for a field the map does not cover', () => {
-    pathname = '/en/administration/audit';
-    const html = renderShell({ 'administration.admins': 'Manage administrator accounts.' });
-    expect(html).toContain('Audit');
-    expect(html).not.toContain('Manage administrator accounts.');
   });
 });

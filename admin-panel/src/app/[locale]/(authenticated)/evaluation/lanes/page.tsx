@@ -55,7 +55,6 @@ export default async function EvaluationLanesPage({
     <PageSurface
       breadcrumbs={listBreadcrumbs(locale, 'evaluation', 'evaluation.lanes', dict)}
       title={lanesLabel}
-      description={dict.submissions.lanesDescription}
       actions={<LiveRefresh url="/api/evaluation/lanes/stream" />}
     >
       <LaneBoard board={board} permissionKeys={permissionKeys} />

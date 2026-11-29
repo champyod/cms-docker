@@ -110,22 +110,18 @@ export function Grid({
 
 interface PageHeaderProps {
   title: React.ReactNode;
-  description?: React.ReactNode;
   actions?: React.ReactNode;
   className?: string;
 }
 
-// Why the layout lives here and not in a caller-supplied className: the title and its
-// description are one column that must stay stacked, while the actions sit beside the title.
-// Owning the direction here keeps `flex-row` from being merged onto the container by a
-// consumer, which would lift the description out of the title column. `items-start` keeps the
-// actions on the title's top edge when the title column is the taller of the two.
-export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
+// Why one title and one action row: topic 13 decided a split header with one title and no
+// subtitle, because a title plus an explanation spends attention without adding state. The
+// actions sit beside the title, vertically separated from it.
+export function PageHeader({ title, actions, className }: PageHeaderProps) {
   return (
     <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between', className)}>
       <div className="flex min-w-0 flex-col gap-2">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
-        {description && <p className="text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>

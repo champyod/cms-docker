@@ -13,12 +13,10 @@ import type { BreadcrumbItem } from '@/lib/navigation/types';
 import { cn } from '@/lib/utils';
 
 export type ModuleActions = Readonly<Record<string, ReactNode>>;
-export type ModuleDescriptions = Readonly<Record<string, ReactNode>>;
 
 export interface ModuleShellProps {
   readonly breadcrumbs: readonly BreadcrumbItem[];
   readonly fields: readonly ModuleFieldItem[];
-  readonly descriptions: ModuleDescriptions;
   readonly actionsMap: ModuleActions;
   readonly fallbackTitle: ReactNode;
   readonly children: ReactNode;
@@ -49,7 +47,6 @@ export function ModuleShell(props: ModuleShellProps): React.JSX.Element {
 function ModuleSurface({
   breadcrumbs,
   fields,
-  descriptions,
   actionsMap,
   fallbackTitle,
   children,
@@ -65,14 +62,13 @@ function ModuleSurface({
     <section
       data-surface="module"
       className={cn(
-        'mx-auto w-full max-w-7xl space-y-6 pb-[env(safe-area-inset-bottom)] md:pb-0',
+        'w-full space-y-5 pb-[env(safe-area-inset-bottom)] md:pb-0',
         className,
       )}
     >
       <SurfaceHeader
         breadcrumbs={breadcrumbs}
         title={field?.label ?? fallbackTitle}
-        description={descriptions[fieldId]}
         actions={actions}
       />
       <div className="min-w-0">{children}</div>

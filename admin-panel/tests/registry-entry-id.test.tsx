@@ -61,8 +61,6 @@ function renderView(services: ServiceRecord[] = [SERVICE]): void {
         wirings={[]}
         exposures={[]}
         contests={[{ id: 1, name: 'Autumn' }]}
-        title="Services"
-        description="The service registry"
         permissionKeys={['container:control']}
       />
     </DictionaryProvider>,

@@ -35,7 +35,6 @@ function renderPage(status?: SurfaceStatus): string {
   const props = {
     breadcrumbs,
     title: 'Contests',
-    description: 'Manage contests',
     actions: <button type="button">Create contest</button>,
     status,
     children: <div data-testid="page-content">Page content</div>,
@@ -48,7 +47,6 @@ function renderDetail(status?: SurfaceStatus): string {
   const props = {
     breadcrumbs,
     title: 'Contest 42',
-    description: 'Contest record',
     status,
     tabs,
     actions: <button type="button">Edit contest</button>,
@@ -59,15 +57,24 @@ function renderDetail(status?: SurfaceStatus): string {
 }
 
 describe('PageSurface', () => {
-  it('renders breadcrumbs, title, description, actions, and children', () => {
+  it('renders breadcrumbs, title, actions, and children', () => {
     const html = renderPage();
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toContain('href="/th/contests"');
     expect(html).toContain('href="/th/contests/42"');
     expect(html).toContain('Contests');
-    expect(html).toContain('Manage contests');
     expect(html).toContain('Create contest');
     expect(html).toContain('Page content');
+  });
+
+  it('carries the decided frame: full width, no subtitle, 20px to the first block', () => {
+    const html = renderPage();
+    // Topic 13: content full width, one title, no subtitle, first block 20px below the header.
+    expect(html).toContain('w-full');
+    expect(html).not.toContain('max-w-');
+    expect(html).toContain('space-y-5');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).not.toContain('text-muted-foreground">Manage');
   });
 
   it('keeps responsive and safe-area spacing without nesting a main element', () => {
@@ -77,23 +84,15 @@ describe('PageSurface', () => {
     expect(html).not.toContain('<main');
   });
 
-  it('stacks the description inside the title column instead of beside the title', () => {
+  it('places the actions after the title, never between a title and a subtitle', () => {
     const html = renderPage();
-    const titleColumnStart = html.indexOf('flex min-w-0 flex-col gap-2');
-    const titleColumnEnd = html.indexOf('</div>', html.indexOf('Manage contests'));
-    const titleColumn = html.slice(titleColumnStart, titleColumnEnd);
-    // The description has to close the same column the title opens, so the actions
-    // sibling sits after it rather than between the title and its description.
-    expect(titleColumn).toContain('<h1');
-    expect(titleColumn).toContain('Manage contests');
-    expect(html.indexOf('Manage contests')).toBeLessThan(html.indexOf('Create contest'));
+    expect(html.indexOf('Contests')).toBeLessThan(html.indexOf('Create contest'));
   });
 
   it('uses the exact public prop set', () => {
     const props = {
       breadcrumbs,
       title: 'Contests',
-      description: 'Manage contests',
       actions: <button type="button">Create</button>,
       status: { kind: 'idle' },
       children: <div>Content</div>,
@@ -102,7 +101,6 @@ describe('PageSurface', () => {
     expect(Object.keys(props)).toEqual([
       'breadcrumbs',
       'title',
-      'description',
       'actions',
       'status',
       'children',
@@ -122,11 +120,18 @@ describe('DetailSurface', () => {
     expect(html).toContain('Detail content');
   });
 
+  it('carries the same frame as the page surface', () => {
+    const html = renderDetail();
+    expect(html).toContain('w-full');
+    expect(html).not.toContain('max-w-');
+    expect(html).toContain('space-y-5');
+    expect(html.match(/<h1/g)).toHaveLength(1);
+  });
+
   it('uses the exact public prop set', () => {
     const props = {
       breadcrumbs,
       title: 'Contest 42',
-      description: 'Contest record',
       status: { kind: 'idle' },
       tabs,
       actions: <button type="button">Edit</button>,
@@ -136,7 +141,6 @@ describe('DetailSurface', () => {
     expect(Object.keys(props)).toEqual([
       'breadcrumbs',
       'title',
-      'description',
       'status',
       'tabs',
       'actions',

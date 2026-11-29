@@ -41,7 +41,6 @@ export default async function TasksPage({
     <ListPage
       breadcrumbs={listBreadcrumbs(locale, 'direct', 'tasks.list', dict)}
       title={dict.tasks.title}
-      description={dict.tasks.subtitle}
       controls={
         <ListSearch label={copy.searchLabel} placeholder={copy.searchPlaceholder} initial={search} />
       }

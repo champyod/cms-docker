@@ -97,8 +97,12 @@ export default async function TeamRecordLayout({
   const props = {
     breadcrumbs: recordBreadcrumbs(locale, 'people', 'people.team-record', 'people.teams', dictionary),
     title: teamHeading(summary),
-    description: teamDescription(summary),
-    actions: <TeamRecordHeader teamId={summary.id} permissionKeys={[...effective]} navigation={dictionary.navigation} />,
+    actions: (
+      <>
+        <span className="text-sm text-muted-foreground">{teamDescription(summary)}</span>
+        <TeamRecordHeader teamId={summary.id} permissionKeys={[...effective]} navigation={dictionary.navigation} />
+      </>
+    ),
     tabs: buildTeamTabs(locale, id, effective, dictionary),
     children,
     className: 'space-y-6',

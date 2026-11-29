@@ -8,7 +8,6 @@ import type { BreadcrumbItem, RouteTab } from '@/lib/navigation/types';
 export interface PageSlots {
   readonly breadcrumbs?: readonly BreadcrumbItem[];
   readonly title?: ReactNode;
-  readonly description?: ReactNode;
   readonly actions?: ReactNode;
   /** False when a module group above already renders the header. */
   readonly ownsHeader?: boolean;
@@ -22,13 +21,11 @@ export type PageHeaderSlots = Omit<PageSlots, 'children'>;
 export function surfaceProps(slots: PageHeaderSlots): {
   breadcrumbs: readonly BreadcrumbItem[];
   title: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
 } {
   return {
     breadcrumbs: slots.breadcrumbs ?? [],
     title: slots.title,
-    description: slots.description,
     actions: slots.actions,
   };
 }

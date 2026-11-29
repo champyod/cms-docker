@@ -51,7 +51,6 @@ function shellWith(children: ReactNode): React.JSX.Element {
     <ModuleShell
       breadcrumbs={BREADCRUMBS}
       fields={INFRA_FIELDS}
-      descriptions={{}}
       actionsMap={STATIC_ACTIONS}
       fallbackTitle="Infrastructure"
     >

@@ -55,7 +55,6 @@ export default async function PeopleTeamsPage({ params, searchParams }: {
     <PageSurface
       breadcrumbs={listBreadcrumbs(locale, 'people', 'people.teams', dict)}
       title={teamsLabel}
-      description={dict.teams.subtitle}
       actions={<LiveRefresh url="/api/teams/stream" />}
     >
       <TeamList

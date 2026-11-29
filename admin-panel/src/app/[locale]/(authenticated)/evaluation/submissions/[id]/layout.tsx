@@ -163,7 +163,7 @@ async function loadJudgingState(
   return getSubmissionJudgingState(submissionId);
 }
 
-function buildDescription(
+function submissionRelations(
   summary: SubmissionSummary,
   locale: string,
   canListSubmissions: boolean,
@@ -207,11 +207,11 @@ export default async function SubmissionRecordLayout({
     <DetailSurface
       breadcrumbs={recordBreadcrumbs(locale, 'evaluation', 'evaluation.submission-record', 'evaluation.submissions', dictionary)}
       title={submissionHeading(summary)}
-      description={buildDescription(summary, locale, isListPermitted(effective), previous?.submissionId)}
       status={submissionStatus(judging, summary.official, statusLabelsFor(dictionary))}
       tabs={buildSubmissionTabs(locale, id, effective, dictionary)}
       actions={
         <>
+          <span data-testid="submission-relations">{submissionRelations(summary, locale, isListPermitted(effective), previous?.submissionId)}</span>
           <SubmissionRecordLiveRefresh url={`/api/submissions/${id}/stream`} />
           <SubmissionActionBar
             submissionId={id}
