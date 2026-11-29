@@ -73,7 +73,7 @@ const SOFT = /shadow-(?:sm|md|lg|xl|2xl)\b/;
 for (const file of walk(join(ROOT, 'src'))) {
   const path = relative(ROOT, file).replaceAll('\\', '/');
   const source = readFileSync(file, 'utf8');
-  if (source.includes('border-[3px]')) {
+  if (/border-(?:[tblsrexy]-)?\[3px\]/.test(source) || /divide-[xy]-\[3px\]/.test(source)) {
     problems.push(path + ' draws the old 3px stroke');
   }
   const soft = SOFT.test(source);

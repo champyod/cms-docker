@@ -23,7 +23,7 @@ export function ActivityList({
       <h2 className="text-lg font-medium text-foreground">{title}</h2>
       <div className="border border-border bg-card">
         {items.length > 0 ? (
-          <ul className="divide-y-[3px] divide-[var(--ink)]">
+          <ul className="divide-y divide-border">
             {items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-2 px-3 py-2">
                 <span className="min-w-0 text-sm font-normal text-foreground">{item.sentence}</span>

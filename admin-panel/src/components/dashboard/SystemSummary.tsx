@@ -23,7 +23,7 @@ export function SystemSummary({
 }): React.JSX.Element | null {
   if (items.length === 0) return null;
   return (
-    <section className="border-t-[3px] border-[var(--ink)]">
+    <section className="border-t border-border">
       <h2 className="pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
         {title}
       </h2>

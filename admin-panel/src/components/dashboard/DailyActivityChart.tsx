@@ -36,7 +36,7 @@ export function DailyActivityChart({
   const mean = window.length > 0 ? window.reduce((sum, point) => sum + point.value, 0) / window.length : 0;
 
   return (
-    <section className="flex min-h-0 flex-col border-t-[3px] border-[var(--ink)] pt-2 pb-3">
+    <section className="flex min-h-0 flex-col border-t border-border pt-2 pb-3">
       <div className="flex flex-wrap items-end justify-between gap-1.5">
         <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">{title}</h2>
         <p className="text-2xl font-medium leading-none text-foreground">

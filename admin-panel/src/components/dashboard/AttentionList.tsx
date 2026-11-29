@@ -56,7 +56,7 @@ export function AttentionList({
   // An empty attention list is the good news, so it renders nothing.
   if (visible.length === 0) return null;
   return (
-    <section className="border-y-[3px] border-[var(--ink)]">
+    <section className="border-y border-border">
       <h2 className="px-1 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
         {title}
       </h2>

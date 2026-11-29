@@ -83,7 +83,7 @@ export function BlocksPanel({ section, banned, lockouts, exemptions, activity, c
               ))}
             </ul>
           )}
-          <div className="mt-4 space-y-3 border-t-[3px] border-[var(--ink)] pt-4">
+          <div className="mt-4 space-y-3 border-t border-border pt-4">
             <p className="text-sm font-medium">{copy.queueByAddress}</p>
             <div className="flex flex-wrap items-end gap-2">
               {banned.jailNames.length > 0 && (
