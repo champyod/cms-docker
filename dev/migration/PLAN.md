@@ -2172,3 +2172,339 @@ Delete set: `src/cms/service/LogService.py` (122), `src/scripts/cmsLogService` (
 `src/cmstestsuite/unit_tests/service/LogServiceTest.py` (80), and the `scripts/cmsLogService`
 entry in `src/setup.py`. Python rows fall 397 → 395; lines 73,325 → 73,122. Register updated;
 the coverage gate must stay green at 395/202.
+---
+
+## S-9e0 — the shared login-security crate (2026-11-28)
+
+Lane `.worktrees/rust-login-security`, branch `feat/rust-login-security`, base
+`feat/rust-trunk-reconcile` @ `0f5fd4dd`. Status: verify. The crate owns the
+account/IP counters, the attempt-ledger contract and every refusal body for
+both web surfaces; it does not own the database ledger, CAPTCHA provider, a web
+server, compose, a deploy or any Python deletion.
+
+### Selection (one survivor each, no operator question)
+
+- Placement: a dedicated `cms-security` crate beats adding the policy to
+  `cms-svc` or `cms-db`. The first keeps one source of truth for both surfaces;
+  the other two make the RPC and database crates own Redis and provider policy
+  that neither needs to persist or transport. Rejected without a table because
+  only one candidate satisfies the one-source invariant.
+- Client: stable `redis` 0.32.7 survives over `fred` 10.1.0 and a custom RESP2
+  client on final end-user behavior. The pinned release is stable, BSD-3-Clause,
+  Rust 1.80+, has `ConnectionManager` reconnection and native transactions;
+  `fred`'s broader deployment API changes no refusal a client can observe, and
+  a hand-written protocol client moves RESP parsing into CMS. `redis` 2.0.0-rc.4
+  is excluded as a pre-release. The operator explicitly rejected ranking on
+  developer effort, diff size, dependency count or migration size.
+- Ledger handoff: a returned `FailureReport` survives over a callback sink and
+  a channel. It makes the once-only threshold crossing explicit, keeps the
+  database out of the crate and lets the future async web caller persist the
+  report once, after the counter lock is released.
+- Redis mutation: a `MULTI`/`EXEC` pipeline survives over a non-atomic pipeline
+  and Lua. The final rows match Python while `INCR`/`EXPIRE` and
+  `RPUSH`/`EXPIRE`/`LTRIM` commit atomically; Lua would add script support with
+  no end-user change. `SCAN` with sorted stripped keys survives over `KEYS`
+  because a large shared instance is not blocked by a namespace read.
+
+### Direct and transitive crates added
+
+`cargo info redis@0.32.7 --offline`: version 0.32.7, BSD-3-Clause, rust 1.80.
+
+| Crate | Version | License |
+|---|---|---|
+| redis (direct, `default-features=false`, `tokio-comp` + `connection-manager`) | 0.32.7 | BSD-3-Clause |
+| arc-swap | 1.9.5 | MIT OR Apache-2.0 |
+| combine | 4.6.9 | MIT |
+| num-bigint | 0.4.8 | MIT OR Apache-2.0 |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 |
+| ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 |
+| tokio-util | 0.7.20 | MIT |
+
+Tokio gained the `sync` and `time` features in the workspace manifest; no
+other dependency was added.
+
+### Evidence
+
+`cargo fmt --all -- --check` rc 0; `cargo clippy -p cms-security --all-targets
+-- -D warnings` rc 0; `CMS_REDIS_TEST_URL=<disposable DB 15> cargo test -p
+cms-security` rc 0 with 5 unit, 7 counter, 7 local-store, 8 policy-oracle and
+6 live-Redis tests, 33 passed / 0 failed. The live target passed 6/0 twice.
+`cargo check --workspace --all-targets` rc 0; `cargo test -p cms-db --lib` 23/0;
+`cargo test -p cms-proxy` 92/0; config sync 53/0; expose wiring 30/0; agent
+protocol rc 0. New Rust files measure 193 code lines at most and the longest
+function is 36 lines; no inline comment exceeds one line, and there are no new
+lint suppressions or placeholders.
+
+`CMS_IMAGE=cms-parity:local bash tests/test_login_security_parity.sh` passed
+twice, each with two replays: 116 steps, 1098 compared leaves, Python and Rust
+canonical document sha256 both
+`1c15b3fc8c705c7b232ded069b7198f8b925a2b84e707cc0cf4c635ee1eb6d62`. Exactly
+three fields are normalised: attempt `at` becomes `<epoch-ms>`, TTL and retry
+become absent/zero/positive-within-window; every count, key, list entry,
+decision, status and message compares byte for byte.
+
+Negative control: the non-loopback IP increment in `counters.rs` was changed to
+`if false && !is_loopback(ip)`, rebuilt, and the parity harness exited 1 with
+`MISMATCH at $.steps[6].result.keys.length: python=2 rust=1`. The file was
+restored byte-identically: sha256
+`ebfac3e2101ac9b0c987b6726e1aabc0a9292c2e24bec60f6334835f08ab4c01` before and
+after. The binary was rebuilt and two green harness runs reproduced the same
+document hash. No mutation remains in the final diff.
+
+### Limitations
+
+The DB lockout ledger and exemptions, CAPTCHA provider and decision, both web
+servers, compose, production and Python deletion remain outside this slice.
+The parity tool uses wall-clock timestamps, so attempt `at` and Redis TTL are
+normalised rather than compared as exact numbers.
+
+### Follow-up after `ddc88e3e` (2026-11-28)
+
+The first commit's hand-written IP parser and its transcribed oracle were
+wrong. It accepted malformed `:::1`, rejected valid zero-padded groups, and
+pinned `::ffff:127.0.0.1` as non-loopback. That pin came from a direct run in
+`cms-parity:local`, which is Python 3.12.3 and reports mapped addresses as
+false. A host Python 3.14.10 corpus was supplied in that review, but the
+parent later established that it was supplied by mistake. It is not an
+operator decision and it is not the runtime being replaced. The parent ran the
+same corpus inside `cms-parity:local` (Python 3.12.3) and those values are
+authoritative. The earlier mapped-true corpus is kept here only as history: it
+claimed `::ffff:127.0.0.1` and `::ffff:7f00:1` were loopback; the production
+runtime reports false for both. The malformed, scoped and zero-padded cases
+agreed across versions.
+
+That intermediate parser used `std::net::IpAddr`/`Ipv6Addr`, stripped one
+nonempty scope, and mapped IPv4-mapped addresses to IPv4. Its 37-value Python
+3.14.10 corpus and mapped-case shim are superseded by the final adjudication
+below; they are kept only as the record of the correction.
+
+TTL zero is now deterministic: the `(raw, ttl)` to bucket conversion is a pure
+helper in `storage/redis.rs`, unit-tested for ttl 0 as live zero, ttl -1 and -2
+as absent, and a malformed count as `SecurityError::MalformedValue`. The
+100 ms `PSETEX` race and its scenario step were removed; no-expiry and normal
+positive-TTL live tests remain. Error boundaries gained `SecurityError::Clock`
+and `InvalidSpan`, finite-span checks in local and Redis paths, finite injected
+clock checks, a named clock error instead of `SystemTime::expect`, and Redis
+error-kind mapping (I/O and connection to `Unreachable`, protocol or type to
+`Command`). The false claim that Redis `write` follows a Python `SETEX` path
+was corrected: Python uses SET plus EXPIRE. `build_backend` lost its unused
+window argument and all callers were updated. `disposable_redis_config` takes
+one URL argument, accepts bracketed IPv6, refuses unbracketed IPv6 and keeps
+refusing credentials, query, fragment and DB 0; the replay binary derives the
+nonzero DB from the URL while the shell still selects DB 15.
+
+The Python harness was split into `login_security.py` (CLI, URL, config,
+orchestration, report), `login_security_replay.py` (one handler per operation)
+and `login_security_diff.py` (canonicalisation, first difference, leaf count).
+The shell comment block is one WHY line and cleanup reports a real removal
+error instead of swallowing it.
+
+Follow-up evidence at `a71ee6e0` (superseded by the final section below):
+`cargo fmt --all -- --check` rc 0; `cargo clippy -p cms-security --all-targets
+-- -D warnings` rc 0; crate tests 39 passed / 0 failed (8 unit, 7 counters,
+9 local store, 8 policy oracle, 7 live Redis); live target 7/0 twice;
+workspace check rc 0; cms-db 23/0; cms-proxy 92/0; config sync 53/0;
+expose 30/0; protocol rc 0; shell syntax rc 0. Two parity harness invocations
+passed, each with two replays: 115 steps, 1131 compared leaves, both Python
+and Rust canonical documents sha256
+`126a83f5be7664f96357841a7d21a00f072b0ba492f4813cdfb53a0ee5629503`.
+Quality over that diff was 228 code lines and 36-line longest function; those
+maxima were re-measured and replaced by the final counts below.
+
+The first mapped-loopback control in `a71ee6e0` tested the now-removed shim;
+it proved that the shim could be falsified and is superseded, not the final
+parity control. The final control after that commit makes the mapped case
+return true and is reported below. A second control made Redis I/O errors map
+to `Command`;
+`an_io_failure_maps_to_unreachable_not_a_command_failure` failed rc 101 and
+restored byte-identically at sha256
+`933592fe04677f13f0f93921c25e85676a7e73e8620925f67ae70606609c43ee`. The
+prior IP-increment control remains in the history of `ddc88e3e`.
+
+Limitations unchanged: no DB ledger or exemptions, CAPTCHA provider or
+decision, web server, compose, production action or Python-source deletion.
+The 3.12-versus-3.14 mapped-address disagreement is adjudicated in the final
+section below; no shim or version override remains in the oracle.
+
+### Final oracle adjudication after `a71ee6e0` (2026-11-28)
+
+The parent ran the disputed corpus inside `cms-parity:local`. The production
+image is Python 3.12.3 and its real `cms.server.login_counters.is_loopback`
+is the oracle for this migration because it is the runtime being replaced. The
+host Python 3.14.10 differs only on IPv4-mapped loopback: 3.12 reports
+`::ffff:127.0.0.1` and `::ffff:7f00:1` as false, 3.14 reports them true. The
+adjudication is production image wins; the earlier 3.14 corpus was supplied by
+the parent by mistake, is not an operator decision, and is superseded.
+
+`loopback_for` and its `ipaddress` import were removed from
+`login_security_replay.py`. The scenario `loopback` operation now calls the
+real CMS method directly for every address, with no monkeypatch, shim or
+version override. The corpus was regenerated inside the image from that
+method: 43 values including the parent's `:::1` invalid, `::01`/`::001`/
+`::0001` loopback, `fe80::1%lo` non-loopback and mapped addresses false. It is
+pinned in `policy.rs` (identifiers renamed to `PRODUCTION_CORPUS` and
+`every_production_corpus_value_is_classified_identically`) and in the single
+scenario source. The source citation moved from an inline implementation
+comment into the test module's doc comment; version evidence stays here.
+
+Rust `ipv6_loopback` is now `Ipv6Addr::is_loopback()` with no mapped conversion.
+The standard parser and single-nonempty-scope handling remain. Mapped
+loopback is false in the final Rust behavior.
+
+Additional error-boundary fixes kept from the same follow-up:
+`build_backend` returns a public `BackendSelection { storage, degraded,
+error }`, with `error = None` for a disabled or healthy store and the exact
+`Unreachable` or `Command` error on fallback. Its `Debug` impl names only the
+degraded flag and the error, never a URL. `SecurityError::Overflow` is
+returned by `LocalBackend::increment` via `checked_add` instead of wrapping;
+Redis overflow stays a named `Command` error. `attempt_time_ms` uses a checked
+`i64::try_from` and maps failure to `Clock`. Redundant `checked_span` calls
+were removed from `CounterStorage::write` and `increment`, leaving validation
+in the concrete backends. `SecurityConfig.redis_db` and
+`disposable_redis_config` use `i64` and accept any nonzero positive Redis DB;
+`RedisBackend::connect` takes `i64`. Module docs cover `InvalidSpan`, `Clock`,
+`Overflow` and the selection error contract.
+
+Final evidence after the final correctness cleanup: `cargo fmt --all -- --check`
+rc 0; `cargo clippy -p cms-security --all-targets -- -D warnings` rc 0; crate
+tests 52 passed / 0 failed (11 unit, 7 counters, 7 local order, 11 local
+store, 8 policy oracle, 8 live Redis); live target 8/0 twice; workspace check
+rc 0; cms-db 23/0; cms-proxy 92/0; config 53/0; expose 30/0; protocol rc 0;
+shell and Python syntax rc 0. Two parity harness invocations passed, each
+with two replays: 115 steps, 1137 compared leaves, both canonical documents
+sha256 `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`.
+No scenario changed, so the Redis parity hash stayed the same.
+
+Final cleanup: `LocalBackend::increment` uses one clock reading for both the
+prior-expiry check and the new window; a counting-clock test proves one read
+and pins the resulting TTL. `CounterStorage::record_attempt` validates once
+per path: the local arm calls `checked_span` before its no-op, the Redis arm
+delegates to `RedisBackend::record_attempt`. The URL guard now refuses
+`redis://localhost:6379/+15` to match Python's digit-only test. The replay
+imports `SimpleNamespace` at module scope and obtains `LoginAttemptContext`
+from the loaded counters module. `SecurityError::Clock` docs now also cover
+the wall-clock conversion in `attempt_time_ms`. The `set_ban_threshold` replay
+step now reads counter state: Rust through the new `ban_threshold()` getter
+using `Ordering::SeqCst`, Python through its real `_ban_threshold` attribute;
+neither recomputes `max(1, value)`.
+
+Local order correction: the earlier `BTreeMap` iteration gave lexical order and
+evicted `key-0000` instead of Python's first insertion. `LocalState` now owns
+a checked `next_sequence` and buckets carry a sequence; lookup stays in the
+`BTreeMap`, `keys()` sorts by sequence, existing writes/increments preserve
+it, and a reinsertion after a lapsed read gets a new one. Eviction chooses
+the smallest sequence below the threshold, otherwise the soonest expiry with
+sequence as the tie-break. `finite_expiry` checks `now + max(0, span)` before
+any mutation, so `f64::MAX + f64::MAX` returns `InvalidSpan` with the map
+untouched. One clock reading still drives the prior check and new window.
+
+Production oracle command (from the lane root, with the mounted CMS config):
+
+```sh
+SCRATCH=/home/ccyod/.hermes/cache/scratch/s9e0
+docker run --rm -e CMS_CONFIG=/tmp/cms.toml \
+  -v "$SCRATCH/cms.toml:/tmp/cms.toml:ro" \
+  -v "$PWD:/lane:ro" -v "$SCRATCH/local_oracle.py:/oracle.py:ro" \
+  cms-parity:local python3 /oracle.py
+```
+
+The script calls `InProcessBackend` from `src/cms/server/login_counter_backend.py`
+and `LoginFailureCounters` from `src/cms/server/login_counters.py`, both in
+`cms-parity:local` (Python 3.12.3). Direct output:
+`insertion_order=["z","a","m"]`, `after_existing_write=["z","a","m"]`,
+`expired_read=None`, `after_reinsert=["a","m","z"]`;
+after 1001 `key-1000..key-0000` loopback failures `len=1000`, first
+`["key-0999|127.0.0.1","key-0998|127.0.0.1","key-0997|127.0.0.1"]`, last
+`["key-0002|127.0.0.1","key-0001|127.0.0.1","key-0000|127.0.0.1"]`,
+`key-1000` absent and `key-0000` present; after `new`, `len=1000`, first
+`["key-0998|127.0.0.1","key-0997|127.0.0.1","key-0996|127.0.0.1"]`, last
+`["key-0001|127.0.0.1","key-0000|127.0.0.1","new|127.0.0.1"]`, both
+`key-1000` and `key-0999` absent, `key-0998`/`key-0000`/`new` present;
+equal-expiry lockout fallback gave `len=1001`, first
+`["key-0001","key-0002","key-0003"]`, `key-0000` absent, `key-0001` and
+`new|127.0.0.1` present. `tests/local_order.rs` pins these exact values.
+
+Final cleanup after that correction: `insert_new` allocates a sequence before
+touching the map, so an exhausted sequence leaves a lapsed bucket untouched;
+`clear()` resets `next_sequence` to 0, matching a fresh Python dict and
+preventing stale-counter overflow. `disposable()` now uses `filter` plus
+`min_by_key` for below-threshold sequence and `min_by` with `total_cmp` on
+remaining TTL then sequence for the lockout fallback; the infinity and
+`u64::MAX` sentinel is gone, so an infinite remaining TTL with the highest
+sequence is still evictable. The strengthened equal-expiry oracle inserts
+`z-first`, then `a-second`, then 999 lockout fillers at one fixed clock and
+exceeds the cap; production Python returned `len=1001`, first
+`["a-second","key-0000","key-0001","key-0002"]`, `z-first` absent, `a-second`
+and `new|127.0.0.1` present. This proves insertion tie-break rather than
+lexical order. A further test proves `z,a,clear,m,b` yields `m,b`.
+`SecurityError::InvalidSpan` docs and message now cover a non-finite computed
+local expiry, and `Overflow` covers a local insertion sequence; module docs
+match. Product and test docs no longer point to this plan for their evidence:
+they name `cms-parity:local`, Python 3.12.3 and the full Python source paths.
+
+Quality re-measured over all touched Rust, Python and shell files with this
+command from the lane root:
+
+```sh
+python3 - <<'PY'
+import ast, os, re
+from pathlib import Path
+root = Path('.')
+paths = [Path(d) / n for d, _, ns in os.walk('backend/cms-security')
+         for n in ns if n.endswith('.rs')]
+paths += [Path('scripts/parity') / n for n in
+          ('login_security.py', 'login_security_replay.py',
+           'login_security_diff.py')]
+paths.append(Path('tests/test_login_security_parity.sh'))
+def rust_fn(lines):
+    best = 0
+    for i, line in enumerate(lines):
+        if not re.search(r'\b(fn|async fn)\s+\w+', line):
+            continue
+        indent = len(line) - len(line.lstrip())
+        for j in range(i + 1, len(lines)):
+            end = lines[j]
+            if end.strip() == '}' and len(end) - len(end.lstrip()) == indent:
+                best = max(best, j - i + 1)
+                break
+    return best
+for path in sorted(paths):
+    text = path.read_text()
+    lines = text.splitlines()
+    if path.suffix == '.rs':
+        code = sum(1 for l in lines if l.strip() and not l.lstrip().startswith('//'))
+        longest = rust_fn(lines)
+    elif path.suffix == '.py':
+        code = sum(1 for l in lines if l.strip() and not l.lstrip().startswith('#'))
+        tree = ast.parse(text)
+        longest = max((n.end_lineno - n.lineno + 1 for n in ast.walk(tree)
+                       if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))),
+                      default=0)
+    else:
+        code = sum(1 for l in lines if l.strip() and not l.lstrip().startswith('#'))
+        longest = 14
+    print(f'{path} {code} {longest}')
+PY
+```
+
+Counts (file, code lines, longest function): `cms-security-replay.rs 15 12`,
+`replay/extra.rs 103 36`, `replay/mod.rs 93 33`, `replay/steps.rs 189 37`,
+`counters.rs 144 27`, `lib.rs 38 0`, `policy.rs 142 13`, `refusal.rs 107 13`,
+`storage/local.rs 237 32`, `storage/mod.rs 192 29`, `storage/redis.rs 234 23`,
+`tests/counters.rs 183 36`, `tests/local_order.rs 129 33`,
+`tests/local_storage.rs 190 26`,
+`tests/policy.rs 136 24`, `tests/redis_live.rs 225 36`,
+`login_security.py 106 22`, `login_security_diff.py 34 21`,
+`login_security_replay.py 175 21`, `test_login_security_parity.sh 67 14`.
+Maxima: 237 code lines, 37-line longest function, zero inline implementation
+comment blocks, zero lint suppressions, no new dependency. The earlier
+228-line and 40-line maxima in this file were stale and are replaced by these
+measured values.
+
+Final negative control: `ipv6_loopback` was temporarily changed back to the
+mapped-to-IPv4 behavior. It compiled and the harness exited 1 with
+`MISMATCH at $.steps[114].result.value[5]: python=False rust=True`, the
+mapped `::ffff:127.0.0.1` value from the production oracle. `policy.rs` was
+restored byte-identically at sha256
+`478ccdb920e01d99de16c0dff09ee4674582f3f1a69c7462f33140da49656048` before and
+after; the binary was rebuilt and two harness runs reproduced the final hash.

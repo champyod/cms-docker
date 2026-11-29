@@ -235,6 +235,32 @@ The record is corrected rather than hidden: the board row named the
 pre-claim landing HEAD `91091119` while the actual board claim and lane base
 are `94baf4e3`.
 
+### S-9e0 — the shared login-security crate (2026-11-28)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-20 lockout/CAPTCHA parity | proved — final 115-step replay, 1137 compared leaves, both sha256 `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`, two harness invocations with two replays each; local insertion order and eviction tie-break pinned by `tests/local_order.rs` against Python 3.12.3, including `z-first` evicted before `a-second` | `scripts/parity/login_security.py`, `tests/test_login_security_parity.sh`, `tests/local_order.rs` |
+| P-42 queue/cache semantics | proved — atomic INCR/EXPIRE, SETEX, SCAN, DEL of counters plus lists, deterministic pure TTL helper for ttl 0 and negative TTL, no-expiry and positive-TTL live checks, degraded fallback; live target 8/0 twice; local buckets carry a checked insertion sequence matching Python dict order, allocation happens before any map mutation, `clear()` resets the sequence, and sentinel-free `total_cmp` eviction handles infinite remaining TTL | `tests/redis_live.rs`, `tests/local_order.rs`, `tests/local_storage.rs`, `storage/redis.rs`, `storage/local.rs` |
+| P-35 dependency supply chain | proved — exact redis 0.32.7, seven added crates and licences recorded with `cargo info` | `dev/migration/PLAN.md` S-9e0 |
+| P-28 secrets | proved — test URL parser rejects credentials and non-loopback hosts; errors never echo a URL | `disposable_redis_config`, replay stderr |
+| P-45 complexity budget | proved — final measured maxima 237 code lines and 37-line longest function over 20 files, including `storage/local.rs` 237/32 and `tests/local_order.rs` 129/33; zero inline implementation comment blocks, zero suppressions | explicit command in `PLAN.md` S-9e0 final section |
+| P-48 record | proved — board S9e0 is verify at base `0f5fd4dd`; selection rules and negative control are written down | `coordination/BOARD.md`, `PLAN.md` S-9e0 |
+
+Follow-up on `ddc88e3e` corrected the hand-written parser, but its Python 3.14
+corpus and mapped-case shim were themselves superseded. The parent ran the
+corpus inside `cms-parity:local`: Python 3.12.3 is the production runtime and
+its real `cms.server.login_counters.is_loopback` is authoritative. The host
+3.14 corpus was supplied by mistake, not by the operator; the two runtimes
+disagree only on IPv4-mapped loopback, and the final Rust behavior follows 3.12
+with mapped loopback false. The shim was removed; the 43-value production
+corpus, new hash `89ba4db72fed9bc3fd425dce51b17bb28b92a05d808d6da0f4effd860b9f85e9`
+(115 steps / 1137 leaves), `BackendSelection` and overflow proof are recorded
+in `PLAN.md` S-9e0. The mapped-true control now fails the real oracle with
+`python=False rust=True` and restored to sha256
+`478ccdb920e01d99de16c0dff09ee4674582f3f1a69c7462f33140da49656048`; the
+earlier false-mutation control tested the shim and remains in history as
+superseded.
+
 ## Retired
 
 (none)
