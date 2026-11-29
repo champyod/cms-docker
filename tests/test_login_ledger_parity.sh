@@ -23,7 +23,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
-IMAGE="${CMS_POSTGRES_IMAGE:-postgres:15-alpine}"
+IMAGE="${CMS_POSTGRES_IMAGE:-postgres:15-alpine@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d}"
 SCENARIO="${REPO_ROOT}/scripts/parity/login_ledger_scenario.json"
 ORACLE="${REPO_ROOT}/admin-panel/scripts/parity/login_ledger.ts"
 REPORT="${REPO_ROOT}/scripts/parity/login_ledger.py"
@@ -58,7 +58,10 @@ command -v bun >/dev/null 2>&1 || fail 'bun is required'
 docker image inspect "$IMAGE" >/dev/null 2>&1 || fail "image $IMAGE is missing"
 [ -f "$REPO_ROOT/admin-panel/node_modules/@prisma/client/package.json" ] ||
     fail 'the pinned admin-panel dependencies are missing; install them first'
-[ -x "$BINARY" ] || fail 'security_block_replay is missing; build it first'
+if ! (cd "$REPO_ROOT/backend" && cargo build -p cms-db --bin security_block_replay); then
+    fail 'security_block_replay did not build'
+fi
+[ -x "$BINARY" ] || fail 'security_block_replay is missing after the build'
 
 PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')" ||
     fail 'could not choose a loopback port'

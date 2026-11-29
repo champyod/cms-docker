@@ -2766,3 +2766,128 @@ a real unscoped client; production row-level-security stamping is unchanged and
 unproved here. The gate needs a pinned `admin-panel/node_modules` tree (a local
 symlink in this lane) and the prebuilt replay binary; it fails loudly when
 either is missing.
+
+
+## S-9e1 hardening follow-up (2026-11-29)
+
+This section supersedes the stale counts, paths and error descriptions in the
+S-9e1 section above. The lane now lives at the canonical
+`.worktrees/rust-login-ledger`; `fa226b1c` was left untouched and nothing was
+amended. BOARD S9e1 is `verify` for the parent after merged-tree gates.
+
+### Corrections to the earlier record
+
+- The earlier oracle selection named a Bun `onResolve` plugin as the survivor.
+  It failed at runtime (the actor error appeared in every step, and the gate
+  exited 1 at `$.steps[0].result.active`), so the surviving candidate is
+  `mock.module('@/lib/prisma', …)` from `bun:test`. A copied ledger and a
+  mocked model delegate stay rejected; no behavior is copied.
+- `SecurityBlock::identity()` was removed and replaced by the typed
+  `BlockIdentity` passed to `end_active_blocks`. The old method returned
+  `(str, Option<&str>, Option<&str>)`, which let a caller drift back to
+  stringly identity; the typed struct is the same concept in one definition.
+- Negative limits previously reached PostgreSQL. They are now refused before
+  SQL with `SecurityBlockError::InvalidLimit`; `Some(0)` stays valid and the
+  default remains 200. `COUNT(*)::bigint` now goes through public
+  `checked_count` with `u64::try_from` and `SecurityBlockError::CountOverflow`
+  instead of `as u64`.
+- `Decoded(String)` and the custom `From<sqlx::Error>` are gone. Row decoding
+  is a direct `Result<Self, SecurityBlockError>` function: a bad kind/source
+  becomes `UnknownKind`/`UnknownSource`, and every driver error keeps its
+  `sqlx::Error` source in `Database(#[from])`; no sqlx error is stringified.
+- PLAN earlier said `bunx` fetched vitest 5.1.2 and tsc 7.0.2. Those were
+  network-resolved versions, not the pinned tree. The final gates used the
+  installed local binaries: vitest **4.1.12** and tsc **5.9.3** (both read
+  from `admin-panel/node_modules/*/package.json`). The ignored local
+  `node_modules` symlink was removed after the final gates; the committed gate
+  relies on normal installed repository dependencies.
+- `fa226b1c` contains a 74-character verbatim base line in its body, two over
+  the prose wrap. It is recorded as a commit-message deviation; history was
+  not rewritten.
+
+### Structure and contract
+
+`backend/cms-db/src/security_block.rs` was split into
+`security_block/{mod,model,sql,write,read}.rs`: one module owns the typed
+model, declaration and decoder; `sql.rs` owns the single column-list macro and
+the one `CLOSE_IDENTITY` statement used by both record and end-active;
+`write.rs` owns mutations and `read.rs` owns reads/counts. The crate-root
+re-exports are unchanged and now include `BlockIdentity`, `BlockQuery`,
+`ActiveBlockCounts` and `checked_count` from the module instead of `lib.rs`.
+Public docs state InvalidLimit, CountOverflow, zero/default limits and the
+named error set.
+
+`LedgerDb` now constructs its cleanup guard immediately after
+`CREATE DATABASE` and before connecting or applying migrations, so a panic in
+either step still drops the database. Cleanup runs on a separate thread (a
+Tokio runtime cannot start inside a Tokio test), and a connect or drop failure
+panics with only the safe database name — never the URL. The probe
+`cleanup_error_is_named` asserts the failure text names
+`cms_test_cleanup_probe` and does not contain the base string.
+
+The Rust replay now uses `ReplayError` (`Env`, `Url`, `Scenario`, `Shape`,
+`Timestamp`, `Connect` with a silent source, `Database` with `#[from]`, `Step`)
+with Display/source chaining. Domain errors such as
+`Unknown security block kind: mystery` remain exact because a step error is
+emitted as `ReplayError::Step(error.to_string())`. `adminId` is required and
+converted with `i32::try_from` in both `end` and `endActive`; no narrowing cast
+or default zero remains. The Python report dropped the unused `planned`
+argument and redacts both the exact scratch URL and its password from child
+stderr; a probe with a fake password exited 3, printed
+`failure with [REDACTED] and password`, and leaked neither secret.
+
+The panel oracle imports the real exported `BlockEventInput` and declares
+`type Ledger = typeof import('@/lib/security/block-ledger')`; the hand-written
+interfaces and `as unknown as Ledger` cast are gone. Only `@/lib/prisma` is
+substituted, with a real unscoped `PrismaClient`.
+
+The parity gate now builds `security_block_replay` itself before checking the
+binary and pins PostgreSQL 15 by digest
+`postgres:15-alpine@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d`
+while keeping the `CMS_POSTGRES_IMAGE` override. After the parent moved the
+lane, stale test binaries embedded the old lane path in
+`CARGO_BIN_EXE_cms-checker`; touching the backend test files forced a rebuild
+with the canonical path. Six workspace attempts failed on that stale artifact
+(`No such file or directory` in `checker_bin`/`log_service`) before the
+rebuild; the final workspace gate was green.
+
+### Final verification and parity
+
+| Gate | Evidence |
+|---|---|
+| fmt / clippy / check | `cargo fmt --all -- --check` 0; `cargo clippy -p cms-db --all-targets -- -D warnings` 0; `cargo check --workspace --all-targets` 0 |
+| TDD red | new tests first: `unresolved import cms_db::checked_count`, `no variant InvalidLimit`, `no variant CountOverflow`, `no cleanup_error_is_named`, exit 101 |
+| cms-db | `CMS_DB_TEST_URL=<scratch> cargo test -p cms-db --quiet`: 76 targets, 482 passed, 0 failed, 2 ignored; four new test targets 5+6+3+7 = 21 passed |
+| Workspace serial | disposable digest-pinned PG15 + Redis7: 230 targets, 1508 passed, 0 failed, 2 ignored, exit 0 |
+| Parity | gate self-builds the binary and exits 0 twice; 37/37 steps, 366 leaves, both sides sha256 `7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e` |
+| Scenario | sha256 `606f71a473aa0ea50d5c11020c6220768443a84dccda3c0dfea31f889bd804a4`, unchanged |
+| Panel | local vitest 4.1.12: 2 files / 22 tests passed; local tsc 5.9.3: 0 |
+| Repo gates | `__gates.sh` 0, coverage 4/0, performance 4/0, config 53/0, expose 30/0, agent-protocol 0; `bash -n`, `py_compile` and local tsc 0 |
+
+Behavior added to the parity/live assertions: SQL NULL detail (`detail is None`)
+and JSON null (`Some(Json(Value::Null))`) are distinguished; two raw-seeded
+active rows with one exact identity are both closed by `end_active_blocks`
+(count 2); negative limits are refused by name; `checked_count(i64::MAX)` is
+accepted and `checked_count(-1)` is `CountOverflow`.
+
+Negative controls were rerun on the single `sql.rs` source. Before mutation,
+SHA256 was `17717bfc1eab03dc0a2e6cef719ea8f7bc653efcce9f30e3a6bd2c89b850ef54`.
+Removing the wildcard exclusion rebuilt and the real gate exited 1 at
+`$.steps[16].result` (`oracle=None rust=<both-null exemption id 4>`). Changing
+`IS NOT DISTINCT FROM` to `=` rebuilt and
+`a_duplicate_closes_the_previous_null_identity_row` failed at
+`assertion failed: !old.active`, exit 101. Both restores were byte-identical
+at the SHA above; two green parity invocations followed.
+
+Quality was re-measured over every touched Rust, TS, Python and shell file:
+maxima **187 code lines and a 38-line longest function** (`lib.rs` 150/0,
+`security_block/model.rs` 111/19, `sql.rs` 20/0, `write.rs` 69/26,
+`read.rs` 71/19, `replay/steps.rs` 138/32, `login_ledger.ts` 165/26,
+`login_ledger.py` 97/21, gate 79/14). No suppression marker, placeholder or
+multi-line inline comment block was added; Rust files follow the repository's
+no-header style, while the new Python/TS/shell files carry the AGPL header.
+
+Limitations remain unchanged: no CAPTCHA provider, web server, cms-svc,
+cms-security, compose, Dockerfile, config, Prisma/runtime TS source or Python
+deletion. The actor-aware Prisma wrapper is substituted only in the oracle,
+and the parent closes the epic after merged-tree gates.

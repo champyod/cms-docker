@@ -279,6 +279,24 @@ superseded.
 | P-45 complexity budget | proved — maximum 247 code lines and a 38-line longest function over every touched file; no multi-line inline comments, suppressions or placeholders | measurement command and counts in `PLAN.md` S-9e1 |
 | P-48 record | proved — board S9e1 names the exact scope, base and actual lane path; PLAN records source disagreement, adjudication, both scope deviations, gate counts, hashes and the two negative controls | `coordination/BOARD.md`, `dev/migration/PLAN.md` S-9e1 |
 
+### S-9e1 hardening follow-up (2026-11-29)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — one `CLOSE_IDENTITY` statement closes old rows in `record_block` and exact identities in `end_active_blocks`; two raw-seeded active rows with one identity both close with count 2 | `sql.rs`, `write.rs`, `end_active_closes_every_matching_active_row`, 21/0 new tests |
+| P-11 idempotency | proved — cleanup guard is built immediately after `CREATE DATABASE`, before connection and migrations; a guard failure panics with the safe database name only | `support/security_block.rs::Cleanup::run_sync`, `cleanup_failure_names_only_the_database` |
+| P-14 unicode | n/a — no localized text is introduced; JSON null and omitted detail are distinguished by live assertions | `json_detail_round_trips_nested_object_array_scalar_and_null` |
+| P-20 login parity | proved — real panel types (`BlockEventInput`, `typeof import`) and unmodified ledger; 37/37 steps, 366 leaves at sha256 `7ac9d152…` twice | `login_ledger.ts`, parity gate log |
+| P-21 SQL injection | proved — static bound statements only; the scenario's raw rows are fixed literals; `adminId` uses `i32::try_from` and is required | `sql.rs`, `replay/steps.rs` |
+| P-28 secrets | proved — URL/password redacted from child stderr, fake-password probe leaked neither; replay `Connect` hides the URL while keeping the sqlx source | `login_ledger.py::sanitize`, `ReplayError`, probe output |
+| P-33 RLS | n/a — only the substituted unscoped oracle client touches a disposable DB; no production role or policy changed | PLAN hardening section |
+| P-35 dependencies | proved — no manifest or lockfile change in the hardening commit; pinned local vitest 4.1.12 / tsc 5.9.3 used, bunx versions discarded | `node_modules/*/package.json`, gate log |
+| P-42 cache semantics | n/a — no queue; boundary rules are pinned by expiry and wildcard tests plus the parity nonmatch step | `expiry_closes_past_and_equal_but_not_future_or_null`, `wildcard_exemptions_match_only_one_blank_dimension` |
+| P-43 no duplicate implementation | proved — one module owns model/SQL/write/read, one report comparator, one column-list macro and one identity-close statement | `security_block/{mod,model,sql,write,read}.rs`, `login_ledger.py` |
+| P-44 one concept, one definition | proved — `SecurityBlock::identity()` removed in favour of typed `BlockIdentity`; crate-root re-exports unchanged | `lib.rs`, `security_block/model.rs` |
+| P-45 complexity budget | proved — maxima 187 code lines and 38-line function over every touched file; no suppressions or placeholders | measurement command in `PLAN.md` S-9e1 hardening |
+| P-48 record | proved — BOARD S9e1 canonical path and `verify` status, PLAN corrections (including the 74-character base line in `fa226b1c`) and counts recorded | `coordination/BOARD.md`, `dev/migration/PLAN.md` |
+
 ## Retired
 
 (none)

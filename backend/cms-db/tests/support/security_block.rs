@@ -23,10 +23,50 @@ static NEXT: AtomicU64 = AtomicU64::new(0);
 
 /// One database created from the panel's real migrations.
 pub struct LedgerDb {
-    base_url: String,
-    name: String,
+    cleanup: Cleanup,
     /// The connection URL of this test's database.
     pub url: String,
+}
+
+struct Cleanup {
+    base: String,
+    name: String,
+}
+
+impl Cleanup {
+    fn new(base: String, name: String) -> Self {
+        Self { base, name }
+    }
+
+    fn run_sync(&self) -> Result<(), String> {
+        let base = self.base.clone();
+        let name = self.name.clone();
+        std::thread::spawn(move || {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .map_err(|_| format!("cleanup runtime failed for {name}"))?;
+            runtime.block_on(async {
+                let mut connection = PgConnection::connect(&base)
+                    .await
+                    .map_err(|_| format!("cleanup connect failed for {name}"))?;
+                sqlx::raw_sql(AssertSqlSafe(format!("DROP DATABASE IF EXISTS {name}")))
+                    .execute(&mut connection)
+                    .await
+                    .map_err(|_| format!("cleanup drop failed for {name}"))?;
+                Ok(())
+            })
+        })
+        .join()
+        .unwrap_or_else(|_| panic!("cleanup thread failed for {}", self.name))
+    }
+}
+
+/// Probe the loud failure path with a safe name and a non-URL base.
+pub fn cleanup_error_is_named() -> String {
+    Cleanup::new("not-a-url".to_owned(), "cms_test_cleanup_probe".to_owned())
+        .run_sync()
+        .unwrap_err()
 }
 
 fn split_url(raw: &str) -> Option<(&str, &str)> {
@@ -80,16 +120,13 @@ impl LedgerDb {
             .execute(&mut base)
             .await
             .expect("creating the test database");
+        let cleanup = Cleanup::new(raw, unique.clone());
         let mut connection = PgConnection::connect(&url)
             .await
             .expect("connecting to the fresh test database");
         apply_migrations(&mut connection).await;
         drop(connection);
-        Self {
-            base_url: raw,
-            name: unique,
-            url,
-        }
+        Self { cleanup, url }
     }
 
     /// Open one connection to this test's database.
@@ -109,24 +146,9 @@ fn migration_sql(name: &str) -> PathBuf {
 
 impl Drop for LedgerDb {
     fn drop(&mut self) {
-        let base = self.base_url.clone();
-        let name = self.name.clone();
-        std::thread::spawn(move || {
-            let runtime = tokio::runtime::Builder::new_current_thread()
-                .enable_all()
-                .build()
-                .expect("building the cleanup runtime");
-            runtime.block_on(async move {
-                let Ok(mut connection) = PgConnection::connect(&base).await else {
-                    return;
-                };
-                let _ = sqlx::raw_sql(AssertSqlSafe(format!("DROP DATABASE IF EXISTS {name}")))
-                    .execute(&mut connection)
-                    .await;
-            });
-        })
-        .join()
-        .expect("joining the cleanup thread");
+        self.cleanup
+            .run_sync()
+            .unwrap_or_else(|message| panic!("{message}"));
     }
 }
 

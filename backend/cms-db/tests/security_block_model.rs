@@ -3,7 +3,9 @@
 //! These checks need no database: they pin the Prisma column order and flags,
 //! and the fail-closed parsing of the two registered value sets.
 
-use cms_db::{BlockKind, BlockSource, ColumnKind, SECURITY_BLOCK};
+use cms_db::{
+    checked_count, BlockKind, BlockSource, ColumnKind, SecurityBlockError, SECURITY_BLOCK,
+};
 
 type Flags = (String, ColumnKind, bool, bool, bool, bool);
 
@@ -72,6 +74,19 @@ fn the_declaration_matches_the_prisma_model_column_by_column() {
     assert_eq!(flags(), expected);
     assert_eq!(SECURITY_BLOCK.validate(), Ok(()));
     assert_eq!(SECURITY_BLOCK.relationships, &["surfaces"]);
+}
+
+#[test]
+fn count_conversion_accepts_i64_max_and_refuses_negative() {
+    assert_eq!(checked_count(i64::MAX).unwrap(), i64::MAX as u64);
+    assert!(matches!(
+        checked_count(-1),
+        Err(SecurityBlockError::CountOverflow)
+    ));
+    assert_eq!(
+        SecurityBlockError::CountOverflow.to_string(),
+        "security block count overflow"
+    );
 }
 
 #[test]

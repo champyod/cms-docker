@@ -23,12 +23,15 @@ import { readFileSync } from 'node:fs';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { mock } from 'bun:test';
 import type {
+  BlockEventInput,
   BlockIdentity,
   BlockKind,
   BlockQuery,
   BlockSource,
   SecurityBlock,
 } from '../../src/lib/security/block-ledger';
+
+type Ledger = typeof import('@/lib/security/block-ledger');
 
 interface Step {
   op: string;
@@ -45,27 +48,6 @@ interface Step {
   limit?: number;
   active?: boolean;
   sql?: string;
-}
-interface Ledger {
-  recordBlock(input: BlockEventInput): Promise<SecurityBlock>;
-  endBlock(id: string, adminId: number, now: Date): Promise<SecurityBlock | null>;
-  endActiveBlocks(identity: BlockIdentity, adminId: number, now: Date): Promise<number>;
-  listBlocks(query?: BlockQuery): Promise<SecurityBlock[]>;
-  findActiveLoginExemption(subject: string, ip: string): Promise<SecurityBlock | null>;
-  listActiveLoginExemptions(): Promise<SecurityBlock[]>;
-  expireStaleBlocks(now: Date): Promise<number>;
-  countActiveByKind(): Promise<Readonly<Record<BlockKind, number>>>;
-  isBlockKind(value: string): value is BlockKind;
-  isBlockSource(value: string): value is BlockSource;
-}
-interface BlockEventInput {
-  kind: BlockKind;
-  source: BlockSource;
-  ip?: string | null;
-  subject?: string | null;
-  detail?: Prisma.InputJsonValue;
-  startedAt?: Date;
-  expiresAt?: Date | null;
 }
 interface Projected {
   id: string;
@@ -113,17 +95,18 @@ interface Handled {
 }
 
 async function record(step: Step, ledger: Ledger): Promise<unknown> {
+  const detail = Object.hasOwn(step, 'detail')
+    ? (step.detail === null ? Prisma.JsonNull : step.detail) as Prisma.InputJsonValue
+    : undefined;
   const input: BlockEventInput = {
     kind: kind(step.kind, ledger),
     source: source(step.source, ledger),
     ip: step.ip ?? null,
     subject: step.subject ?? null,
+    detail,
     startedAt: new Date(step.startedAt ?? ''),
     expiresAt: step.expiresAt === undefined ? null : step.expiresAt === null ? null : new Date(step.expiresAt),
   };
-  if (Object.hasOwn(step, 'detail')) {
-    input.detail = (step.detail === null ? Prisma.JsonNull : step.detail) as Prisma.InputJsonValue;
-  }
   return project(await ledger.recordBlock(input));
 }
 
@@ -198,7 +181,7 @@ async function main(): Promise<void> {
     datasources: { db: { url: process.env.CMS_LEDGER_PARITY_URL } },
   });
   substitutePrisma(prisma);
-  const ledger = (await import('@/lib/security/block-ledger')) as unknown as Ledger;
+  const ledger = await import('@/lib/security/block-ledger');
   const steps: Array<{ op: string; result: unknown }> = [];
   try {
     for (const step of scenario.steps) {

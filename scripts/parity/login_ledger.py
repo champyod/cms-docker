@@ -52,6 +52,15 @@ def read_url(name):
     return raw
 
 
+def sanitize(text, url):
+    """Replace the scratch URL and its password before any stderr is shown."""
+    password = urllib.parse.urlsplit(url).password or ""
+    for secret in sorted({url, password}, key=len, reverse=True):
+        if secret:
+            text = text.replace(secret, "[REDACTED]")
+    return text
+
+
 def invoke(command, url_name, url, cwd=None):
     """Run one replayer with only its own URL, never DATABASE_URL."""
     environment = {
@@ -62,14 +71,17 @@ def invoke(command, url_name, url, cwd=None):
     completed = subprocess.run(command, cwd=cwd, env=environment, capture_output=True,
                                text=True, check=False)
     if completed.returncode != 0:
-        raise HarnessError("%s exited %d" % (command[0], completed.returncode))
+        detail = sanitize(completed.stderr.strip().replace("\n", " | "), url)[:800]
+        suffix = ": %s" % detail if detail else ""
+        raise HarnessError("%s exited %d%s" % (
+            command[0], completed.returncode, suffix))
     try:
         return json.loads(completed.stdout)
     except ValueError as error:
         raise HarnessError("%s wrote no JSON document" % command[0]) from error
 
 
-def report(oracle, rust, planned):
+def report(oracle, rust):
     """Print hashes, section counts and the first differing leaf."""
     oracle_text, rust_text = canonical(oracle), canonical(rust)
     oracle_hash = hashlib.sha256(oracle_text.encode("utf-8")).hexdigest()
@@ -109,7 +121,7 @@ def main():
         raise HarnessError("the oracle skipped a scenario step")
     if len(rust.get("steps", [])) != len(scenario["steps"]):
         raise HarnessError("the replay skipped a scenario step")
-    return report(oracle, rust, scenario)
+    return report(oracle, rust)
 
 
 if __name__ == "__main__":

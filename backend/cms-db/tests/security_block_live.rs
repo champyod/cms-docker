@@ -10,6 +10,7 @@ use cms_db::{
     record_block, BlockKind, BlockQuery,
 };
 use serde_json::{json, Value};
+use sqlx::types::Json;
 
 #[path = "support/security_block_fixtures.rs"]
 mod fixtures;
@@ -17,32 +18,47 @@ mod fixtures;
 mod support;
 
 use fixtures::{install_refusing_trigger, seed_exemptions};
-use support::{event, stamp, LedgerDb};
+use support::{cleanup_error_is_named, event, stamp, LedgerDb};
+
+#[test]
+fn cleanup_failure_names_only_the_database() {
+    let message = cleanup_error_is_named();
+    assert!(message.contains("cms_test_cleanup_probe"));
+    assert!(!message.contains("not-a-url"));
+}
+
+fn json_shapes() -> Vec<Option<Value>> {
+    vec![
+        Some(json!({"outer": {"inner": [1, {"x": null}]}})),
+        Some(json!([1, "two", null])),
+        Some(json!("scalar")),
+        Some(json!(null)),
+        None,
+    ]
+}
+
+async fn record_shapes(connection: &mut sqlx::postgres::PgConnection) {
+    let ips = ["10.1.1.1", "10.1.1.2", "10.1.1.3", "10.1.1.4", "10.1.1.5"];
+    for (index, detail) in json_shapes().iter().enumerate() {
+        let mut input = event(
+            BlockKind::Waf,
+            Some(ips[index]),
+            None,
+            "2026-10-09T10:00:00",
+        );
+        input.started_at += Duration::seconds(index as i64);
+        input.detail = detail.clone();
+        record_block(connection, input)
+            .await
+            .expect("recording a JSON detail row");
+    }
+}
 
 #[tokio::test]
 async fn json_detail_round_trips_nested_object_array_scalar_and_null() {
     let db = LedgerDb::new().await;
     let mut connection = db.connect().await;
-    let shapes = [
-        json!({"outer": {"inner": [1, {"x": null}]}}),
-        json!([1, "two", null]),
-        json!("scalar"),
-        json!(null),
-        json!(42),
-    ];
-    for (index, detail) in shapes.iter().enumerate() {
-        let mut input = event(
-            BlockKind::Waf,
-            Some("10.1.1.1"),
-            None,
-            "2026-10-09T10:00:00",
-        );
-        input.started_at += Duration::seconds(index as i64);
-        input.detail = Some(detail.clone());
-        record_block(&mut connection, input)
-            .await
-            .expect("recording a JSON detail row");
-    }
+    record_shapes(&mut connection).await;
     let rows = list_blocks(&mut connection, BlockQuery::default())
         .await
         .expect("listing JSON rows");
@@ -55,8 +71,23 @@ async fn json_detail_round_trips_nested_object_array_scalar_and_null() {
                 .unwrap_or(Value::Null)
         })
         .collect();
-    let expected: Vec<Value> = shapes.iter().rev().cloned().collect();
+    let shapes = json_shapes();
+    let expected: Vec<Value> = shapes
+        .iter()
+        .rev()
+        .map(|detail| detail.clone().unwrap_or(Value::Null))
+        .collect();
     assert_eq!(actual, expected);
+    let json_null = rows
+        .iter()
+        .find(|row| row.ip.as_deref() == Some("10.1.1.4"))
+        .unwrap();
+    let sql_null = rows
+        .iter()
+        .find(|row| row.ip.as_deref() == Some("10.1.1.5"))
+        .unwrap();
+    assert_eq!(json_null.detail, Some(Json(Value::Null)));
+    assert_eq!(sql_null.detail, None);
 }
 
 #[tokio::test]
