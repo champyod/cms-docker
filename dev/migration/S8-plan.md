@@ -317,12 +317,16 @@ equivalence.
 ## 5. Candidate matrix — operator decisions, not taken here
 
 Sources used (primary or registry metadata, cited inline): the repository at the
-base SHA; the local crates.io index read by `cargo info <crate> --offline`;
-`docs.rs` crate pages and normalized manifests; the RustSec advisory database
-cloned to session scratch at HEAD `3eebb903` (dated 2026-11-28) — not committed.
+base SHA; crates.io API version metadata fetched 2026-11-29; GitHub repository
+metadata fetched the same day; `docs.rs` crate pages and normalized manifests;
+the RustSec advisory database cloned to session scratch at HEAD `3eebb903`
+(dated 2026-11-28); and exact-version scratch probes under
+`$HOME/.hermes/cache/scratch/s8-stack-probes`. The probes use `rustc 1.99.1` and
+a copy of this repository's `deny.toml`; their logs are not committed.
 Three-source rule: every survivor below is supported by at least (a) a version
-source, (b) a documentation/behaviour source, and (c) the repository precedent
-or the advisory database; disagreements are stated rather than averaged.
+source, (b) a documentation/behaviour source, and (c) the repository precedent,
+a build/licence probe or the advisory database; disagreements are stated rather
+than averaged.
 
 ### 5.1 Hard requirements (same for every candidate)
 
@@ -340,20 +344,29 @@ or the advisory database; disagreements are stated rather than averaged.
 |---|---|---|---|---|
 | **axum** | 0.8.9 — `cargo info axum --offline` → `version: 0.8.9`, `license: MIT`, `rust-version: 1.80`; `ranking-web/Cargo.toml:11` pins `"0.8"` | 1.80 / MIT | no direct `crates/axum/` file; dependency `axum-core` has RUSTSEC-2022-0055 patched `>=0.3.0-rc.2` (axum `>=0.5.16` unaffected); `cookie` RUSTSEC-2026-0594 patched `>=0.18.3` affects only private cookies after `fork()`, explicitly **not** axum as normally run | `docs.rs/axum/0.8.9`; `ranking-web/src/http.rs:88,112` and `src/lib.rs:209` prove Router + ServeDir + `axum::serve` in this repo |
 | **actix-web** | 4.20.0 — `docs.rs/crate/actix-web/latest`; `docs.rs/crate/actix-web/4.20.0/source/CHANGES.md` | 1.89 (`CHANGES.md`) / MIT OR Apache-2.0 (`actix.rs`) | RUSTSEC-2026-0447 patched `>=4.18.2` (compressed-body memory exhaustion; 4.20.0 is above the fix), RUSTSEC-2018-0019 patched `>0.7.19` | `docs.rs/actix-web/latest/actix_web/`; `docs.rs/actix-web/latest/actix_web/attr.main.html` says it works under `#[tokio::main]` since 4.0 |
-| **poem** | 3.1.12 — `docs.rs/crate/poem/latest/source/README.md` | MSRV not measured in this pass (**U**, settle with `cargo info poem` once the registry is refreshed) / Apache-2.0 OR MIT (`docs.rs/crate/poem/latest` licence text) | no `crates/poem/` advisory file in the cloned DB | `docs.rs/crate/poem/latest` docs and licence files |
-| **warp** | 0.4.4 — `docs.rs/crate/warp/latest` | MSRV/licence not measured locally (**U**) | RUSTSEC-2022-0082 patched `>=0.3.3` (Windows path traversal in `warp::filters::fs::dir`; 0.4.4 is above the fix, Linux unaffected by the finding) | `docs.rs/warp/latest/warp/` — Filter composition model |
+| **poem** | 3.1.12 — crates.io API `crates/poem/3.1.12`; `docs.rs/crate/poem/latest/source/README.md` | 1.85 / MIT OR Apache-2.0 (crates.io API) | no `crates/poem/` advisory file in the cloned DB | `docs.rs/crate/poem/latest` docs and licence files; exact-version scratch build/licence probe passes |
+| **warp** | 0.4.4 — crates.io API `crates/warp/0.4.4`; `docs.rs/crate/warp/latest` | MIT; no declared `rust_version`; exact-version scratch build on rustc 1.99.1 passes | RUSTSEC-2022-0082 patched `>=0.3.3` (Windows path traversal in `warp::filters::fs::dir`; 0.4.4 is above the fix, Linux unaffected by the finding) | `docs.rs/warp/latest/warp/` — Filter composition model; exact-version scratch licence probe passes |
 | **rocket** | 0.5.4 — `docs.rs/crate/rocket/latest`; normalized manifest shows `rust-version = "1.89"` | 1.89 / MIT OR Apache-2.0 (`docs.rs/crate/rocket/latest/source/Cargo.toml`) | RUSTSEC-2020-0028 patched `>=0.4.5`, RUSTSEC-2021-0044 patched `>=0.4.7`; both below 0.5.4 | `docs.rs/crate/rocket/latest` — routes, guards, cookies; RUSTSEC-2026-0594 says Rocket 0.5.4 is not affected by the private-cookie nonce issue |
 
-**Dropped HTTP candidates: none by design.** All five have a stable release and
-a documented route/cookie path; axum, actix-web, poem and rocket have a measured
-compatible licence, while warp's MSRV/licence remain U and must be settled with
-`cargo info warp` before a dependency request. Cutting any of them to shorten
-the table would be the straw man `dev/agent-protocol.md:48-50` forbids.
+**Dropped HTTP candidates: none.** All five exact versions passed `cargo check`
+on `rustc 1.99.1` and `cargo deny check licenses` with this repository's
+`deny.toml`; the only warnings were allowed licences not encountered in that
+small probe. Warp declares no `rust_version`, so its scratch build is the H2
+toolchain evidence; poem's measured MSRV is 1.85. Cutting any candidate to
+shorten the table would be the straw man `dev/agent-protocol.md:48-50` forbids.
+
+| Candidate | Repository metadata fetched 2026-11-29 | Stars |
+|---|---|---:|
+| axum | `tokio-rs/axum`, not archived, pushed 2026-11-28T23:00:25Z | 28,031 |
+| actix-web | `actix/actix-web`, not archived, pushed 2026-11-26T16:10:46Z | 25,000 |
+| poem | `poem-web/poem`, not archived, pushed 2026-11-27T00:26:15Z | 4,469 |
+| warp | `seanmonstar/warp`, not archived, pushed 2026-11-16T18:04:53Z | 10,393 |
+| rocket | `rwf2/Rocket`, not archived, pushed 2026-11-21T17:41:49Z | 25,818 |
 
 | Axis (effort and downtime excluded, §1) | axum 0.8.9 | actix-web 4.20.0 | poem 3.1.12 | warp 0.4.4 | rocket 0.5.4 |
 |---|---|---|---|---|---|
-| Security | body-limit advisory patched in 0.5.16; cookie-fork advisory not applicable to the intended signed-cookie design | 2026-0447 patched; needs compressed-body rejection if that feature is enabled | no advisory in DB; MSRV/licence still U | 2022-0082 patched; static-dir traversal finding was Windows-only | old advisories patched; 2026-0594 explicitly not applicable |
-| Efficiency + single source + customizability | **already shipped in `ranking-web`**; one Router/ServeDir pattern, manual cookie code already in repo (`session.rs:110-146`); tower-http 0.6.11 (`cargo info`) | mature; own actor/system API, works under tokio but adds a new framework vocabulary | all-in-one framework incl. middleware; new vocabulary; MSRV U | Filter combinators; every middleware composed by hand | guards + macros; new vocabulary and its own cookie jar |
+| Security | body-limit advisory patched in 0.5.16; cookie-fork advisory not applicable to the intended signed-cookie design | 2026-0447 patched; needs compressed-body rejection if that feature is enabled | no advisory in DB; MSRV 1.85 and licence measured; build/licence probe passes | 2022-0082 patched; static-dir traversal finding was Windows-only | old advisories patched; 2026-0594 explicitly not applicable |
+| Efficiency + single source + customizability | **already shipped in `ranking-web`**; one Router/ServeDir pattern, manual cookie code already in repo (`session.rs:110-146`); tower-http 0.6.11 (`cargo info`) | mature; own actor/system API, works under tokio but adds a new framework vocabulary | all-in-one framework incl. middleware; new vocabulary; measured MSRV 1.85 | Filter combinators; every middleware composed by hand | guards + macros; new vocabulary and its own cookie jar |
 | Final-state code/UI | matches existing Rust ranking precedent; UI untouched under Decision A | UI untouched; more translation code for `/rpc` proxy | UI untouched | UI untouched | UI untouched |
 | Future-proofing | owned by tokio-rs, already in workspace's sister crate | active 2026 releases (`actix.rs:Nov 17 2026`) | active 3.1.x | 0.4.x line | active 0.5.x |
 | Reversibility | one stanza in `ranking-web`-style manifest; `git revert` restores | adds a new runtime dependency family | adds a new dependency family | adds a new dependency family | adds a new dependency family |
