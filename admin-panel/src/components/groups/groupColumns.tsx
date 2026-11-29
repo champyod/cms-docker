@@ -1,4 +1,5 @@
 import { Badge } from '@/components/core/Badge';
+import { RecordIdentityCell } from '@/components/core/RecordIdentityCell';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import type { GroupWithPermissions } from '@/app/actions/adminPermissions';
 import type { GroupsDict } from './groupListTypes';
@@ -13,7 +14,7 @@ export function buildColumns(
       key: 'name',
       header: dict.name,
       sortKey: 'name',
-      render: (group) => <span className="font-medium">{group.name}</span>,
+      render: (group) => <RecordIdentityCell name={group.name} reference={'#' + group.id} />,
     },
     {
       key: 'description',

@@ -33,6 +33,7 @@ const identityLists = [
   ['src/components/admins/AdminList.tsx', 'the admins list'],
   ['src/components/teams/teamColumns.tsx', 'the teams list'],
   ['src/components/tasks/taskColumns.tsx', 'the tasks list'],
+  ['src/components/groups/groupColumns.tsx', 'the groups list'],
 ];
 for (const [file, name] of identityLists) {
   const source = read(file);
