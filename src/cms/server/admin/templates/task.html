@@ -461,7 +461,9 @@ $("select[name=task_type_{{ dataset.id }}]").change(function() {
       <a href="{{ url("dataset", dataset.id, "testcases", "add") }}">Add a testcase</a>
       <a href="{{ url("dataset", dataset.id, "testcases", "add_multiple") }}">Add multiple testcases</a>
 {% endif %}
+{% if admin.has_permission('testcase:read') %}
       <a href="{{ url("dataset", dataset.id, "testcases", "download") }}">Download all testcases</a>
+{% endif %}
       <table class="bordered" style="text-align:center">
         <thead>
           <tr>
