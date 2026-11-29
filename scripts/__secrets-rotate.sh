@@ -96,6 +96,7 @@ Audited secrets:
   - AUTH_SECRET (admin-panel/.env)
   - funnel.htpasswd (config/funnel.htpasswd)
   - htpasswd_rws (config/htpasswd_rws)
+  - the ranking pair (config/cms.ranking.toml, and the sample that must ship none)
 
 Warning: --apply checks remote worker reference (WORKER / CORE_SERVICES_HOST)
 and warns if rotation would break RPC to the worker node.
@@ -111,23 +112,23 @@ cmd_audit() {
   local weak=0 total=0
 
   # POSTGRES_PASSWORD in .env
-  _audit_env_key ".env" "POSTGRES_PASSWORD" && ((weak++))
-  ((total++))
+  _audit_env_key ".env" "POSTGRES_PASSWORD" && weak=$((weak + 1))
+  total=$((total + 1))
 
   # AUTH_SECRET in .env
-  _audit_env_key ".env" "AUTH_SECRET" && ((weak++))
-  ((total++))
+  _audit_env_key ".env" "AUTH_SECRET" && weak=$((weak + 1))
+  total=$((total + 1))
 
   # AUTH_SECRET in admin-panel/.env
   if [[ -f "admin-panel/.env" ]]; then
-    _audit_env_file_key "admin-panel/.env" "AUTH_SECRET" && ((weak++))
-    ((total++))
+    _audit_env_file_key "admin-panel/.env" "AUTH_SECRET" && weak=$((weak + 1))
+    total=$((total + 1))
   fi
 
   # SECRET_KEY in admin-panel/.env
   if [[ -f "admin-panel/.env" ]]; then
-    _audit_env_file_key "admin-panel/.env" "SECRET_KEY" && ((weak++))
-    ((total++))
+    _audit_env_file_key "admin-panel/.env" "SECRET_KEY" && weak=$((weak + 1))
+    total=$((total + 1))
   fi
 
   # CMS_SECRET_KEY in cms.toml
@@ -136,30 +137,57 @@ cmd_audit() {
     val="$(grep -oP 'CMS_SECRET_KEY\s*=\s*\K.*' config/cms.toml 2>/dev/null || true)"
     if is_weak_secret "$val"; then
       log_warn "WEAK: CMS_SECRET_KEY in config/cms.toml is default/empty"
-      ((weak++))
+      weak=$((weak + 1))
     else
       log_info "OK:   CMS_SECRET_KEY in config/cms.toml"
     fi
-    ((total++))
+    total=$((total + 1))
   fi
 
   # funnel.htpasswd
   if is_default_htpasswd "config/funnel.htpasswd"; then
     log_warn "WEAK: config/funnel.htpasswd has default or missing credentials"
-    ((weak++))
+    weak=$((weak + 1))
   else
     log_info "OK:   config/funnel.htpasswd"
   fi
-  ((total++))
+  total=$((total + 1))
+
+  # The ranking pair. WHY it is checked through the renderer: that script owns what a usable
+  # ranking credential is, and a second copy of the rule here would disagree with the one that
+  # refuses to render (`scripts/__ranking_credentials.sh check`).
+  if [[ -x scripts/__ranking_credentials.sh || -f scripts/__ranking_credentials.sh ]]; then
+    local ranking_rc=0
+    bash scripts/__ranking_credentials.sh check config/cms.ranking.toml >/dev/null 2>&1 || ranking_rc=$?
+    case "$ranking_rc" in
+      0) log_info "OK:   ranking credential in config/cms.ranking.toml" ;;
+      1) log_warn "WEAK: ranking credential in config/cms.ranking.toml is empty or a placeholder"; weak=$((weak + 1)) ;;
+      2) log_info "OK:   no config/cms.ranking.toml — no classic ranking credential is deployed" ;;
+      *) log_warn "UNKNOWN: the ranking credential could not be checked"; weak=$((weak + 1)) ;;
+    esac
+    total=$((total + 1))
+    if bash scripts/__ranking_credentials.sh check --template config/cms.ranking.sample.toml >/dev/null 2>&1; then
+      log_info "OK:   config/cms.ranking.sample.toml ships no credential"
+    else
+      # A template that ships a credential hands it to every clone: F-102/F-309.
+      log_warn "WEAK: config/cms.ranking.sample.toml ships a password — the template must carry none"
+      weak=$((weak + 1))
+    fi
+    total=$((total + 1))
+  else
+    log_warn "MISSING: scripts/__ranking_credentials.sh — the ranking pair cannot be checked"
+    weak=$((weak + 1))
+    total=$((total + 1))
+  fi
 
   # htpasswd_rws
   if is_default_htpasswd "config/htpasswd_rws"; then
     log_warn "WEAK: config/htpasswd_rws has default or missing credentials"
-    ((weak++))
+    weak=$((weak + 1))
   else
     log_info "OK:   config/htpasswd_rws"
   fi
-  ((total++))
+  total=$((total + 1))
 
   echo ""
   log_info "Audit complete: $weak weak out of $total checked"
@@ -248,6 +276,11 @@ cmd_generate() {
   # Generate htpasswd
   local htpasswd_hash=""
   local funnel_user="${FUNNEL_USER:-admin}"
+  # The ranking pair is never written into a tracked file: it goes into this generated file, and
+  # --apply renders it into the untracked deploy artifact.
+  local ranking_generated
+  ranking_generated="$(bash scripts/__ranking_credentials.sh generate 2>/dev/null)" \
+    || log_die "could not generate a ranking credential — scripts/__ranking_credentials.sh failed" 1
   local funnel_pass
   funnel_pass="$(openssl rand -base64 12 | tr -dc 'a-zA-Z0-9' | head -c 16)"
 
@@ -273,6 +306,7 @@ SECRET_KEY=${secret_key}
 # Funnel htpasswd credentials
 FUNNEL_USER=${funnel_user}
 FUNNEL_PASS=${funnel_pass}
+${ranking_generated}
 SECRETS
 
   # Generate htpasswd file if possible
@@ -329,6 +363,16 @@ cmd_apply() {
   if [[ -f "admin-panel/.env" ]]; then
     [[ -n "${AUTH_SECRET:-}" ]] && _update_env_file_key "admin-panel/.env" "AUTH_SECRET" "$AUTH_SECRET"
     [[ -n "${SECRET_KEY:-}" ]] && _update_env_file_key "admin-panel/.env" "SECRET_KEY" "$SECRET_KEY"
+  fi
+
+  # The ranking credential is rendered, never tracked: the file the ranking server reads is a
+  # deploy artifact from __ranking_credentials.sh, so a rotation has to rewrite it here.
+  if [[ -n "${CMS_RANKING_USERNAME:-}" && -n "${CMS_RANKING_PASSWORD:-}" ]]; then
+    CMS_RANKING_USERNAME="$CMS_RANKING_USERNAME" CMS_RANKING_PASSWORD="$CMS_RANKING_PASSWORD" \
+      bash scripts/__ranking_credentials.sh render \
+      || log_warn "ranking credential render failed — the classic ranking keeps its previous pair"
+  else
+    log_warn "CMS_RANKING_USERNAME/CMS_RANKING_PASSWORD absent from ${secrets_file} — the ranking credential was not rotated"
   fi
 
   # Update htpasswd
