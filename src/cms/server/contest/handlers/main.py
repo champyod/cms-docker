@@ -35,15 +35,7 @@ import os.path
 import re
 import typing
 
-import collections
-
 from cms.db.contest import Contest
-
-try:
-    collections.MutableMapping
-except:
-    # Monkey-patch: Tornado 4.5.3 does not work on Python 3.11 by default
-    collections.MutableMapping = collections.abc.MutableMapping
 
 import tornado.web
 from sqlalchemy.orm.exc import NoResultFound

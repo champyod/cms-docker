@@ -31,13 +31,6 @@
 import logging
 import re
 
-import collections
-try:
-    collections.MutableMapping
-except:
-    # Monkey-patch: Tornado 4.5.3 does not work on Python 3.11 by default
-    collections.MutableMapping = collections.abc.MutableMapping
-
 import tornado.web
 
 from cms import config
