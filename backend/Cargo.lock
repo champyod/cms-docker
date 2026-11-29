@@ -228,6 +228,7 @@ dependencies = [
  "bcrypt",
  "chrono",
  "rand",
+ "serde_json",
  "sha1",
  "sqlx",
  "subtle",

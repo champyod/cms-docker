@@ -165,7 +165,12 @@ pub use scoring::{
     invalidate_score, read_result_bundle, scoring_candidates, write_score, ScoringBundle,
     ScoringCandidate, ScoringReadError, INVALIDATE_SCORE,
 };
-pub use security_block::{SecurityBlock, SECURITY_BLOCK};
+pub use security_block::{
+    checked_count, count_active_by_kind, end_active_blocks, end_block, expire_stale_blocks,
+    find_active_login_exemption, list_active_login_exemptions, list_blocks, record_block,
+    ActiveBlockCounts, BlockEventInput, BlockIdentity, BlockKind, BlockQuery, BlockSource,
+    SecurityBlock, SecurityBlockError, DEFAULT_BLOCK_LIMIT, SECURITY_BLOCK,
+};
 pub use session::{
     DedicatedConnection, Session, SessionConfig, SessionError, Transaction, UnhonouredOption,
 };

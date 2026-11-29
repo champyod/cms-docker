@@ -261,6 +261,78 @@ in `PLAN.md` S-9e0. The mapped-true control now fails the real oracle with
 earlier false-mutation control tested the shim and remains in history as
 superseded.
 
+### S-9e1 — cms-db security-block ledger (2026-11-29)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — close-then-insert runs in one transaction, `ended_at` equals the new `started_at`, one-statement `end_block`, and `started_at DESC, id DESC` ordering | `a_duplicate_closes_the_previous_null_identity_row`, `a_failed_insert_rolls_back_the_close_step`, `equal_timestamps_are_ordered_by_descending_id`, 14/0 new tests |
+| P-11 idempotency | proved — each repeat creates fresh uniquely named databases from both real migrations and drops them; two gate runs produced the same 37-step hash | gate logs, `LedgerDb` cleanup thread |
+| P-14 unicode | n/a — no localized text in the ledger scenario; JSON detail keeps nested, scalar, array and null values byte-exact through both runtimes | `json_detail_round_trips_nested_object_array_scalar_and_null`, parity step 1 |
+| P-20 login parity | proved — panel `block-ledger.ts` runs unmodified over a real unscoped Prisma client; 37/37 steps and 366 leaves match on two runs at sha256 `7ac9d152cef818a24a0a2ad4b84ea1812fe5b2d8043224c9f585ae6b9073287e` | `scripts/parity/login_ledger.py`, `tests/test_login_ledger_parity.sh` |
+| P-21 SQL injection | proved — all eight ledger functions use static statements with bound values; the two scenario `raw` steps use fixed literals owned by the scenario and are never built from user text | `security_block.rs` constants, `replay/steps.rs`, scenario file |
+| P-28 secrets | proved — the report requires explicit loopback URLs with `test` in the DB name, passes no `DATABASE_URL`, and prints only counts and hashes; disposable credentials never appear in output | `login_ledger.py::read_url`, two green gate runs |
+| P-33 RLS | n/a — no production schema, role or policy is touched; the oracle substitutes the actor-aware wrapper with an unscoped client inside a disposable database | `login_ledger.ts::substitutePrisma`, PRIS perspectives in PLAN |
+| P-35 dependencies | proved — no new package or version; `serde_json` was already in the workspace lock and only the `cms-db` dependency edge was added | `backend/Cargo.lock` one-line diff |
+| P-42 queue/cache semantics | n/a — no queue; expiry boundary and wildcard exclusion are pinned by live tests and by the parity nonmatch step | `expiry_closes_past_and_equal_but_not_future_or_null`, `wildcard_exemptions_match_only_one_blank_dimension` |
+| P-43 no duplicate implementation | proved — the oracle calls the panel functions, the replay calls the eight public cms-db functions, and both use the existing canonical helpers; no ledger SQL is copied | `login_ledger.ts`, `replay/{mod,steps}.rs`, `login_ledger.py` |
+| P-44 one concept, one definition | proved — one `SECURITY_BLOCK` declaration, one typed row decoder, one close statement shared by record and end-active, and one report comparator | `security_block.rs`, `lib.rs`, `login_ledger.py` |
+| P-45 complexity budget | proved — maximum 247 code lines and a 38-line longest function over every touched file; no multi-line inline comments, suppressions or placeholders | measurement command and counts in `PLAN.md` S-9e1 |
+| P-48 record | proved — board S9e1 names the exact scope, base and actual lane path; PLAN records source disagreement, adjudication, both scope deviations, gate counts, hashes and the two negative controls | `coordination/BOARD.md`, `dev/migration/PLAN.md` S-9e1 |
+
+### S-9e1 hardening follow-up (2026-11-29)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — one `CLOSE_IDENTITY` statement closes old rows in `record_block` and exact identities in `end_active_blocks`; two raw-seeded active rows with one identity both close with count 2 | `sql.rs`, `write.rs`, `end_active_closes_every_matching_active_row`, 21/0 new tests |
+| P-11 idempotency | proved — cleanup guard is built immediately after `CREATE DATABASE`, before connection and migrations; a guard failure panics with the safe database name only | `support/security_block.rs::Cleanup::run_sync`, `cleanup_failure_names_only_the_database` |
+| P-14 unicode | n/a — no localized text is introduced; JSON null and omitted detail are distinguished by live assertions | `json_detail_round_trips_nested_object_array_scalar_and_null` |
+| P-20 login parity | proved — real panel types (`BlockEventInput`, `typeof import`) and unmodified ledger; 37/37 steps, 366 leaves at sha256 `7ac9d152…` twice | `login_ledger.ts`, parity gate log |
+| P-21 SQL injection | proved — static bound statements only; the scenario's raw rows are fixed literals; `adminId` uses `i32::try_from` and is required | `sql.rs`, `replay/steps.rs` |
+| P-28 secrets | proved — URL/password redacted from child stderr, fake-password probe leaked neither; replay `Connect` hides the URL while keeping the sqlx source | `login_ledger.py::sanitize`, `ReplayError`, probe output |
+| P-33 RLS | n/a — only the substituted unscoped oracle client touches a disposable DB; no production role or policy changed | PLAN hardening section |
+| P-35 dependencies | proved — no manifest or lockfile change in the hardening commit; pinned local vitest 4.1.12 / tsc 5.9.3 used, bunx versions discarded | `node_modules/*/package.json`, gate log |
+| P-42 cache semantics | n/a — no queue; boundary rules are pinned by expiry and wildcard tests plus the parity nonmatch step | `expiry_closes_past_and_equal_but_not_future_or_null`, `wildcard_exemptions_match_only_one_blank_dimension` |
+| P-43 no duplicate implementation | proved — one module owns model/SQL/write/read, one report comparator, one column-list macro and one identity-close statement | `security_block/{mod,model,sql,write,read}.rs`, `login_ledger.py` |
+| P-44 one concept, one definition | proved — `SecurityBlock::identity()` removed in favour of typed `BlockIdentity`; crate-root re-exports unchanged | `lib.rs`, `security_block/model.rs` |
+| P-45 complexity budget | proved — maxima 187 code lines and 38-line function over every touched file; no suppressions or placeholders | measurement command in `PLAN.md` S-9e1 hardening |
+| P-48 record | proved — BOARD S9e1 canonical path and `verify` status, PLAN corrections (including the 74-character base line in `fa226b1c`) and counts recorded | `coordination/BOARD.md`, `dev/migration/PLAN.md` |
+
+### S-9e1 final correction (2026-11-29)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — `CLOSE_RECORD` deactivates old rows without touching `ended_by`, while `CLOSE_IDENTITY` records the admin for `endActiveBlocks`; the preserved-value live test proves `ended_by = Some(9)` survives a duplicate record | `sql.rs`, `write.rs`, `record_preserves_ended_by_on_a_raw_active_row` |
+| P-11 idempotency | proved — one cleanup failure test remains in the live target; the guard is built immediately after `CREATE DATABASE` and panics with the safe name only | `security_block_live.rs`, `support/security_block.rs::Cleanup` |
+| P-14 unicode | n/a — no localized text introduced; scenario unchanged at 37 steps / 366 leaves | parity report log |
+| P-20 login parity | proved — fail-closed TypeScript fields and typed Rust error sources still produce the same 37-step document twice at sha256 `7ac9d152…` | `login_ledger.ts`, `login_ledger.py`, `replay/mod.rs` |
+| P-21 SQL injection | proved — all statements are static and bound; one predicate macro and one column macro are the only shared SQL fragments; raw literals are fixed scenario data | `sql.rs`, `replay/steps.rs` |
+| P-28 secrets | proved — Python/TS/Rust guards reject query and fragment, accept bracketed IPv6 loopback, require `test` in the DB name and never fall back to `DATABASE_URL`; CLI prints source chain without URLs | guard unit tests, Python probe, CLI probe |
+| P-33 RLS | n/a — only a disposable DB and the substituted unscoped oracle client are touched; no production role, schema or policy changed | PLAN final section |
+| P-35 dependencies | proved — no manifest or lock change; local pinned vitest 4.1.12 / tsc 5.9.3 used with a temporary ignored symlink removed afterwards | panel gate logs |
+| P-42 cache semantics | n/a — no queue; wildcard, expiry and count boundaries remain pinned by live tests | `security_block_query_live.rs`, `security_block_count_live.rs` |
+| P-43 no duplicate implementation | proved — `identity_where!` and `columns!` are single-source; two close statements replace the incorrect shared one; cleanup probe consolidated to one test | `sql.rs`, test files |
+| P-44 one concept, one definition | proved — `Step(#[source] SecurityBlockError)` keeps one domain error type and exact panel text; `StepMessage` handles only scenario shape errors | `replay/mod.rs` |
+| P-45 complexity budget | proved — maxima 219 code lines and 38-line function; no suppression or placeholder; raw SQL literals reformatted for readability | measurement command in PLAN final section |
+| P-48 record | proved — BOARD S9e1 canonical path with `verify` status, refreshed counts, control SHA and corrections recorded; no history rewritten | `coordination/BOARD.md`, `PLAN.md` final section |
+
+### S-9e1 last guard/docs follow-up (2026-11-29)
+
+| Perspective | Status | Evidence |
+|---|---|---|
+| P-08 ordering | proved — expiry closes at the boundary and holds `ended_by = Some(9)` on a raw legacy row | `expiry_preserves_ended_by_on_a_raw_active_row` |
+| P-11 idempotency | proved — guard failure is one test in the live target; DB drop guard still owns cleanup | `security_block_live.rs`, `support/security_block.rs` |
+| P-14 unicode | n/a — no localized text; scenario unchanged at 37/366 and hash `7ac9d152…` | parity report |
+| P-20 login parity | proved — strict TS timestamp helper matches Rust parser; scenario unchanged; parity twice 37/37 | `login_ledger_time.ts`, `tests/login_ledger_time.test.ts` |
+| P-21 SQL injection | proved — all mutations remain static bound SQL; only `EXPIRE` was mutated by the control and restored byte-identically | `sql.rs`, control SHA |
+| P-28 secrets | proved — loopback + one DB segment + no query/fragment on all four guards, including bracketed IPv6; direct calls fail before connecting | guard matrix in PLAN final section |
+| P-33 RLS | n/a — scratch database only; no production role, policy or schema touched | PLAN final section |
+| P-35 dependencies | proved — no manifest/lock change; pinned vitest 4.1.12 / tsc 5.9.3; temporary symlink removed | panel gate logs |
+| P-42 cache semantics | n/a — no queue; boundary and count tests still pass in the 488-test cms-db run | `security_block_query_live.rs` |
+| P-43 no duplicate implementation | proved — one guard rule set expressed per language, no copied ledger logic; new time helper is the single TS parser | `login_ledger_time.ts` |
+| P-44 one concept, one definition | proved — `scenarioDate` owns timestamp parsing; `EXPIRE` is the single expiry statement | helper and `sql.rs` |
+| P-45 complexity budget | proved — maxima 219 code lines / 38-line function; no suppressions or placeholders | measurement command in PLAN final section |
+| P-48 record | proved — BOARD S9e1 canonical path stays `verify`; counts, control SHA and guard matrix refreshed | `coordination/BOARD.md`, `PLAN.md` final section |
+
 ## Retired
 
 (none)

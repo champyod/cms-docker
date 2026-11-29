@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "steps": [
+    {
+      "op": "record",
+      "kind": "waf",
+      "source": "app",
+      "ip": "10.0.0.1",
+      "subject": "alice",
+      "startedAt": "2026-10-09T10:00:00.000Z",
+      "detail": {
+        "outer": {
+          "inner": [
+            1,
+            {
+              "x": null
+            },
+            true
+          ]
+        }
+      }
+    },
+    {
+      "op": "record",
+      "kind": "fail2ban",
+      "source": "agent",
+      "ip": "10.0.0.2",
+      "subject": null,
+      "startedAt": "2026-10-09T10:01:00.000Z",
+      "detail": [
+        1,
+        "two",
+        null,
+        {
+          "k": true
+        }
+      ]
+    },
+    {
+      "op": "record",
+      "kind": "login_lockout",
+      "source": "app",
+      "ip": null,
+      "subject": "admin",
+      "startedAt": "2026-10-09T10:02:00.000Z",
+      "detail": "locked",
+      "expiresAt": "2026-10-09T10:30:00.000Z"
+    },
+    {
+      "op": "record",
+      "kind": "login_exemption",
+      "source": "app",
+      "ip": null,
+      "subject": null,
+      "startedAt": "2026-10-09T10:03:00.000Z",
+      "detail": null
+    },
+    {
+      "op": "record",
+      "kind": "login_exemption",
+      "source": "app",
+      "ip": null,
+      "subject": "ada",
+      "startedAt": "2026-10-09T10:04:00.000Z"
+    },
+    {
+      "op": "record",
+      "kind": "login_exemption",
+      "source": "agent",
+      "ip": "10.0.0.9",
+      "subject": null,
+      "startedAt": "2026-10-09T10:05:00.000Z",
+      "detail": {
+        "scope": "address"
+      }
+    },
+    {
+      "op": "record",
+      "kind": "login_exemption",
+      "source": "app",
+      "ip": "10.0.0.9",
+      "subject": "ada",
+      "startedAt": "2026-10-09T10:06:00.000Z",
+      "detail": 7
+    },
+    {
+      "op": "record",
+      "kind": "waf",
+      "source": "app",
+      "ip": "10.0.0.1",
+      "subject": "alice",
+      "startedAt": "2026-10-09T10:07:00.000Z",
+      "detail": {
+        "event": "latest"
+      }
+    },
+    {
+      "op": "list"
+    },
+    {
+      "op": "list",
+      "limit": 3
+    },
+    {
+      "op": "list",
+      "limit": 0
+    },
+    {
+      "op": "list",
+      "kind": "login_exemption",
+      "active": true,
+      "limit": 50
+    },
+    {
+      "op": "list",
+      "kind": "waf",
+      "active": false
+    },
+    {
+      "op": "findExemption",
+      "subject": "ada",
+      "ip": "10.0.0.9"
+    },
+    {
+      "op": "findExemption",
+      "subject": "ada",
+      "ip": "10.0.0.77"
+    },
+    {
+      "op": "findExemption",
+      "subject": "bob",
+      "ip": "10.0.0.9"
+    },
+    {
+      "op": "findExemption",
+      "subject": "bob",
+      "ip": "10.0.0.8"
+    },
+    {
+      "op": "end",
+      "id": "7",
+      "adminId": 3,
+      "now": "2026-10-09T10:15:00.000Z"
+    },
+    {
+      "op": "findExemption",
+      "subject": "ada",
+      "ip": "10.0.0.9"
+    },
+    {
+      "op": "end",
+      "id": "7",
+      "adminId": 3,
+      "now": "2026-10-09T10:15:01.000Z"
+    },
+    {
+      "op": "end",
+      "id": "abc",
+      "adminId": 3,
+      "now": "2026-10-09T10:15:02.000Z"
+    },
+    {
+      "op": "endActive",
+      "kind": "fail2ban",
+      "ip": "10.0.0.2",
+      "subject": null,
+      "adminId": 4,
+      "now": "2026-10-09T10:16:00.000Z"
+    },
+    {
+      "op": "endActive",
+      "kind": "login_lockout",
+      "ip": null,
+      "subject": "admin",
+      "adminId": 4,
+      "now": "2026-10-09T10:17:00.000Z"
+    },
+    {
+      "op": "record",
+      "kind": "waf",
+      "source": "agent",
+      "ip": "10.0.0.3",
+      "subject": null,
+      "startedAt": "2026-10-09T10:08:00.000Z",
+      "detail": {
+        "expiry": "11:00:00"
+      },
+      "expiresAt": "2026-10-09T11:00:00.000Z"
+    },
+    {
+      "op": "record",
+      "kind": "waf",
+      "source": "agent",
+      "ip": "10.0.0.4",
+      "subject": null,
+      "startedAt": "2026-10-09T10:09:00.000Z",
+      "detail": {
+        "expiry": "11:00:00"
+      },
+      "expiresAt": "2026-10-09T11:00:00.000Z"
+    },
+    {
+      "op": "record",
+      "kind": "waf",
+      "source": "agent",
+      "ip": "10.0.0.5",
+      "subject": null,
+      "startedAt": "2026-10-09T10:10:00.000Z",
+      "detail": {
+        "expiry": "11:00:01"
+      },
+      "expiresAt": "2026-10-09T11:00:01.000Z"
+    },
+    {
+      "op": "record",
+      "kind": "waf",
+      "source": "agent",
+      "ip": "10.0.0.6",
+      "subject": null,
+      "startedAt": "2026-10-09T10:11:00.000Z",
+      "detail": {
+        "expiry": null
+      },
+      "expiresAt": null
+    },
+    {
+      "op": "expire",
+      "now": "2026-10-09T11:00:00.000Z"
+    },
+    {
+      "op": "count"
+    },
+    {
+      "op": "raw",
+      "sql": "INSERT INTO security_blocks (kind, source, started_at) VALUES ('mystery', 'app', '2026-10-09 11:01:00')"
+    },
+    {
+      "op": "list"
+    },
+    {
+      "op": "count"
+    },
+    {
+      "op": "raw",
+      "sql": "DELETE FROM security_blocks WHERE kind = 'mystery'"
+    },
+    {
+      "op": "raw",
+      "sql": "INSERT INTO security_blocks (kind, source, started_at) VALUES ('waf', 'worker', '2026-10-09 11:02:00')"
+    },
+    {
+      "op": "list"
+    },
+    {
+      "op": "raw",
+      "sql": "DELETE FROM security_blocks WHERE source = 'worker'"
+    },
+    {
+      "op": "list",
+      "active": true,
+      "kind": "waf",
+      "limit": 0
+    }
+  ]
+}

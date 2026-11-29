@@ -7,9 +7,9 @@
 //! the wildcard rule. Nothing opens a connection.
 
 use cms_db::{
-    hash_password, resolve, Admin, Bcrypt, BcryptVerifier, Codename, ColumnKind, Interval,
-    Participation, PasswordForm, PermissionInputs, SecurityBlock, User, ADMIN, PARTICIPATION,
-    SECURITY_BLOCK, USER, WILDCARD_PERMISSION,
+    hash_password, resolve, Admin, Bcrypt, BcryptVerifier, BlockKind, BlockSource, Codename,
+    ColumnKind, Interval, Participation, PasswordForm, PermissionInputs, SecurityBlock, User,
+    ADMIN, PARTICIPATION, SECURITY_BLOCK, USER, WILDCARD_PERMISSION,
 };
 
 /// A verifier that proves a path never reached bcrypt.
@@ -199,18 +199,19 @@ fn the_security_block_table_validates_and_keys_on_kind_address_and_subject() {
         .expect("a table declares its key");
     assert_eq!(id.kind, ColumnKind::BigInteger);
     assert!(id.primary_key && id.has_default);
-    assert!(SECURITY_BLOCK.relationships.is_empty());
+    assert_eq!(SECURITY_BLOCK.relationships, &["surfaces"]);
 
     let at = chrono::DateTime::from_timestamp(0, 0)
         .expect("the epoch is in range")
         .naive_utc();
     let block = SecurityBlock {
         id: 1,
-        kind: "login".to_string(),
-        source: "cms-web".to_string(),
+        kind: BlockKind::Waf,
+        source: BlockSource::App,
         ip: Some("203.0.113.9".to_string()),
         subject: Some("ada".to_string()),
-        detail: Some("{}".to_string()),
+        surface_id: None,
+        detail: Some(serde_json::json!({}).into()),
         started_at: at,
         expires_at: None,
         ended_at: None,
@@ -219,8 +220,7 @@ fn the_security_block_table_validates_and_keys_on_kind_address_and_subject() {
         created_at: at,
     };
 
-    assert_eq!(
-        block.identity(),
-        ("login", Some("203.0.113.9"), Some("ada"))
-    );
+    assert_eq!(block.kind.as_str(), "waf");
+    assert_eq!(block.ip.as_deref(), Some("203.0.113.9"));
+    assert_eq!(block.subject.as_deref(), Some("ada"));
 }
