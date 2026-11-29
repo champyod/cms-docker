@@ -6,8 +6,24 @@
 # All host ports bound to 127.0.0.1 only. Disabled by default (profile required).
 # Scrapes: prometheus self, node-exporter, nginx stub_status (when MONITORING_ENABLED=1), cms-monitor placeholder
 
+# Every container is bounded. The daemon's default json-file driver keeps an unbounded log per
+# container, and on a contest host the noisiest writers are the ones nobody watches (the checker,
+# the evaluator, the front proxy), so a single runaway service fills the disk and takes the stack
+# with it (F-306). One anchor, referenced by every service in this file, so a new service cannot
+# ship unbounded by forgetting a stanza.
+#
+# WHY the two numbers are literals here and repeated per file: a YAML anchor cannot cross files, and
+# a compose variable would be a new config.toml key this lane does not own. One value is still the
+# truth — tests/test_container_logging.sh fails if the anchors ever disagree.
+x-logging: &cms-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   prometheus:
+    logging: *cms-logging
     image: prom/prometheus:v2.52.0@sha256:5c435642ca4d8427ca26f4901c11114023004709037880cd7860d5b7176aa731
     container_name: grader-prometheus
     restart: unless-stopped
@@ -34,6 +50,7 @@ services:
       start_period: 15s
 
   grafana:
+    logging: *cms-logging
     image: grafana/grafana:11.2.2@sha256:d5133220d770aba5cb655147b619fa8770b90f41d8489a821d33b1cd34d16f89
     container_name: grader-grafana
     restart: unless-stopped
@@ -67,6 +84,7 @@ services:
       start_period: 20s
 
   node-exporter:
+    logging: *cms-logging
     image: prom/node-exporter:v1.8.2@sha256:4032c6d5bfd752342c3e631c2f1de93ba6b86c41db6b167b9a35372c139e7706
     container_name: grader-node-exporter
     restart: unless-stopped
