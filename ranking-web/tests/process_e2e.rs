@@ -68,7 +68,12 @@ fn stop(mut child: Child) {
 #[tokio::test]
 async fn the_shipped_binary_boots_and_refuses_everything_without_a_database() {
     let port = free_port();
-    let mut child = spawn(&format!("127.0.0.1:{port}"), &[]);
+    // A declared front proxy makes the loopback peer a direct caller, which is the
+    // operator surface /diagnostics answers; the request then reaches the handler.
+    let mut child = spawn(
+        &format!("127.0.0.1:{port}"),
+        &[("RANKING_TRUSTED_PROXIES", "203.0.113.0/24")],
+    );
     assert!(
         wait_for_port(port, &mut child).await,
         "the binary binds its port"
@@ -83,8 +88,8 @@ async fn the_shipped_binary_boots_and_refuses_everything_without_a_database() {
         "/",
         "/logo",
         "/credits",
-        // Why /diagnostics is in this list despite bypassing the login gate: the gate and
-        // the handler are different refusals. It is exempt from the session check, but it
+        // Why /diagnostics is in this list: the loopback peer is a direct caller, so the
+        // gate admits the request to the handler on the operator surface. The handler
         // still reads the store, so with no database it must refuse (503) exactly like
         // every other read — never answer with zero counters.
         "/diagnostics",

@@ -1,6 +1,6 @@
-use std::net::IpAddr;
+use std::net::{IpAddr, SocketAddr};
 
-use axum::extract::{Request, State};
+use axum::extract::{ConnectInfo, Request, State};
 use axum::http::HeaderMap;
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Redirect, Response};
@@ -11,17 +11,18 @@ use crate::store::{load_appearance, sessions};
 use crate::trusted_proxy::{canonical_address, is_trusted_proxy, TrustedProxy};
 use crate::AppState;
 
-/// The protected-mode gate. It runs before every route except the four an anonymous
+/// The protected-mode gate. It runs before every route except the two an anonymous
 /// caller must reach, and it reads access_mode from the same row /config serves, so a
 /// panel change takes effect on the next request rather than on the next deploy.
 pub async fn gate(State(state): State<AppState>, request: Request, next: Next) -> Response {
     let path = request.uri().path().to_string();
-    // /healthz and /diagnostics are operator health surfaces, not scoreboard data.
-    if matches!(
-        path.as_str(),
-        "/healthz" | "/diagnostics" | "/login" | "/logout"
-    ) {
+    // /healthz and the sign-in and sign-out routes are anonymous surfaces. /diagnostics
+    // is not: it answers the operator surface below.
+    if matches!(path.as_str(), "/healthz" | "/login" | "/logout") {
         return next.run(request).await;
+    }
+    if path == "/diagnostics" {
+        return diagnostics(state, request, next).await;
     }
     let Some(db) = state.db() else {
         return refuse("no database is configured");
@@ -49,6 +50,51 @@ pub async fn gate(State(state): State<AppState>, request: Request, next: Next) -
         Ok(false) => Redirect::to("/login").into_response(),
         Err(error) => refuse(&error.to_string()),
     }
+}
+
+/// The health counters are an operator surface, never the public one: a live console
+/// session, or a direct call from the console's own network that did not come through the
+/// declared front proxy. The admin panel is such a caller and holds no cookie. A
+/// deployment that declares no front proxy answers only a session, so the public vhost
+/// cannot inherit the operator path (F-021).
+async fn diagnostics(state: AppState, request: Request, next: Next) -> Response {
+    let peer = request
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|ConnectInfo(address)| address.ip());
+    if from_operator_surface(&state.config().trusted_proxies, request.headers(), peer) {
+        return next.run(request).await;
+    }
+    let Some(session) =
+        session::from_headers(state.config().session_secret.as_deref(), request.headers())
+    else {
+        return Redirect::to("/login").into_response();
+    };
+    let Some(db) = state.db() else {
+        return refuse("no database is configured");
+    };
+    match sessions::is_live(db.pool(), &session.session_id, &session.username).await {
+        Ok(true) => next.run(request).await,
+        Ok(false) => Redirect::to("/login").into_response(),
+        Err(error) => refuse(&error.to_string()),
+    }
+}
+
+fn from_operator_surface(
+    proxies: &[TrustedProxy],
+    headers: &HeaderMap,
+    peer: Option<IpAddr>,
+) -> bool {
+    if proxies.is_empty() {
+        return false;
+    }
+    let Some(peer) = peer else {
+        return false;
+    };
+    if is_trusted_proxy(peer, proxies) {
+        return false;
+    }
+    !headers.contains_key("x-forwarded-for") && !headers.contains_key("x-real-ip")
 }
 
 /// The client address the counters are scoped to.
