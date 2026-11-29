@@ -2,6 +2,7 @@ import { SecuritySignalCard } from '@/components/security/SecuritySignalCard';
 import { DashboardPage } from '@/components/patterns/DashboardPage';
 import { getDictionary } from '@/i18n';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
+import { bucketDailyCounts } from '@/lib/count-trends';
 import { readBannedAddresses, readLoginLockouts } from '@/app/actions/securityBlocks';
 import { readPatchingState } from '@/app/actions/securityPatching';
 import { readTlsState } from '@/app/actions/securityTls';
@@ -38,17 +39,35 @@ export default async function SecurityOverviewPage({
     <DashboardPage
       ownsHeader={false}
       state={<SecuritySignalCard digest={patching.signal} locale={locale} copy={dict.security.signal} />}
-      totals={[
-        { id: 'waf', label: labels.waf, value: waf.containerStatus ?? values.notRunning },
-        { id: 'wafAlerts', label: labels.wafAlerts, value: waf.alerts.length },
-        { id: 'banned', label: labels.banned, value: banned.bans.length },
-        { id: 'lockouts', label: labels.lockouts, value: lockouts.length },
-        { id: 'certsExpiring', label: labels.certsExpiring, value: expiring.length },
-        { id: 'hostAgent', label: labels.hostAgent, value: banned.agentReported ? values.reporting : values.notReporting },
-        { id: 'staleImages', label: dict.security.patching.cards.staleImages, value: patching.cards.staleImages },
-        { id: 'unresolvedCves', label: dict.security.patching.cards.unresolvedCves, value: patching.cards.unresolvedCves },
-        { id: 'expiredWaivers', label: dict.security.patching.cards.expiredWaivers, value: patching.cards.expiredWaivers },
-        { id: 'hostOsUpdates', label: dict.security.patching.cards.hostOsUpdates, value: patching.cards.hostOsUpdates },
+      counts={[
+        {
+          id: 'waf',
+          label: labels.waf,
+          value: waf.containerStatus ?? values.notRunning,
+          state: waf.containerStatus === 'running' ? { tone: 'success', label: waf.containerStatus } : { tone: 'destructive', label: waf.containerStatus ?? values.notRunning },
+          detail: { label: labels.waf, href: '/' + locale + '/security/waf' },
+        },
+        { id: 'wafAlerts', label: labels.wafAlerts, value: waf.alerts.length, detail: { label: labels.wafAlerts, href: '/' + locale + '/security/waf' } },
+        {
+          id: 'banned',
+          label: labels.banned,
+          value: banned.bans.length,
+          series: bucketDailyCounts(banned.bans.map((ban) => ban.bannedAt), { days: 14, now: new Date() }),
+          detail: { label: labels.banned, href: '/' + locale + '/security/blocks' },
+        },
+        { id: 'lockouts', label: labels.lockouts, value: lockouts.length, detail: { label: labels.lockouts, href: '/' + locale + '/security/blocks' } },
+        { id: 'certsExpiring', label: labels.certsExpiring, value: expiring.length, detail: { label: labels.certsExpiring, href: '/' + locale + '/security/tls' } },
+        {
+          id: 'hostAgent',
+          label: labels.hostAgent,
+          value: banned.agentReported ? values.reporting : values.notReporting,
+          state: { tone: banned.agentReported ? 'success' : 'destructive', label: banned.agentReported ? values.reporting : values.notReporting },
+          detail: { label: labels.hostAgent, href: '/' + locale + '/security/blocks' },
+        },
+        { id: 'staleImages', label: dict.security.patching.cards.staleImages, value: patching.cards.staleImages, detail: { label: dict.security.patching.cards.staleImages, href: '/' + locale + '/security/patching' } },
+        { id: 'unresolvedCves', label: dict.security.patching.cards.unresolvedCves, value: patching.cards.unresolvedCves, detail: { label: dict.security.patching.cards.unresolvedCves, href: '/' + locale + '/security/patching' } },
+        { id: 'expiredWaivers', label: dict.security.patching.cards.expiredWaivers, value: patching.cards.expiredWaivers, detail: { label: dict.security.patching.cards.expiredWaivers, href: '/' + locale + '/security/patching' } },
+        { id: 'hostOsUpdates', label: dict.security.patching.cards.hostOsUpdates, value: patching.cards.hostOsUpdates, detail: { label: dict.security.patching.cards.hostOsUpdates, href: '/' + locale + '/security/patching' } },
       ]}
     />
   );

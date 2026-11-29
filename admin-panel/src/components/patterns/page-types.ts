@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { CountRow } from '@/components/core/CountsTable';
 import type { SurfaceStatus } from '@/components/core/SurfaceState';
-import type { StatCardProps } from '@/components/patterns/StatGrid';
 import type { BreadcrumbItem, RouteTab } from '@/lib/navigation/types';
 
 /** Header slots every archetype shares; `children` is added per archetype. */
@@ -43,9 +43,10 @@ export type DashboardPageProps = Omit<PageSlots, 'children'> &
         readonly children: ReactNode;
       }
   ) & {
-    /** What is happening now, drawn: the page's subject, not a decoration beside the totals. */
+    /** What is happening now, drawn: the page's subject, not a decoration beside the counts. */
     readonly chart?: ReactNode;
-    readonly totals?: readonly StatCardProps[];
+    /** The counts this page read, rendered as the urgency-sorted table (topic 16a). */
+    readonly counts?: readonly CountRow[];
     readonly locale?: string;
   };
 

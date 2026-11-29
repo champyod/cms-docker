@@ -69,6 +69,7 @@ A decision is not a change until the code carries it. This column is the honest 
 | 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
 | 15 card | yes | applied; the stroke sweep emptied `scripts/card-baseline.json` of hand frames (0 left, 1 surface over cap) |
+| 16a totals | yes (2026-11-29) | yes, pinned by `design:counts`: `CountsTable` orders rows by urgency, states a value or one chip, draws a sparkline only from stored timestamps, and opens every detail; `StatGrid` and its tests are deleted. Series are wired for bans now; findings and waivers can join when their reads select `first_seen` and `created_at` |
 | 16 placement | yes (2026-11-29) | yes: the page band, the facts band, content-only cards, the page-level pager, the list action and the save published into the record header are applied and pinned by `design:placement` |
 | 17 table anatomy | yes | identity rule applied 2026-11-29: one shared `RecordIdentityCell` (name, id beneath) with the owner's 40px identity row amending row 7, serving the contests, admins, teams, tasks and groups lists after their id-first columns were removed; captions on all 18 list tables in both languages, `design:captions` baseline empty (it may only stay empty); the state chip and the dates-only range are applied on the contests exemplar and rolled to the admins, audit, patching, people and submissions lists, all pinned by `design:row-anatomy` (nine mutations); a score is a plain number, not a chip |
 

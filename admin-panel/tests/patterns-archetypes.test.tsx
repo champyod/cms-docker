@@ -6,7 +6,6 @@ import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { ListPage } from '@/components/patterns/ListPage';
 import { BoardPage } from '@/components/patterns/BoardPage';
 import { DetailPage } from '@/components/patterns/DetailPage';
-import { StatGrid } from '@/components/patterns/StatGrid';
 
 afterEach(cleanup);
 
@@ -118,27 +117,6 @@ describe('DetailPage', () => {
       </DetailPage>,
     );
     expect(container.innerHTML).not.toContain('border-[3px]');
-  });
-});
-
-describe('StatGrid', () => {
-  it('renders one entry per total and groups the number in the reader language', () => {
-    render(
-      <StatGrid
-        locale="en-US"
-        totals={[{ id: 'users', label: 'Total users', value: 1284 }]}
-      />,
-    );
-    expect(screen.getByText('Total users')).toBeTruthy();
-    expect(screen.getByText('1,284')).toBeTruthy();
-  });
-
-  it('pairs each label with its value in a definition list', () => {
-    const { container } = render(
-      <StatGrid totals={[{ id: 'p', label: 'Pending', value: 3 }]} />,
-    );
-    expect(container.querySelectorAll('dt')).toHaveLength(1);
-    expect(container.querySelectorAll('dd')).toHaveLength(1);
   });
 });
 
