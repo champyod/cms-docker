@@ -45,7 +45,14 @@ has "server_tokens is off" "server_tokens off;"
 has "OCSP stapling is on for a certificate that can be stapled" "ssl_stapling on;"
 has "OCSP verification is on" "ssl_stapling_verify on;"
 has "the stapling trust anchor is the issued bundle" "ANCHOR|ssl_trusted_certificate /etc/letsencrypt/live/grader.example.org/fullchain.pem;"
-has "CSP is off by default" "# Content-Security-Policy disabled (CSP_ENABLED=0)"
+has "CSP enforces by default" "add_header Content-Security-Policy \""
+has "the default policy names a report target" "report-uri /csp-report"
+OUT_OFF="$(render CSP_ENABLED=0)"
+if printf '%s\n' "$OUT_OFF" | grep -qF "# Content-Security-Policy disabled (CSP_ENABLED=0)"; then
+  ok "CSP_ENABLED=0 is the deliberate off switch"
+else
+  no "CSP_ENABLED=0 is the deliberate off switch"
+fi
 if printf '%s' "$OUT" | grep -Fq 'resolver '; then no "OCSP does not add a second resolver"; else ok "OCSP does not add a second resolver"; fi
 
 printf '\n== a certificate with no responder is not claimed as stapled ==\n'
