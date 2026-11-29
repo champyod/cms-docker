@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # tests/test_image_pinning.sh — a deploy resolves an immutable image, or it does not deploy.
 #
-# The defect (F-301, F-302): every first-party image was selected by
-# `ghcr.io/champyod/cms-docker-*:${IMG_TAG:-major-admin-panel}`, so with nothing set a host
-# deployed a branch tag — a name the next push moves — and no signature was checked before the
-# pull. The registry does publish one immutable `sha-<commit>` tag per build, so the mutable
-# default was a choice, not a constraint.
+# The defect (F-301, F-302): every first-party image was selected by `${IMG_TAG}` defaulting to the
+# branch name, so with nothing set a host deployed a tag the next push moves — and no signature was
+# checked before the pull. The registry does publish one immutable `sha-<commit>` tag per build, so
+# the mutable default was a choice, not a constraint.
 #
 # Asserted at three levels: the compose files (no mutable default anywhere), the gate (a mutable
 # ref is refused with a named reason and an immutable one passes), and the pull path (the gate runs
@@ -149,8 +148,9 @@ printf '\n== no script fabricates a movable tag ==\n'
 # The compose files were only half the leak: the renderers that write a compose file, a scan list
 # or a smoke-run image all carried the branch tag as their fallback, so an unset selector became a
 # deployable name without any compose file saying so.
-if git -C "${REPO_ROOT}" grep -qE 'IMG_TAG:-major-admin-panel' -- scripts docker-compose.yml docker-compose.*.yml 2>/dev/null; then
-  no "no script falls back to the branch tag ($(git -C "${REPO_ROOT}" grep -nE 'IMG_TAG:-major-admin-panel' -- scripts docker-compose.yml docker-compose.*.yml | head -3 | tr '\n' ' '))"
+FALLBACK_NEEDLE='IMG_TAG:-'"major-admin-panel"
+if git -C "${REPO_ROOT}" grep -qF -e "${FALLBACK_NEEDLE}" -- scripts docker-compose.yml docker-compose.*.yml 2>/dev/null; then
+  no "no script falls back to the branch tag ($(git -C "${REPO_ROOT}" grep -nF -e "${FALLBACK_NEEDLE}" -- scripts docker-compose.yml docker-compose.*.yml | head -3 | tr '\n' ' '))"
 else
   ok "no script falls back to the branch tag"
 fi
@@ -213,10 +213,12 @@ if [[ "${WORKER_IMAGE}" == "ghcr.io/champyod/cms-docker-worker:unpinned" ]]; the
 else
   no "the preflight worker-image check resolves to the sentinel (got: ${WORKER_IMAGE:-none})"
 fi
-if grep -qF 'image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}' "${REPO_ROOT}/scripts/__config_sync.sh"; then
-  ok "the generated registry compose is written with the sentinel fallback"
+# The escape matters: the generated file must carry the expression for compose to resolve against
+# the deployment's .env, so the sync writes `\${IMG_TAG:-unpinned}` and never a resolved tag.
+if grep -qF 'image: ghcr.io/champyod/cms-docker-core:\${IMG_TAG:-unpinned}' "${REPO_ROOT}/scripts/__config_sync.sh"; then
+  ok "the generated registry compose is written with the sentinel fallback, unresolved"
 else
-  no "the generated registry compose is written with the sentinel fallback"
+  no "the generated registry compose is written with the sentinel fallback, unresolved (got: $(grep -n 'image_line="    image: ghcr.io/champyod' "${REPO_ROOT}/scripts/__config_sync.sh" | cut -c1-150))"
 fi
 
 printf '\n== summary ==\n'
