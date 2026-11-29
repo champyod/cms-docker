@@ -164,6 +164,25 @@ async function resolveAuditContext(): Promise<AuditRequestContext> {
   };
 }
 
+/**
+ * The trail row could not be committed after the action ran.
+ *
+ * The mutation has already committed when the write is attempted: the actor-aware client
+ * opens its own transaction per statement (`lib/prisma.ts`), and `recordAudit` takes no
+ * transaction. The message therefore must not read as "nothing happened" — a blind retry
+ * can duplicate a write that landed before the trail failed.
+ */
+export class AuditTrailUnavailableError extends Error {
+  constructor(cause?: unknown) {
+    super(
+      'The action may already have been applied, but the audit trail could not be written. ' +
+        'Do not retry blindly: check the audit log first.',
+      { cause },
+    );
+    this.name = 'AuditTrailUnavailableError';
+  }
+}
+
 export async function recordAudit(entry: AuditEntry): Promise<void> {
   try {
     const { prisma } = await import('@/lib/prisma');
@@ -227,11 +246,13 @@ export async function recordAudit(entry: AuditEntry): Promise<void> {
     await publishFrame(entry, actorId ?? null, created.id, created.timestamp);
   } catch (error) {
     const { logToDiscord } = await import('@/lib/discord-notifier');
+    // WHY swallowed: the caller must see the missing trail, not a failed alert beside it.
     await logToDiscord(
       'Audit log write failed',
       `${entry.entity}:${entry.verb} — ${describeError(error)}`,
       15158332,
       true,
-    );
+    ).catch(() => undefined);
+    throw new AuditTrailUnavailableError(error);
   }
 }
