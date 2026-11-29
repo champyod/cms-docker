@@ -844,7 +844,7 @@ describe('scheduler compose service', () => {
   });
 
   it('publishes under the sibling image naming scheme', () => {
-    expect(service).toContain('image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-major-admin-panel}');
+    expect(service).toContain('image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-unpinned}');
   });
 
   it('builds from docker/scheduler/Dockerfile without touching the admin or monitor image', () => {
