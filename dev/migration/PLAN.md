@@ -2172,3 +2172,16 @@ Delete set: `src/cms/service/LogService.py` (122), `src/scripts/cmsLogService` (
 `src/cmstestsuite/unit_tests/service/LogServiceTest.py` (80), and the `scripts/cmsLogService`
 entry in `src/setup.py`. Python rows fall 397 → 395; lines 73,325 → 73,122. Register updated;
 the coverage gate must stay green at 395/202.
+
+### S-6g1 — retire the Python checker (2026-11-28)
+
+The Rust `cms-checker` is the compose command (`docker-compose.yml:317`); the Python checker had no
+unit test and only the two launchers imported it. Candidates: delete the module and both launchers,
+keep Rust only (**survivor**); keep Python as a fallback (rejected: duplicate checker); keep it as a
+test oracle (rejected: no Python path in the slice, and `checker/{main,scripted}.rs` already owns the
+RPC contract).
+
+Rust evidence: `backend/cms-svc/src/checker`, `tests/checker/{main,scripted}.rs`,
+`tests/checker_bin/{startup,serving}.rs`, binary startup 2 ms median (13 cold, 2, 1). Delete set:
+`src/cms/service/Checker.py` (92), `src/scripts/cmsChecker` (49), `scripts/__cmsChecker` (49), and
+the `scripts/cmsChecker` entry in `src/setup.py`. Register 395 → 394 Python; lines 73,122 → 73,030.

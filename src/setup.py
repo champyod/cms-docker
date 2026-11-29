@@ -116,7 +116,6 @@ setup(
         "scripts/cmsScoringService",
         "scripts/cmsWorker",
         "scripts/cmsResourceService",
-        "scripts/cmsChecker",
         "scripts/cmsContestWebServer",
         "scripts/cmsAdminWebServer",
         "scripts/cmsProxyService",
