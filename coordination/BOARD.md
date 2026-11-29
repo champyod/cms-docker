@@ -82,6 +82,8 @@ Six branches verified fast-forward from `0c2f8f99` — **merge queue, one at a t
 
 | P43 | **WS-53 digest path validation** — the file-storage backend joined a caller-supplied digest onto the storage directory, and the cache methods did the same, without checking the value was a digest; `../outside` or an absolute path made those methods open, rename, unlink or stat outside the store. A validator now accepts only 40 or 64 lowercase hex characters before any path is built, with the staging-file and integrity-scan interactions handled. | base checkout | `major/admin-panel` | lead | `src/cms/db/filecacher.py`, `tests/test_filecacher_digest_paths.py`, `coordination/BOARD.md` | cherry-picked on the standing authorisation 2026-11-29 · red on the branch (40 failures + 2 errors) → 38/38 · gates 7/7 · `make test` 124 suites rc=0 · landed `25f4cfd5` · CI `46270756668` 19/19 | done · residual: the validator covers the digest format only; the suite exercises the staging and integrity-scan cases; no host-level status row |
 
+| P44 | **WS-50 explicit all_submissions** — a full invalidation (no submission ids) could be issued without saying so, so a caller that meant a subset could invalidate an entire contest's results. The service now requires an explicit `all_submissions` flag for a full invalidation. | base checkout | `major/admin-panel` | lead | `src/cms/service/ScoringService.py`, `tests/test_scoring_invalidate_guard.py`, `coordination/BOARD.md` | cherry-picked on the standing authorisation 2026-11-29 · red on the branch (2 failures + 4 errors) → 8/8 · gates 7/7 · `make test` 125 suites rc=0 · landed `5a829c20` · CI `46271880399` 19/19 | done · residual: the guard sits at the service boundary; the suite covers explicit, absent and implicit cases; no host-level status row |
+
 ## Pentest findings surfaced from the lanes (2026-11-29)
 
 `fix/pentest-ws01` and `fix/pentest-ws150` are another writer's lanes (read-only here). Their commits carry fixes for ten findings. Three are already on `major/admin-panel` by differently-shaped commits; **seven are not**, and each of those carries a test that does not exist on the landing branch. They are queued here, not repaired: landing a lane is the lane owner's / operator's act.
@@ -97,7 +99,7 @@ Six branches verified fast-forward from `0c2f8f99` — **merge queue, one at a t
 | WS-184 classic testcase download gate | `be7407a0` | **no** | no `testcase:read` gate in `src/cms/server/admin/handlers/dataset.py` |
 | WS-47 backup archive download gate | `27b78d09` | **no** | `admin-panel/src/app/api/backups/[name]/route.ts:26` gates `backup:list`, not `backup:create` |
 | WS-150 classic login lockout | `f7ca0690` | **no** | no lockout enforcement in `src/cms/server/admin/handlers/main.py` |
-| WS-50 explicit `all_submissions` | `1a2e552a` | **no** | no `all_submissions` guard in `src/cms/service/ScoringService.py` |
+| WS-50 explicit `all_submissions` | `1a2e552a` | **yes — landed 2026-11-29** | `5a829c20` (cherry-picked); CI `46271880399` 19/19 |
 
 Next act for the seven: the lane owner or the operator lands the lane (rebase onto `major/admin-panel`, run its suite and the repository gates, then merge), or authorises this session to do so. Until then they are open findings with an unmerged fix, not closed ones.
 
