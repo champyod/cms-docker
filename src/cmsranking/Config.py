@@ -61,9 +61,16 @@ class Config:
     https_keyfile: str | None = None
 
     # Authentication.
+    #
+    # WHY no default value here: every literal this pair ever shipped with was a working login in
+    # a public repository (F-102/F-309), and an *empty* value would be worse than a wrong one —
+    # authorized() in RankingWebServer.py compares by equality, so an empty password authorizes an
+    # empty password. The pair comes from the deployment: cms_ranking.toml, or CMS_RANKING_USERNAME
+    # and CMS_RANKING_PASSWORD in the environment. Either way it is checked in __post_init__, which
+    # refuses to start rather than serving a scoreboard whose login is blank.
     realm_name: str = "Scoreboard"
-    username: str = "usern4me"
-    password: str = "passw0rd"
+    username: str = os.environ.get("CMS_RANKING_USERNAME", "")
+    password: str = os.environ.get("CMS_RANKING_PASSWORD", "")
 
     # UI.
     public: PublicConfig = field(default_factory=PublicConfig)
@@ -82,6 +89,14 @@ class Config:
     logo_path: str | None = None
 
     def __post_init__(self):
+        # Before anything is created or logged: a server that cannot authenticate must not start,
+        # and it must say which key or variable it is missing instead of serving an empty login.
+        if not self.username or not self.password:
+            raise SystemExit(
+                "cms_ranking: the ranking credential is not configured. Set 'username' and "
+                "'password' in cms_ranking.toml, or CMS_RANKING_USERNAME and "
+                "CMS_RANKING_PASSWORD in the environment; refusing to start a scoreboard whose "
+                "write login is blank.")
         os.makedirs(self.lib_dir, exist_ok=True)
         os.makedirs(self.log_dir, exist_ok=True)
         add_file_handler(self.log_dir)
