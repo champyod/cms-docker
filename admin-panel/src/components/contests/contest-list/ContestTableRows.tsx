@@ -1,7 +1,7 @@
 'use client';
 
-import { Badge } from '@/components/core/Badge';
 import { RecordIdentityCell } from '@/components/core/RecordIdentityCell';
+import { StateChip, type StateTone } from '@/components/core/StateChip';
 import { RowActions, rowActionGroupLabel } from '@/components/core/RowActions';
 import type { ResponsiveColumn, ResponsiveRowProps } from '@/components/core/ResponsiveTable';
 import { useAppRouter } from '@/hooks/useAppRouter';
@@ -9,7 +9,7 @@ import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
 import { useDictionary } from '@/hooks/useDictionary';
-import { Calendar, Clock, Pencil, Power, Trash2 } from 'lucide-react';
+import { Pencil, Power, Trash2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { formatListMomentInZone } from '@/lib/timezone';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
@@ -25,7 +25,7 @@ export interface ContestRowData {
   _count?: { contest_tasks: number; participations: number };
 }
 
-type StatusVariant = 'warning' | 'neutral' | 'success';
+
 
 // Why module scope: two timeline cells per contest ask for the same shape, so a
 // per-cell formatter would be rebuilt for every row of both layouts.
@@ -33,11 +33,11 @@ function formatContestDate(date: Date, timezone: string | null): string {
   return formatListMomentInZone(date.toISOString(), timezone);
 }
 
-function getContestStatus(start: Date, stop: Date): { label: string; variant: StatusVariant } {
+function getContestStatus(start: Date, stop: Date): { label: string; tone: StateTone } {
   const now = new Date();
-  if (now < new Date(start)) return { label: 'Upcoming', variant: 'warning' };
-  if (now > new Date(stop)) return { label: 'Ended', variant: 'neutral' };
-  return { label: 'Active', variant: 'success' };
+  if (now < new Date(start)) return { label: 'Upcoming', tone: 'warning' };
+  if (now > new Date(stop)) return { label: 'Ended', tone: 'neutral' };
+  return { label: 'Active', tone: 'success' };
 }
 
 /**
@@ -58,22 +58,17 @@ function renderNameCell(contest: ContestRowData, onOpenContest: (id: number) => 
   );
 }
 
+/** Topic 17: one state, one chip. The deployed flag is the identity cell's marker, not a second chip. */
 function renderStatusCell(contest: ContestRowData): React.JSX.Element {
   const status = getContestStatus(contest.start, contest.stop);
-  const isActive = contest.is_active === true;
-  return (
-    <span className="flex items-center gap-2">
-      <Badge variant={status.variant}>{status.label}</Badge>
-      {isActive && <Badge>Deployed</Badge>}
-    </span>
-  );
+  return <StateChip tone={status.tone} label={status.label} />;
 }
 
+/** Topic 17: a date range states dates only, one line, no icons repeating what the column header says. */
 function renderTimelineCell(contest: ContestRowData): React.JSX.Element {
   return (
-    <span className="flex flex-col gap-1 text-xs text-muted-foreground">
-      <span className="flex items-center gap-2"><Calendar className="h-3 w-3" /><span>{formatContestDate(contest.start, contest.timezone)}</span></span>
-      <span className="flex items-center gap-2"><Clock className="h-3 w-3" /><span>{formatContestDate(contest.stop, contest.timezone)}</span></span>
+    <span className="text-xs text-muted-foreground">
+      {formatContestDate(contest.start, contest.timezone)} to {formatContestDate(contest.stop, contest.timezone)}
     </span>
   );
 }
@@ -95,8 +90,10 @@ export function buildContestColumns(onOpenContest: (id: number) => void): Respon
   ];
 }
 
-export function getContestRowClassName(contest: ContestRowData): string | undefined {
-  return contest.is_active === true ? 'bg-primary/5' : undefined;
+// The deployed fact is stated once, by the identity cell's marker; a row tint was a second encoding of
+// the same flag, so it is gone (one fact, one place).
+export function getContestRowClassName(): string | undefined {
+  return undefined;
 }
 
 // Why: j/k navigation queries [data-shortcut-row]; without this prop
