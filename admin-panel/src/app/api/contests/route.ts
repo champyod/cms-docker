@@ -1,9 +1,15 @@
 import { NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { apiError, apiSuccess } from '@/lib/api-utils';
+import { apiError, apiSuccess, verifyApiPermission } from '@/lib/api-utils';
+import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import * as contestService from '@/lib/services/contests';
 
 export async function POST(req: NextRequest): Promise<Response> {
+  // Why before the body: a parser that runs first answers an anonymous malformed request with a
+  // 500, so an unauthenticated caller learns the route parses and cannot be told to sign in (F-206).
+  const { authorized, response } = await verifyApiPermission(ACTION_PERMISSIONS.createContest);
+  if (!authorized) return response;
+
   try {
     const data = await req.json();
     const result = await contestService.createContest(data);

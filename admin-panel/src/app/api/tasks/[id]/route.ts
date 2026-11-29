@@ -1,9 +1,13 @@
 import { NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { apiError, apiSuccess } from '@/lib/api-utils';
+import { apiError, apiSuccess, verifyApiPermission } from '@/lib/api-utils';
+import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import * as taskService from '@/lib/services/tasks';
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
+  const { authorized, response } = await verifyApiPermission(ACTION_PERMISSIONS.updateTask);
+  if (!authorized) return response;
+
   const id = parseInt((await params).id, 10);
   try {
     const raw = (await req.json()) as Record<string, unknown>;
