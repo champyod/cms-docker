@@ -28,6 +28,7 @@ interface Harness {
   readonly securityCreate: ReturnType<typeof vi.fn>;
   readonly broadCreate: ReturnType<typeof vi.fn>;
   readonly audit: ReturnType<typeof vi.fn>;
+  readonly refusals: Record<string, unknown>[];
 }
 
 function ormError(): Error {
@@ -46,6 +47,7 @@ async function loadCreateAdmin(
   const securityCreate = vi.fn(createImplementation);
   const broadCreate = vi.fn(createImplementation);
   const audit = vi.fn(async () => undefined);
+  const refusals: Record<string, unknown>[] = [];
 
   const securityClient = { admins: { create: securityCreate, findUnique: vi.fn(async () => null) } };
   const broadClient = { admins: { create: broadCreate, findUnique: vi.fn(async () => null) } };
@@ -75,7 +77,12 @@ async function loadCreateAdmin(
       prisma: broadClient,
     };
   });
-  vi.doMock('@/lib/audit', () => ({ recordAudit: audit }));
+  vi.doMock('@/lib/audit', () => ({
+    recordAudit: audit,
+    recordRefusal: vi.fn(async (entry: Record<string, unknown>) => {
+      refusals.push(entry);
+    }),
+  }));
   vi.doMock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
   const { createAdmin } = await import('@/app/actions/admins');
@@ -84,6 +91,7 @@ async function loadCreateAdmin(
     securityCreate,
     broadCreate,
     audit,
+    refusals,
   };
 }
 
@@ -180,5 +188,55 @@ describe('the documented Add Admin path', () => {
     const stored = String(securityCreate.mock.calls[0]?.[0]?.data?.authentication);
     expect(stored.startsWith('bcrypt:')).toBe(true);
     expect(stored).not.toContain(NEW_ADMIN.password);
+  });
+});
+
+describe('a refused admin create is on the trail', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('files a failure row and still shows only the generic text', async () => {
+    const { createAdmin, refusals } = await loadCreateAdmin(async () => {
+      throw ormError();
+    });
+
+    const result = await createAdmin(NEW_ADMIN);
+
+    expect(result).toEqual({ success: false, error: REFUSAL });
+    expect(refusals).toHaveLength(1);
+    expect(refusals[0]).toMatchObject({
+      verb: 'admin:create',
+      entity: 'admin',
+      entityId: 'ada',
+      reason: REFUSAL,
+      afterValues: { username: 'ada' },
+    });
+  });
+
+  it('names the collision reason on the unique branch', async () => {
+    const { createAdmin, refusals } = await loadCreateAdmin(async () => {
+      throw Object.assign(new Error('unique constraint "admins_username_key"'), { code: 'P2002' });
+    });
+
+    const result = await createAdmin(NEW_ADMIN);
+
+    expect(result).toEqual({ success: false, error: 'Admin username already exists' });
+    expect(refusals[0]).toMatchObject({ verb: 'admin:create', reason: 'Admin username already exists' });
+  });
+
+  it('files the missing-role refusal too, without touching a client', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { createAdmin, refusals, securityCreate, broadCreate } = await loadCreateAdmin(
+      async () => ({ id: 9 }),
+      false,
+    );
+
+    const result = await createAdmin(NEW_ADMIN);
+
+    expect(result).toEqual({ success: false, error: REFUSAL });
+    expect(securityCreate).not.toHaveBeenCalled();
+    expect(broadCreate).not.toHaveBeenCalled();
+    expect(refusals[0]).toMatchObject({ verb: 'admin:create', reason: REFUSAL });
   });
 });

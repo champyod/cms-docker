@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth';
-import { recordAudit } from '@/lib/audit';
+import { recordAudit, recordRefusal } from '@/lib/audit';
 import { stripDisallowedFields } from '@/lib/field-permissions';
 import {
   hasEffectivePermission,
@@ -109,6 +109,23 @@ export async function getAdmins(sort?: ListSortInput): Promise<AdminWithLogin[]>
   });
 }
 
+/**
+ * Files the refusal before answering it, so an attempted create is on the trail.
+ *
+ * WHY one helper: every refusal return in this action owes the same row, and four copies of the
+ * payload is how one of them comes to omit the reason. The browser still sees the fixed text only.
+ */
+async function refuseCreate(data: CreateAdminInput, reason: string): Promise<ActionResult> {
+  await recordRefusal({
+    verb: 'admin:create',
+    entity: 'admin',
+    entityId: String(data.username),
+    reason,
+    afterValues: { username: data.username },
+  });
+  return { success: false, error: reason };
+}
+
 export async function createAdmin(data: CreateAdminInput): Promise<ActionResult> {
   await ensurePermission(ACTION_PERMISSIONS.createAdmin);
   // WHY: creation is gated by `admin:create`; stripDisallowedFields models the UPDATE contract (per-field `update` keys) and must not be applied to create payloads
@@ -120,7 +137,7 @@ export async function createAdmin(data: CreateAdminInput): Promise<ActionResult>
         `role is not provisioned. Operator step: set it to that role's connection string, then apply ` +
         ADMIN_SECURITY_GRANT_STEP,
     );
-    return { success: false, error: ADMIN_CREATE_REFUSAL };
+    return refuseCreate(data, ADMIN_CREATE_REFUSAL);
   }
   try {
     const created = await getAdminSecurityClient().admins.create({
@@ -143,17 +160,17 @@ export async function createAdmin(data: CreateAdminInput): Promise<ActionResult>
     return { success: true };
   } catch (error) {
     if (isUniqueViolation(error)) {
-      return { success: false, error: ADMIN_CREATE_UNIQUE_REFUSAL };
+      return refuseCreate(data, ADMIN_CREATE_UNIQUE_REFUSAL);
     }
     if (isPrivilegeDenial(error)) {
       console.error(
         `createAdmin was refused by the database role. Operator step: ${ADMIN_SECURITY_GRANT_STEP}`,
       );
-      return { success: false, error: ADMIN_CREATE_REFUSAL };
+      return refuseCreate(data, ADMIN_CREATE_REFUSAL);
     }
     // Why the name alone: a driver message can carry the refused statement, and this is a server log.
     console.error(`createAdmin failed (${error instanceof Error ? error.name : typeof error}).`);
-    return { success: false, error: ADMIN_CREATE_REFUSAL };
+    return refuseCreate(data, ADMIN_CREATE_REFUSAL);
   }
 }
 

@@ -90,9 +90,13 @@ describe('the create-admin action', () => {
     vi.doMock('@/lib/prisma', () => ({
       getAdminSecurityClient: () => ({ admins }),
       getAdminReadClient: () => ({ admins }),
+      hasAdminSecurityRole: () => true,
       prisma: { admins },
     }));
-    vi.doMock('@/lib/audit', () => ({ recordAudit: vi.fn(async () => undefined) }));
+    vi.doMock('@/lib/audit', () => ({
+      recordAudit: vi.fn(async () => undefined),
+      recordRefusal: vi.fn(async () => undefined),
+    }));
     vi.doMock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
     const { createAdmin } = await import('@/app/actions/admins');

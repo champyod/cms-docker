@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { apiError, apiSuccess, parseIdList } from '@/lib/api-utils';
+import { apiError, apiSuccess, parseIdList, verifyApiPermission } from '@/lib/api-utils';
+import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import { pickLimitPatch, type LimitPatch } from '@/lib/limit-patch';
 import * as contestService from '@/lib/services/contests';
 import type { ContestData } from '@/lib/contests-repo';
@@ -40,6 +41,11 @@ async function applyToEachContest(
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
+  // Why before the body: a parse that runs first answers an anonymous caller with a 400 from the
+  // payload it sent, so the refusal names the payload instead of the missing session (F-206).
+  const { authorized, response } = await verifyApiPermission(ACTION_PERMISSIONS.updateContest);
+  if (!authorized) return response;
+
   try {
     const body = (await req.json()) as Record<string, unknown>;
     const action = BATCH_ACTIONS.find((candidate) => candidate === body?.action);

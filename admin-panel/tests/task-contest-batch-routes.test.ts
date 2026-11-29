@@ -5,6 +5,10 @@ import path from 'node:path';
 const mockAssign = vi.fn();
 const mockUpdateWindow = vi.fn();
 
+vi.mock('@/lib/api-utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api-utils')>()),
+  verifyApiPermission: async () => ({ authorized: true, session: { userId: '1', username: 'ada' } }),
+}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('@/lib/services/tasks', () => ({ assignTaskToContest: (...args: unknown[]) => mockAssign(...args) }));
 vi.mock('@/lib/services/contests', () => ({ updateContestWindow: (...args: unknown[]) => mockUpdateWindow(...args) }));

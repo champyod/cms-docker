@@ -77,13 +77,6 @@ async function callRoute(path: string, method: string): Promise<CallResult | und
   return { path, method, status: response.status, body: await response.text() };
 }
 
-/**
- * The two batch writers still refuse an anonymous caller from inside the service, after the body is
- * parsed; F-206's leaf (fix/L07) moves that gate ahead of the parse. Listed here so the exemption is
- * a named, checkable fact rather than a silently weaker loop.
- */
-const PARSE_BEFORE_AUTH = new Set(['/contests/batch POST', '/tasks/batch POST']);
-
 describe('anonymous /api refusals', () => {
   it('answers every gated route with the same 401 body', { timeout: 60000 }, async () => {
     const results: CallResult[] = [];
@@ -94,13 +87,12 @@ describe('anonymous /api refusals', () => {
       }
     }
 
-    const exempt = results.filter((result) => PARSE_BEFORE_AUTH.has(`${result.path} ${result.method}`));
-    expect(exempt.map((result) => `${result.path} ${result.method}`).sort()).toEqual([...PARSE_BEFORE_AUTH].sort());
-
     expect(results.length).toBeGreaterThan(55);
-    const wrong = results
-      .filter((result) => !PARSE_BEFORE_AUTH.has(`${result.path} ${result.method}`))
-      .filter((result) => result.status !== 401 || result.body !== UNAUTHORIZED_BODY);
+    // Why no exemption list: every gated route answers anonymously, including the two batch writers
+    // that once refused from inside the service after parsing the body (fixed in this repair).
+    const wrong = results.filter(
+      (result) => result.status !== 401 || result.body !== UNAUTHORIZED_BODY,
+    );
     expect(wrong).toEqual([]);
   });
 
