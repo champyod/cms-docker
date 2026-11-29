@@ -167,6 +167,14 @@ residual: 76,561 + 146 + 736 = 77,443, checked against `find src -name '*.py' -e
 | S-13 | **Packaging** (`setup.py`, `install.py`, `Dockerfile`) | 736 | S-12 | No `python` in any image; `src/` deleted; `make` targets still work. |
 | S-14 | **Deletion of `src/`** | — | S-13 | `git rm -r src`; whole-tree gate green; no Python process in `docker compose ps`. |
 
+**S-8 planning is open (2026-11-29).** Lane `.worktrees/rust-S8-admin-web` on
+`feat/rust-S8-admin-web` (base `feat/rust-trunk-reconcile` @
+`8abfd0e6e041fdd60925cc5491ba22b8c70642a3`) carries the decision-ready
+measurement and candidate matrix in `dev/migration/S8-plan.md`; S-8 is blocked
+only by S-3, which is done (`PLAN.md:157`). The HTTP stack and the template
+engine are **not chosen**: both are operator decisions (Tier C — a new
+dependency), one topic at a time.
+
 Two orderings that are **not** negotiable, and why:
 
 - **S-1 before S-5 through S-12.** The harness is the oracle for every later slice. Landing a slice
