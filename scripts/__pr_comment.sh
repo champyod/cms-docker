@@ -9,8 +9,11 @@
 # Needs: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_PATH (a pull_request payload).
 set -euo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=/dev/null
+source "${SCRIPT_DIR}/__lib/common.sh"
+
 MARKER=""; BODY_FILE=""; TITLE=""
-die() { printf 'pr-comment: %s\n' "$*" >&2; exit 2; }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -20,15 +23,15 @@ while [[ $# -gt 0 ]]; do
     --body-file=*) BODY_FILE="${1#*=}"; shift ;;
     --title) TITLE="${2:-}"; shift 2 ;;
     --title=*) TITLE="${1#*=}"; shift ;;
-    *) die "unknown argument: $1" ;;
+    *) log_die "pr-comment: unknown argument: $1" 2 ;;
   esac
 done
 
-[[ -n "$MARKER" ]] || die "--marker is required"
-[[ -n "$BODY_FILE" ]] || die "--body-file is required"
-[[ -f "$BODY_FILE" ]] || die "no body at ${BODY_FILE}"
-[[ -n "${GH_TOKEN:-}" ]] || die "GH_TOKEN is not set"
-[[ -n "${GITHUB_REPOSITORY:-}" ]] || die "GITHUB_REPOSITORY is not set"
+[[ -n "$MARKER" ]] || log_die "pr-comment: --marker is required" 2
+[[ -n "$BODY_FILE" ]] || log_die "pr-comment: --body-file is required" 2
+[[ -f "$BODY_FILE" ]] || log_die "pr-comment: no body at ${BODY_FILE}" 2
+[[ -n "${GH_TOKEN:-}" ]] || log_die "pr-comment: GH_TOKEN is not set" 2
+[[ -n "${GITHUB_REPOSITORY:-}" ]] || log_die "pr-comment: GITHUB_REPOSITORY is not set" 2
 
 pr=''
 if [[ -n "${GITHUB_EVENT_PATH:-}" && -f "${GITHUB_EVENT_PATH:-}" ]]; then
