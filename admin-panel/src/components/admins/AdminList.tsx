@@ -214,6 +214,7 @@ export function AdminList({
 
   const table = (
     <ResponsiveTable
+        caption={dict.admins.title}
       columns={columns}
       rows={admins}
       getRowKey={(admin) => admin.id}

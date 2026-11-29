@@ -55,7 +55,11 @@ export interface ResponsiveTableProps<Row> {
   className?: string;
   sort?: ListSortInput;
   onSortChange?: (sort: ListSortInput) => void;
-  /** What the table holds; a list is read out before its first row. */
+  /**
+   * What the table holds; a list is read out before its first row. Topic 17 requires one on every list
+   * table; the 16 tables that still lack one are counted in scripts/caption-baseline.json and
+   * design:captions refuses to let that count rise.
+   */
   caption?: string;
 }
 

@@ -244,6 +244,7 @@ export function AuditTable({
       />
 
       <ResponsiveTable
+        caption={dict.title}
         columns={columns}
         rows={entries}
         getRowKey={(entry) => entry.id}

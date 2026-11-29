@@ -32,7 +32,8 @@ export function GroupList({
   const pathname = usePathname();
   // Why the hook, not the prop: the group label lives outside the groups copy
   // block, and only the full dictionary carries it.
-  const actionGroupLabel = rowActionGroupLabel(useDictionary(), 'groups');
+  const shellDict = useDictionary();
+  const actionGroupLabel = rowActionGroupLabel(shellDict, 'groups');
   const {
     handleOpenEdit,
     handleOpenDelete,
@@ -96,6 +97,7 @@ export function GroupList({
   return (
     <div className="space-y-6">
       <ResponsiveTable
+        caption={shellDict.groups.title}
         columns={columns}
         rows={groups}
         getRowKey={(group) => group.id}

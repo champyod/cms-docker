@@ -110,6 +110,7 @@ export function UserTable({
 
   return (
     <ResponsiveTable
+        caption={dict.users.title}
       columns={columns}
       rows={rows}
       getRowKey={(row) => row.user.id}

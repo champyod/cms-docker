@@ -169,6 +169,7 @@ export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys
       )}
 
       <ResponsiveTable
+        caption={dict.tasks.title}
         columns={columns}
         rows={tasks}
         getRowKey={(task) => task.id}

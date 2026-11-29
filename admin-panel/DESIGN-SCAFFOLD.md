@@ -70,7 +70,7 @@ A decision is not a change until the code carries it. This column is the honest 
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
 | 15 card | yes | applied; the stroke sweep emptied `scripts/card-baseline.json` of hand frames (0 left, 1 surface over cap) |
 | 16 placement | yes (2026-11-29) | yes: the page band, the facts band, content-only cards, the page-level pager, the list action and the save published into the record header are applied and pinned by `design:placement` |
-| 17 table anatomy | yes | identity rule applied 2026-11-29: one shared `RecordIdentityCell` (name, id beneath) with the owner's 40px identity row amending row 7; captions exist on 1 of 17 list tables and the remaining anatomy is per-page |
+| 17 table anatomy | yes | identity rule applied 2026-11-29: one shared `RecordIdentityCell` (name, id beneath) with the owner's 40px identity row amending row 7; captions on 6 of 18 list tables, the other 12 counted in `scripts/caption-baseline.json` under `design:captions` (a ratchet that may only fall); the remaining anatomy is per-page |
 
 ## 5. Order of work
 
