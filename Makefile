@@ -341,8 +341,18 @@ db-reset: db-clean
 	@echo "Please wait ~10 seconds for DB to stabilize, then run: make cms-init"
 
 # ---------------------------------------------------------------- pull — offline-tolerant but loud
+# WHY pull verifies first: pulling is the moment a moving tag would be turned into the image the
+# host runs, and the stack targets' own gate only covers the compose file they read. A pull that
+# skips it would fetch the mutable name the ref check exists to refuse.
 pull: expose
 	@echo "Pulling images for all profiles..."
+	@bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(COMPOSE_FLAGS) \
+		--profile core --profile admin --profile contest --profile worker --profile monitor \
+		config --images | sort -u) || { echo "[FAIL] the base compose images did not verify — nothing pulled" >&2; exit 1; }
+	@if [ -n "$(GENERATED_COMPOSE_FLAGS)" ]; then \
+		bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(GENERATED_COMPOSE_FLAGS) config --images | sort -u) \
+			|| { echo "[FAIL] the generated compose images did not verify — nothing pulled" >&2; exit 1; }; \
+	fi
 	@pull_failed=0; \
 	$(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile core --profile admin --profile contest --profile worker --profile monitor pull || { echo "[WARN] pull failed — continuing with local images (may be stale)" >&2; pull_failed=1; }; \
 	if [ -n "$(GENERATED_COMPOSE_FLAGS)" ]; then $(COMPOSE_CMD) $(GENERATED_COMPOSE_FLAGS) pull || { echo "[WARN] generated-compose pull failed — continuing with local images (may be stale)" >&2; pull_failed=1; }; fi; \
@@ -353,6 +363,8 @@ pull: expose
 registry-up:
 	@if [ -n "$(GENERATED_COMPOSE_FLAGS)" ]; then \
 		echo "Starting the services the registry declares..."; \
+		bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(GENERATED_COMPOSE_FLAGS) config --images | sort -u) \
+			|| { echo "[FAIL] the registry's images did not verify — nothing started" >&2; exit 1; }; \
 		$(COMPOSE_CMD) $(GENERATED_COMPOSE_FLAGS) up -d --no-build; \
 	else \
 		echo "No generated compose to apply — run './cms config sync' first."; \

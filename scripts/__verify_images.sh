@@ -55,18 +55,49 @@ IMAGE_PREFIX="${CMS_SIGNED_IMAGE_PREFIX:-ghcr.io/champyod/cms-docker-}"
 IDENTITY_REGEXP="${CMS_COSIGN_IDENTITY_REGEXP:-^https://github\.com/champyod/cms-docker/\.github/workflows/ci\.yml@refs/heads/(main|major/admin-panel)\$}"
 OIDC_ISSUER="${CMS_COSIGN_OIDC_ISSUER:-https://token.actions.githubusercontent.com}"
 
-# WHY the flag is spelled out in the log rather than silently honoured: an operator
-# who reaches for it is trading the whole point of the gate for a deploy that works
-# now, and the record of that trade has to exist somewhere they will see it.
+# ---------------------------------------------------------------------------
+# An immutable ref, or no deploy
+# ---------------------------------------------------------------------------
+# A tag is a name its publisher can move. `major-admin-panel` was the deploy selector, so the image
+# a host ran was decided by whoever pushed last rather than by the ref the operator chose (F-301).
+# Every build in this repository also publishes one immutable `sha-<commit>` tag: the registry
+# answers 100 tags each for cms-docker-core, cms-docker-worker and cms-docker-admin-panel, and 99 of
+# them match ^sha-[0-9a-f]{40}$ (read from ghcr.io on 2026-11-29). So a deploy has an immutable ref
+# available for every commit and no reason to accept a name that can change underneath it. A digest
+# (`@sha256:`) is immutable by construction and is accepted as-is.
+is_immutable_ref() {
+  local ref="$1" tag
+  if [[ "$ref" =~ @sha256:[0-9a-f]{64}$ ]]; then
+    return 0
+  fi
+  tag="${ref##*:}"
+  [[ "$tag" =~ ^sha-[0-9a-f]{7,64}$ ]]
+}
+
+# WHY a sentinel rather than the branch tag the compose files used to default to: a compose file
+# with ${IMG_TAG} unset must still render — tooling that does not deploy reads the same files — so
+# the default is a name no build ever publishes. The sentinel reaches exactly one place, the two
+# checks below, and nothing can pull it by accident.
+if [[ $# -lt 1 ]]; then
+  log_die "reason=no-images — no image refs were passed, so nothing could be checked. A deploy that cannot be verified is not started." 2
+fi
+
+for image in "$@"; do
+  [[ -n "$image" ]] || continue
+  [[ "$image" == "$IMAGE_PREFIX"* ]] || continue
+  is_immutable_ref "$image" && continue
+  log_die "reason=mutable-ref — ${image} is selected by '${image##*:}', a name its publisher can move: what the host runs next is decided by whoever pushed last, not by the ref this deploy chose. Set IMG_TAG to the sha-<commit> tag of the build to deploy (every build publishes one) or pin the image with @sha256:<digest>. Refusing to pull or upgrade." 5
+done
+
+# WHY the flag is spelled out in the log rather than silently honoured: an operator who reaches for
+# it is trading the whole point of the gate for a deploy that works now, and the record of that
+# trade has to exist somewhere they will see it. It escapes a signature, never a name that can
+# move: the ref check above has already run, so an unverified deploy is still an immutable one.
 if [[ "${CMS_SKIP_IMAGE_VERIFY:-}" == "1" ]]; then
   log_warn "CMS_SKIP_IMAGE_VERIFY=1 — image signature verification SKIPPED for this deploy."
   log_warn "reason=operator-override — the images this run upgrades to are UNVERIFIED."
   log_warn "Unset it and re-run as soon as the signed build is available. See docs/IMAGE-VERIFICATION.md."
   exit 0
-fi
-
-if [[ $# -lt 1 ]]; then
-  log_die "reason=no-images — no image refs were passed, so nothing could be checked. A deploy that cannot be verified is not started." 2
 fi
 
 # WHY a container instead of requiring the binary: the hosts are operator-manual by

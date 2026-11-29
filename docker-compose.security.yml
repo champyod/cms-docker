@@ -38,7 +38,7 @@ x-security-scan: &security-scan
   # `${github.repository}-<part>` by the workflow's metadata step. This one said
   # `cms-security-scan`, which no workflow ever produced — so the overlay started by failing with
   # `No such image` on the first host it ran on.
-  image: ghcr.io/champyod/cms-docker-security-scan:${IMG_TAG:-major-admin-panel}
+  image: ghcr.io/champyod/cms-docker-security-scan:${IMG_TAG:-unpinned}
 
 services:
 
@@ -277,7 +277,7 @@ services:
     build:
       context: .
       dockerfile: docker/scheduler/Dockerfile
-    image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-unpinned}
     container_name: cms-security-signal
     restart: unless-stopped
     profiles:
