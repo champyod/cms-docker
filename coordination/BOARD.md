@@ -88,9 +88,11 @@ Six branches verified fast-forward from `0c2f8f99` — **merge queue, one at a t
 
 | P46 | **WS-184 classic testcase download gate** — the classic admin's testcase download served the data without checking the caller held the testcase read key, so a task-level reader could pull test data. The handler now checks `testcase:read` before serving the archive. | base checkout | `major/admin-panel` | lead | `src/cms/server/admin/handlers/dataset.py`, `src/cms/server/admin/templates/task.html`, `tests/test_admin_testcase_download_gate.py`, `coordination/BOARD.md` | cherry-picked on the standing authorisation 2026-11-29 · red on the branch (3 failures) → 7/7 · the suite needs one stub attribute added for the current tree (AdminSecuritySessionGen) · gates 7/7 · `make test` 127 suites rc=0 · landed `292908fe` · CI `46285002716` 19/19 | done · residual: the gate is the classic admin handler; the suite loads the real handler by path |
 
+| P47 | **WS-47 backup archive download gate** — the panel's backup archive download served a complete database dump to a caller holding only the list key (names, sizes, timestamps), so the lighter key could fetch the bytes the heavier key exists to guard. The route now requires `backup:create`, matching the export route, and the browser shows the control only when the caller holds it. | base checkout | `major/admin-panel` | lead | `admin-panel/src/app/api/backups/[name]/route.ts`, `admin-panel/src/components/backup-restore/ArchiveBrowserSection.tsx`, `admin-panel/src/components/backup-restore/BackupRestoreClient.tsx`, `admin-panel/tests/backup-archive-download-route.test.ts`, `coordination/BOARD.md` | cherry-picked on the standing authorisation 2026-11-29 · red on the branch (1 failed / 3 passed before the route change) → 4/4 · panel 394 files / 5,156 tests, tsc 0 · gates 7/7 · `make test` 127 suites rc=0 · landed `706deab0` · CI `46286235777` 19/19 | done · residual: the route gate is the boundary; the download control is shown only to a caller who holds the key |
+
 ## Pentest findings surfaced from the lanes (2026-11-29)
 
-`fix/pentest-ws01` and `fix/pentest-ws150` are another writer's lanes (read-only here). Their commits carry fixes for ten findings. Three are already on `major/admin-panel` by differently-shaped commits; **seven are not**, and each of those carries a test that does not exist on the landing branch. They are queued here, not repaired: landing a lane is the lane owner's / operator's act.
+`fix/pentest-ws01` and `fix/pentest-ws150` are another writer's lanes (read-only here). Their commits carried fixes for ten findings. Three were already on `major/admin-panel` through differently-shaped commits; the other seven were verified red on the branch and green with the lane code, then landed on the operator's standing authorisation on 2026-11-29 as P41-P47. The lanes themselves remain another writer's work and were not edited.
 
 | Finding | Lane fix | On `major/admin-panel`? | Evidence |
 |---|---|---|---|
@@ -101,11 +103,11 @@ Six branches verified fast-forward from `0c2f8f99` — **merge queue, one at a t
 | WS-52 sandbox path escape | `cf745aa3` | **yes — landed 2026-11-29** | `ba30b9ef` (cherry-picked); CI `46269273133` 19/19 |
 | WS-53 digest path validation | `dcfc19de` | **yes — landed 2026-11-29** | `25f4cfd5` (cherry-picked); CI `46270756668` 19/19 |
 | WS-184 classic testcase download gate | `be7407a0` | **yes — landed 2026-11-29** | `292908fe` (cherry-picked, test stub rebased); CI `46285002716` 19/19 |
-| WS-47 backup archive download gate | `27b78d09` | **no** | `admin-panel/src/app/api/backups/[name]/route.ts:26` gates `backup:list`, not `backup:create` |
+| WS-47 backup archive download gate | `27b78d09` | **yes — landed 2026-11-29** | `706deab0` (cherry-picked); CI `46286235777` 19/19 |
 | WS-150 classic login lockout | `f7ca0690` | **yes — landed 2026-11-29** | `978b788a` (cherry-picked, test stub rebased); CI `46273213708` 19/19 |
 | WS-50 explicit `all_submissions` | `1a2e552a` | **yes — landed 2026-11-29** | `5a829c20` (cherry-picked); CI `46271880399` 19/19 |
 
-Next act for the seven: the lane owner or the operator lands the lane (rebase onto `major/admin-panel`, run its suite and the repository gates, then merge), or authorises this session to do so. Until then they are open findings with an unmerged fix, not closed ones.
+All seven landed on 2026-11-29, each as its own commit with its lane test, the repository gates and CI green: WS-156 `6f6518e1` (plus the CI harness `cc88f60d`), WS-52 `ba30b9ef`, WS-53 `25f4cfd5`, WS-50 `5a829c20`, WS-150 `978b788a`, WS-184 `292908fe`, WS-47 `706deab0`.
 
 **Verification (2026-11-29).** Each lane test was run against two throwaway copies in /tmp - HEAD's src and the same tree with the lane's changed file - never writing into the lane. The two admin tests needed one attribute added to their own stub (AdminSecuritySessionGen, which entered cms.db.session after the lane branched); that edit was made only to the temp copy, so landing those two needs the same one-line rebase fix.
 
