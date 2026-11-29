@@ -127,6 +127,10 @@ ACME_CLIENT = "certbot"   # enum:certbot,lego; which client runs the challenge â
 ACME_CA = "letsencrypt"   # enum:letsencrypt,letsencrypt-staging,zerossl,buypass,custom; which ACME directory issues the certificate; LE_STAGING=1 is an alias for letsencrypt-staging
 ACME_DIRECTORY_URL = ""   # str; explicit ACME directory URL, taking precedence over ACME_CA â€” use for a CA not named by the enum
 ACME_DNS_PROVIDER = ""    # str; DNS-01 plugin name (e.g. cloudflare), invoked as --dns-<name>; required by ACME_CHALLENGE=dns-01
+# WHY the token is not kept in the certificate store: the store is mounted into the
+# internet-facing nginx, so anything readable there is reachable from the process that
+# terminates TLS. Certbot alone mounts this directory.
+ACME_CREDENTIALS_PATH = "/etc/acme-credentials" # str; in-container directory holding <provider>.ini
 ACME_DNS_CREDENTIALS_FILE = "" # str; credential file for the DNS plugin; empty derives one from CLOUDFLARE_API_TOKEN
 ACME_TLS_ALPN_ADDRESS = ":443" # str; lego --tls.address (interface:port) it binds while the proxy releases :443; leave :443 to bind every interface
 ACME_LEGO_IMAGE = "goacme/lego:v5.5.2" # str; pinned lego image, so a challenge run never silently upgrades under a live handover

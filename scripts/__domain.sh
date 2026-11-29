@@ -871,10 +871,21 @@ _resolve_dns_challenge() {
 
   local creds="$ACME_DNS_CREDENTIALS_FILE"
   if [[ -z "$creds" && "$ACME_DNS_PROVIDER" == "cloudflare" && -n "$CLOUDFLARE_API_TOKEN" ]]; then
-    creds="$(_cert_store_dir)/cloudflare.ini"
+    creds="$(_acme_credentials_dir)/cloudflare.ini"
     if [[ "$DRY_RUN" -eq 0 ]]; then
       mkdir -p "$(dirname -- "$creds")"
+      # One-time move off the certificate store. A copy is left behind only long
+      # enough to be reported; the token must not stay readable by the proxy.
+      local legacy="$(_cert_store_dir)/cloudflare.ini"
+      if [[ -f "$legacy" && ! -f "$creds" ]]; then
+        cp -- "$legacy" "$creds"
+        log_warn "moved the DNS credential out of the certificate store: $legacy -> $creds"
+      fi
       ( umask 077; printf 'dns_cloudflare_api_token = %s\n' "$CLOUDFLARE_API_TOKEN" > "$creds" )
+      if [[ -f "$legacy" ]]; then
+        rm -f -- "$legacy"
+        log_info "removed the legacy credential from the store: $legacy"
+      fi
     fi
   fi
   [[ -n "$creds" ]] || log_die "DNS-01 ($ACME_DNS_PROVIDER) requires --dns-credentials or CLOUDFLARE_API_TOKEN" 1
@@ -931,6 +942,14 @@ _acquire_run_lock() {
 # ---------------------------------------------------------------------------
 _cert_store_dir() {
   printf '%s' "${REPO_ROOT}/config/${CERT_DIR_NAME}"
+}
+
+# WHY the DNS credential lives outside the certificate store: the store is mounted
+# into the internet-facing nginx (read-only, but still readable), so a provider
+# token kept there would be one container compromise away from DNS control.
+# Only certbot mounts this directory.
+_acme_credentials_dir() {
+  printf '%s' "${ACME_CREDENTIALS_DIR:-${REPO_ROOT}/config/acme-credentials}"
 }
 
 # Prints the active fullchain path. certbot writes the live/<lineage>/ layout the

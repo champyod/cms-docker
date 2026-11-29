@@ -69,7 +69,13 @@ echo "dns-01 needs its provider, and says so when it has none"
 out="$(decide ACME_CHALLENGE=dns-01 ACME_DNS_PROVIDER=cloudflare)"
 expect_field "dns-01 with a provider selects dns-01" "$out" "MODE" "dns-01"
 expect_field "dns-01 builds the plugin flags" "$out" "CHALLENGE" \
-  "--dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini"
+  "--dns-cloudflare --dns-cloudflare-credentials /etc/acme-credentials/cloudflare.ini"
+# WHY this case exists: the credential moved out of the certificate store so the
+# published proxy cannot read the provider token. If the path stops being relocatable,
+# the move becomes a hard-coded fact instead of a declared one.
+out="$(decide ACME_CHALLENGE=dns-01 ACME_DNS_PROVIDER=cloudflare ACME_CREDENTIALS_PATH=/secrets/acme)"
+expect_field "dns-01 honours a relocated credentials path" "$out" "CHALLENGE" \
+  "--dns-cloudflare --dns-cloudflare-credentials /secrets/acme/cloudflare.ini"
 out="$(decide ACME_CHALLENGE=dns-01)"
 expect_field "dns-01 without a provider is an error, not a silent webroot" "$out" "MODE" "dns-01-error"
 

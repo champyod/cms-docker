@@ -769,6 +769,7 @@ VAR_SPECS=(
   "Admin Panel|[admin]|ACME_CA|enum:letsencrypt,letsencrypt-staging,zerossl,buypass,custom||letsencrypt"
   "Admin Panel|[admin]|ACME_DIRECTORY_URL|str||"
   "Admin Panel|[admin]|ACME_DNS_PROVIDER|str||"
+  "Admin Panel|[admin]|ACME_CREDENTIALS_PATH|str|/etc/acme-credentials|"
   "Admin Panel|[admin]|ACME_DNS_CREDENTIALS_FILE|str||"
   "Admin Panel|[admin]|ACME_TLS_ALPN_ADDRESS|str||:443"
   "Admin Panel|[admin]|ACME_LEGO_IMAGE|str||goacme/lego:v5.5.2"

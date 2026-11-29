@@ -14,12 +14,12 @@
 # readable tag plus an @sha256 digest. This file declares no image of our own.
 
 services:
-  grader-nginx-proxy:
+  # Runs once, then exits. The only container that writes a placeholder certificate,
+  # and the only other one besides certbot allowed to write the store at all.
+  cert-bootstrap:
     image: nginx:alpine@sha256:713fc2ebfd92e8217db451477182ee91944b123d2b1ee9fd5a8c6e91ca6c3a11
-    container_name: grader-nginx-proxy
-    restart: unless-stopped
-    depends_on: []
-    # Sign a stand-in cert when the lineage is empty; certbot cannot issue one until nginx serves :80.
+    container_name: grader-cert-bootstrap
+    restart: "no"
     entrypoint: >
       /bin/sh -c 'LINEAGE="$${CERT_LINEAGE_DOMAIN:-}";
       [ -n "$$LINEAGE" ] || LINEAGE="$${DOMAIN_NAME:-}";
@@ -31,7 +31,29 @@ services:
         mkdir -p "/etc/letsencrypt/live/$$LINEAGE";
         openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout "/etc/letsencrypt/live/$$LINEAGE/privkey.pem" -out "/etc/letsencrypt/live/$$LINEAGE/fullchain.pem" -subj "/CN=$$LINEAGE/O=CMS/ST=Bootstrap" 2>/dev/null;
       fi;
-      exec nginx -g "daemon off;"'
+      exit 0'
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:-}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+      OJ_DOMAIN: ${OJ_DOMAIN:-}
+      RANKING_DOMAIN: ${RANKING_DOMAIN:-}
+      CERT_LINEAGE_DOMAIN: ${CERT_LINEAGE_DOMAIN:-}
+    volumes:
+      - ./config/letsencrypt:/etc/letsencrypt
+
+  grader-nginx-proxy:
+    image: nginx:alpine@sha256:713fc2ebfd92e8217db451477182ee91944b123d2b1ee9fd5a8c6e91ca6c3a11
+    container_name: grader-nginx-proxy
+    restart: unless-stopped
+    depends_on:
+      cert-bootstrap:
+        condition: service_completed_successfully
+    # WHY the stand-in certificate is not signed here any more: this container is
+    # published on :80/:443, so write access to the certificate store let anything
+    # that reached it rewrite the certificates it serves. The bootstrap runs first
+    # and exits; this service only reads, and fails loudly if the bootstrap did not
+    # complete rather than starting with a certificate nobody verified.
+    entrypoint: /bin/sh -c 'exec nginx -g "daemon off;"'
     environment:
       # WHY empty rather than a .local default: an unset domain must stay unset. A
       # leftover default name becomes a server_name and a SAN for a name nobody
@@ -64,8 +86,9 @@ services:
       - ./config/generated:/etc/nginx/generated:ro
       # Host binds rather than named volumes, so the on-host certbot in
       # scripts/__domain.sh writes exactly the tree nginx reads here.
-      # Read-write: the entrypoint signs a stand-in certificate here on first start.
-      - ./config/letsencrypt:/etc/letsencrypt
+      # Read-only: certificates are produced by cert-bootstrap and certbot, never
+      # by the internet-facing process that serves them.
+      - ./config/letsencrypt:/etc/letsencrypt:ro
       - ./config/letsencrypt/www:/var/www/certbot:ro
       - nginx-logs:/var/log/nginx
     networks:
@@ -101,6 +124,7 @@ services:
       # Empty = HTTP-01 webroot. Set to e.g. cloudflare to issue/renew with DNS-01;
       # the credentials ini is read from /etc/letsencrypt/<provider>.ini.
       ACME_DNS_PROVIDER: ${ACME_DNS_PROVIDER:-}
+      ACME_CREDENTIALS_PATH: ${ACME_CREDENTIALS_PATH:-/etc/acme-credentials}
       # renew carries no --server: certbot reuses the directory the lineage was issued against.
       ACME_CHALLENGE: ${ACME_CHALLENGE:-}
       ACME_CA: ${ACME_CA:-}
@@ -119,6 +143,9 @@ services:
     volumes:
       - ./config/letsencrypt:/etc/letsencrypt
       - ./config/letsencrypt/www:/var/www/certbot
+      # The DNS API token lives here, never in the store the proxy reads, so a
+      # proxy compromise cannot reach the provider credential.
+      - ./config/acme-credentials:/etc/acme-credentials:ro
     # Bootstrap the first certificate when its lineage is absent, then renew.
     # WHY: `renew` never creates a certificate, so a fresh stack had nothing on
     # :443 until someone ran certonly by hand. CERT_EMAIL must be set for the
@@ -161,7 +188,7 @@ services:
       elif [ "$$ACME_CHALLENGE" = "dns-01" ]; then
         if [ -n "$$ACME_DNS_PROVIDER" ]; then
           MODE="dns-01";
-          CHALLENGE="--dns-$$ACME_DNS_PROVIDER --dns-$$ACME_DNS_PROVIDER-credentials /etc/letsencrypt/$$ACME_DNS_PROVIDER.ini";
+          CHALLENGE="--dns-$$ACME_DNS_PROVIDER --dns-$$ACME_DNS_PROVIDER-credentials $${ACME_CREDENTIALS_PATH:-/etc/acme-credentials}/$$ACME_DNS_PROVIDER.ini";
         else MODE="dns-01-error";
         fi;
       fi;
