@@ -20,7 +20,9 @@ interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
 // Why this container is here and not the adapter: the bordered card wrapper and
 // the mobile-cards switch are list policy; the table elements come from the
 // adapter, which owns their surfaces.
-const TABLE_FRAME = "w-full overflow-auto rounded-xl border border-border bg-card shadow-sm";
+// Topic 6: a table is a block surface, so it carries the decided edge and the 4px hard offset,
+// never a soft shadow. Topic 16 leaves callers free to strip the frame when a card already holds it.
+const TABLE_FRAME = "w-full overflow-auto border border-border bg-card shadow-[var(--shadow-hard)]";
 const CAPTION_CLASS = "px-3 py-2 text-left text-xs font-normal text-muted-foreground";
 const MOBILE_CARD_STACK = "space-y-3 md:hidden";
 const DESKTOP_HIDDEN_UNTIL_MD = "hidden md:block";

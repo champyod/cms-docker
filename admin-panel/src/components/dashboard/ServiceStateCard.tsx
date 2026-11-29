@@ -27,7 +27,7 @@ export function ServiceStateCard({
       aria-live="polite"
       aria-label={label}
       className={cn(
-        'flex flex-wrap items-center justify-between gap-3 border-[3px] border-[var(--ink)] bg-card p-3',
+        'flex flex-wrap items-center justify-between gap-3 border border-border bg-card p-3',
         isDown && 'border-destructive',
       )}
     >

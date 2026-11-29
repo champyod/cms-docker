@@ -173,7 +173,7 @@ export function AdminList({
         return (
           <div className="flex items-center gap-1.5 flex-wrap">
             {groupNames.map((groupName) => (
-              <span key={groupName} className="border-[3px] border-[var(--ink)] px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span key={groupName} className="border border-border px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {groupName}
               </span>
             ))}

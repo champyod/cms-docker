@@ -25,7 +25,7 @@ export function StatGrid({
       {totals.map((total) => (
         <div
           key={total.id}
-          className="border-[3px] border-[var(--ink)] bg-card p-3"
+          className="border border-border bg-card p-3"
         >
           <dt className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{total.label}</dt>
           <dd className="mt-1 text-2xl font-medium leading-none text-foreground">

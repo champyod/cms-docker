@@ -1,9 +1,5 @@
 {
-  "frames": {
-    "src/components/dashboard/ActivityList.tsx": "dashboard attention rail; topic 14b-7 owns its form, not topic 15",
-    "src/components/dashboard/ServiceStateCard.tsx": "dashboard verdict; topic 14b-3 owns its form, not topic 15",
-    "src/components/patterns/StatGrid.tsx": "key strip cells, and topic 16 decides whether a total is a card"
-  },
+  "frames": {},
   "cards": {
     "src/components/security/PatchingPanel.tsx": 5
   }

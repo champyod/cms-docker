@@ -63,7 +63,7 @@ export function BlocksPanel({ section, banned, lockouts, exemptions, activity, c
           ) : (
             <ul className="space-y-2">
               {banned.bans.map((ban) => (
-                <li key={`${ban.jail}/${ban.ip}`} className="flex flex-wrap items-center justify-between gap-2 border-[3px] border-[var(--ink)] p-3">
+                <li key={`${ban.jail}/${ban.ip}`} className="flex flex-wrap items-center justify-between gap-2 border border-border p-3">
                   <span className="font-mono text-sm">{ban.ip}, {ban.jail}</span>
                   <Button
                     size="sm"
@@ -152,7 +152,7 @@ export function BlocksPanel({ section, banned, lockouts, exemptions, activity, c
                 const subject = lockout.subject ?? '';
                 const ip = lockout.ip ?? 'local';
                 return (
-                  <li key={lockout.id} className="flex flex-wrap items-center justify-between gap-2 border-[3px] border-[var(--ink)] p-3">
+                  <li key={lockout.id} className="flex flex-wrap items-center justify-between gap-2 border border-border p-3">
                     <span className="font-mono text-sm">
                       {lockout.subject ?? copy.unknownSubject}, {lockout.ip ?? copy.localAddress}, {copy.until}{' '}
                       {lockout.expiresAt === null ? copy.unknownTime : lockout.expiresAt.toISOString()}

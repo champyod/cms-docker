@@ -67,7 +67,7 @@ describe('rendered variants', () => {
   it('renders positiveOutline without fill', () => {
     const html = renderToStaticMarkup(<Button variant="positiveOutline">Approve</Button>);
     // The edge is the ink channel for every variant; the outline differs by its text colour only.
-    expect(html).toContain('border-[3px]');
+    expect(html).toContain('border border-border');
     expect(html).toContain('text-primary');
     expect(html).toContain('bg-transparent');
   });
@@ -76,13 +76,13 @@ describe('rendered variants', () => {
     const html = renderToStaticMarkup(<Button variant="negativeOutline">Delete</Button>);
     expect(html).toContain('text-destructive');
     expect(html).toContain('bg-transparent');
-    expect(html).toContain('border-[3px]');
+    expect(html).toContain('border border-border');
   });
 
   it('gives every filled variant the same ink edge, so the border channel never changes meaning', () => {
     const filled = ['default', 'primaryOutline', 'destructive', 'destructiveOutline', 'secondary'] as const;
     for (const variant of filled) {
-      expect(buttonVariants({ variant })).toContain('border-[var(--ink)]');
+      expect(buttonVariants({ variant })).toContain('border border-border');
     }
   });
 

@@ -30,9 +30,9 @@ Identity metadata that pages had put in the removed subtitle slot (team code and
 
 | Archetype | Slot | Piece | Decided by | State |
 |---|---|---|---|---|
-| dashboard | `state` | one verdict line before the counts | 14b-3 | applied on `/`; `ServiceStateCard` still draws its own 3px frame (topic 16) |
+| dashboard | `state` | one verdict line before the counts | 14b-3 | applied on `/`; `ServiceStateCard` now draws the decided 1px edge, its form is 14b-3's |
 | dashboard | `chart` | the activity chart as the page | 14b-3, 14b-5 | applied |
-| dashboard | `totals` | compact key strip | 14b-3 | recorded; `StatGrid` draws its own frame (topic 16) |
+| dashboard | `totals` | compact key strip | 14b-3 | 1px edge now; the form of a total is the open question 16a |
 | dashboard | `children` | workbench, two equal trends, rail to its own content | 14b-5, 14b-6, 14b-7 | applied |
 | list | `controls`, `count` | one page band above the block, count at its far end | 14c-1 layer, 16 placement | applied 2026-11-29 in `ListPage`; `design:placement` pins it |
 | list | selection | bulk bar above the rows, only while selected | 14c-1, then 22 | layer recorded; bulk model is 22 |
@@ -60,14 +60,14 @@ A decision is not a change until the code carries it. This column is the honest 
 | 3b accent vs failed | yes | pinned |
 | 4 type scale | yes | **no**: `globals.css` still carries Carbon 12 x 1.2, and `design:tokens` pins that chain, so applying topic 4 needs the gate changed with it |
 | 5 shape | yes | **partly**: `--radius` is 0, but `--radius-sm/md/xl` are 2/2/4 and 414 `rounded*` references remain |
-| 6 elevation | yes | **partly**: tokens are 1px and 4px, but `ui/button` still draws 3px strokes; the card now reads `--shadow-hard` |
+| 6 elevation | yes | yes, pinned by `design:elevation` (2026-11-29): 1px edge, 4px hard offset in the primitives, no 3px stroke anywhere; 11 overlay surfaces stay on topics 18/20 as a shrinking allowance |
 | 7 density, 9 motion | yes | yes (row and control tokens, one duration) |
 | 8 state and focus | yes | partly: the focus ring and hover exist, the press/hover vocabulary is per-component |
 | 10 dark mode | yes | **partly**: light and dark are complete, the control is a two-state toggle rather than the decided three |
 | 11 logo, 12a/12b navigation | yes | not re-measured in this pass |
 | 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
-| 15 card | yes | applied in this step; 3 hand frames remain in `scripts/card-baseline.json` |
+| 15 card | yes | applied; the stroke sweep emptied `scripts/card-baseline.json` of hand frames (0 left, 1 surface over cap) |
 | 16 placement | yes (2026-11-29) | yes: the page band, the facts band, content-only cards, the page-level pager, the list action and the save published into the record header are applied and pinned by `design:placement` |
 | 17 table anatomy | yes | partly applied |
 

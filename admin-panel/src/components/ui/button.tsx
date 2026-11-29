@@ -10,16 +10,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary-surface text-primary-foreground border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
+        default: 'bg-primary-surface text-primary-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
         primaryOutline:
-          'bg-transparent text-primary border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
+          'bg-transparent text-primary border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
         destructive:
-          'bg-destructive-surface text-destructive-foreground border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
+          'bg-destructive-surface text-destructive-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
         destructiveOutline:
-          'bg-transparent text-destructive border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
+          'bg-transparent text-destructive border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
         secondary:
-          'bg-secondary text-secondary-foreground border-[3px] border-[var(--ink)] shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
-        ghost: 'bg-transparent text-foreground border-[3px] border-transparent hover:border-[var(--ink)] hover:bg-muted',
+          'bg-secondary text-secondary-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
+        ghost: 'bg-transparent text-foreground border border-transparent hover:border-border hover:bg-muted',
         link: 'text-primary underline-offset-4 hover:underline border-0 shadow-none hover:translate-x-0 hover:translate-y-0 active:translate-x-0 active:translate-y-0',
       },
       size: {

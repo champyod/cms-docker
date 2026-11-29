@@ -87,7 +87,7 @@ export function ContainersClient(): React.JSX.Element {
         )}
 
         {selectedCount > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-card border border-border rounded-xl shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-card border border-border rounded-xl shadow-[var(--shadow-hard)]">
             <div className="flex items-center gap-3">
               <span className="text-sm font-bold text-foreground">
                 {interpolate(pageCopy.selected, { count: selectedCount })}

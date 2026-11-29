@@ -6,7 +6,7 @@ interface MobileCardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export function MobileCard({ className, children, ...props }: MobileCardProps) {
   return (
-    <div className={cn('rounded-xl border border-border bg-card p-4 shadow-sm', className)} {...props}>
+    <div className={cn('border border-border bg-card p-4 shadow-[var(--shadow-hard)]', className)} {...props}>
       {children}
     </div>
   );

@@ -21,7 +21,7 @@ export function ActivityList({
   return (
     <section className="space-y-2">
       <h2 className="text-lg font-medium text-foreground">{title}</h2>
-      <div className="border-[3px] border-[var(--ink)] bg-card">
+      <div className="border border-border bg-card">
         {items.length > 0 ? (
           <ul className="divide-y-[3px] divide-[var(--ink)]">
             {items.map((item) => (
