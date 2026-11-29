@@ -2544,3 +2544,47 @@ I/O/timeouts to `Unreachable`; the parity Python client uses the same socket
 timeout, while production Python had no explicit command timeout. Scope is
 unchanged: no DB ledger or exemptions, CAPTCHA provider/decision, web server,
 compose, production action or Python-source deletion.
+
+### S-6g1 — retire the Python checker (2026-11-28)
+
+The Rust `cms-checker` is the compose command (`docker-compose.yml:317`); the Python checker had no
+unit test and only the two launchers imported it. Candidates: delete the module and both launchers,
+keep Rust only (**survivor**); keep Python as a fallback (rejected: duplicate checker); keep it as a
+test oracle (rejected: no Python path in the slice, and `checker/{main,scripted}.rs` already owns the
+RPC contract).
+
+Rust evidence: `backend/cms-svc/src/checker`, `tests/checker/{main,scripted}.rs`,
+`tests/checker_bin/{startup,serving}.rs`, binary startup 2 ms median (13 cold, 2, 1). Delete set:
+`src/cms/service/Checker.py` (92), `src/scripts/cmsChecker` (49), `scripts/__cmsChecker` (49), and
+the `scripts/cmsChecker` entry in `src/setup.py`. Register 395 → 394 Python; lines 73,122 → 73,029.
+
+### S-6g2 — retire the Python resource service (2026-11-28)
+
+The Rust `cms-resource-service` is the compose command (`docker-compose.yml:223`); the Python
+module's importers were the two launchers and its unit test. Candidates: delete the module, both
+launchers and the test, keep Rust only (**survivor**); keep Python as a fallback (rejected: duplicate
+supervisor); keep it only as an oracle (rejected: no Python path, and Rust owns the process matcher).
+
+Parity fix found before deletion: Python `-a ALL` means every contest, while Rust parsed only an
+integer. `CMS_CONTEST_ID=ALL` now maps to `None`, the same as the absent value, and
+`resource_service_bin/startup.rs` has `all_is_accepted_as_the_no_contest_default`; the 9-test target
+passes. Rust evidence: `resource_service_bin/{startup,serving}.rs`, `resource_service/*`, binary
+startup 1 ms median (8 cold, 1, 1). Delete set: `ResourceService.py` (481),
+`src/scripts/cmsResourceService` (79), `scripts/__cmsResourceService` (79),
+`ResourceServiceTest.py` (98), `src/docker/_cms-stresstest-internal.sh` (35), and the setup entry.
+Both systemd units and `Running CMS.rst` now invoke `cms-resource-service`; register 394 → 392 Python;
+lines 73,029 → 72,449.
+
+### S-6g3 — retire the Python scoring service (2026-11-28)
+
+The Rust `cms-scoring` is the compose command (`docker-compose.yml:270`); the Python module's
+importers were the two launchers and its unit test. Candidates: delete the module, both launchers and
+the test, keep Rust only (**survivor**); keep Python as a fallback (rejected: duplicate score
+computer); keep it as an oracle (rejected: no Python path, and the Rust `api_live`, `service_live`,
+`run_live` and binary tests own the contract).
+
+Rust evidence: `backend/cms-scoring/src`, `tests/binary`, `tests/api_live.rs`,
+`tests/service_live.rs`, `tests/run_live.rs`, binary startup 8 ms median (15 cold, 8, 8) with the
+scratch database. Delete set: `ScoringService.py` (235), `src/scripts/cmsScoringService` (51),
+`scripts/__cmsScoringService` (51), `ScoringServiceTest.py` (146), the setup entry, and
+`CLAUDE.md`'s old entry-point line. Register 392 → 390 Python; lines 72,449 → 72,067.

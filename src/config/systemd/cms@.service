@@ -4,7 +4,12 @@ Description=Contest Management System (contest %i)
 [Service]
 Type=simple
 WorkingDirectory=@CMS_DIR@
-ExecStart=@CMS_DIR@/bin/cmsResourceService -a %i
+# The Rust resource service reads its address, secret, coordinate and service table from the environment.
+# Create ~/.config/cms/resource-service.env with those values before enabling this unit.
+EnvironmentFile=%h/.config/cms/resource-service.env
+Environment=CMS_AUTORESTART=true
+Environment=CMS_CONTEST_ID=%i
+ExecStart=@CMS_DIR@/bin/cms-resource-service
 
 [Install]
 WantedBy=default.target

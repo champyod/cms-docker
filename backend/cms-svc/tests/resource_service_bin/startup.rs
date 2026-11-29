@@ -3,8 +3,8 @@
 use std::io::{BufRead, BufReader};
 
 use crate::{
-    run_with, spawn_with, supplied, ADDRESS_VARIABLE, AUTORESTART_VARIABLE, COORD_VARIABLE,
-    SECRET_VARIABLE, SERVICES_VARIABLE,
+    run_with, spawn_with, supplied, ADDRESS_VARIABLE, AUTORESTART_VARIABLE, CONTEST_ID_VARIABLE,
+    COORD_VARIABLE, SECRET_VARIABLE, SERVICES_VARIABLE,
 };
 
 #[test]
@@ -83,5 +83,19 @@ fn the_service_binds_and_reports_the_address_it_bound() {
     assert!(
         !reported.trim_end().ends_with(":0"),
         "the port the kernel picked must be the one reported, got: {reported:?}"
+    );
+}
+
+#[test]
+fn all_is_accepted_as_the_no_contest_default() {
+    let mut running = spawn_with(&supplied(CONTEST_ID_VARIABLE, Some("ALL")));
+    let stdout = running.0.stdout.take().expect("stdout is piped");
+    let mut reported = String::new();
+    BufReader::new(stdout)
+        .read_line(&mut reported)
+        .expect("the bound address is readable on stdout");
+    assert!(
+        reported.starts_with("cms-resource-service listening on 127.0.0.1:"),
+        "ALL must start the service without a contest id, got: {reported:?}"
     );
 }

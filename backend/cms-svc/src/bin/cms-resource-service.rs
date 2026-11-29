@@ -145,10 +145,11 @@ fn is_autorestart() -> Result<bool, StartError> {
     }
 }
 
-/// Python's `contest_id=None`: an empty or absent value is the normal deployment, not an error.
+/// Python's `contest_id=None`: an empty, absent or `ALL` value is the normal deployment, not an error.
 fn contest_id() -> Result<Option<i64>, StartError> {
     match optional(CONTEST_ID_VARIABLE) {
         None => Ok(None),
+        Some(value) if value.trim().eq_ignore_ascii_case("ALL") => Ok(None),
         Some(value) => value
             .trim()
             .parse()
@@ -156,7 +157,7 @@ fn contest_id() -> Result<Option<i64>, StartError> {
             .map_err(|_| StartError::Malformed {
                 variable: CONTEST_ID_VARIABLE,
                 value: value.clone(),
-                reason: "it is not an integer".to_owned(),
+                reason: "it is not an integer or ALL".to_owned(),
             }),
     }
 }
