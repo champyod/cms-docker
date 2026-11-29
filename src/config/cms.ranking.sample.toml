@@ -14,8 +14,13 @@ http_port = 8890
 #https_keyfile = "..."
 
 # Login information for adding and editing data.
-username = "usern4me"
-password = "passw0rd"
+#
+# WHY empty in the template: install.py copies this file into /usr/local/etc as cms_ranking.toml,
+# so a literal here is the login every fresh install ships — the defect F-102/F-309 recorded. The
+# deployment supplies the pair as CMS_RANKING_USERNAME / CMS_RANKING_PASSWORD, and Config refuses
+# to start while either is blank.
+username = ""
+password = ""
 realm_name = "Scoreboard"
 
 # How many events to keep buffered for the server-sent events stream.
