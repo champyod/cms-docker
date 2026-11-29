@@ -1,7 +1,8 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import { Card } from '@/components/core/Card';
+import { BlockActionRow } from '@/components/core/BlockActionRow';
+import { CardBlock } from '@/components/core/CardBlock';
 import { RowActions } from '@/components/core/RowActions';
 import { Save, RefreshCw } from 'lucide-react';
 import {
@@ -121,13 +122,11 @@ export function EnvSectionCard({
   onChange,
   databaseProfiles,
 }: EnvSectionCardProps): ReactElement {
+  // Topic 16b: the section's Save actions sit in the action row above the block, so the card holds
+  // its name and its fields and nothing else.
   return (
-    <Card className="p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">{section.title}</h2>
-          <p className="text-muted-foreground text-sm mt-1">Editing {section.filename}</p>
-        </div>
+    <section className="space-y-2">
+      <BlockActionRow>
         <SectionActions
           section={section}
           data={data}
@@ -136,19 +135,23 @@ export function EnvSectionCard({
           hasPendingRestarts={hasPendingRestarts}
           onPersist={onPersist}
         />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6">
-        {section.fields.map((field) => (
-          <ConfigFieldRow
-            key={field.key}
-            field={field}
-            profiles={databaseProfiles}
-            value={data[section.filename]?.[field.key] || ''}
-            onChange={(value) => onChange(section.filename, field.key, value)}
-          />
-        ))}
-      </div>
-    </Card>
+      </BlockActionRow>
+      <CardBlock
+        title={section.title}
+        aside={<p className="text-xs text-muted-foreground">Editing {section.filename}</p>}
+      >
+        <div className="grid grid-cols-1 gap-6">
+          {section.fields.map((field) => (
+            <ConfigFieldRow
+              key={field.key}
+              field={field}
+              profiles={databaseProfiles}
+              value={data[section.filename]?.[field.key] || ''}
+              onChange={(value) => onChange(section.filename, field.key, value)}
+            />
+          ))}
+        </div>
+      </CardBlock>
+    </section>
   );
 }
