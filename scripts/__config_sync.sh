@@ -1248,7 +1248,7 @@ render_registry_compose() {
       [[ "$http_port" =~ ^[0-9]+$ ]] && service_env+="      SERVICE_HTTP_PORT: $http_port"$'\n'
       [[ "$rpc_port" =~ ^[0-9]+$ ]] && service_env+="      SERVICE_RPC_PORT: $rpc_port"$'\n'
       # Else IMG_TAG is left for compose to resolve; baking it would freeze the tag in the generated file.
-      image_line="    image: ghcr.io/champyod/cms-docker-core:\${IMG_TAG:-major-admin-panel}"
+      image_line="    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}"
       [[ -n "$image" ]] && image_line="    image: $image"
       printf '  %s:\n' "$name"
       printf '%s\n' \

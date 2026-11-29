@@ -40,7 +40,7 @@ Usage: smoke-test.sh [--mode img|src] [--stacks core,admin,contest] [--keep] [--
   --dry-run print planned steps without executing.
   -h,--help show this help.
 Environment:
-  IMG_TAG            image tag (default major-admin-panel)
+  IMG_TAG            image tag (default unpinned - set it to a sha-<commit> tag or @sha256:)
   SMOKE_KEEP_UP=1    keep stack up on failure (overrides teardown)
   ISOLATE_CGROUP_CONTROL=0  passed through for worker stack (real isolate needs host cgroup setup)
 USAGE
@@ -90,12 +90,16 @@ if [[ ${#STACKS_NORM[@]} -eq 0 ]]; then
 fi
 
 # IMG_TAG
-IMG_TAG="${IMG_TAG:-major-admin-panel}"
+# WHY the sentinel and not the branch tag: an unset selector must not turn into a name the
+# publisher can move, which is what the smoke run was doing when nothing was configured. With
+# the sentinel, an unconfigured run inspects `:unpinned`, finds no such image and says so,
+# instead of silently exercising whatever the branch last pushed.
+IMG_TAG="${IMG_TAG:-unpinned}"
 # Also load from .env if present (COMPOSE will, but we need for image inspect)
 if [[ -f "${REPO_ROOT}/.env" ]]; then
   _tag_from_env=$(grep -E '^IMG_TAG=' "${REPO_ROOT}/.env" | tail -n1 | cut -d= -f2 | tr -d '[:space:]' | tr -d '"' | tr -d "'" || true)
   # Prefer explicit env var; only use .env if IMG_TAG still default and .env has one
-  if [[ "$IMG_TAG" == "major-admin-panel" && -n "$_tag_from_env" ]]; then IMG_TAG="$_tag_from_env"; fi
+  if [[ "$IMG_TAG" == "unpinned" && -n "$_tag_from_env" ]]; then IMG_TAG="$_tag_from_env"; fi
 fi
 
 SMOKE_KEEP_UP="${SMOKE_KEEP_UP:-0}"

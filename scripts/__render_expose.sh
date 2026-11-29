@@ -42,19 +42,19 @@ resolve_ips() {
 # The image is the one from docker-compose.yml, emitted so the fragment configures standalone.
 TABLE="$(cat <<'EOF'
 database|POSTGRES_PORT_EXTERNAL|5432|5432|DB_BIND_IP|postgres:15
-log-service|LOG_SERVICE_PORT_EXTERNAL|29000|29000|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
-resource-service|RESOURCE_SERVICE_PORT_EXTERNAL|28000|28000|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
-scoring-service|SCORING_SERVICE_PORT_EXTERNAL|28500|28500|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
-checker-service|CHECKER_SERVICE_PORT_EXTERNAL|22000|22000|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
-evaluation-service|EVALUATION_SERVICE_PORT_EXTERNAL|25000|25000|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
-proxy-service|PROXY_SERVICE_PORT_EXTERNAL|28600|28600|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
-contest-web-server|CONTEST_PORT_EXTERNAL|8888|8888|CONTEST_BIND_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+log-service|LOG_SERVICE_PORT_EXTERNAL|29000|29000|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
+resource-service|RESOURCE_SERVICE_PORT_EXTERNAL|28000|28000|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
+scoring-service|SCORING_SERVICE_PORT_EXTERNAL|28500|28500|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
+checker-service|CHECKER_SERVICE_PORT_EXTERNAL|22000|22000|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
+evaluation-service|EVALUATION_SERVICE_PORT_EXTERNAL|25000|25000|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
+proxy-service|PROXY_SERVICE_PORT_EXTERNAL|28600|28600|INNER_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
+contest-web-server|CONTEST_PORT_EXTERNAL|8888|8888|CONTEST_BIND_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
 nginx-proxy|NGINX_HTTP_PORT|80|80|NGINX_BIND_IP|nginx:alpine
 nginx-proxy|NGINX_HTTPS_PORT|443|443|NGINX_BIND_IP|nginx:alpine
-admin-panel-next|ADMIN_NEXT_PORT_EXTERNAL|8891|3000|ADMIN_NEXT_BIND_IP|ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-major-admin-panel}
-admin-web-server|ADMIN_PORT_EXTERNAL|8889|8889|ADMIN_BIND_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
-ranking-web-server|RANKING_PORT_EXTERNAL|8890|8890|RANKING_BIND_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
-worker|WORKER_PORT|26000|26000|WORKER_BIND_ADDR|ghcr.io/champyod/cms-docker-worker:${IMG_TAG:-major-admin-panel}
+admin-panel-next|ADMIN_NEXT_PORT_EXTERNAL|8891|3000|ADMIN_NEXT_BIND_IP|ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-unpinned}
+admin-web-server|ADMIN_PORT_EXTERNAL|8889|8889|ADMIN_BIND_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
+ranking-web-server|RANKING_PORT_EXTERNAL|8890|8890|RANKING_BIND_IP|ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
+worker|WORKER_PORT|26000|26000|WORKER_BIND_ADDR|ghcr.io/champyod/cms-docker-worker:${IMG_TAG:-unpinned}
 EOF
 )"
 

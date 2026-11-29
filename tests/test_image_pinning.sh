@@ -145,6 +145,80 @@ else
   no "CI publishes the sha-<commit> tag the deploy refs"
 fi
 
+printf '\n== no script fabricates a movable tag ==\n'
+# The compose files were only half the leak: the renderers that write a compose file, a scan list
+# or a smoke-run image all carried the branch tag as their fallback, so an unset selector became a
+# deployable name without any compose file saying so.
+if git -C "${REPO_ROOT}" grep -qE 'IMG_TAG:-major-admin-panel' -- scripts docker-compose.yml docker-compose.*.yml 2>/dev/null; then
+  no "no script falls back to the branch tag ($(git -C "${REPO_ROOT}" grep -nE 'IMG_TAG:-major-admin-panel' -- scripts docker-compose.yml docker-compose.*.yml | head -3 | tr '\n' ' '))"
+else
+  ok "no script falls back to the branch tag"
+fi
+for renderer in scripts/__config_sync.sh scripts/__preflight.sh scripts/__render_expose.sh scripts/__smoke-test.sh; do
+  if grep -qF 'IMG_TAG:-unpinned' "${REPO_ROOT}/${renderer}"; then
+    ok "${renderer} resolves an unset selector to the sentinel"
+  else
+    no "${renderer} resolves an unset selector to the sentinel"
+  fi
+done
+if grep -qE 'major-admin-panel' "${REPO_ROOT}/scripts/__image_scan.sh"; then
+  no "the scan list carries no branch tag at all"
+else
+  ok "the scan list carries no branch tag at all (it never had a fallback, only the comment)"
+fi
+
+printf '\n== the renderers emit the sentinel when nothing is selected ==\n'
+# The expose renderer is driven for real: it is the one script that writes an image line into a
+# compose file, so the sentinel has to appear in what it writes, not only in its source.
+EXPOSE_SB="${WORK}/expose-sandbox"
+mkdir -p "${EXPOSE_SB}/scripts"
+cp "${REPO_ROOT}/scripts/__render_expose.sh" "${EXPOSE_SB}/scripts/"
+printf 'INNER_IP=10.9.9.5\nADMIN_NEXT_BIND_IP=127.0.0.1\n' > "${EXPOSE_SB}/.env"
+if ( cd "${EXPOSE_SB}" && env -u IMG_TAG bash scripts/__render_expose.sh >/dev/null 2>&1 ); then
+  ok "the expose renderer runs with no selector set"
+else
+  no "the expose renderer runs with no selector set"
+fi
+EMITTED="$(cat "${EXPOSE_SB}/docker-compose.expose.yml" 2>/dev/null || true)"
+if [[ -n "${EMITTED}" ]] && ! grep -qE ':major-admin-panel$' <<<"${EMITTED}"; then
+  ok "the rendered override carries no branch tag"
+else
+  no "the rendered override carries no branch tag"
+fi
+# The fragment keeps the expression and compose resolves it against .env, so the assertion is what
+# compose renders — the image list a deploy reads, not the text of a generated file.
+RESOLVED_IMAGES="$( ( cd "${EXPOSE_SB}" && env -u IMG_TAG docker compose -f docker-compose.expose.yml config --images 2>/dev/null ) || true )"
+if [[ -n "${RESOLVED_IMAGES}" ]] && [[ "$(grep -cE '^ghcr\.io/champyod/.*:unpinned$' <<<"${RESOLVED_IMAGES}" || true)" -gt 0 ]] \
+  && ! grep -qE ':major-admin-panel$' <<<"${RESOLVED_IMAGES}"; then
+  ok "compose resolves every first-party image in the override to the sentinel"
+else
+  no "compose resolves every first-party image in the override to the sentinel (got: $(printf '%s' "${RESOLVED_IMAGES}" | head -2 | tr '\n' ' '))"
+fi
+printf 'INNER_IP=10.9.9.5\nADMIN_NEXT_BIND_IP=127.0.0.1\nIMG_TAG=sha-%s\n' "${SHA}" > "${EXPOSE_SB}/.env"
+( cd "${EXPOSE_SB}" && env -u IMG_TAG bash scripts/__render_expose.sh >/dev/null 2>&1 ) || true
+RESOLVED_PINNED="$( ( cd "${EXPOSE_SB}" && env -u IMG_TAG docker compose -f docker-compose.expose.yml config --images 2>/dev/null ) || true )"
+if [[ "$(grep -cE ":sha-${SHA}$" <<<"${RESOLVED_PINNED}" || true)" -gt 0 ]] \
+  && ! grep -qE ':unpinned$' <<<"${RESOLVED_PINNED}"; then
+  ok "a selector the deployment does set still reaches the rendered override"
+else
+  no "a selector the deployment does set still reaches the rendered override (got: $(printf '%s' "${RESOLVED_PINNED}" | head -2 | tr '\n' ' '))"
+fi
+
+# The preflight row and the generated-registry line are expressions, so they are evaluated here
+# rather than described: both are what a run without IMG_TAG would build.
+PREFLIGHT_IMAGE_LINE="$(grep -E '^  local worker_image=' "${REPO_ROOT}/scripts/__preflight.sh" | head -1 | sed -e 's/^  local //')"
+WORKER_IMAGE="$( unset IMG_TAG; eval "${PREFLIGHT_IMAGE_LINE}"; printf '%s' "${worker_image:-}" )"
+if [[ "${WORKER_IMAGE}" == "ghcr.io/champyod/cms-docker-worker:unpinned" ]]; then
+  ok "the preflight worker-image check resolves to the sentinel, not to a movable tag"
+else
+  no "the preflight worker-image check resolves to the sentinel (got: ${WORKER_IMAGE:-none})"
+fi
+if grep -qF 'image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}' "${REPO_ROOT}/scripts/__config_sync.sh"; then
+  ok "the generated registry compose is written with the sentinel fallback"
+else
+  no "the generated registry compose is written with the sentinel fallback"
+fi
+
 printf '\n== summary ==\n'
 printf 'PASS: %d  FAIL: %d\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then exit 1; fi
