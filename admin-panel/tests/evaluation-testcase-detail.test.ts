@@ -118,7 +118,7 @@ describe('Submission testcase detail route', () => {
     const response = await getTestcaseDetail(request(), TESTCASE_PARAMS);
 
     expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ error: 'Unauthorized' });
+    expect(await response.json()).toEqual({ success: false, error: 'Unauthorized' });
   });
 
   it('returns 403 for an authenticated caller without submission:read', async () => {
@@ -127,7 +127,7 @@ describe('Submission testcase detail route', () => {
     const response = await getTestcaseDetail(request(), TESTCASE_PARAMS);
 
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: 'Forbidden: Missing submission:read permission' });
+    expect(await response.json()).toEqual({ success: false, error: 'Forbidden: Missing submission:read permission' });
     expect(mockFindFirst).not.toHaveBeenCalled();
   });
 
