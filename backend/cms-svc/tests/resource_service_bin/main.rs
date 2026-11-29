@@ -34,6 +34,7 @@ const SECRET_VARIABLE: &str = "RPC_SECRET";
 const COORD_VARIABLE: &str = "RESOURCE_SERVICE_COORD";
 const SERVICES_VARIABLE: &str = "CMS_SERVICES";
 const AUTORESTART_VARIABLE: &str = "CMS_AUTORESTART";
+const CONTEST_ID_VARIABLE: &str = "CMS_CONTEST_ID";
 
 /// Two hosts: 127.0.0.1 is this machine's, and 192.0.2.7 is another machine's.
 const TABLE: &str = concat!(

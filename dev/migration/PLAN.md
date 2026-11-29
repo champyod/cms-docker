@@ -2185,3 +2185,20 @@ Rust evidence: `backend/cms-svc/src/checker`, `tests/checker/{main,scripted}.rs`
 `tests/checker_bin/{startup,serving}.rs`, binary startup 2 ms median (13 cold, 2, 1). Delete set:
 `src/cms/service/Checker.py` (92), `src/scripts/cmsChecker` (49), `scripts/__cmsChecker` (49), and
 the `scripts/cmsChecker` entry in `src/setup.py`. Register 395 → 394 Python; lines 73,122 → 73,030.
+
+### S-6g2 — retire the Python resource service (2026-11-28)
+
+The Rust `cms-resource-service` is the compose command (`docker-compose.yml:223`); the Python
+module's importers were the two launchers and its unit test. Candidates: delete the module, both
+launchers and the test, keep Rust only (**survivor**); keep Python as a fallback (rejected: duplicate
+supervisor); keep it only as an oracle (rejected: no Python path, and Rust owns the process matcher).
+
+Parity fix found before deletion: Python `-a ALL` means every contest, while Rust parsed only an
+integer. `CMS_CONTEST_ID=ALL` now maps to `None`, the same as the absent value, and
+`resource_service_bin/startup.rs` has `all_is_accepted_as_the_no_contest_default`; the 9-test target
+passes. Rust evidence: `resource_service_bin/{startup,serving}.rs`, `resource_service/*`, binary
+startup 1 ms median (8 cold, 1, 1). Delete set: `ResourceService.py` (481),
+`src/scripts/cmsResourceService` (79), `scripts/__cmsResourceService` (79),
+`ResourceServiceTest.py` (98), `src/docker/_cms-stresstest-internal.sh` (35), and the setup entry.
+Both systemd units and `Running CMS.rst` now invoke `cms-resource-service`; register 394 → 392 Python;
+lines 73,030 → 72,451.

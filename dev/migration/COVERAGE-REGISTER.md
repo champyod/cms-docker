@@ -5,11 +5,11 @@ Authoritative row-level register for the CMS-Hub Rust-only migration. Base measu
 retirement in this commit. The current tree is the scope authority; upstream provenance never
 excludes a row.
 
-**596 backend rows: 394 Python files + 202 TypeScript backend files.**
-- Python: 73,030 newline-counted lines; 371 port-target, 23 retire-with-approval.
+**595 backend rows: 392 Python files + 202 TypeScript backend files.**
+- Python: 72,451 newline-counted lines; 370 port-target, 23 retire-with-approval.
 - TypeScript backend: 25,992 lines; 202 port-target.
 - Retained frontend and data authority are separate rows below and are not counted as backend migration.
-- One Python row is a symlink fixture (`cmstestsuite/code/incorrect-fileio-with-stdio.py`); the other 393 are regular files.
+- One Python row is a symlink fixture (`cmstestsuite/code/incorrect-fileio-with-stdio.py`); the other 391 are regular files.
 
 ## 1. Classification rules
 
@@ -26,7 +26,7 @@ A row moves to `proven-equivalent` only when the real runtime path, parity evide
 
 | Area | Files | Lines | Retire-approved rows |
 |---|---:|---:|---:|
-| Test harness | 143 | 22,504 | 0 |
+| Test harness | 142 | 22,406 | 0 |
 | Server actions | 66 | 11,032 | 0 |
 | Backend libs (Prisma/server-only) | 77 | 9,687 | 0 |
 | Grading engine | 43 | 8,452 | 0 |
@@ -36,7 +36,7 @@ A row moves to `proven-equivalent` only when the real runtime path, parity evide
 | Admin web server | 23 | 5,452 | 23 |
 | API handlers | 57 | 4,499 | 0 |
 | DB updaters | 49 | 3,247 | 0 |
-| RPC services | 9 | 2,739 | 0 |
+| RPC services | 8 | 2,258 | 0 |
 | Transport and RPC | 9 | 2,613 | 0 |
 | Server shared | 13 | 2,311 | 0 |
 | Contest/task loaders | 5 | 2,246 | 0 |
@@ -46,7 +46,7 @@ A row moves to `proven-equivalent` only when the real runtime path, parity evide
 | Panel CLI | 2 | 774 | 0 |
 | Packaging and install | 2 | 405 | 0 |
 | Docs builder | 2 | 323 | 0 |
-| **Backend total** | **596** | **99,023** | **23** |
+| **Backend total** | **595** | **98,444** | **23** |
 
 ## 3. Current runtime ratchet
 
@@ -59,7 +59,7 @@ Measured at `0f5fd4dd`; this replaces the plan's stale 4-service figure.
 | Dockerfile lines naming Python | **6** (4 packages + 2 install steps) | `grep -nE 'python3|install.py' Dockerfile` |
 | Shell scripts invoking Python | **15** | `grep -rlE 'python3|python ' scripts/*.sh \| wc -l` |
 | CI lines naming Python | **14** | `grep -rniE 'python' .github/workflows/*.yml \| wc -l` |
-| Installed Python entrypoints | **35** (8 service scripts + 27 console scripts) | `src/setup.py` |
+| Installed Python entrypoints | **34** (7 service scripts + 27 console scripts) | `src/setup.py` |
 
 ## 4. Retired with approval
 
@@ -70,6 +70,11 @@ Measured at `0f5fd4dd`; this replaces the plan's stale 4-service figure.
 | `scripts/__cmsLogService` | 48 | `cms-log-service` binary | development launcher; its only import target was the removed Python module |
 | `src/cms/service/Checker.py` | 92 | `cms-svc` checker, binary `cms-checker` | `docker-compose.yml:317` runs `cms-checker`; Rust tests `checker_bin/{startup,serving}.rs` and `checker/{main,scripted}.rs`; only importers were the two deleted launchers |
 | `src/scripts/cmsChecker` | 49 | `cms-checker` binary | installed entrypoint removed from `src/setup.py` |
+| `src/cms/service/ResourceService.py` | 481 | `cms-svc` resource service, binary `cms-resource-service` | `docker-compose.yml:223` runs `cms-resource-service`; Rust `resource_service_bin/{startup,serving}.rs` (9 tests) plus `resource_service/*`; only importers were the two deleted launchers and its unit test |
+| `src/scripts/cmsResourceService` | 79 | `cms-resource-service` binary | installed entrypoint removed from `src/setup.py` |
+| `scripts/__cmsResourceService` | 79 | `cms-resource-service` binary | development launcher with no remaining caller |
+| `src/cmstestsuite/unit_tests/service/ResourceServiceTest.py` | 98 | Rust `resource_service` tests | its only import target was the removed Python module |
+| `src/docker/_cms-stresstest-internal.sh` | 35 | `cms-resource-service` | started the removed Python service; no remaining caller |
 | `scripts/__cmsChecker` | 49 | `cms-checker` binary | development launcher with no remaining caller |
 | `src/cmstestsuite/unit_tests/service/LogServiceTest.py` | 80 | Rust service tests above | its only import target was the removed Python module |
 
@@ -80,8 +85,8 @@ Rust service was already the deployed command. The retirement is recorded in `PL
 
 | Record | Stale value | Current measurement | Action |
 |---|---:|---:|---|
-| `PLAN.md:39-41` six-area total | 405 files / 76,707 lines | 394 files / 73,030 lines including support rows | corrected note in PLAN |
-| `PLAN.md:40,128,131` every `.py` | 409 files / 77,443 lines | 394 files / 73,030 lines | corrected note in PLAN |
+| `PLAN.md:39-41` six-area total | 405 files / 76,707 lines | 392 files / 72,451 lines including support rows | corrected note in PLAN |
+| `PLAN.md:40,128,131` every `.py` | 409 files / 77,443 lines | 392 files / 72,451 lines | corrected note in PLAN |
 | `epics/017:17` measured start | 393 files / 74,425 lines | historical start only, not current | annotated as historical |
 | `PLAN.md:55-70` Python runtime | 4 services, 4 healthchecks, 2 image steps, 15 scripts, 13 CI lines | 2 services, 3 healthchecks, 6 image lines, 15 scripts, 14 CI lines | corrected note in PLAN |
 | `src/cmsranking` | 13 files / 2,441 lines in old table | absent — S-4 landed | corrected note in PLAN |
@@ -95,7 +100,7 @@ Rust service was already the deployed command. The retirement is recorded in `PL
 | Contest/admin templates and static assets | 119 | n/a | visual frontend preserved; served by Rust, not Python/Jinja |
 | Prisma schema + SQL | 83 | 8,790 | database authority; no schema change in this epic |
 
-## 6. Python file appendix (394 rows)
+## 6. Python file appendix (392 rows)
 
 | ID | Path | Lines | Area | Disposition | Status | Rust target | Basis |
 |---|---|---:|---|---|---|---|---|
@@ -239,7 +244,6 @@ Rust service was already the deployed command. The retirement is recorded in `PL
 | PY-0138 | `src/cms/server/login_refusal.py` | 114 | Server shared | port-target | legacy-only | cms-contest-web-server / cms-api | runtime |
 | PY-0139 | `src/cms/server/util.py` | 220 | Server shared | port-target | legacy-only | cms-contest-web-server / cms-api | runtime |
 | PY-0142 | `src/cms/service/ProxyService.py` | 780 | RPC services | port-target | legacy-only | service crates | runtime |
-| PY-0143 | `src/cms/service/ResourceService.py` | 481 | RPC services | port-target | legacy-only | service crates | runtime |
 | PY-0144 | `src/cms/service/ScoringService.py` | 235 | RPC services | port-target | legacy-only | service crates | runtime |
 | PY-0145 | `src/cms/service/Worker.py` | 197 | RPC services | port-target | legacy-only | service crates | runtime |
 | PY-0146 | `src/cms/service/__init__.py` | 21 | RPC services | port-target | legacy-only | service crates | runtime |
@@ -477,7 +481,6 @@ Rust service was already the deployed command. The retirement is recorded in `PL
 | PY-0378 | `src/cmstestsuite/unit_tests/server/file_middleware_test.py` | 164 | Test harness | port-target | legacy-only | Rust test targets + parity harness | test-harness |
 | PY-0379 | `src/cmstestsuite/unit_tests/server/util_test.py` | 95 | Test harness | port-target | legacy-only | Rust test targets + parity harness | test-harness |
 | PY-0381 | `src/cmstestsuite/unit_tests/service/ProxyServiceTest.py` | 113 | Test harness | port-target | legacy-only | Rust test targets + parity harness | test-harness |
-| PY-0382 | `src/cmstestsuite/unit_tests/service/ResourceServiceTest.py` | 98 | Test harness | port-target | legacy-only | Rust test targets + parity harness | test-harness |
 | PY-0383 | `src/cmstestsuite/unit_tests/service/ScoringServiceTest.py` | 146 | Test harness | port-target | legacy-only | Rust test targets + parity harness | test-harness |
 | PY-0384 | `src/cmstestsuite/unit_tests/service/WorkerTest.py` | 312 | Test harness | port-target | legacy-only | Rust test targets + parity harness | test-harness |
 | PY-0385 | `src/cmstestsuite/unit_tests/service/esoperations_test.py` | 424 | Test harness | port-target | legacy-only | Rust test targets + parity harness | test-harness |

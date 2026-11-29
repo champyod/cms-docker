@@ -84,13 +84,13 @@ CMS is composed of a number of services, potentially replicated several times, a
 
 The Rust logger takes no shard argument; its address is ``LOG_SERVICE_ADDR`` and its files live under ``LOG_DIR``.
 
-After LogService is running, you can start ResourceService on each machine involved, instructing it to load all the other services:
+After LogService is running, you can start the resource service on each machine involved. The Rust service reads ``RESOURCE_SERVICE_ADDR``, ``RPC_SECRET``, ``RESOURCE_SERVICE_COORD`` and ``CMS_SERVICES`` from the environment; set ``CMS_AUTORESTART=true`` to supervise the other services, and optionally ``CMS_CONTEST_ID`` to a contest number or ``ALL``. Then run:
 
 .. sourcecode:: bash
 
-    cmsResourceService -a
+    cms-resource-service
 
-The flag ``-a`` informs ResourceService that it has to start all other services, and we have omitted again the shard number since, even if ResourceService is replicated, there must be only one of it in each machine. If you have a funny network configuration that confuses CMS, just give explicitly the shard number. In any case, ResourceService will ask you the contest to load, and will start all the other services. You should start see logs flowing in the LogService terminal.
+The service binds ``RESOURCE_SERVICE_ADDR``; there is no ``-a`` flag and no positional shard argument. It starts the other services from ``CMS_SERVICES`` and asks the contest named by ``CMS_CONTEST_ID`` (or every contest when that variable is ``ALL`` or unset). You should start see logs flowing in the LogService terminal.
 
 Note that it is your duty to keep CMS's configuration synchronized among the machines.
 
@@ -118,8 +118,10 @@ services under ``~/.config/systemd/user/``:
   ``~/.config/cms/log-service.env`` with ``LOG_SERVICE_ADDR``, ``RPC_SECRET`` and ``LOG_DIR``
   before enabling it.
 
-* :samp:`cms@{id}.service` that starts the ``cmsResourceService`` for the contest number *id*
-  (which could be ``ALL`` if you want a common Contest Web Server for all contests).
+* :samp:`cms@{id}.service` that starts ``cms-resource-service`` for the contest number *id*
+  (or ``ALL`` for a common Contest Web Server); create
+  ``~/.config/cms/resource-service.env`` with ``RESOURCE_SERVICE_ADDR``, ``RPC_SECRET``,
+  ``RESOURCE_SERVICE_COORD`` and ``CMS_SERVICES`` before enabling it.
   The resource service then manages all other services.
 
 You can start a service by ``systemctl --user start cms-logging`` and make it start

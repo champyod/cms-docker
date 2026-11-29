@@ -38,6 +38,7 @@ Measured at `feat/rust-trunk-reconcile` @ `0f5fd4dd` (register landed at `2b4dd2
 | P-12 | Resource ceilings | first-slice harness | RSS / CPU / concurrency | MiB / cores / clients | steady-state service under load | needs cgroup and load harness | no harness exists | unknown | gap |
 | P-13 | `cms-log-service` startup | — | startup latency | ms | release binary to the "listening on" line, 3 runs | `LOG_SERVICE_ADDR=127.0.0.1:0 RPC_SECRET=<scratch> LOG_DIR=<scratch> backend/target/release/cms-log-service` | **3 ms** median of 3 (3, 4, 3); Python comparator unavailable (P-07) | fact | measured (Rust only) |
 | P-14 | `cms-checker` startup | — | startup latency | ms | release binary to the "listening on" line, 3 runs | `CHECKER_SERVICE_PORT=0 CHECKER_SERVICE_SHARD=0 RPC_SECRET=<scratch> CMS_SERVICES=<peer-table> backend/target/release/cms-checker` | **2 ms** median of 3 (13 cold, 2, 1); Python comparator unavailable (P-07) | fact | measured (Rust only) |
+| P-15 | `cms-resource-service` startup | — | startup latency | ms | release binary to the "listening on" line, 3 runs | `RESOURCE_SERVICE_ADDR=127.0.0.1:0 RPC_SECRET=<scratch> RESOURCE_SERVICE_COORD=ResourceService,0 CMS_SERVICES=<service-table> backend/target/release/cms-resource-service` | **1 ms** median of 3 (8 cold, 1, 1); Python comparator unavailable (P-07) | fact | measured (Rust only) |
 
 ## What the first slice must add
 
