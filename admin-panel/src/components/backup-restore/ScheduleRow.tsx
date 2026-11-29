@@ -3,6 +3,7 @@
 import { Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 
 import type { BackupSchedule } from '@/app/actions/schedules';
+import { StateChip } from '@/components/core/StateChip';
 import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { Stack } from '@/components/core/Layout';
@@ -59,9 +60,7 @@ export function ScheduleRow({ schedule, busy, onToggle, onDelete, onEdit }: Sche
                     <p className="text-sm font-medium text-foreground truncate">{schedule.name}</p>
                     <p className="text-xs text-muted-foreground truncate">{summarizeTables(schedule.tables)}</p>
                 </div>
-                <Badge variant={schedule.enabled ? 'success' : 'neutral'}>
-                    {schedule.enabled ? 'Enabled' : 'Disabled'}
-                </Badge>
+                <StateChip tone={schedule.enabled ? 'success' : 'neutral'} label={schedule.enabled ? 'Enabled' : 'Disabled'} />
                 <Badge variant="info">{formatInterval(schedule.intervalMins)}</Badge>
                 <Button
                     size="sm"

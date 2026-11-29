@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import type { Dictionary } from '@/lib/dictionary';
 import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { useState, useTransition } from 'react';
@@ -56,14 +56,14 @@ export function TlsPanel({ state, copy }: TlsPanelProps): React.JSX.Element {
                 <p className="text-xs text-muted-foreground">{lineage.subject}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                   {fillPlaceholders(copy.expires, { date: lineage.validTo, days: lineage.daysRemaining })}
-                  {lineage.expiresSoon && <Badge variant="warning">{copy.expiringBadge}</Badge>}
+                  {lineage.expiresSoon && <StateChip tone="warning" label={copy.expiringBadge} />}
                 </p>
               </li>
             ))}
           </ul>
         )}
         {state.unreadableLineages.length > 0 && (
-          <p className="mt-3 text-sm text-muted-foreground"><Badge variant="warning">{copy.unreadable}</Badge> {state.unreadableLineages.join(', ')}</p>
+          <p className="mt-3 text-sm text-muted-foreground"><StateChip tone="warning" label={copy.unreadable} /> {state.unreadableLineages.join(', ')}</p>
         )}
       </Card>
 

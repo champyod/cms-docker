@@ -2,6 +2,7 @@
 
 import { useState, type ReactElement } from 'react';
 import { ChevronDown, ChevronUp, Trash2, Wifi, WifiOff } from 'lucide-react';
+import { StateChip } from '@/components/core/StateChip';
 import { Badge } from '@/components/core/Badge';
 import { StatusPill } from '@/components/core/StatusPill';
 import type { WorkerNodeListRow } from '@/lib/worker-nodes';
@@ -66,7 +67,7 @@ export function WorkerNodeRow(props: WorkerNodeRowProps): ReactElement {
         <StatusPill status={live?.connection ?? 'unknown'} />
         {live?.shard != null && <Badge variant="info">{`shard ${live.shard}`}</Badge>}
         {live?.contest != null && <Badge variant="neutral">{`contest ${live.contest}`}</Badge>}
-        {live?.lagging && <Badge variant="destructive">{`${live.tasks} queued`}</Badge>}
+        {live?.lagging && <StateChip tone="destructive" label={`${live.tasks} queued`} />}
 
         {editable && onRemove && (
           <button

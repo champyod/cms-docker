@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { moveEvaluationLane, type LaneBoard as LaneBoardData, type LaneBoardItem } from '@/app/actions/evaluationLanes';
-import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import { Button } from '@/components/core/Button';
 import { EmptyState } from '@/components/core/EmptyState';
 import { CreateLaneDialog } from './CreateLaneDialog';
@@ -73,9 +73,7 @@ export function LaneBoard({ board, permissionKeys }: LaneBoardProps) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={board.waitingSource === 'rpc' ? 'success' : 'neutral'}>
-          {board.waitingSource === 'rpc' ? 'Live queue' : 'Database fallback'}
-        </Badge>
+        <StateChip tone={board.waitingSource === 'rpc' ? 'success' : 'neutral'} label={board.waitingSource === 'rpc' ? 'Live queue' : 'Database fallback'} />
         {canMove && (
           <Button variant="secondary" size="sm" onClick={() => setCreateOpen(true)}>
             Create lane
@@ -157,7 +155,7 @@ function LaneCard({ item, laneNames, canMove, expanded, pending, onToggle, onDon
       <div {...attributes} {...listeners} className={canMove ? 'cursor-grab active:cursor-grabbing' : undefined}>
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-xs text-muted-foreground">#{item.submissionId}</span>
-          <Badge variant={item.waitingCount > 0 ? 'warning' : 'neutral'}>Waiting {item.waitingCount}</Badge>
+          <StateChip tone={item.waitingCount > 0 ? 'warning' : 'neutral'} label={'Waiting ' + item.waitingCount} />
         </div>
         <p className="text-sm font-medium">{item.username}</p>
         <p className="text-xs text-muted-foreground">{item.taskName}, {LANE_TIME_FORMAT.format(new Date(item.timestamp))}</p>

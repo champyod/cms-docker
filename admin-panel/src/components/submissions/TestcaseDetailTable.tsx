@@ -3,7 +3,7 @@
 import { Fragment, useState } from 'react';
 import { ClipboardList } from 'lucide-react';
 
-import { Badge } from '@/components/core/Badge';
+import { StateChip } from '@/components/core/StateChip';
 import { EmptyState } from '@/components/core/EmptyState';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/core/Table';
@@ -112,7 +112,7 @@ function TestcaseRow({ row, expanded, onToggle }: {
     <TableRow className="cursor-pointer" aria-expanded={expanded} onClick={onToggle}>
       <TableCell className="font-medium">{label}</TableCell>
       <TableCell>
-        <Badge variant={verdictVariant(row.outcome)}>{text(row.outcome)}</Badge>
+        <StateChip tone={verdictVariant(row.outcome)} label={text(row.outcome)} />
       </TableCell>
       <TableCell className="text-right font-mono text-xs tabular-nums">{timeText(row.executionTime)}</TableCell>
       <TableCell className="text-right font-mono text-xs tabular-nums">{memoryText(row.executionMemory)}</TableCell>

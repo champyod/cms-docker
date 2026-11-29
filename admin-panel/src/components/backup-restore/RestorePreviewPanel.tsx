@@ -2,6 +2,7 @@
 
 import { RefreshCw, ShieldCheck } from 'lucide-react';
 
+import { StateChip, type StateTone } from '@/components/core/StateChip';
 import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { Input } from '@/components/core/Input';
@@ -14,7 +15,7 @@ import type { PromotePhase, PromoteProgressView } from '@/lib/restore-apply-prog
 
 const NO_BACKUP_ENTRY = 'none recorded';
 const NOT_APPLIED = 'not applied';
-const STATUS_VARIANT: Readonly<Record<TableApplyStatus, 'success' | 'destructive' | 'neutral' | 'warning'>> = {
+const STATUS_TONE: Readonly<Record<TableApplyStatus, StateTone>> = {
     applied: 'success',
     failed: 'destructive',
     pending: 'warning',
@@ -67,13 +68,13 @@ export function PromoteProgressList({ progress, onRecheck }: { readonly progress
                 {progress.doneTables.map((table) => (
                     <li key={table} className="flex items-center gap-2 px-3 py-1.5">
                         <span className="text-sm text-foreground">{table}</span>
-                        <Badge variant="success">committed</Badge>
+                        <StateChip tone="success" label="committed" />
                     </li>
                 ))}
                 {progress.currentTable !== null && (
                     <li className="flex items-center gap-2 px-3 py-1.5">
                         <span className="text-sm text-foreground">{progress.currentTable}</span>
-                        <Badge variant="indigo">in progress</Badge>
+                        <StateChip tone="info" label="in progress" />
                     </li>
                 )}
                 {pending > 0 && (
@@ -104,7 +105,7 @@ export function PromoteRecords({ report }: { readonly report: PromoteReport }) {
                             <div className="flex items-center gap-2 flex-wrap">
                                 <span className="text-sm text-foreground">{record.table}</span>
                                 <Badge variant={record.strategy === 'skip' ? 'neutral' : 'indigo'}>{record.strategy}</Badge>
-                                <Badge variant={STATUS_VARIANT[record.status]}>{record.status}</Badge>
+                                <StateChip tone={STATUS_TONE[record.status]} label={record.status} />
                                 <span className="ml-auto text-xs text-muted-foreground">{recordCounts(record)}</span>
                             </div>
                             {record.note !== undefined && <Text variant="small" color="text-muted-foreground">{record.note}</Text>}
