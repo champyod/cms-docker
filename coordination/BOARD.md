@@ -95,6 +95,20 @@ Six branches verified fast-forward from `0c2f8f99` — **merge queue, one at a t
 
 Next act for the seven: the lane owner or the operator lands the lane (rebase onto `major/admin-panel`, run its suite and the repository gates, then merge), or authorises this session to do so. Until then they are open findings with an unmerged fix, not closed ones.
 
+**Verification (2026-11-29).** Each lane test was run against two throwaway copies in /tmp - HEAD's src and the same tree with the lane's changed file - never writing into the lane. The two admin tests needed one attribute added to their own stub (AdminSecuritySessionGen, which entered cms.db.session after the lane branched); that edit was made only to the temp copy, so landing those two needs the same one-line rebase fix.
+
+| Finding | HEAD (current branch) | With the lane fix |
+|---|---|---|
+| WS-156 signed header | 3 failures + 4 errors of 11 | 11/11 OK |
+| WS-52 sandbox paths | 6 failures | OK |
+| WS-53 digest paths | 40 failures + 2 errors | OK |
+| WS-50 invalidation guard | 2 failures + 4 errors | OK |
+| WS-150 classic lockout | 5 failures (stub rebased) | OK (stub rebased) |
+| WS-184 testcase gate | 3 failures (stub rebased) | OK (stub rebased) |
+| WS-47 archive download | 1 failed / 3 passed (vitest) | 4/4 OK with the lane route; the route file was restored afterwards |
+
+Each of the seven is a real gap on the landing branch and each lane fix closes its test. What is missing is only the landing act.
+
 ### Decision-gated candidates (no work starts until the operator picks a method)
 
 | # | Item | Files (likely) | Waiting on |
