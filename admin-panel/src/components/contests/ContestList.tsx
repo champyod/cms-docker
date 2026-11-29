@@ -5,12 +5,12 @@ import { toast } from 'sonner';
 import { usePathname, useRouter } from 'next/navigation';
 import { Trophy } from 'lucide-react';
 import { useSyncedState } from '@/hooks/useSyncedState';
+import { CardBlock } from '@/components/core/CardBlock';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ResponsiveTable } from '@/components/core/ResponsiveTable';
 import { TablePaginationControls } from '@/components/core/TablePaginationControls';
 import { ContestModal } from './ContestModal';
 import { DeployConfirmModal } from './DeployConfirmModal';
-import { ContestListHeader } from './contest-list/ContestListHeader';
 import { ContestRowActions, buildContestColumns, getContestRowClassName, getContestRowProps, type ContestRowData } from './contest-list/ContestTableRows';
 import { ContestBulkEditDialog } from './contest-list/ContestBulkEditDialog';
 import { useContestListActions } from './contest-list/useContestListActions';
@@ -67,7 +67,6 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
   const contestIds = useMemo(() => contests.map((contest) => contest.id), [contests]);
   const selection = useListSelection('contests.list', contestIds);
 
-  const handleCreate = () => { if (!permissions.canCreate) return; setSelectedContest(null); setIsModalOpen(true); };
   const handleEdit = useCallback(async (id: number) => {
     if (!permissions.canUpdate) return;
     const result = await apiClient.get<{ contest: ExistingContest }>(`/api/contests/${id}`);
@@ -132,8 +131,7 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
   };
 
   return (
-    <div className="space-y-6">
-      <ContestListHeader locale={locale} canManage={permissions.canCreate} onCreate={handleCreate} />
+    <div className="space-y-4">
       {permissions.canUpdate && (
         <BulkActionBar selectedCount={selection.selectedCount} countLabel={dict.states.selection.count} clearLabel={dict.states.selection.clear} onClear={selection.clear}>
           <Button variant="secondary" onClick={() => setIsEditWindowOpen(true)}>{dict.contests.list.editWindow}</Button>
@@ -150,7 +148,9 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
           />
         </BulkActionBar>
       )}
-      <ResponsiveTable
+      <CardBlock title={dict.contests.allContests} flush>
+        <ResponsiveTable
+        outerClassName="rounded-none border-0 bg-transparent shadow-none"
         caption={dict.contests.list.caption}
         columns={columns}
         rows={contests}
@@ -164,7 +164,8 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
           // The archetype states the empty above, so this one is only reached if rows vanish mid-paint.
           <EmptyState icon={Trophy} title={dict.contests.list.emptyTitle} />
         }
-      />
+        />
+      </CardBlock>
       {totalPages > 1 && (
         <TablePaginationControls
           currentPage={currentPage}

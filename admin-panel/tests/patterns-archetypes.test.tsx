@@ -5,6 +5,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { ListPage } from '@/components/patterns/ListPage';
 import { BoardPage } from '@/components/patterns/BoardPage';
+import { DetailPage } from '@/components/patterns/DetailPage';
 import { StatGrid } from '@/components/patterns/StatGrid';
 
 afterEach(cleanup);
@@ -61,6 +62,62 @@ describe('ListPage', () => {
       </ListPage>,
     );
     expect(screen.getByRole('status').textContent).toBe('5 of 41 tasks');
+  });
+
+  it('puts the query and the count on a page band above the block (topic 16)', () => {
+    const { container } = render(
+      <ListPage {...base} controls={<input aria-label="Search" />} count="5 of 41 tasks">
+        <p>rows</p>
+      </ListPage>,
+    );
+    const band = container.querySelector('[data-band="page"]');
+    expect(band).toBeTruthy();
+    expect(band?.textContent).toContain('5 of 41 tasks');
+    expect(band?.querySelector('input[aria-label="Search"]')).toBeTruthy();
+    // The block follows the band, never the other way around.
+    expect(band!.compareDocumentPosition(container.querySelector('p:not([role])')!)).toBeTruthy();
+  });
+
+  it('draws no band when the page has neither a query nor a count', () => {
+    const { container } = render(
+      <ListPage {...base} isEmpty={false}>
+        <p>rows</p>
+      </ListPage>,
+    );
+    expect(container.querySelector('[data-band="page"]')).toBeNull();
+  });
+});
+
+describe('DetailPage', () => {
+  const detailBase = {
+    breadcrumbs: [],
+    title: 'Contest 42',
+    facts: [
+      { id: 'zone', label: 'Zone', value: 'Asia/Bangkok' },
+      { id: 'starts', label: 'Starts', value: '09:00' },
+    ],
+  };
+
+  it('renders identity facts as one band under the tabs, label with value', () => {
+    const { container } = render(
+      <DetailPage {...detailBase}>
+        <p>sections</p>
+      </DetailPage>,
+    );
+    const band = container.querySelector('[data-band="facts"]');
+    expect(band).toBeTruthy();
+    expect(band?.querySelectorAll('dt')).toHaveLength(2);
+    expect(band?.querySelectorAll('dd')).toHaveLength(2);
+    expect(band?.textContent).toContain('Asia/Bangkok');
+  });
+
+  it('draws no hand frame around the facts', () => {
+    const { container } = render(
+      <DetailPage {...detailBase} facts={[{ id: 'z', label: 'Zone', value: 'CET' }]}>
+        <p>sections</p>
+      </DetailPage>,
+    );
+    expect(container.innerHTML).not.toContain('border-[3px]');
   });
 });
 

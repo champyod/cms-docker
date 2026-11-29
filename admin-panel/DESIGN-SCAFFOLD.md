@@ -24,7 +24,7 @@ Header slots: `breadcrumbs`, `title`, `description`, `actions`, `ownsHeader`.
 |---|---|---|
 | split header, one title, no subtitle, 16px padding, full width, first block 20px | topic 13 (2026-11-27) | applied 2026-11-29: the three surfaces are `w-full space-y-5`, the `description` slot is gone from the header and from every archetype, and the shell inset is 16px; pinned by `design:frame`, falsified five ways |
 
-Identity metadata that pages had put in the removed subtitle slot (team code and organisation, a user's meta line, a task's internal name, a submission's related records) now sits in the header's right side, which topic 13 allows for read metadata. Where identity finally lives is the `facts` slot, and topic 16 decides it.
+Identity metadata that pages had put in the removed subtitle slot (team code and organisation, a user's meta line, a task's internal name, a submission's related records) now sits in the header's right side, which topic 13 allows for read metadata. Topic 16 decided where identity lives: a facts band under the tabs (2026-11-29). Moving the header metadata of a record into that band is a per-page follow-up.
 
 ## 3. Pieces by archetype
 
@@ -34,14 +34,14 @@ Identity metadata that pages had put in the removed subtitle slot (team code and
 | dashboard | `chart` | the activity chart as the page | 14b-3, 14b-5 | applied |
 | dashboard | `totals` | compact key strip | 14b-3 | recorded; `StatGrid` draws its own frame (topic 16) |
 | dashboard | `children` | workbench, two equal trends, rail to its own content | 14b-5, 14b-6, 14b-7 | applied |
-| list | `controls`, `count` | query layer, count stated once | 14c-1 layer; placement open | recorded layer; placement is 16 |
+| list | `controls`, `count` | one page band above the block, count at its far end | 14c-1 layer, 16 placement | applied 2026-11-29 in `ListPage`; `design:placement` pins it |
 | list | selection | bulk bar above the rows, only while selected | 14c-1, then 22 | layer recorded; bulk model is 22 |
 | list | rows | name+id cell, right-aligned sizes, one state chip, caption | topic 17 | partly applied (`dfe2c1b9`, `0bfdc3d2`); the rest is per-page |
-| list | pagination | below the rows only when needed | 14c-1 layer; form open | 16 |
+| list | pagination | below the block at page level, far end, only when needed | 14c-1 layer, 16 placement | applied: `TablePaginationControls` right-aligned, the contests list draws it outside the card |
 | list | empty | first-use empty, no-results, error | 23 | open |
-| detail | `facts` | identity strip | 16 | open; still a hand-drawn 3px frame with no title |
+| detail | `facts` | identity band under the tabs | 16 | applied 2026-11-29 in `FactsBand`; the hand frame is gone and the card baseline fell to 3 |
 | detail | `tabs` | record tabs | 16, 20 | open |
-| detail | `sections` | cards | 15, then 16 | card decided 2026-11-29; interior placement is 16 |
+| detail | `sections` | content-only cards, the page owns the action | 15, 16 | card applied; 16 applied for the facts band and the list; save-as-page-action remains |
 | settings | `groups` | one card per scope | 15, then 16 | card decided; code now on `Card`, `CardHeader`, `CardContent` |
 | board | `sections` | one card per record kind | 15, then 16 | card decided; code now on `Card` |
 | tab | `RecordTabSection` | one card per block | 15, then 16 | card decided; code now on `Card` |
@@ -67,14 +67,15 @@ A decision is not a change until the code carries it. This column is the honest 
 | 11 logo, 12a/12b navigation | yes | not re-measured in this pass |
 | 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
-| 15 card | yes | applied in this step; 4 hand frames remain in `scripts/card-baseline.json` |
+| 15 card | yes | applied in this step; 3 hand frames remain in `scripts/card-baseline.json` |
+| 16 placement | yes (2026-11-29) | **partly**: the page band, the facts band, content-only cards, the page-level pager and the list action are applied and pinned by `design:placement`; the save as the page action remains |
 | 17 table anatomy | yes | partly applied |
 
 ## 5. Order of work
 
-1. **16 placement** (next): where a block's actions, filters and counts sit, including the button and
-   the filter row inside a card, which topic 15 deliberately left open. The four hand frames in the
-   card baseline close here.
+1. **16 placement** (recorded 2026-11-29): the band, the facts band, content-only cards, the
+   page-level pager and the list action are applied. What remains in 16: the save as the page action,
+   then 16a totals and 16b a block's own secondary actions, each as its own question.
 2. **18 dialog, 19 tooltip, 20 overflow, 21 feedback, 22 bulk, 23 states** in that order: each is a
    surface every page reuses, so each is applied once, not per page.
 3. **Per-page exceptions**, one page at a time, against its archetype. A page may only be rebuilt

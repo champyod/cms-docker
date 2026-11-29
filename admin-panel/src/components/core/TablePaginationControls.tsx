@@ -26,7 +26,8 @@ export function TablePaginationControls({
   onNext,
 }: TablePaginationControlsProps) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
+    // Topic 16: the pager is page-level and sits below the block at its far end, not centred inside it.
+    <div className="flex flex-wrap items-center justify-end gap-2 text-sm text-muted-foreground">
       <Button
         variant="ghost"
         size="sm"

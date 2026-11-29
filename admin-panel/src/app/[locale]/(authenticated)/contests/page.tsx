@@ -1,5 +1,6 @@
 import { getContests } from '@/app/actions/contests';
 import { ContestList } from '@/components/contests/ContestList';
+import { ContestListActions } from '@/components/contests/ContestListActions';
 import { ListPage } from '@/components/patterns/ListPage';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ListSearch } from '@/components/core/ListSearch';
@@ -7,6 +8,7 @@ import { getDictionary } from '@/i18n';
 import { fillPlaceholders } from '@/lib/fill-placeholders';
 import { readListSort } from '@/lib/list-sorting';
 import { checkPermission, getPermissions } from '@/lib/permissions';
+import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { Trophy } from 'lucide-react';
 import { notFound } from 'next/navigation';
@@ -41,6 +43,15 @@ export default async function ContestsPage({
     <ListPage
       breadcrumbs={listBreadcrumbs(locale, 'direct', 'contests.list', dict)}
       title={dict.contests.title}
+      actions={
+        <ContestListActions
+          locale={locale}
+          canCreate={hasEffectivePermission(new Set(permissions), ACTION_PERMISSIONS.createContest)}
+          permissionKeys={Array.from(permissions)}
+          createLabel={copy.create}
+          documentationLabel={copy.documentation}
+        />
+      }
       controls={
         <ListSearch label={copy.searchLabel} placeholder={copy.searchPlaceholder} initial={search} />
       }
