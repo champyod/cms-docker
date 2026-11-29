@@ -1253,6 +1253,9 @@
     "users": "การดำเนินการผู้ใช้"
   },
   "security": {
+    "concealed": {
+      "body": "คุณต้องการสิทธิ์ {permission} เพื่ออ่านส่วนนี้"
+    },
     "blocks": {
       "captchaTitle": "สถานะ CAPTCHA",
       "captchaEnabled": "เปิดใช้งาน",

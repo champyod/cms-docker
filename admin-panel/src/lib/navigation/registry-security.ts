@@ -16,7 +16,9 @@ export const SECURITY_ROUTES: readonly RouteDescriptor[] = [
   enabledPageRoute(
     'security.overview',
     '/security/overview',
-    { all: ['security:read', 'waf:read', 'ban:read', 'lockout:read', 'tls:read', 'patching:read'] },
+    // WHY only the outer key: the page now guards each family read itself, so a
+    // reader without one family sees the digest with that section locked instead of a 404.
+    { all: ['security:read'] },
     [],
     GROUP_PAGE_SURFACES_WITHOUT_CHORD,
   ),
@@ -24,7 +26,7 @@ export const SECURITY_ROUTES: readonly RouteDescriptor[] = [
   enabledPageRoute(
     'security.blocks',
     '/security/blocks',
-    { all: ['security:read', 'ban:read', 'lockout:read'] },
+    { all: ['security:read'] },
     [],
     GROUP_PAGE_SURFACES_WITHOUT_CHORD,
   ),

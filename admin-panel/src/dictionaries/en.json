@@ -1253,6 +1253,9 @@
     "users": "User actions"
   },
   "security": {
+    "concealed": {
+      "body": "You need {permission} permission to read this section."
+    },
     "blocks": {
       "captchaTitle": "CAPTCHA status",
       "captchaEnabled": "Enabled",

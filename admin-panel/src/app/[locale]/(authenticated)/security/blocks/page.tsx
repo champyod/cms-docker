@@ -1,4 +1,5 @@
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
+import { hasEffectivePermission } from '@/lib/permission-engine';
 import { readBannedAddresses, readLoginActivity, readLoginLockouts } from '@/app/actions/securityBlocks';
 import { readLoginExemptions } from '@/app/actions/securityExemptions';
 import { BlocksPanel } from '@/components/security/BlocksPanel';
@@ -12,15 +13,17 @@ export default async function SecurityBlocksPage({
   params: Promise<{ locale: string }>;
 }): Promise<React.JSX.Element> {
   const { locale } = await params;
-  await authorizeRoutePage('security.blocks');
+  const effective = await authorizeRoutePage('security.blocks');
+  const canBan = hasEffectivePermission(effective, 'ban:read');
+  const canLockout = hasEffectivePermission(effective, 'lockout:read');
   const [banned, lockouts, exemptions, activity] = await Promise.all([
-    readBannedAddresses(),
-    readLoginLockouts(),
-    readLoginExemptions(),
-    readLoginActivity(),
+    canBan ? readBannedAddresses() : null,
+    canLockout ? readLoginLockouts() : null,
+    canLockout ? readLoginExemptions() : null,
+    canLockout ? readLoginActivity() : null,
   ]);
   const [captcha, dict, surfaces] = await Promise.all([
-    readCaptchaStatus(activity.ok),
+    activity === null ? null : readCaptchaStatus(activity.ok),
     getDictionary(locale),
     listLoginSurfaces(),
   ]);
@@ -32,6 +35,7 @@ export default async function SecurityBlocksPage({
       activity={activity}
       captcha={captcha}
       captchaCopy={dict.security.blocks}
+      concealedBody={dict.security.concealed.body}
       labels={surfaceLabels(surfaces)}
     />
   );
