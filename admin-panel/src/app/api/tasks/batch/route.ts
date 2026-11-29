@@ -9,8 +9,8 @@ const BATCH_ACTIONS = ['assign', 'update-limits'] as const;
 
 export async function POST(req: NextRequest): Promise<Response> {
   // Why before the body: the batch dispatches on an action name it read from the payload, so a
-  // parse that runs first lets an anonymous caller pick a branch before any gate (F-206). The
-  // assign branch keeps its own task:create check inside the service.
+  // parse that runs first lets an anonymous caller pick a branch before any gate (F-206). Both
+  // branches demand task:update — assignTaskToContest restates it inside the service.
   const { authorized, response } = await verifyApiPermission(ACTION_PERMISSIONS.updateTask);
   if (!authorized) return response;
 
