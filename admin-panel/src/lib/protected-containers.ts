@@ -6,7 +6,8 @@ const execPromise = util.promisify(exec);
 /**
  * Containers the admin panel may show but never control.
  *
- * Why a hard list and not a permission: the TLS terminator, the certificate loop,
+ * Why a hard list and not a permission: the TLS terminator, the one-shot
+ * certificate stand-in, the certificate loop,
  * the key store and the rate-limit store are the security boundary of the
  * deployment. `container:control` is held by the Storage Admin group and expands
  * out of `all:all`, so any permission-based rule would still let an admin account
@@ -46,6 +47,7 @@ const execPromise = util.promisify(exec);
  */
 export const PROTECTED_CONTAINER_NAMES: readonly string[] = [
   'grader-nginx-proxy',
+  'grader-cert-bootstrap',
   'grader-certbot',
   'grader-redis-rate-limit',
   'grader-vault-inline',
