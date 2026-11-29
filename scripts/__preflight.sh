@@ -688,7 +688,7 @@ check_isolate_sandbox() {
     return 0
   fi
 
-  local worker_image="ghcr.io/champyod/cms-docker-worker:${IMG_TAG:-major-admin-panel}"
+  local worker_image="ghcr.io/champyod/cms-docker-worker:${IMG_TAG:-unpinned}"
   if ! docker image inspect "$worker_image" >/dev/null 2>&1; then
     record_result "isolate sandbox" "PASS" "skipped (worker image not built)"
     return 0
