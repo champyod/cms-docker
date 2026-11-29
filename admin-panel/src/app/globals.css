@@ -222,19 +222,20 @@
   --radius-md: 0px;
   --radius-lg: 0px;
   --radius-xl: 0px;
-  /* Carbon's type ladder is the 12 x 1.2 chain in rem, so the reader's text-size preference
-     reaches every step. Six steps, no seventh. */
-  --text-xs: 0.75rem;
+  /* Topic 4's ladder: a major third on a 16px base, six steps and no seventh, in rem so the
+     reader's text-size preference reaches every step. Each step serves one job:
+     label 10.2 / meta 12.8 / body 16 / lead 20 / section 25 / page 39.1 px. */
+  --text-xs: 0.6375rem;
   --text-xs--line-height: 1.333;
-  --text-sm: 0.9rem;
+  --text-sm: 0.8rem;
   --text-sm--line-height: 1.33;
-  --text-base: 1.08rem;
+  --text-base: 1rem;
   --text-base--line-height: 1.33;
-  --text-lg: 1.296rem;
+  --text-lg: 1.25rem;
   --text-lg--line-height: 1.33;
-  --text-xl: 1.554rem;
+  --text-xl: 1.5625rem;
   --text-xl--line-height: 1.33;
-  --text-2xl: 1.866rem;
+  --text-2xl: 2.44375rem;
   --text-2xl--line-height: 1.25;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Chakra Petch', 'Geist Sans', sans-serif;

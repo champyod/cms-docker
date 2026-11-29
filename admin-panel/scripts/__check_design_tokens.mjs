@@ -5,7 +5,7 @@
  * The token block in src/app/globals.css is the contract decided in
  * admin-panel/DESIGN-PREFERENCE.md. This gate measures that contract instead of trusting it:
  * every text pair must reach 4.5:1, every graphic pair 3:1 (WCAG 1.4.3 and 1.4.11), the type
- * scale must be the 12 x 1.2 chain, and the radius scale must be Carbon's (0 / 2 / 4 / full).
+ * scale must be topic 4's major third, and the radius scale must be square (topic 5).
  *
  * Usage: bun scripts/__check_design_tokens.mjs [path-to-css]
  * Exit 0 when the contract holds, 1 when it does not, with one line per violation.
@@ -99,8 +99,9 @@ const REQUIRED = [
 ];
 
 // The type ladder lives on Tailwind's own step names, in rem, so the reader's text-size preference
-// reaches every size. The chain is measured in px at a 16px root: 12 x 1.2, six steps.
-const TYPE_CHAIN = { xs: 12, sm: 14.4, base: 17.28, lg: 20.74, xl: 24.88, '2xl': 29.86 };
+// reaches every size. Topic 4 (2026-11-27, re-affirmed 2026-11-29) is a major third on a 16px base,
+// measured in px at a 16px root: label 10.2, meta 12.8, body 16, lead 20, section 25, page 39.1.
+const TYPE_CHAIN = { xs: 10.2, sm: 12.8, base: 16, lg: 20, xl: 25, '2xl': 39.1 };
 const TYPE_STEPS = new Set(Object.keys(TYPE_CHAIN));
 const RADIUS_ALLOWED = new Set(['0px', '2px', '4px', '9999px']);
 

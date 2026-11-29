@@ -58,7 +58,7 @@ A decision is not a change until the code carries it. This column is the honest 
 |---|---|---|
 | 1 surfaces, 2 accent, 3 status | yes | yes, pinned by `design:decided` |
 | 3b accent vs failed | yes | pinned |
-| 4 type scale | yes | **no**: `globals.css` still carries Carbon 12 x 1.2, and `design:tokens` pins that chain, so applying topic 4 needs the gate changed with it |
+| 4 type scale | yes | yes (2026-11-29): the six `--text-*` steps are the major third (0.6375 / 0.8 / 1 / 1.25 / 1.5625 / 2.44375 rem), `design:tokens` pins those six values, and the Carbon 12 x 1.2 chain is gone from the code and the gate |
 | 5 shape | yes | yes, pinned by `design:shape` (2026-11-29): six radius tokens at 0, 418 rounded utilities replaced across 174 files, and the two non-zero CSS radii squared |
 | 6 elevation | yes | yes, pinned by `design:elevation` (2026-11-29): 1px edge, 4px hard offset in the primitives, no 3px stroke anywhere; 11 overlay surfaces stay on topics 18/20 as a shrinking allowance |
 | 7 density, 9 motion | yes | yes: 32px row and control with one duration, and the identity row's 40px amendment of 2026-11-29 |

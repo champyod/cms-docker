@@ -35,7 +35,7 @@ match a rule nobody made".
 
 | Gate | Rests on | Becomes binding when |
 |---|---|---|
-| `design:tokens` (type + radius half) | a 12 × 1.2 ladder and Carbon's 0/2/4 radius, both agent-authored | topics 4 (type) and 5 (shape) are decided |
+| `design:tokens` (type + radius half) | pins topic 4's major third (10.2 / 12.8 / 16 / 20 / 25 / 39.1 at a 16px root) and topic 5's square radius, both decided; the gate moves with a decision, never ahead of it | topics 4 (type) and 5 (shape), both recorded |
 | `design:usage` | a 3px focus ring from `--focus-ring-width`, an agent's state vocabulary | topic 8 (state and focus) |
 | `design:token-coverage` | "a primitive must use a token", plus the same ladder | topics 1–5 settled into tokens |
 | `design:rank` | weight ≙ rank: 800 page, 700 block, 500 read | topic 4 (type scale and weights) |
