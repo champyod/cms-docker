@@ -14,6 +14,13 @@ import { DictionaryProvider } from "@/components/providers/DictionaryProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 import { LiveNotificationProvider } from "@/lib/live/notifications";
 import { getDictionary } from "@/i18n";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "@/lib/locales";
+
+// Why: the segment is whatever a stranger typed, and Next renders this layout for a path no route
+// serves, so interpolating it built a login target the app cannot answer (`/robots.txt/auth/login`).
+function servedLocale(candidate: string): Locale {
+  return SUPPORTED_LOCALES.find((locale) => locale === candidate) ?? DEFAULT_LOCALE;
+}
 
 export default async function AuthenticatedLayout({
   children,
@@ -24,11 +31,12 @@ export default async function AuthenticatedLayout({
 }) {
   const resolvedParams = await params;
   const { locale } = resolvedParams;
+  const loginPath = `/${servedLocale(locale)}/auth/login`;
 
   const session = await getSession();
 
   if (!session) {
-    redirect(`/${locale}/auth/login`);
+    redirect(loginPath);
   }
 
   // Why: once the session is known these four are independent — status, the sidebar
@@ -45,7 +53,7 @@ export default async function AuthenticatedLayout({
   // slide and the disabled-admin clear happen on the proxy response. Anything but active
   // means timeout or revoked, so redirect once.
   if (sessionStatus.state !== "active") {
-    redirect(`/${locale}/auth/login`);
+    redirect(loginPath);
   }
 
   const sidebarExpanded = cookieStore.get(SIDEBAR_STORAGE_KEY)?.value !== '0';
