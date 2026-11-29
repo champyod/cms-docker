@@ -77,8 +77,11 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
    context and the preview embedded; it never points back to an earlier message.
 1. **The field is swept, not sampled.** Every real candidate is generated from primary sources,
    and one that fails a hard requirement is dropped with one line saying why.
-2. **Every candidate is rendered.** Light and dark, on the panel's own fragment, with the
-   measurement under each option. Never prose, never a swatch list.
+2. **Every candidate is rendered, and switched in place.** Light and dark, on the panel's own
+   fragment, with the measurement under each option. Never prose, never a swatch list. The
+   comparison is one HTML file whose buttons toggle the options and the mode in place, so each
+   treatment is seen where it will stand instead of below the others, and the file is overwritten
+   for the next comparison (owner, 2026-11-29).
 3. **One question, one topic.** The answer to one topic changes which candidates survive in the
    next, so topics are never bundled into one form.
 4. **The chosen values are recorded exactly.** If he picks a pair, that pair is the decision; an
