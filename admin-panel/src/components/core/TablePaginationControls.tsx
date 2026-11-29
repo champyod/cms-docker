@@ -57,7 +57,7 @@ export function TablePaginationControls({
         title="Page number"
         placeholder="Page"
         onChange={(event) => onPageInputChange(event.target.value)}
-        className="min-h-11 w-20 rounded-none border border-input bg-transparent px-2 py-1 text-sm text-foreground outline-none transition-[color,box-shadow] border border-border focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+        className="min-h-11 w-20 rounded-none border border-input bg-transparent px-2 py-1 text-sm text-foreground outline-none transition-[color,box-shadow] border border-border focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
       />
       <Button variant="ghost" size="sm" onClick={onPageGo}>Go</Button>
 
@@ -66,7 +66,7 @@ export function TablePaginationControls({
         value={perPage}
         title="Rows per page"
         onChange={(event) => onPerPageChange(Number(event.target.value) || 20)}
-        className="min-h-11 rounded-none border border-input bg-card px-2 py-1 text-sm text-foreground outline-none transition-[color,box-shadow] border border-border focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+        className="min-h-11 rounded-none border border-input bg-card px-2 py-1 text-sm text-foreground outline-none transition-[color,box-shadow] border border-border focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
       >
         {[10, 20, 50, 100].map((value) => (
           <option key={value} value={value}>{value}</option>

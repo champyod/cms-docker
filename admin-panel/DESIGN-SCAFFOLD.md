@@ -62,7 +62,7 @@ A decision is not a change until the code carries it. This column is the honest 
 | 5 shape | yes | yes, pinned by `design:shape` (2026-11-29): six radius tokens at 0, 418 rounded utilities replaced across 174 files, and the two non-zero CSS radii squared |
 | 6 elevation | yes | yes, pinned by `design:elevation` (2026-11-29): 1px edge, 4px hard offset in the primitives, no 3px stroke anywhere; 11 overlay surfaces stay on topics 18/20 as a shrinking allowance |
 | 7 density, 9 motion | yes | yes (row and control tokens, one duration) |
-| 8 state and focus | yes | partly: the focus ring and hover exist, the press/hover vocabulary is per-component |
+| 8 state and focus | yes | yes, pinned by `design:state` (2026-11-29): hover inverts the fill to the ground with accent ink, press to ink, focus is the 3px accent ring at 2px offset, disabled is .45. Selected (2px accent outline) has no consumer until topic 22 models selection |
 | 10 dark mode | yes | **partly**: light and dark are complete, the control is a two-state toggle rather than the decided three |
 | 11 logo, 12a/12b navigation | yes | not re-measured in this pass |
 | 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |

@@ -62,7 +62,7 @@ export function FormField({ id, label, hint, error, required, children }: FormFi
 }
 
 const FIELD_CLASSES =
-  'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] aria-invalid:border-destructive aria-invalid:ring-destructive/20';
+  'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-destructive aria-invalid:ring-destructive/20';
 
 export interface SelectFieldProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
   readonly id: string;
@@ -81,7 +81,7 @@ export function SelectField({ id, label, hint, error, required, className, ...pr
             {...props}
             className={cn(
               FIELD_CLASSES,
-              'cursor-pointer appearance-none pr-9 disabled:cursor-not-allowed disabled:opacity-50 dark:[color-scheme:dark]',
+              'cursor-pointer appearance-none pr-9 disabled:cursor-not-allowed disabled:opacity-45 dark:[color-scheme:dark]',
               className
             )}
           />

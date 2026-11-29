@@ -123,7 +123,7 @@ function CaseField({ config, patch }: { config: GeneratorConfig; patch: ConfigPa
         value={config.caseMode}
         onChange={(event) => patch({ caseMode: toCaseMode(event.target.value) })}
         disabled={!config.letters}
-        className={cn(FIELD_CLASS, 'disabled:opacity-50')}
+        className={cn(FIELD_CLASS, 'disabled:opacity-45')}
       >
         {CASE_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>

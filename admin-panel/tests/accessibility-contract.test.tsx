@@ -87,12 +87,14 @@ describe('Button reduced motion', () => {
     // Plain CSS with no runtime hook, so a rendered assertion cannot observe which rule wins.
     expect(source).not.toContain('motion/react');
     expect(variantSource).toContain('motion-reduce:transition-none');
-    expect(variantSource).toContain('motion-reduce:transform-none');
   });
 
-  it('keeps the press transform out of the class list under reduced motion', () => {
+  it('states the press as a fill, not as a transform, so reduced motion has nothing to cancel', () => {
+    // Topic 8 (2026-11-27) decided an inversion: hover and press change the fill, never the geometry.
     const base = variantSource.slice(0, variantSource.indexOf('variants:'));
-    expect(base).toMatch(/motion-reduce:transform-none/);
+    expect(base).not.toMatch(/motion-reduce:transform-none/);
+    expect(variantSource).not.toMatch(/translate-[xy]-/);
+    expect(variantSource).toContain('active:bg-foreground');
   });
 });
 

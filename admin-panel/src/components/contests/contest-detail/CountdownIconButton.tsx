@@ -4,7 +4,7 @@ import { memo } from 'react';
 import { cn } from '@/lib/utils';
 
 const ICON_BUTTON_CLASSES =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-none border border-input bg-transparent px-3 text-sm font-medium text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]';
+  'inline-flex h-11 items-center justify-center gap-2 rounded-none border border-input bg-transparent px-3 text-sm font-medium text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]';
 
 interface IconButtonProps {
   label: string;

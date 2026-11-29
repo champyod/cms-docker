@@ -145,7 +145,7 @@ interface BulkCreateInputSectionProps {
   onFillEmpty: () => void;
 }
 
-const SELECT_CLASS = 'bg-background/60 border border-border rounded-none px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ink)] focus:ring-ring/30 transition-colors';
+const SELECT_CLASS = 'bg-background/60 border border-border rounded-none px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ring)] focus:ring-ring/30 transition-colors';
 
 const LABEL_BUTTON_CLASS = 'inline-flex items-center gap-2 h-8 px-3 rounded-none bg-secondary text-secondary-foreground hover:bg-secondary/80 cursor-pointer text-sm transition-colors';
 
@@ -221,7 +221,7 @@ export function BulkCreateInputSection({
         value={csvText}
         onChange={(event) => onCsvTextChange(event.target.value)}
         placeholder={placeholder}
-        className="w-full h-44 overflow-auto bg-background/60 border border-border rounded-none p-3 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ink)] focus:ring-ring/30 transition-colors"
+        className="w-full h-44 overflow-auto bg-background/60 border border-border rounded-none p-3 text-sm text-foreground font-mono resize-none placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ring)] focus:ring-ring/30 transition-colors"
       />
 
       <div className="flex flex-wrap gap-2">

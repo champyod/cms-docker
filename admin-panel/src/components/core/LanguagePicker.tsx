@@ -112,8 +112,8 @@ export function LanguagePicker({
         aria-invalid={showWarning ? true : undefined}
         className={cn(
           'flex h-11 w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none',
-          'placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]',
-          'disabled:cursor-not-allowed disabled:opacity-50',
+          'placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]',
+          'disabled:cursor-not-allowed disabled:opacity-45',
           showWarning ? 'border-warning ring-warning/20' : ''
         )}
       />

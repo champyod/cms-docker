@@ -6,21 +6,17 @@ import { cn } from '@/lib/utils';
 
 // The adapter vocabulary keeps the product API and the single class source two layers apart.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium shrink-0 outline-none focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 transition-[transform,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none motion-reduce:transform-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium shrink-0 outline-none focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 transition-[background-color,color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-standard)] motion-reduce:transition-none",
   {
     variants: {
       variant: {
-        default: 'bg-primary-surface text-primary-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
-        primaryOutline:
-          'bg-transparent text-primary border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
-        destructive:
-          'bg-destructive-surface text-destructive-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
-        destructiveOutline:
-          'bg-transparent text-destructive border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
-        secondary:
-          'bg-secondary text-secondary-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[var(--stroke-shadow-hover)_var(--ink)] active:translate-x-[var(--press)] active:translate-y-[var(--press)] active:shadow-[var(--stroke-shadow-press)_var(--ink)]',
-        ghost: 'bg-transparent text-foreground border border-transparent hover:border-border hover:bg-muted',
-        link: 'text-primary underline-offset-4 hover:underline border-0 shadow-none hover:translate-x-0 hover:translate-y-0 active:translate-x-0 active:translate-y-0',
+        default: 'bg-primary-surface text-primary-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
+        primaryOutline: 'bg-transparent text-primary border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
+        destructive: 'bg-destructive-surface text-destructive-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
+        destructiveOutline: 'bg-transparent text-destructive border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
+        secondary: 'bg-secondary text-secondary-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
+        ghost: 'bg-transparent text-foreground border border-transparent hover:border-border hover:bg-background hover:text-primary active:bg-foreground active:text-background',
+        link: 'text-primary underline-offset-4 border-0 shadow-none hover:underline hover:bg-transparent hover:text-primary active:bg-transparent active:text-primary',
       },
       size: {
         sm: 'h-11 gap-1.5 px-3 text-sm rounded-none',

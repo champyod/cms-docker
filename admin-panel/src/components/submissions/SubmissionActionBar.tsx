@@ -143,7 +143,7 @@ function OfficialSwitch({ submissionId, official }: {
       disabled={saving}
       onClick={() => { void flip(true); }}
       className={cn(
-        'inline-flex h-11 items-center gap-2 rounded-none border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex h-11 items-center gap-2 rounded-none border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-45',
         official
           ? 'border-success/40 bg-success/10 text-success'
           : 'border-border bg-muted/40 text-muted-foreground',

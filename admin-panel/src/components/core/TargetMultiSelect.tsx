@@ -64,7 +64,7 @@ export function TargetMultiSelect({
         onChange={(event) => setSearch(event.target.value)}
         placeholder={copy.searchPlaceholder}
         aria-label={label}
-        className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
+        className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] focus-visible:ring-ring/50"
       />
 
       <div className="flex items-center justify-between gap-2">
