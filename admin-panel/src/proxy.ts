@@ -8,6 +8,12 @@ import { readSessionClaims, SESSION_COOKIE_NAME } from "@/lib/session-token";
 
 const BYPASSED_PATH_FRAGMENTS = ["_next", "api", "static", "."];
 
+/** Next's own header on a server-action POST; present means the request runs an action, not a page. */
+const ACTION_HEADER = "next-action";
+
+/** The refusal an anonymous action gets: the API's body, because the caller is a fetch, not a page. */
+const ANONYMOUS_ACTION_BODY = { success: false, error: "Unauthorized" } as const;
+
 // Why: these routes own the session cookie themselves, so sliding here would race their
 // own Set-Cookie and could hand a disabled admin a fresh token on the signout response
 const SESSION_OWNED_PATH_FRAGMENT = "/auth/";
@@ -33,6 +39,18 @@ function aliasAuthPath(pathname: string): string | undefined {
 
 function isBypassedPath(pathname: string): boolean {
   return BYPASSED_PATH_FRAGMENTS.some((fragment) => pathname.includes(fragment));
+}
+
+/**
+ * Whether this request executes a server action.
+ *
+ * WHY the check lives before the render: an action runs ahead of any page, so the layout's redirect
+ * cannot stand in for a gate — an anonymous invocation reached the action decoder and answered 500
+ * with a digest (F-105). The login action itself must stay reachable without a session, which is why
+ * the auth paths are exempt below.
+ */
+function isServerAction(request: NextRequest): boolean {
+  return request.method === "POST" && request.headers.get(ACTION_HEADER) !== null;
 }
 
 /**
@@ -92,6 +110,14 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   if (isBypassedPath(pathname)) {
     return forward(request);
+  }
+
+  if (
+    isServerAction(request) &&
+    !pathname.includes(SESSION_OWNED_PATH_FRAGMENT) &&
+    !(await hasLiveSession(request))
+  ) {
+    return NextResponse.json(ANONYMOUS_ACTION_BODY, { status: 401 });
   }
 
   const localeRedirect = resolveLocaleRedirect(request);

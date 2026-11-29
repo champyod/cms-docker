@@ -1,9 +1,13 @@
 import { NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { apiError, apiSuccess } from '@/lib/api-utils';
+import { apiError, apiSuccess, verifyApiPermission } from '@/lib/api-utils';
+import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import * as taskService from '@/lib/services/tasks';
 
 export async function POST(req: NextRequest): Promise<Response> {
+  const { authorized, response } = await verifyApiPermission(ACTION_PERMISSIONS.createTask);
+  if (!authorized) return response;
+
   try {
     const data = (await req.json()) as Record<string, unknown>;
     const result = await taskService.createTaskViaApi(data);
