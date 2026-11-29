@@ -276,11 +276,19 @@ jobs:
       - name: Install suite prerequisites
         # python3-tornado: tests/test_contest_xsrf_authorization.py drives the real
         # ContestHandler XSRF check, and a bare runner stages no tornado.
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends jq python3-tornado
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends jq python3-tornado python3-jinja2
 
       # The proxy-body-size suite imports the panel's testcase limits via `bun -e`.
       - name: Install Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      # WHY a venv: the CMS modules refuse a system interpreter (cms/conf.py exits when
+      # sys.prefix is /usr), and the login-gate suite drives real admin handlers. The venv is
+      # created over the system packages so it sees the apt-installed tornado and jinja2.
+      - name: Create the test virtualenv
+        run: |
+          python3 -m venv --system-site-packages "${RUNNER_TEMP}/suites-venv"
+          echo "${RUNNER_TEMP}/suites-venv/bin" >> "$GITHUB_PATH"
 
       # Needs DISK_FLOOR_GB free outside the checkout for its scratch tree.
       # `pipefail` keeps make's exit status through the tee; the tee is what lets the comment below
@@ -295,8 +303,8 @@ jobs:
       # skip here is a failure rather than a green tick that proved nothing.
       - name: Fail if the XSRF suite skipped instead of running
         run: |
-          if grep -q '^SKIP: tornado is not installed' "${RUNNER_TEMP}/suites.txt"; then
-            echo "::error::tests/test_contest_xsrf_authorization.py skipped — this job must stage tornado"
+          if grep -qE '^SKIP: (tornado is not installed|jinja2 is not installed|the CMS modules require a virtualenv)' "${RUNNER_TEMP}/suites.txt"; then
+            echo "::error::a permanent suite skipped instead of running — this job must stage its prerequisites"
             exit 1
           fi
 
