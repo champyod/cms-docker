@@ -33,6 +33,7 @@
 21. [Directory Structure](#directory-structure)
 22. [Common Tasks](#common-tasks)
 23. [Troubleshooting](#troubleshooting)
+24. [Cross-Agent Coordination](#cross-agent-coordination)
 
 ---
 
@@ -1225,6 +1226,20 @@ cms-docker/
 | Notification polling loop | Use `useRef` for mutable state in polling effects, not `useState` in deps |
 | `.env` not applied | Run `./cms config sync` to regenerate the .env file |
 | Contest not switching | Mark the wanted contest active in the database (`./cms contest set-active <id>`), which syncs config and redeploys the contest stack; confirm `contests.is_active` has exactly one row |
+
+---
+
+## CROSS-AGENT COORDINATION
+
+This checkout is written by more than one AI agent at a time. The coordination record lives in the repository, not in a session's memory, and every agent follows it.
+
+1. **Read first.** `coordination/PROTOCOL.md` states the rules; `coordination/BOARD.md` is the live state — one row per work item with its checkout, branch, agent, and the files that item will touch.
+2. **Declare before editing.** Add or update your row on `coordination/BOARD.md` with the files you are about to touch *before* you touch them.
+3. **Never edit a declared file.** If another agent's row declares a file you need, that is an overlap: do not edit it. Open a thread in `coordination/chat/` and resolve it there first.
+4. **Commit policy.** While building, commit small `WIP:` partials in your own lane. When the work is complete, fold them into one logical commit whose message carries the why and the base branch. History is the tree: one full commit per epic on the landing branch.
+5. **Landing branch.** `major/admin-panel`. Nothing lands there unverified: `scripts/__gates.sh`, `make test`, and CI must be green first.
+
+This file remains the authority for architecture and patterns. The coordination files decide only who is working on what and the order in which work lands.
 
 ---
 
