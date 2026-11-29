@@ -27,7 +27,7 @@ const STAGE_TEXT: Readonly<Record<Exclude<PreviewPhase, 'idle'>, string>> = {
 function NoticeList({ tone, items }: { readonly tone: 'error' | 'warning'; readonly items: readonly string[] }) {
     if (items.length === 0) return null;
     return (
-        <div role={tone === 'error' ? 'alert' : 'status'} className="rounded-lg border border-border p-3">
+        <div role={tone === 'error' ? 'alert' : 'status'} className="rounded-none border border-border p-3">
             <Text variant="small" className={tone === 'error' ? 'text-destructive' : 'text-warning'}>{tone === 'error' ? 'Problems' : 'Warnings'}</Text>
             <ul className="list-disc pl-5 mt-1 space-y-1">
                 {items.map((item) => <li key={item}><Text variant="small" color="text-muted-foreground">{item}</Text></li>)}
@@ -54,7 +54,7 @@ export function RestoreSection() {
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-violet-500/10 rounded-lg"><DatabaseZap className="w-5 h-5 text-violet-400" /></div>
+                    <div className="p-2 bg-violet-500/10 rounded-none"><DatabaseZap className="w-5 h-5 text-violet-400" /></div>
                     <Text variant="h2" className="mr-auto">Restore From Archive</Text>
                     {archive !== null && (
                         <Button size="sm" variant="negativeOutline" icon={Trash2} loading={phase === 'deleting'} onClick={() => void handleDeletePreview()}>

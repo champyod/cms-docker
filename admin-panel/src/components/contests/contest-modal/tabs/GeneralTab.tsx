@@ -128,7 +128,7 @@ function LocalizationsField({ formData, setFormData, validationErrors }: FieldPr
 
 function LanguagesGrid({ formData, onLanguageToggle }: Pick<GeneralTabProps, 'formData' | 'onLanguageToggle'>) {
   return (
-    <div className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-border bg-muted/20 p-4 sm:grid-cols-3">
+    <div className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto rounded-none border border-border bg-muted/20 p-4 sm:grid-cols-3">
       {PROGRAMMING_LANGUAGES.map(langStr => {
         const lang = langStr;
         const isSelected = formData.languages.includes(lang);
@@ -138,7 +138,7 @@ function LanguagesGrid({ formData, onLanguageToggle }: Pick<GeneralTabProps, 'fo
             type="button"
             onClick={() => onLanguageToggle(lang)}
             className={cn(
-              'rounded-lg px-3 py-2 text-left font-mono text-xs transition-colors',
+              'rounded-none px-3 py-2 text-left font-mono text-xs transition-colors',
               isSelected
                 ? 'border border-foreground bg-secondary text-secondary-foreground'
                 : 'bg-muted/30 text-muted-foreground hover:bg-muted'

@@ -69,7 +69,7 @@ export function WafPanel({ state }: WafPanelProps): React.JSX.Element {
           <label className="text-sm">
             Enabled
             <select
-              className="mt-1 w-full rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm text-foreground"
+              className="mt-1 w-full rounded-none border border-border bg-muted/40 px-3 py-2 text-sm text-foreground"
               value={form.enabled}
               onChange={(event) => setForm({ ...form, enabled: event.target.value })}
             >
@@ -80,7 +80,7 @@ export function WafPanel({ state }: WafPanelProps): React.JSX.Element {
           <label className="text-sm">
             SecRuleEngine
             <select
-              className="mt-1 w-full rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm text-foreground"
+              className="mt-1 w-full rounded-none border border-border bg-muted/40 px-3 py-2 text-sm text-foreground"
               value={form.ruleEngine}
               onChange={(event) => setForm({ ...form, ruleEngine: event.target.value })}
             >
@@ -94,7 +94,7 @@ export function WafPanel({ state }: WafPanelProps): React.JSX.Element {
           <label className="text-sm">
             SecResponseBodyAccess
             <select
-              className="mt-1 w-full rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm text-foreground"
+              className="mt-1 w-full rounded-none border border-border bg-muted/40 px-3 py-2 text-sm text-foreground"
               value={form.responseBodyAccess}
               onChange={(event) => setForm({ ...form, responseBodyAccess: event.target.value })}
             >
@@ -147,7 +147,7 @@ export function WafPanel({ state }: WafPanelProps): React.JSX.Element {
         ) : (
           <ul className="space-y-2 text-sm">
             {state.alerts.map((alert) => (
-              <li key={alert.id} className="rounded-xl border border-border p-3">
+              <li key={alert.id} className="rounded-none border border-border p-3">
                 <p className="font-mono text-xs text-muted-foreground">
                   {alert.clientIp ?? 'unknown ip'} → {alert.uri ?? 'unknown uri'}
                 </p>

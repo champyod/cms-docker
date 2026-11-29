@@ -282,7 +282,7 @@ function BatchQueue({
       {pending.map((entry) => (
         <li
           key={pendingKey(entry)}
-          className="flex items-center gap-2 rounded-full border border-foreground bg-secondary px-3 py-1 text-xs text-secondary-foreground"
+          className="flex items-center gap-2 rounded-none border border-foreground bg-secondary px-3 py-1 text-xs text-secondary-foreground"
         >
           <span>{`${entry.targetKind} ${entry.targetKey}`}</span>
           <button

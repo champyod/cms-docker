@@ -153,7 +153,7 @@ export function DatasetScoreParamsEditor({ scoreType, params, testcases = [], on
           <button
             type="button"
             onClick={() => setView('board')}
-            className={effectiveView === 'board' ? 'rounded-lg border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-lg border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
+            className={effectiveView === 'board' ? 'rounded-none border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-none border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
           >
             Board
           </button>
@@ -161,14 +161,14 @@ export function DatasetScoreParamsEditor({ scoreType, params, testcases = [], on
         <button
           type="button"
           onClick={() => setView('visual')}
-          className={effectiveView === 'visual' ? 'rounded-lg border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-lg border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
+          className={effectiveView === 'visual' ? 'rounded-none border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-none border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
         >
           Rows
         </button>
         <button
           type="button"
           onClick={() => { setCodeText(JSON.stringify(params, null, 2) ?? ''); setView('code'); }}
-          className={effectiveView === 'code' ? 'rounded-lg border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-lg border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
+          className={effectiveView === 'code' ? 'rounded-none border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground' : 'rounded-none border border-transparent px-3 py-1 text-xs text-muted-foreground hover:bg-muted'}
         >
           JSON
         </button>
@@ -180,7 +180,7 @@ export function DatasetScoreParamsEditor({ scoreType, params, testcases = [], on
           onChange={(e) => handleCodeChange(e.target.value)}
           rows={5}
           spellCheck={false}
-          className="w-full px-4 py-2.5 bg-muted/40 border border-border rounded-lg text-foreground font-mono text-sm focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="w-full px-4 py-2.5 bg-muted/40 border border-border rounded-none text-foreground font-mono text-sm focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
           placeholder='e.g. [[30, 3], [70, 5]]'
         />
       ) : effectiveView === 'board' ? (
@@ -204,7 +204,7 @@ export function DatasetScoreParamsEditor({ scoreType, params, testcases = [], on
             step="1"
             value={sumValue}
             onChange={(e) => handleSumChange(e.target.value)}
-            className="w-full px-4 py-2.5 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="w-full px-4 py-2.5 bg-muted/40 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
             placeholder="e.g. 100"
           />
         </div>
@@ -224,7 +224,7 @@ export function DatasetScoreParamsEditor({ scoreType, params, testcases = [], on
           <button
             type="button"
             onClick={handleAddRow}
-            className="flex items-center gap-2 px-3 py-1.5 bg-muted/40 text-muted-foreground rounded-lg text-sm hover:bg-muted transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 bg-muted/40 text-muted-foreground rounded-none text-sm hover:bg-muted transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add subtask

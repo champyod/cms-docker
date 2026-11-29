@@ -81,7 +81,7 @@ export function PreviewPanel(): React.JSX.Element {
               <h2 className="text-sm font-medium text-foreground">{card.title}</h2>
               <span className="text-xs text-muted-foreground">{card.hotApply}</span>
             </div>
-            <pre className="overflow-auto rounded-lg border border-border bg-muted/40 p-3 text-xs text-foreground">{artifact.content}</pre>
+            <pre className="overflow-auto rounded-none border border-border bg-muted/40 p-3 text-xs text-foreground">{artifact.content}</pre>
           </Card>
         );
       })}

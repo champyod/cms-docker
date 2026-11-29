@@ -30,11 +30,11 @@ interface TableChecklistProps {
 
 function TableChecklist({ selected, disabled, onToggle }: TableChecklistProps) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1 max-h-48 overflow-y-auto rounded-lg border border-border p-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1 max-h-48 overflow-y-auto rounded-none border border-border p-2">
             {BACKUP_TABLES.map((table) => (
                 <label
                     key={table.name}
-                    className="flex items-center gap-2 rounded-md px-2 py-1 cursor-pointer hover:bg-muted/50"
+                    className="flex items-center gap-2 rounded-none px-2 py-1 cursor-pointer hover:bg-muted/50"
                 >
                     <input
                         type="checkbox"

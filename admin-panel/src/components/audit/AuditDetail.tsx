@@ -22,13 +22,13 @@ export function AuditJsonValue({ value, label, copiedField, onCopy }: AuditJsonV
   const formatted = value ? JSON.stringify(value, null, 2) : 'null';
   return (
     <div className="relative group">
-      <pre className="bg-muted/60 rounded-lg p-4 text-xs font-mono overflow-auto max-h-80 whitespace-pre-wrap break-all text-foreground border border-border">
+      <pre className="bg-muted/60 rounded-none p-4 text-xs font-mono overflow-auto max-h-80 whitespace-pre-wrap break-all text-foreground border border-border">
         {formatted}
       </pre>
       <button
         type="button"
         onClick={() => onCopy(formatted, label)}
-        className="absolute top-2 right-2 p-1 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors"
+        className="absolute top-2 right-2 p-1 rounded-none bg-muted text-muted-foreground hover:text-foreground transition-colors"
         aria-label={`Copy ${label}`}
       >
         {copiedField === label ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -61,7 +61,7 @@ export function AuditDetailContent({ detail, dict, copiedField, onCopy }: AuditD
                 e.stopPropagation();
                 onCopy(detail.entry_hash ?? '', 'hash');
               }}
-              className="p-1 rounded text-muted-foreground hover:text-foreground transition-colors"
+              className="p-1 rounded-none text-muted-foreground hover:text-foreground transition-colors"
               aria-label="Copy entry hash"
             >
               <Copy className="w-3 h-3" />

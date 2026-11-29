@@ -57,7 +57,7 @@ function TabButton({
     <button
       onClick={onSelect}
       className={cn(
-        'flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors max-sm:w-auto max-sm:flex-1 max-sm:justify-center max-sm:gap-2 max-sm:rounded-full max-sm:px-3 max-sm:py-2 max-sm:text-xs',
+        'flex w-full items-center justify-between rounded-none px-4 py-3 text-sm font-medium transition-colors max-sm:w-auto max-sm:flex-1 max-sm:justify-center max-sm:gap-2 max-sm:rounded-none max-sm:px-3 max-sm:py-2 max-sm:text-xs',
         isActive
           ? 'bg-primary/10 text-primary ring-1 ring-ring/50'
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -68,7 +68,7 @@ function TabButton({
         {tab.label}
       </div>
       {hasError && (
-        <span className="h-2 w-2 animate-pulse rounded-full bg-destructive" />
+        <span className="h-2 w-2 animate-pulse rounded-none bg-destructive" />
       )}
     </button>
   );

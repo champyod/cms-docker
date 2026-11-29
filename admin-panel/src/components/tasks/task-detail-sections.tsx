@@ -28,7 +28,7 @@ interface TaskDetailConfigProps {
 
 function DocsLink({ href, label }: { href: string; label: string }): React.JSX.Element {
   return (
-    <Link href={href} className="p-1 hover:bg-accent rounded-full transition-colors text-muted-foreground hover:text-foreground" title={label}>
+    <Link href={href} className="p-1 hover:bg-accent rounded-none transition-colors text-muted-foreground hover:text-foreground" title={label}>
       <HelpCircle className="w-4 h-4" />
     </Link>
   );
@@ -45,10 +45,10 @@ export function ConfigSection({ task, expanded, onToggle, locale, docsLinkLabel 
       actions={<DocsLink href={`${buildRoute(locale, 'system.docs')}#task-types`} label={docsLinkLabel} />}
     >
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-muted/30 p-3 rounded-lg border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Score Precision</label><div className="text-foreground text-sm">{task.score_precision}</div></div>
-        <div className="bg-muted/30 p-3 rounded-lg border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Score Mode</label><div className="text-foreground text-sm capitalize">{task.score_mode.replace(/_/g, ' ')}</div></div>
-        <div className="bg-muted/30 p-3 rounded-lg border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Feedback</label><div className="text-foreground text-sm capitalize">{task.feedback_level.replace(/_/g, ' ')}</div></div>
-        <div className="bg-muted/30 p-3 rounded-lg border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Submissions</label><div className="text-foreground text-sm">{task._count.submissions}</div></div>
+        <div className="bg-muted/30 p-3 rounded-none border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Score Precision</label><div className="text-foreground text-sm">{task.score_precision}</div></div>
+        <div className="bg-muted/30 p-3 rounded-none border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Score Mode</label><div className="text-foreground text-sm capitalize">{task.score_mode.replace(/_/g, ' ')}</div></div>
+        <div className="bg-muted/30 p-3 rounded-none border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Feedback</label><div className="text-foreground text-sm capitalize">{task.feedback_level.replace(/_/g, ' ')}</div></div>
+        <div className="bg-muted/30 p-3 rounded-none border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Submissions</label><div className="text-foreground text-sm">{task._count.submissions}</div></div>
       </div>
     </SectionCard>
   );
@@ -155,9 +155,9 @@ export function StatementsSection({ statements, expanded, onToggle, onUpload, on
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setActiveLanguage(null)} className={cn('rounded-full px-3 py-1 text-xs font-medium border transition-colors', activeLanguage === null ? 'border-foreground bg-foreground text-background' : 'bg-muted text-muted-foreground border-border hover:bg-accent')}>All</button>
+              <button type="button" onClick={() => setActiveLanguage(null)} className={cn('rounded-none px-3 py-1 text-xs font-medium border transition-colors', activeLanguage === null ? 'border-foreground bg-foreground text-background' : 'bg-muted text-muted-foreground border-border hover:bg-accent')}>All</button>
               {languages.map((lang) => (
-                <button key={lang} type="button" onClick={() => setActiveLanguage(lang)} className={cn('rounded-full px-3 py-1 text-xs font-mono border transition-colors', activeLanguage === lang ? 'border-foreground bg-foreground text-background' : 'bg-muted text-muted-foreground border-border hover:bg-accent')}>{lang}</button>
+                <button key={lang} type="button" onClick={() => setActiveLanguage(lang)} className={cn('rounded-none px-3 py-1 text-xs font-mono border transition-colors', activeLanguage === lang ? 'border-foreground bg-foreground text-background' : 'bg-muted text-muted-foreground border-border hover:bg-accent')}>{lang}</button>
               ))}
             </div>
             <ResponsiveTable

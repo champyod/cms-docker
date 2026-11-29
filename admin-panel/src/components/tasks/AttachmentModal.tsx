@@ -102,7 +102,7 @@ export function AttachmentModal({ isOpen, onClose, taskId, onSuccess }: Attachme
           <label className="mb-2 block text-xs font-bold uppercase text-muted-foreground">File</label>
           <div className="relative">
             <input type="file" onChange={handleFileChange} className="hidden" id="attachment-file" />
-            <label htmlFor="attachment-file" className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/30 px-4 py-8 text-muted-foreground transition-colors hover:bg-muted/50 hover:border-ring/50">
+            <label htmlFor="attachment-file" className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-none border border-dashed border-border bg-muted/30 px-4 py-8 text-muted-foreground transition-colors hover:bg-muted/50 hover:border-ring/50">
               <Upload className="w-5 h-5" />
               {file ? file.name : 'Click to select file'}
             </label>
@@ -111,7 +111,7 @@ export function AttachmentModal({ isOpen, onClose, taskId, onSuccess }: Attachme
 
         <div>
           <label className="mb-2 block text-xs font-bold uppercase text-muted-foreground">Filename (as shown to contestants)</label>
-          <input type="text" value={customFilename} onChange={(event) => setCustomFilename(event.target.value)} placeholder="e.g., sample_data.zip" className="w-full rounded-lg border border-border bg-muted/50 px-4 py-3 text-foreground focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none" />
+          <input type="text" value={customFilename} onChange={(event) => setCustomFilename(event.target.value)} placeholder="e.g., sample_data.zip" className="w-full rounded-none border border-border bg-muted/50 px-4 py-3 text-foreground focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none" />
         </div>
       </form>
     </Dialog>

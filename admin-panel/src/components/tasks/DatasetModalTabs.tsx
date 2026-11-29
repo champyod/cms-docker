@@ -15,7 +15,7 @@ export function DatasetModalTabs({ activeTab, hasDataset, onSelectTab }: Dataset
       <button
         onClick={() => onSelectTab('general')}
         className={cn(
-          'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:rounded-md max-sm:border max-sm:border-border',
+          'flex w-full items-center gap-3 rounded-none px-3 py-2 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:rounded-none max-sm:border max-sm:border-border',
           activeTab === 'general'
             ? 'border-b-2 border-foreground text-foreground'
             : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -29,7 +29,7 @@ export function DatasetModalTabs({ activeTab, hasDataset, onSelectTab }: Dataset
         disabled={!hasDataset}
         title={!hasDataset ? 'Save dataset first' : undefined}
         className={cn(
-          'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:rounded-md max-sm:border max-sm:border-border',
+          'flex w-full items-center gap-3 rounded-none px-3 py-2 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:rounded-none max-sm:border max-sm:border-border',
           activeTab === 'managers'
             ? 'border-b-2 border-foreground text-foreground'
             : !hasDataset

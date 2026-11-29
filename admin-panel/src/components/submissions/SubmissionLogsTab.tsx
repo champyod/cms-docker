@@ -53,7 +53,7 @@ export function SubmissionLogsTab({ model, submissionId }: SubmissionLogsTabProp
               id: submissionId,
             })}
           </h3>
-          <div className="bg-background rounded-lg p-4 font-mono text-xs whitespace-pre-wrap border border-border">
+          <div className="bg-background rounded-none p-4 font-mono text-xs whitespace-pre-wrap border border-border">
             {stream}
           </div>
         </div>

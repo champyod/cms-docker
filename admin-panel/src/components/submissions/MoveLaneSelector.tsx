@@ -16,7 +16,7 @@ interface MoveLaneSelectorProps {
   canMove: boolean;
 }
 
-const FIELD_CLASSES = 'w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20';
+const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20';
 const MAX_REASON_LENGTH = 500;
 const MAX_LANE_LENGTH = 64;
 
@@ -55,7 +55,7 @@ export function MoveLaneSelector({ submissionId, lanes, onMoved, allowCreate = f
   };
 
   return (
-    <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-3">
+    <div className="rounded-none border border-border bg-muted/40 p-4 space-y-3">
       <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Move lane</h3>
       <div className="space-y-1.5">
         <label htmlFor="move-lane-name" className="text-sm font-medium text-foreground ml-1">Lane</label>

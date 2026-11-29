@@ -57,7 +57,7 @@ function TrafficHeader({ limit, onLimitChange }: { limit: number; onLimitChange:
   return (
     <div className="flex items-center justify-between mb-4">
       <div className="flex items-center gap-3">
-        <div className="rounded-lg bg-secondary p-2">
+        <div className="rounded-none bg-secondary p-2">
           <Network className="w-5 h-5 text-muted-foreground" />
         </div>
         <div>
@@ -70,7 +70,7 @@ function TrafficHeader({ limit, onLimitChange }: { limit: number; onLimitChange:
         <select
           value={limit}
           onChange={(e) => onLimitChange(parseInt(e.target.value))}
-          className="px-3 py-1.5 bg-muted border border-border rounded-lg text-foreground text-xs outline-none focus:border-info/50"
+          className="px-3 py-1.5 bg-muted border border-border rounded-none text-foreground text-xs outline-none focus:border-info/50"
         >
           {TRAFFIC_LOG_LIMIT_OPTIONS.map((option) => (
             <option key={option} value={option}>Last {option}</option>

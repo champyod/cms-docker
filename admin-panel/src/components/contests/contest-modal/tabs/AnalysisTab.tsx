@@ -17,7 +17,7 @@ function AnalysisToggleRow({
   setFormData,
 }: Pick<AnalysisTabProps, 'formData' | 'setFormData'>) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-border bg-muted/20 p-4">
+    <div className="flex items-center justify-between rounded-none border border-border bg-muted/20 p-4">
       <span className="text-sm font-medium text-foreground">Enable Analysis Mode</span>
       <ToggleSwitch
         checked={formData.analysis_enabled}

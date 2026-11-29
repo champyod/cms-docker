@@ -76,7 +76,7 @@ function SubmissionListHeader({ locale, currentPage, totalPages }: {
   const dict = useDictionary();
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
-      <Link href={`${buildRoute(locale, 'system.docs')}#submissions`} className="flex h-11 w-11 items-center justify-center p-1 hover:bg-accent rounded-full transition-colors text-muted-foreground hover:text-primary" title={dict.docs.viewDocumentation}>
+      <Link href={`${buildRoute(locale, 'system.docs')}#submissions`} className="flex h-11 w-11 items-center justify-center p-1 hover:bg-accent rounded-none transition-colors text-muted-foreground hover:text-primary" title={dict.docs.viewDocumentation}>
         <HelpCircle className="w-4 h-4" />
       </Link>
       <div className="text-sm text-muted-foreground">

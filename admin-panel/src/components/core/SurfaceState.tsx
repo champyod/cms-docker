@@ -34,7 +34,7 @@ export function SurfaceState({
         role="status"
         aria-live="polite"
         className={cn(
-          'inline-flex items-center rounded-full border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-foreground',
+          'inline-flex items-center rounded-none border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-foreground',
           className,
         )}
       >
@@ -48,7 +48,7 @@ export function SurfaceState({
       role={status.kind === 'error' ? 'alert' : 'status'}
       aria-live={status.kind === 'error' ? 'assertive' : 'polite'}
       className={cn(
-        'flex min-h-44 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card px-6 py-10 text-center',
+        'flex min-h-44 flex-col items-center justify-center gap-3 rounded-none border border-border bg-card px-6 py-10 text-center',
         className,
       )}
     >

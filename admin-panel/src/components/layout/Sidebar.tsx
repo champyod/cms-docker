@@ -47,7 +47,7 @@ function CollapsedBrandRow({ onToggle }: { onToggle: () => void }): React.JSX.El
     <div className="flex h-16 shrink-0 items-center justify-center border-b border-border px-0">
       <div className="relative group">
         <LogoMark className="size-8" />
-        <Button variant="secondary" size="sm" iconOnly tooltip="Expand sidebar" onClick={onToggle} className="absolute inset-0 flex items-center justify-center rounded-lg opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100">
+        <Button variant="secondary" size="sm" iconOnly tooltip="Expand sidebar" onClick={onToggle} className="absolute inset-0 flex items-center justify-center rounded-none opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100">
           <ChevronRight className="size-4" />
         </Button>
       </div>
@@ -57,7 +57,7 @@ function CollapsedBrandRow({ onToggle }: { onToggle: () => void }): React.JSX.El
 
 export function SignOutLink({ locale, collapsed, density = 'compact' }: { locale: string; collapsed: boolean; density?: 'compact' | 'touch' }): React.JSX.Element {
   const anchor = (
-    <a href={withBasePath(`/${locale}/auth/signout`)} className={cn('flex items-center rounded-lg px-2.5 text-sm font-medium outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50', density === 'touch' ? 'h-11' : 'h-9', collapsed && 'w-9 justify-center px-0')}>
+    <a href={withBasePath(`/${locale}/auth/signout`)} className={cn('flex items-center rounded-none px-2.5 text-sm font-medium outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50', density === 'touch' ? 'h-11' : 'h-9', collapsed && 'w-9 justify-center px-0')}>
       <LogOut className="size-4 shrink-0" aria-hidden />
       {!collapsed && <span className="ml-3 truncate">Sign Out</span>}
     </a>

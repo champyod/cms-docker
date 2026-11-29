@@ -107,7 +107,7 @@ export function RestartControls(): ReactElement {
       {warning !== null && (
         <p
           role="status"
-          className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-foreground"
+          className="mb-4 rounded-none border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-foreground"
         >
           {warning}
         </p>

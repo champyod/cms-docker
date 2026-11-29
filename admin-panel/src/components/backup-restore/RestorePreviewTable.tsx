@@ -58,7 +58,7 @@ function SampleViewer({ isSampleLoading, sample, sampleError }: {
     }
     if (sample === null) return null;
     return (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto rounded-none border border-border">
             <table className="min-w-full text-left text-xs">
                 <caption className="px-3 py-2 text-left font-mono text-muted-foreground">{`First ${sample.rows.length} archived row(s) of ${sample.table}`}</caption>
                 <thead className="bg-secondary/50">

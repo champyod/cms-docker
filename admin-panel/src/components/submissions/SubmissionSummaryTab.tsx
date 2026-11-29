@@ -63,7 +63,7 @@ function reachableTabHref(
 function OutcomeCard({ title, href }: { readonly title: string; readonly href: string | null }): React.JSX.Element {
   const copy = useDictionary().submissions.record.outcome;
   return (
-    <div className="bg-muted/40 rounded-xl p-4 border border-border">
+    <div className="bg-muted/40 rounded-none p-4 border border-border">
       <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{title}</h3>
       {href ? (
         <Link className="font-medium inline-flex items-center gap-2" href={href}>

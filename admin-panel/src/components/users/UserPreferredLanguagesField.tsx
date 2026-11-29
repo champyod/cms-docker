@@ -40,7 +40,7 @@ export function UserPreferredLanguagesField({
             languages.map((code) => {
               const known = isKnownLanguageCode(code);
               return (
-                <span key={code} className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs', known ? 'border-border bg-muted' : 'border-amber-500/40 bg-amber-500/10 text-amber-700')}>
+                <span key={code} className={cn('inline-flex items-center gap-1 rounded-none border px-2 py-1 text-xs', known ? 'border-border bg-muted' : 'border-amber-500/40 bg-amber-500/10 text-amber-700')}>
                   <span className="font-mono">{code}</span>
                   {!known ? <span className="text-xs">unknown</span> : null}
                   {access.canUpdate ? (

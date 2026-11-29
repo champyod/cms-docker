@@ -86,7 +86,7 @@ export function GroupFormDialog({
             <span className="text-xs font-bold text-muted-foreground uppercase">
               {dict.permissions}
             </span>
-            <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-indigo-500/20 text-indigo-400">
+            <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-none bg-indigo-500/20 text-indigo-400">
               <ShieldCheck className="w-3 h-3" />
               {formData.permissionKeys.length} selected
             </span>
@@ -114,7 +114,7 @@ export function GroupFormDialog({
                             e.target.checked,
                           )
                         }
-                        className="w-4 h-4 rounded accent-primary"
+                        className="w-4 h-4 rounded-none accent-primary"
                       />
                       {module}
                     </label>
@@ -133,7 +133,7 @@ export function GroupFormDialog({
                                 e.target.checked,
                               )
                             }
-                            className="w-3.5 h-3.5 rounded accent-primary"
+                            className="w-3.5 h-3.5 rounded-none accent-primary"
                           />
                           {def.verb}
                         </label>
@@ -150,7 +150,7 @@ export function GroupFormDialog({
             <span className="text-xs font-bold text-muted-foreground uppercase">
               Effective permissions
             </span>
-            <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-indigo-500/20 text-indigo-400">
+            <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-none bg-indigo-500/20 text-indigo-400">
               <ShieldCheck className="w-3 h-3" />
               {effectivePreview.size}
             </span>
@@ -159,7 +159,7 @@ export function GroupFormDialog({
             {[...effectivePreview].sort().map((key) => (
               <span
                 key={key}
-                className="px-2 py-0.5 text-xs rounded-full bg-muted text-muted-foreground font-mono"
+                className="px-2 py-0.5 text-xs rounded-none bg-muted text-muted-foreground font-mono"
               >
                 {key}
               </span>

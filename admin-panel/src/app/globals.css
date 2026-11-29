@@ -218,10 +218,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: 2px;
-  --radius-md: 2px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
   --radius-lg: 0px;
-  --radius-xl: 4px;
+  --radius-xl: 0px;
   /* Carbon's type ladder is the 12 x 1.2 chain in rem, so the reader's text-size preference
      reaches every step. Six steps, no seventh. */
   --text-xs: 0.75rem;
@@ -555,7 +555,7 @@
   gap: 0.35em;
   padding: 0 0.6em;
   border: 1px solid var(--input);
-  border-radius: 12px;
+  border-radius: 0;
 }
 
 .countdown-threshold-input {
@@ -666,7 +666,7 @@
   /* Pill card */
   background: hsl(var(--countdown-hue, 226) 18% 12% / 0.65);
   border: 1px solid hsl(var(--countdown-hue, 226) 50% 36% / 0.4);
-  border-radius: 0.22em;
+  border-radius: 0;
   padding: 0.1em 0.3em;
   box-shadow:
     0 4px 24px hsl(var(--countdown-hue, 226) 60% 6% / 0.55),

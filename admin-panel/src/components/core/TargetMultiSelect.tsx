@@ -64,7 +64,7 @@ export function TargetMultiSelect({
         onChange={(event) => setSearch(event.target.value)}
         placeholder={copy.searchPlaceholder}
         aria-label={label}
-        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
+        className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
       />
 
       <div className="flex items-center justify-between gap-2">
@@ -100,7 +100,7 @@ export function TargetMultiSelect({
                 aria-checked={active}
                 onClick={() => onToggle(option.id, !active)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors',
+                  'flex w-full items-center gap-3 rounded-none border p-3 text-left transition-colors',
                   active
                     ? 'border-ring/50 bg-primary/10 text-foreground'
                     : 'border-border bg-muted/30 text-muted-foreground hover:bg-muted/50',
@@ -108,11 +108,11 @@ export function TargetMultiSelect({
               >
                 <span
                   className={cn(
-                    'flex h-4 w-4 items-center justify-center rounded border',
+                    'flex h-4 w-4 items-center justify-center rounded-none border',
                     active ? 'border-primary bg-primary' : 'border-muted-foreground/40',
                   )}
                 >
-                  {active && <span className="h-2 w-2 rounded-sm bg-card" />}
+                  {active && <span className="h-2 w-2 rounded-none bg-card" />}
                 </span>
                 <span className="text-sm">{option.label}</span>
               </button>

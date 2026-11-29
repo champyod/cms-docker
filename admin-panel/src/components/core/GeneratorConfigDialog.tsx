@@ -42,7 +42,7 @@ const CASE_OPTIONS: ReadonlyArray<{ value: CaseMode; label: string }> = [
 ];
 
 const FIELD_LABEL_CLASS = 'mb-2 block text-xs font-bold uppercase text-muted-foreground';
-const FIELD_CLASS = 'w-full rounded-lg border border-border bg-background/60 px-3 py-2 text-foreground';
+const FIELD_CLASS = 'w-full rounded-none border border-border bg-background/60 px-3 py-2 text-foreground';
 
 function toCaseMode(value: string): CaseMode {
   return CASE_OPTIONS.find((option) => option.value === value)?.value ?? 'both';
@@ -61,7 +61,7 @@ interface ToggleProps {
 
 function ConfigToggle({ label, checked, onChange, className }: ToggleProps): React.JSX.Element {
   return (
-    <label className={cn('flex items-center justify-between rounded-lg border border-border bg-muted/30 p-3', className)}>
+    <label className={cn('flex items-center justify-between rounded-none border border-border bg-muted/30 p-3', className)}>
       <span className="text-sm text-foreground">{label}</span>
       <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
     </label>
@@ -137,7 +137,7 @@ function CaseField({ config, patch }: { config: GeneratorConfig; patch: ConfigPa
 
 function PreviewBox({ sample, placeholder }: { sample: string | null; placeholder: string }): React.JSX.Element {
   return (
-    <div className="min-h-11 break-all rounded-lg border border-border bg-muted/50 p-3 text-sm text-primary">
+    <div className="min-h-11 break-all rounded-none border border-border bg-muted/50 p-3 text-sm text-primary">
       {sample ?? placeholder}
     </div>
   );

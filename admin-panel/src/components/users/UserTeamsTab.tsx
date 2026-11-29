@@ -32,7 +32,7 @@ function MembershipRow({ membership, copy, locale }: {
       {membership.teamId !== null && membership.teamCode !== null ? (
         <Link
           href={buildRoute(locale, 'people.team-record', { id: membership.teamId })}
-          className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full font-mono"
+          className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-none font-mono"
         >
           {membership.teamCode}
         </Link>

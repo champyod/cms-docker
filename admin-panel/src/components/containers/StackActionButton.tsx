@@ -12,7 +12,7 @@ interface StackActionButtonProps {
 
 export function StackActionButton({ label, onRestart, onUp, onBuild, isLoading = false }: StackActionButtonProps) {
     return (
-        <div className="bg-muted/30 p-3 density:p-2 rounded-xl border border-border space-y-2 min-w-0">
+        <div className="bg-muted/30 p-3 density:p-2 rounded-none border border-border space-y-2 min-w-0">
             <div className="text-xs font-bold text-muted-foreground truncate">{label}</div>
             <div className="flex flex-wrap gap-1">
                 {/* Why: RotateCcw is globally understood for restart (80% threshold met), animated on hover/loading for feedback without text clutter */}

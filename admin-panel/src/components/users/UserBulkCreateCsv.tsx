@@ -178,7 +178,7 @@ export function UserBulkCreateCsv({ isOpen, onClose, onSuccess, contests, canRea
         />
 
         {preview.selectedRowIndices.size > 0 && (
-          <div className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-primary text-xs flex items-center justify-between">
+          <div className="rounded-none border border-primary/30 bg-primary/10 p-3 text-primary text-xs flex items-center justify-between">
             <span>{preview.selectedRowIndices.size} row(s) selected</span>
             <Button variant="secondary" size="sm" icon={FileSpreadsheet} onClick={handleExportSelectedPreview}>
               Export Selected

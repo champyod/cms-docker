@@ -16,12 +16,12 @@ interface SubtaskGroupCardProps {
   onMoveTestcase: (codename: string, targetGroupId: string | null) => void;
 }
 
-const FIELD_CLASSES = 'w-full px-2.5 py-1.5 bg-muted/40 border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50';
+const FIELD_CLASSES = 'w-full px-2.5 py-1.5 bg-muted/40 border border-border rounded-none text-foreground text-sm focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50';
 
 export function SubtaskGroupCard({ group, scoreType, canRemove, otherGroups, onUpdate, onRemove, onMoveTestcase }: SubtaskGroupCardProps): React.JSX.Element {
   const { setNodeRef, isOver } = useDroppable({ id: group.id });
   return (
-    <div ref={setNodeRef} className={cn('flex flex-col gap-2 rounded-xl border p-3 transition-colors', isOver ? 'border-ring bg-ring/10' : 'border-border bg-muted/20')}>
+    <div ref={setNodeRef} className={cn('flex flex-col gap-2 rounded-none border p-3 transition-colors', isOver ? 'border-ring bg-ring/10' : 'border-border bg-muted/20')}>
       <GroupHeader group={group} canRemove={canRemove} onRemove={onRemove} />
       <GroupFields group={group} scoreType={scoreType} onUpdate={onUpdate} />
       <GroupTestcases group={group} otherGroups={otherGroups} onMoveTestcase={onMoveTestcase} />
@@ -38,7 +38,7 @@ function GroupHeader({ group, canRemove, onRemove }: { group: SubtaskGroup; canR
         onClick={onRemove}
         disabled={!canRemove}
         aria-label={`Remove ${group.name}`}
-        className="ml-auto flex size-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-destructive disabled:opacity-30"
+        className="ml-auto flex size-7 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-muted hover:text-destructive disabled:opacity-30"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>
@@ -98,7 +98,7 @@ function GroupTestcases({ group, otherGroups, onMoveTestcase }: { group: Subtask
               onMoveTestcase(codename, value === SUBTASK_POOL_ZONE_ID ? null : value);
             }}
             aria-label={`Move ${codename} to another subtask`}
-            className="min-w-0 flex-1 px-1.5 py-0.5 text-xs bg-muted/40 border border-border rounded-md text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="min-w-0 flex-1 px-1.5 py-0.5 text-xs bg-muted/40 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <option value="">Move to…</option>
             <option value={SUBTASK_POOL_ZONE_ID}>Unassigned</option>

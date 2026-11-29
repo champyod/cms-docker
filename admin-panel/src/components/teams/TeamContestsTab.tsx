@@ -26,7 +26,7 @@ function ContestRow({ contest, locale }: { readonly contest: TeamContest; readon
   return (
     <div className="p-4 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-warning/10 border border-warning/20 flex items-center justify-center text-warning font-bold text-sm">
+        <div className="w-8 h-8 rounded-none bg-warning/10 border border-warning/20 flex items-center justify-center text-warning font-bold text-sm">
           {(contest.name ?? ', ').substring(0, 2).toUpperCase()}
         </div>
         <div>

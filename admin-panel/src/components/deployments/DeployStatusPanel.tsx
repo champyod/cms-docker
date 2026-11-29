@@ -54,14 +54,14 @@ function ProgressBar({ percent, barClass }: { percent: number | null; barClass: 
   if (percent !== null) {
     const width = Math.min(100, Math.max(0, percent));
     return (
-      <div className="h-2 w-full rounded-full bg-muted" aria-hidden>
-        <div className={cn('h-2 rounded-full transition-all duration-500', barClass)} style={{ width: `${width}%` }} />
+      <div className="h-2 w-full rounded-none bg-muted" aria-hidden>
+        <div className={cn('h-2 rounded-none transition-all duration-500', barClass)} style={{ width: `${width}%` }} />
       </div>
     );
   }
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-      <div className={cn('h-2 w-1/3 animate-pulse rounded-full', barClass)} />
+    <div className="h-2 w-full overflow-hidden rounded-none bg-muted" aria-hidden>
+      <div className={cn('h-2 w-1/3 animate-pulse rounded-none', barClass)} />
     </div>
   );
 }
@@ -117,7 +117,7 @@ function LogBody({ log, active, logReference, onScroll }: LogBodyProps): React.J
     <pre
       ref={logReference}
       onScroll={onScroll}
-      className="max-h-56 overflow-auto rounded-lg border border-border bg-background/80 p-3 font-mono text-xs leading-relaxed text-foreground"
+      className="max-h-56 overflow-auto rounded-none border border-border bg-background/80 p-3 font-mono text-xs leading-relaxed text-foreground"
     >
       {log}
     </pre>

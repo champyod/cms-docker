@@ -66,7 +66,7 @@ function DetailBlock({ label, body, emptyLabel = ', ' }: {
       {body === null || body === '' ? (
         <p className="text-sm text-muted-foreground">{emptyLabel}</p>
       ) : (
-        <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-background p-3 font-mono text-xs">
+        <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-none border border-border bg-background p-3 font-mono text-xs">
           {body}
         </pre>
       )}

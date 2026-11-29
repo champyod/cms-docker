@@ -19,7 +19,7 @@ export function TableToolbar({
   rightContent,
 }: TableToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-border bg-muted/40 p-3">
       <form
         className="flex flex-1 items-center gap-2 sm:flex-none"
         onSubmit={(event) => {
@@ -34,7 +34,7 @@ export function TableToolbar({
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
           title="Search"
-          className="h-11 min-w-0 flex-1 sm:w-72 sm:flex-none max-w-3xl rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+          className="h-11 min-w-0 flex-1 sm:w-72 sm:flex-none max-w-3xl rounded-none border border-input bg-transparent px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
         />
         <Button variant="ghost" type="submit">Search</Button>
       </form>

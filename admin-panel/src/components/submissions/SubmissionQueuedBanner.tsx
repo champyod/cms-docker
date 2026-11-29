@@ -37,7 +37,7 @@ function TimeoutBanner({ retry, title, description, retryLabel }: {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-none border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
     >
       <span className="inline-flex items-center gap-2">
         <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -67,7 +67,7 @@ export function SubmissionQueuedBanner(): React.JSX.Element | null {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 rounded-xl border border-info/30 bg-info/10 px-4 py-3 text-sm text-info"
+      className="flex items-center gap-2 rounded-none border border-info/30 bg-info/10 px-4 py-3 text-sm text-info"
     >
       <Timer className="w-4 h-4 shrink-0" aria-hidden="true" />
       {message}

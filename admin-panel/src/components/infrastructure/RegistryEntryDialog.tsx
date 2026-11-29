@@ -132,7 +132,7 @@ function ChoiceField({ label, value, options, onChange }: ChoiceFieldProps): Rea
     <label className="block text-sm text-foreground">
       <span className="mb-1 block text-muted-foreground">{label}</span>
       <select
-        className="w-full rounded-xl border border-border bg-background px-3 py-2"
+        className="w-full rounded-none border border-border bg-background px-3 py-2"
         value={value}
         onChange={(event): void => onChange(event.target.value)}
       >

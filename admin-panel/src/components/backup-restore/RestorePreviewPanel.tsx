@@ -44,7 +44,7 @@ function recordCounts(record: TableApplyRecord): string {
 export function PromoteProgressList({ progress, onRecheck }: { readonly progress: PromoteProgressView; readonly onRecheck: () => void }) {
     if (progress.state === 'timeout') {
         return (
-            <Stack gap={2} className="rounded-lg border border-border p-3">
+            <Stack gap={2} className="rounded-none border border-border p-3">
                 <Text variant="small" className="text-warning">
                     Stopped updating after {Math.round(PROMOTE_PROGRESS_WINDOW_MS / 60_000)} minutes. The promote was not touched and is still running on the server.
                 </Text>
@@ -59,11 +59,11 @@ export function PromoteProgressList({ progress, onRecheck }: { readonly progress
     const committed = progress.doneTables.length === progress.totalTables;
     const phase = progress.phase === 'cleanup' ? CLEANUP_TEXT[committed ? 'every' : 'partial'] : PHASE_TEXT[progress.phase];
     return (
-        <Stack gap={2} className="rounded-lg border border-border p-3">
+        <Stack gap={2} className="rounded-none border border-border p-3">
             <Text variant="small" color="text-muted-foreground">
                 {`${phase} ${progress.doneTables.length} of ${progress.totalTables} table(s) committed.`}
             </Text>
-            <ul className="divide-y divide-border rounded-lg border border-border">
+            <ul className="divide-y divide-border rounded-none border border-border">
                 {progress.doneTables.map((table) => (
                     <li key={table} className="flex items-center gap-2 px-3 py-1.5">
                         <span className="text-sm text-foreground">{table}</span>
@@ -90,14 +90,14 @@ export function PromoteProgressList({ progress, onRecheck }: { readonly progress
 export function PromoteRecords({ report }: { readonly report: PromoteReport }) {
     const pending = report.pendingTables;
     return (
-        <Stack gap={3} className="rounded-lg border border-border p-3">
+        <Stack gap={3} className="rounded-none border border-border p-3">
             <Text variant="small" className={report.ok ? 'text-success' : 'text-destructive'}>
                 {report.ok
                     ? 'Every selected table applied and committed.'
                     : `The run stopped after ${report.appliedTables.length} committed table(s). Nothing that committed was rolled back, and no table after the failing one was attempted.`}
             </Text>
             <Text variant="small" color="text-muted-foreground">{`Backup manifest entry: ${report.backupEntry ?? NO_BACKUP_ENTRY}`}</Text>
-            <ul className="divide-y divide-border rounded-lg border border-border">
+            <ul className="divide-y divide-border rounded-none border border-border">
                 {report.tableRecords.map((record) => (
                     <li key={record.table} className="px-3 py-2">
                         <Stack gap={1}>

@@ -36,7 +36,7 @@ function PlanView({ copy, plan }: { readonly copy: BulkWaiveCopy; readonly plan:
   const counts = plan.counts;
   return (
     <div className="space-y-3">
-      <dl className="space-y-1 rounded-md border border-border p-3">
+      <dl className="space-y-1 rounded-none border border-border p-3">
         <CountLine label={copy.candidates} value={counts.candidates} />
         <CountLine label={copy.planned} value={counts.planned} />
         <CountLine label={copy.findingsWaived} value={counts.findingsWaived} />
@@ -47,7 +47,7 @@ function PlanView({ copy, plan }: { readonly copy: BulkWaiveCopy; readonly plan:
       {plan.refusals.length > 0 && (
         <div className="space-y-1">
           <p className="text-sm font-medium">{copy.refusalsTitle}</p>
-          <ul className="max-h-40 space-y-0.5 overflow-auto rounded-md border border-border p-2">
+          <ul className="max-h-40 space-y-0.5 overflow-auto rounded-none border border-border p-2">
             {plan.refusals.map((refusal) => (
               <li key={refusal.key} className="flex items-baseline justify-between gap-2 text-xs">
                 <span className="truncate font-mono">{refusal.key}</span>

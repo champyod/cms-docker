@@ -21,7 +21,7 @@ export function SubmissionsSection(): React.JSX.Element {
           performance.
         </p>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-2 rounded-xl border border-border bg-secondary p-4">
+          <div className="space-y-2 rounded-none border border-border bg-secondary p-4">
             <h4 className="flex items-center gap-2 text-sm font-medium text-secondary-foreground">
               <Activity className="h-4 w-4" aria-hidden />
               Automatic Evaluation
@@ -30,7 +30,7 @@ export function SubmissionsSection(): React.JSX.Element {
               Every submission undergoes compilation, execution, and comparison.
             </p>
           </div>
-          <div className="space-y-2 rounded-xl border border-border bg-secondary p-4">
+          <div className="space-y-2 rounded-none border border-border bg-secondary p-4">
             <h4 className="flex items-center gap-2 text-sm font-medium text-secondary-foreground">
               <Flag className="h-4 w-4" aria-hidden />
               Result Invalidation

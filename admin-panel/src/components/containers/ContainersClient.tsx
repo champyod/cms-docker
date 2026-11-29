@@ -59,7 +59,7 @@ export function ContainersClient(): React.JSX.Element {
       </Button>
       <Link
         href={`${docsPath}#services`}
-        className="flex h-11 w-11 items-center justify-center p-1 hover:bg-accent rounded-full transition-colors text-muted-foreground hover:text-foreground"
+        className="flex h-11 w-11 items-center justify-center p-1 hover:bg-accent rounded-none transition-colors text-muted-foreground hover:text-foreground"
         title={dict.docs.viewDocumentation}
       >
         <HelpCircle className="w-5 h-5" />
@@ -87,17 +87,17 @@ export function ContainersClient(): React.JSX.Element {
         )}
 
         {selectedCount > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-card border border-border rounded-xl shadow-[var(--shadow-hard)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-card border border-border rounded-none shadow-[var(--shadow-hard)]">
             <div className="flex items-center gap-3">
               <span className="text-sm font-bold text-foreground">
                 {interpolate(pageCopy.selected, { count: selectedCount })}
               </span>
               {controller.isDiscordConfigured === false && (
-                <span className="px-2 py-1 bg-warning/10 border border-warning/20 text-warning text-xs font-bold rounded-full">
+                <span className="px-2 py-1 bg-warning/10 border border-warning/20 text-warning text-xs font-bold rounded-none">
                   {pageCopy.discordBadge}
                 </span>
               )}
-              <Button variant="ghost" iconOnly icon={X} tooltip={pageCopy.clearSelection} aria-label={pageCopy.clearSelection} onClick={controller.handleClearSelection} className="rounded-full" />
+              <Button variant="ghost" iconOnly icon={X} tooltip={pageCopy.clearSelection} aria-label={pageCopy.clearSelection} onClick={controller.handleClearSelection} className="rounded-none" />
             </div>
             <div className="flex items-center gap-2">
               <Button variant="positiveOutline" size="sm" onClick={() => void controller.handleOpenBulkRestart()} disabled={controller.bulkLoading} tooltip={pageCopy.restartSelection}>

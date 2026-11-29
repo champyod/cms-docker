@@ -14,12 +14,12 @@ export function AdminRoleSelector({ isSuperadmin, onSelectRole }: RoleSelectorPr
   return (
     <div>
       <label className="block text-xs font-bold text-muted-foreground uppercase mb-2">Role</label>
-      <div className="flex gap-2 p-1 bg-muted rounded-lg border border-border">
+      <div className="flex gap-2 p-1 bg-muted rounded-none border border-border">
         <button
           type="button"
           onClick={() => onSelectRole('superadmin')}
           className={cn(
-            "flex-1 py-1.5 px-3 rounded text-xs font-medium transition-all",
+            "flex-1 py-1.5 px-3 rounded-none text-xs font-medium transition-all",
             isSuperadmin
               ? "bg-indigo-500 text-foreground shadow-lg shadow-indigo-500/20"
               : "text-muted-foreground hover:text-foreground"
@@ -31,7 +31,7 @@ export function AdminRoleSelector({ isSuperadmin, onSelectRole }: RoleSelectorPr
           type="button"
           onClick={() => onSelectRole('committee')}
           className={cn(
-            "flex-1 py-1.5 px-3 rounded text-xs font-medium transition-all",
+            "flex-1 py-1.5 px-3 rounded-none text-xs font-medium transition-all",
             (!isSuperadmin)
               ? "bg-purple-600 text-foreground shadow-lg shadow-purple-500/20"
               : "text-muted-foreground hover:text-foreground"

@@ -51,7 +51,7 @@ export function TlsPanel({ state, copy }: TlsPanelProps): React.JSX.Element {
         ) : (
           <ul className="space-y-2">
             {state.lineages.map((lineage) => (
-              <li key={lineage.lineage} className="rounded-xl border border-border p-3">
+              <li key={lineage.lineage} className="rounded-none border border-border p-3">
                 <p className="font-mono text-sm">{lineage.lineage}</p>
                 <p className="text-xs text-muted-foreground">{lineage.subject}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

@@ -15,7 +15,7 @@ interface WorkerNodeRowProps {
 }
 
 const INPUT_CLASS =
-  'bg-background/80 border border-border rounded-md px-2.5 py-1.5 text-sm text-foreground font-mono outline-none focus:border-ring/60';
+  'bg-background/80 border border-border rounded-none px-2.5 py-1.5 text-sm text-foreground font-mono outline-none focus:border-ring/60';
 
 function workerLabel(row: WorkerNodeListRow): string {
   return row.host || row.key;
@@ -55,9 +55,9 @@ export function WorkerNodeRow(props: WorkerNodeRowProps): ReactElement {
   const editable = canManage && row.configured;
 
   return (
-    <div data-shortcut-row className="bg-muted/30 p-3 rounded-lg border border-border">
+    <div data-shortcut-row className="bg-muted/30 p-3 rounded-none border border-border">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="w-6 h-6 shrink-0 rounded-md bg-background/60 flex items-center justify-center text-xs font-bold text-muted-foreground">
+        <span className="w-6 h-6 shrink-0 rounded-none bg-background/60 flex items-center justify-center text-xs font-bold text-muted-foreground">
           {index + 1}
         </span>
 
@@ -72,7 +72,7 @@ export function WorkerNodeRow(props: WorkerNodeRowProps): ReactElement {
           <button
             onClick={() => onRemove(row.key)}
             aria-label={`Remove worker ${row.host}`}
-            className="ml-auto flex size-8 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -108,7 +108,7 @@ export function WorkerNodeRow(props: WorkerNodeRowProps): ReactElement {
       )}
 
       {expanded && live?.lastLog && (
-        <pre className="mt-1 p-2 bg-background/80 rounded text-xs text-muted-foreground overflow-x-auto whitespace-pre-wrap">
+        <pre className="mt-1 p-2 bg-background/80 rounded-none text-xs text-muted-foreground overflow-x-auto whitespace-pre-wrap">
           {live.lastLog}
         </pre>
       )}

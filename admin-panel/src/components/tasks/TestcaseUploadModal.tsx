@@ -173,7 +173,7 @@ export function TestcaseUploadModal({ isOpen, onClose, datasetId, currentScoreTy
               />
 
               <div className="flex-1 space-y-4 overflow-y-auto p-4">
-                <div onClick={() => fileInputRef.current?.click()} className="group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border p-6 transition-all hover:bg-muted/50 hover:border-ring/50">
+                <div onClick={() => fileInputRef.current?.click()} className="group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-none border-2 border-dashed border-border p-6 transition-all hover:bg-muted/50 hover:border-ring/50">
                   {upload.uploadType === 'zip' ? <Archive className="h-8 w-8 text-muted-foreground transition-colors group-hover:text-info" /> : <Upload className="h-8 w-8 text-muted-foreground transition-colors group-hover:text-info" />}
                   <p className="font-medium text-muted-foreground">{upload.uploadType === 'zip' ? 'Click to select Zip file' : 'Click to select Input/Output files'}</p>
                   <input ref={fileInputRef} type="file" multiple={upload.uploadType === 'files'} accept={upload.uploadType === 'zip' ? '.zip' : '.in,.out,.inp,.sol'} title="Select testcase files" aria-label="Select testcase files" className="hidden" onChange={upload.handleFileSelect} />

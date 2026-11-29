@@ -55,7 +55,7 @@ export function SectionCard({
           {icon}
           <span className="font-bold text-foreground">{title}</span>
           {count !== undefined && (
-            <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-muted-foreground">({count})</span>
+            <span className="rounded-none bg-accent px-2 py-0.5 text-xs text-muted-foreground">({count})</span>
           )}
           {description}
         </button>

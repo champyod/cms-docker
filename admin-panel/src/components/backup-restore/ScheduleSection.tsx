@@ -45,7 +45,7 @@ export function ScheduleSection() {
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-violet-500/10 rounded-lg">
+                    <div className="p-2 bg-violet-500/10 rounded-none">
                         <CalendarClock className="w-5 h-5 text-violet-400" />
                     </div>
                     <Text variant="h2" className="mr-auto">
@@ -87,7 +87,7 @@ export function ScheduleSection() {
                 ) : null}
 
                 {form.mode?.kind === 'create' && (
-                    <Stack gap={2} className="p-4 rounded-xl border border-border bg-muted/30">
+                    <Stack gap={2} className="p-4 rounded-none border border-border bg-muted/30">
                         <Text variant="label">New schedule</Text>
                         <ScheduleForm
                             values={form.values}
@@ -105,7 +105,7 @@ export function ScheduleSection() {
                 )}
 
                 {schedules.length > 0 && (
-                    <ul className="divide-y divide-border rounded-lg border border-border">
+                    <ul className="divide-y divide-border rounded-none border border-border">
                         {schedules.map((schedule) => (
                             <li key={schedule.id} className="px-3 py-3">
                                 {editingId === schedule.id ? (

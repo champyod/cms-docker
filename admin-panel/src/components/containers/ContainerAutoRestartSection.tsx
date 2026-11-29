@@ -28,17 +28,17 @@ export function ContainerAutoRestartSection({ autoRestart, onToggle }: Container
           aria-checked={autoRestart}
           aria-label={`Auto-restart ${autoRestart ? 'enabled' : 'disabled'}, click to ${autoRestart ? 'disable' : 'enable'}`}
           onClick={onToggle}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
         >
           <span
             className={cn(
-              'pointer-events-none relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+              'pointer-events-none relative inline-flex h-6 w-11 items-center rounded-none transition-colors',
               autoRestart ? 'bg-success' : 'bg-muted'
             )}
           >
             <span
               className={cn(
-                'inline-block h-4 w-4 transform rounded-full bg-card transition-transform',
+                'inline-block h-4 w-4 transform rounded-none bg-card transition-transform',
                 autoRestart ? 'translate-x-6' : 'translate-x-1'
               )}
             />

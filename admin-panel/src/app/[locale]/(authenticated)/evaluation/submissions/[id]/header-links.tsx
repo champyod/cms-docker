@@ -9,7 +9,7 @@ import { buildRoute } from '@/lib/navigation/routes';
 
 function identityLink(key: string, href: string, label: string): React.JSX.Element {
   return (
-    <Link key={key} href={href} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full font-mono">
+    <Link key={key} href={href} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-none font-mono">
       {label}
     </Link>
   );

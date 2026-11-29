@@ -153,7 +153,7 @@ export function ArchiveBrowserSection({ refreshToken, locationId }: ArchiveBrows
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-sky-500/10 rounded-lg">
+                    <div className="p-2 bg-sky-500/10 rounded-none">
                         <Archive className="w-5 h-5 text-sky-400" />
                     </div>
                     <Text variant="h2" className="mr-auto">
@@ -190,7 +190,7 @@ export function ArchiveBrowserSection({ refreshToken, locationId }: ArchiveBrows
                         description="Run a selective backup or a scheduled full backup, then refresh to see the archive here."
                     />
                 ) : (
-                    <ul className="divide-y divide-border rounded-lg border border-border">
+                    <ul className="divide-y divide-border rounded-none border border-border">
                         {archives.map((archive) => (
                             <li key={archive.name} className="flex items-center gap-3 px-3 py-2">
                                 <div className="min-w-0 mr-auto">
@@ -203,7 +203,7 @@ export function ArchiveBrowserSection({ refreshToken, locationId }: ArchiveBrows
                                     href={withBasePath(`/api/backups/${encodeURIComponent(archive.name)}${locationId === undefined ? '' : `?location=${encodeURIComponent(locationId)}`}`)}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-sm font-medium text-primary hover:bg-primary/10 transition-colors shrink-0"
+                                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-none text-sm font-medium text-primary hover:bg-primary/10 transition-colors shrink-0"
                                 >
                                     <Download className="size-4 shrink-0" />
                                     Download

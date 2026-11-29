@@ -50,7 +50,7 @@ export function ScoreProgressChart({
 
   if (entries.length === 0) {
     return (
-      <div className="flex h-32 w-full items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground">
+      <div className="flex h-32 w-full items-center justify-center rounded-none border border-dashed border-border text-sm text-muted-foreground">
         No scores to display
       </div>
     );
@@ -94,7 +94,7 @@ export function ScoreProgressChart({
               {/* Progress Bar & Visual Bar Track */}
               <div className="relative flex-1">
                 <div
-                  className="h-5 w-full overflow-hidden rounded-md bg-muted/40 border border-border/50"
+                  className="h-5 w-full overflow-hidden rounded-none bg-muted/40 border border-border/50"
                   role="progressbar"
                   aria-valuenow={entry.totalScore}
                   aria-valuemin={0}
@@ -102,7 +102,7 @@ export function ScoreProgressChart({
                   aria-label={`${name} score`}
                 >
                   <div
-                    className="h-full rounded-sm bg-primary/80 transition-all duration-500 ease-out group-hover:bg-primary"
+                    className="h-full rounded-none bg-primary/80 transition-all duration-500 ease-out group-hover:bg-primary"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>

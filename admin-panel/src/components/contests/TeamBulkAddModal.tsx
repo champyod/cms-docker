@@ -65,7 +65,7 @@ export function TeamBulkAddModal({ isOpen, onClose, contestId, teams: availableT
           <select
             value={selectedTeamId ?? ''}
             onChange={(e) => setSelectedTeamId(e.target.value ? parseInt(e.target.value) : null)}
-            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
+            className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
             required
           >
             <option value="">Choose a team...</option>
@@ -76,12 +76,12 @@ export function TeamBulkAddModal({ isOpen, onClose, contestId, teams: availableT
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-muted/30 p-3 transition-colors hover:bg-muted/50">
+          <label className="flex cursor-pointer items-center gap-3 rounded-none bg-muted/30 p-3 transition-colors hover:bg-muted/50">
             <input
               type="checkbox"
               checked={hidden}
               onChange={(e) => setHidden(e.target.checked)}
-              className="h-4 w-4 rounded"
+              className="h-4 w-4 rounded-none"
             />
             <div>
               <div className="text-sm font-medium text-foreground">Hidden</div>
@@ -89,12 +89,12 @@ export function TeamBulkAddModal({ isOpen, onClose, contestId, teams: availableT
             </div>
           </label>
 
-          <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-muted/30 p-3 transition-colors hover:bg-muted/50">
+          <label className="flex cursor-pointer items-center gap-3 rounded-none bg-muted/30 p-3 transition-colors hover:bg-muted/50">
             <input
               type="checkbox"
               checked={unrestricted}
               onChange={(e) => setUnrestricted(e.target.checked)}
-              className="h-4 w-4 rounded"
+              className="h-4 w-4 rounded-none"
             />
             <div>
               <div className="text-sm font-medium text-foreground">Unrestricted</div>

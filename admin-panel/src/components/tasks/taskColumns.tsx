@@ -58,7 +58,7 @@ export function buildTaskColumns({ selection, onOpen }: TaskColumnArgs): Respons
             {task.diagnostics.length > 0 && (
               <div className="group relative">
                 <AlertTriangle className={cn('w-4 h-4 cursor-help shrink-0', hasErrors ? 'text-destructive' : 'text-warning')} />
-                <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block z-50 min-w-48 p-2 bg-popover border border-border rounded-lg shadow-xl text-xs space-y-1">
+                <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block z-50 min-w-48 p-2 bg-popover border border-border rounded-none shadow-xl text-xs space-y-1">
                   <p className="font-bold border-b border-border pb-1 mb-1">Task Issues</p>
                   {task.diagnostics.map((d, i) => (
                     <div key={i} className={`flex gap-1.5 ${d.type === 'error' ? 'text-destructive' : 'text-warning'}`}>
@@ -98,7 +98,7 @@ export function buildTaskColumns({ selection, onOpen }: TaskColumnArgs): Respons
         task.contest_tasks.length > 0 ? (
           <div className="flex flex-wrap gap-1">
             {task.contest_tasks.map((membership) => (
-              <span key={membership.contests.id} className="rounded-full border border-border bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">{membership.contests.name}</span>
+              <span key={membership.contests.id} className="rounded-none border border-border bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">{membership.contests.name}</span>
             ))}
           </div>
         ) : (

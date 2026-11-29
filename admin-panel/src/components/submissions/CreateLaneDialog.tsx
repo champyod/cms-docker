@@ -7,7 +7,7 @@ import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 
-const FIELD_CLASSES = 'w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring';
+const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring';
 
 // Why one wrapper: the dialog stacks three labelled controls, and a per-field
 // label block is the only thing that differs between them.

@@ -31,7 +31,7 @@ export function SkeletonTable({ rows = 5, cols = 4, className }: SkeletonTablePr
     return <EmptyState title="No data available" description="Table has no rows to display" />;
   }
   return (
-    <div role="status" aria-busy="true" className={cn('bg-card rounded-xl border border-border p-4', className)}>
+    <div role="status" aria-busy="true" className={cn('bg-card rounded-none border border-border p-4', className)}>
       <div className="flex gap-4 pb-3">
         {Array.from({ length: safeCols }).map((_, index) => (
           <UISkeleton key={index} className="h-4 flex-1" />
@@ -50,7 +50,7 @@ export function SkeletonTable({ rows = 5, cols = 4, className }: SkeletonTablePr
 
 export function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div className={cn('bg-card rounded-xl border border-border p-6 space-y-4', className)}>
+    <div className={cn('bg-card rounded-none border border-border p-6 space-y-4', className)}>
       <UISkeleton className="h-4 w-1/3" />
       <UISkeleton className="h-8 w-1/2" />
       <SkeletonText lines={2} />

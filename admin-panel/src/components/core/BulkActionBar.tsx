@@ -25,7 +25,7 @@ interface BulkActionBarProps {
 export function BulkActionBar({ selectedCount, countLabel, clearLabel, onClear, children }: BulkActionBarProps): React.JSX.Element | null {
   if (selectedCount === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-none border border-primary/30 bg-primary/5 p-3">
       <span className="text-sm font-medium text-foreground">{interpolate(countLabel, { count: selectedCount })}</span>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
       <Button variant="ghost" className="ml-auto" onClick={onClear}>{clearLabel}</Button>

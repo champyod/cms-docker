@@ -102,14 +102,14 @@ export function DatasetsSection({
       expanded={expanded}
       onToggle={onToggle}
       actions={
-        <Link href={`${buildRoute(locale, 'system.docs')}#datasets`} className="p-1 hover:bg-accent rounded-full transition-colors text-muted-foreground hover:text-foreground" title={docsLinkLabel}>
+        <Link href={`${buildRoute(locale, 'system.docs')}#datasets`} className="p-1 hover:bg-accent rounded-none transition-colors text-muted-foreground hover:text-foreground" title={docsLinkLabel}>
           <HelpCircle className="w-4 h-4" />
         </Link>
       }
     >
       <div className="p-4 pt-0">
         <div className="mb-4">
-          <button onClick={onCreate} className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent">
+          <button onClick={onCreate} className="flex items-center gap-2 rounded-none bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent">
             <Plus className="w-4 h-4" />
             {datasets.length === 0 ? 'Create Dataset' : 'New Dataset'}
           </button>
@@ -117,7 +117,7 @@ export function DatasetsSection({
         </div>
         <div className="space-y-4">
           {datasets.map((dataset) => (
-            <div key={dataset.id} className="p-4 bg-muted/30 rounded-lg space-y-3">
+            <div key={dataset.id} className="p-4 bg-muted/30 rounded-none space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Database className="h-4 w-4 text-muted-foreground" />
@@ -146,7 +146,7 @@ export function DatasetsSection({
                   {dataset.testcases.length === 0 ? <p className="text-muted-foreground text-xs">No testcases yet.</p> : (
                     <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
                       {dataset.testcases.slice(0, 12).map((tc) => (
-                        <div key={tc.id} className="px-2 py-1 bg-muted/40 rounded text-xs text-muted-foreground flex items-center justify-between group">
+                        <div key={tc.id} className="px-2 py-1 bg-muted/40 rounded-none text-xs text-muted-foreground flex items-center justify-between group">
                           <span className="truncate">{tc.codename}</span>
                           <div className="flex shrink-0 items-center gap-1">
                             <Button
@@ -157,13 +157,13 @@ export function DatasetsSection({
                               tooltip={tc.public ? 'Public' : 'Private'}
                               aria-label={tc.public ? 'Make testcase private' : 'Make testcase public'}
                               onClick={() => onTogglePublic(tc.id)}
-                              className={cn('rounded-md', tc.public ? 'text-success' : 'text-muted-foreground')}
+                              className={cn('rounded-none', tc.public ? 'text-success' : 'text-muted-foreground')}
                             />
-                            <button onClick={() => onDeleteTestcase(tc.id)} title="Delete testcase" aria-label="Delete testcase" className="flex size-11 items-center justify-center rounded-md text-destructive transition-colors hover:bg-destructive/10">×</button>
+                            <button onClick={() => onDeleteTestcase(tc.id)} title="Delete testcase" aria-label="Delete testcase" className="flex size-11 items-center justify-center rounded-none text-destructive transition-colors hover:bg-destructive/10">×</button>
                           </div>
                         </div>
                       ))}
-                      {dataset.testcases.length > 12 && <div className="px-2 py-1 bg-muted/40 rounded text-xs text-muted-foreground">+{dataset.testcases.length - 12} more</div>}
+                      {dataset.testcases.length > 12 && <div className="px-2 py-1 bg-muted/40 rounded-none text-xs text-muted-foreground">+{dataset.testcases.length - 12} more</div>}
                     </div>
                   )}
                 </div>
@@ -197,13 +197,13 @@ export function AttachmentsSection({ attachments, onUpload, onDeleteAttachment }
   return (
     <Card className="border-border p-4">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3"><Paperclip className="h-5 w-5 text-muted-foreground" /><span className="font-bold text-foreground">Attachments</span><span className="text-xs bg-accent px-2 py-0.5 rounded-full text-muted-foreground">{attachments.length}</span></div>
-        <button onClick={onUpload} className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent"><Upload className="h-4 w-4" />Upload</button>
+        <div className="flex items-center gap-3"><Paperclip className="h-5 w-5 text-muted-foreground" /><span className="font-bold text-foreground">Attachments</span><span className="text-xs bg-accent px-2 py-0.5 rounded-none text-muted-foreground">{attachments.length}</span></div>
+        <button onClick={onUpload} className="flex items-center gap-2 rounded-none bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent"><Upload className="h-4 w-4" />Upload</button>
       </div>
       {attachments.length === 0 ? <p className="text-muted-foreground text-sm">No attachments.</p> : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {attachments.map((att) => (
-            <div key={att.id} className="flex items-center gap-2 p-2 bg-muted/30 rounded-lg text-sm text-muted-foreground group">
+            <div key={att.id} className="flex items-center gap-2 p-2 bg-muted/30 rounded-none text-sm text-muted-foreground group">
               <Paperclip className="h-3 w-3 text-muted-foreground" /><span className="truncate flex-1">{att.filename}</span>
               <Button variant="ghost" size="sm" icon={Trash2} iconOnly tooltip="Delete attachment" onClick={() => { void deleteAttachment(att.id); }} className="text-destructive" />
             </div>

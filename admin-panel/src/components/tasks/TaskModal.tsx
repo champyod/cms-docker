@@ -233,7 +233,7 @@ export function TaskModal({ isOpen, onClose, task, onSuccess, permissionKeys }: 
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:rounded-md max-sm:border max-sm:border-border max-sm:px-3 max-sm:py-2',
+                    'flex w-full items-center gap-3 rounded-none px-4 py-3 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:rounded-none max-sm:border max-sm:border-border max-sm:px-3 max-sm:py-2',
                     activeTab === tab.id
                       ? 'border-b-2 border-foreground text-foreground'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -248,7 +248,7 @@ export function TaskModal({ isOpen, onClose, task, onSuccess, permissionKeys }: 
         >
           <div className="p-8">
             <form id="task-form" onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
-              {error && <InlineAlert tone="destructive" className="rounded-xl border-destructive/20 text-destructive">{error}</InlineAlert>}
+              {error && <InlineAlert tone="destructive" className="rounded-none border-destructive/20 text-destructive">{error}</InlineAlert>}
               {activeTab === 'general' && (
                 <div className="space-y-6">
                   {/* The type lives on the task's dataset, so a task dialog cannot show

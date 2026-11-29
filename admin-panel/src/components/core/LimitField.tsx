@@ -116,7 +116,7 @@ export function LimitField({
           aria-label={unlimitedLabel}
           title={unlimitedLabel}
           className={cn(
-            'flex h-10 shrink-0 items-center gap-2 rounded-md border px-3 outline-none transition-colors',
+            'flex h-10 shrink-0 items-center gap-2 rounded-none border px-3 outline-none transition-colors',
             'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]',
             isUnlimited
               ? 'border-primary/50 bg-primary/10 text-primary'

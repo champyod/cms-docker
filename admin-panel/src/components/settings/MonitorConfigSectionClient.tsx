@@ -131,7 +131,7 @@ export function MonitorConfigSectionClient({
   );
 
   return (
-    <div className="bg-card backdrop-blur-xl border border-border rounded-2xl p-6 space-y-6">
+    <div className="bg-card backdrop-blur-xl border border-border rounded-none p-6 space-y-6">
       <h2 className="text-lg font-semibold text-foreground">Monitor Configuration</h2>
       {targets.length === 0 ? (
         <p className="text-muted-foreground text-sm">No monitor targets configured.</p>
@@ -140,7 +140,7 @@ export function MonitorConfigSectionClient({
           {targets.map((target) => (
             <Card
               key={target.id}
-              className={`flex items-center gap-4 p-4 bg-muted/40 border border-border rounded-xl ${
+              className={`flex items-center gap-4 p-4 bg-muted/40 border border-border rounded-none ${
                 !target.enabled ? 'opacity-50' : ''
               }`}
             >

@@ -15,7 +15,7 @@ export function SubtaskChip({ codename }: { codename: string }): React.JSX.Eleme
       {...attributes}
       title={codename}
       className={cn(
-        'inline-flex cursor-grab items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5 text-xs text-foreground transition-colors hover:border-ring active:cursor-grabbing',
+        'inline-flex cursor-grab items-center gap-1 rounded-none border border-border bg-card px-1.5 py-0.5 text-xs text-foreground transition-colors hover:border-ring active:cursor-grabbing',
         isDragging && 'opacity-40',
       )}
     >

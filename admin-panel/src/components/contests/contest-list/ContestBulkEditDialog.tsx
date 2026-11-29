@@ -19,12 +19,12 @@ interface SwitchSelectProps {
 
 function SwitchSelect({ label, value, onChange }: SwitchSelectProps): React.JSX.Element {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 p-3">
+    <div className="flex items-center justify-between gap-3 rounded-none border border-border bg-muted/20 p-3">
       <span className="text-sm font-medium text-foreground">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value as SwitchState)}
-        className="rounded-md border border-input bg-transparent px-2 py-1 text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
+        className="rounded-none border border-input bg-transparent px-2 py-1 text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
       >
         <option value="unchanged">Unchanged</option>
         <option value="on">Enabled</option>
@@ -112,7 +112,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
             value={timezone}
             onChange={(event) => setTimezone(event.target.value)}
             placeholder="Asia/Bangkok"
-            className="w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
+            className="w-full rounded-none border border-input bg-transparent px-3 py-2 font-mono text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
           />
         </div>
 
@@ -127,7 +127,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
               value={start}
               disabled={!changeStart}
               onChange={(event) => setStart(event.target.value)}
-              className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50 disabled:opacity-50"
+              className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50 disabled:opacity-50"
             />
           </div>
           <div className="space-y-2">
@@ -140,7 +140,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
               value={stop}
               disabled={!changeStop}
               onChange={(event) => setStop(event.target.value)}
-              className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50 disabled:opacity-50"
+              className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50 disabled:opacity-50"
             />
           </div>
         </div>

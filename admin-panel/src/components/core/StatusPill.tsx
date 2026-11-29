@@ -60,7 +60,7 @@ export function StatusPill({ status, label, showDot = true, className, labelClas
   const tone = statusTone(status);
   return (
     <span className={`inline-flex items-center gap-2 ${className ?? ''}`}>
-      {showDot && <span className={`w-2 h-2 rounded-full fill-current ${DOT_TONE[tone]}`} />}
+      {showDot && <span className={`w-2 h-2 rounded-none fill-current ${DOT_TONE[tone]}`} />}
       <span className={cn('font-medium text-xs uppercase', TEXT_TONE[tone], labelClassName)}>{label ?? status.toUpperCase()}</span>
     </span>
   );

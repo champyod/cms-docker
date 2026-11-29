@@ -21,13 +21,15 @@ describe('statusTone', () => {
 describe('StatusPill', () => {
   it('keeps the dot and the status word by default', () => {
     const markup = renderToStaticMarkup(<StatusPill status="running" />);
-    expect(markup).toContain('rounded-full');
+    // Topic 5: every corner square, so the dot is a square mark, never a circle.
+    expect(markup).toContain('rounded-none');
+    expect(markup).not.toContain('rounded-full');
     expect(markup).toContain('RUNNING');
   });
 
   it('can render the state as text without a dot', () => {
     const markup = renderToStaticMarkup(<StatusPill status="offline" label="Backup failed" showDot={false} />);
-    expect(markup).not.toContain('rounded-full');
+    expect(markup).not.toContain('rounded-none');
     expect(markup).toContain('Backup failed');
     expect(markup).toContain('text-destructive');
   });

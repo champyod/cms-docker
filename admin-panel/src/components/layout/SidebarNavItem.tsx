@@ -22,7 +22,7 @@ export function SidebarNavItem({ item, collapsed, density = 'compact', onClick }
   const locale = pathname?.split('/')[1] || 'en';
   const isActive = isActiveRoute(pathname ?? '', item.href, locale);
   const link = (
-    <Link href={item.href} onClick={onClick} aria-current={isActive ? 'page' : undefined} className={cn('flex items-center rounded-lg px-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50', density === 'touch' ? 'h-11' : 'h-9', collapsed && 'w-9 justify-center px-0', isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground')}>
+    <Link href={item.href} onClick={onClick} aria-current={isActive ? 'page' : undefined} className={cn('flex items-center rounded-none px-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50', density === 'touch' ? 'h-11' : 'h-9', collapsed && 'w-9 justify-center px-0', isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground')}>
       <item.icon className="size-4 shrink-0" aria-hidden />
       {!collapsed && <span className="ml-3 truncate">{item.label}</span>}
     </Link>

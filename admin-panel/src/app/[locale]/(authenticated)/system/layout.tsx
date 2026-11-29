@@ -31,7 +31,7 @@ export default async function SystemLayout({
         href="https://cms-dev.github.io/cms/"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-11 items-center gap-2 rounded-lg bg-secondary px-4 py-2 text-foreground transition-colors hover:bg-secondary/80"
+        className="flex min-h-11 items-center gap-2 rounded-none bg-secondary px-4 py-2 text-foreground transition-colors hover:bg-secondary/80"
       >
         <Book className="h-4 w-4" />
         {dict.docs.officialDocs}

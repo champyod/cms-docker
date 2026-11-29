@@ -21,11 +21,11 @@ const PREVIEW_ROW_COUNT = 12;
 // Why no surface class on the scroll box: the code reads as part of the card it sits in, and the
 // syntax colours come from the panel's own tokens in globals.css rather than from a bundled theme
 // whose background would paint the panel a colour of its own.
-const SCROLL_CLASS = 'source-code max-h-96 overflow-auto rounded-lg border border-border p-3';
+const SCROLL_CLASS = 'source-code max-h-96 overflow-auto rounded-none border border-border p-3';
 const ROW_CLASS = 'grid min-h-5 items-start leading-5';
 const COMPARE_COLUMNS = 'grid-cols-[2.25rem_2.25rem_1rem_minmax(0,1fr)]';
 const SINGLE_COLUMNS = 'grid-cols-[2.25rem_1rem_minmax(0,1fr)]';
-const COLLAPSE_FADE_CLASS = 'pointer-events-none absolute inset-x-0 bottom-0 h-8 rounded-b-lg bg-gradient-to-t from-card to-transparent';
+const COLLAPSE_FADE_CLASS = 'pointer-events-none absolute inset-x-0 bottom-0 h-8 rounded-none bg-gradient-to-t from-card to-transparent';
 
 const ROW_TONE: Record<LineDiffKind, string> = {
   same: '',

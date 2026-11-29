@@ -132,7 +132,7 @@ export const ContestCountdownTimezoneMenu = memo(function ContestCountdownTimezo
               exit={{ opacity: 0, y: -6, scale: 0.97 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               style={{ top: placement.top, left: placement.left }}
-              className="countdown-zone-panel origin-top-right rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg"
+              className="countdown-zone-panel origin-top-right rounded-none border border-border bg-popover p-2 text-popover-foreground shadow-lg"
             >
               <input
                 autoFocus
@@ -140,7 +140,7 @@ export const ContestCountdownTimezoneMenu = memo(function ContestCountdownTimezo
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={`Search ${zones.length} timezones`}
                 aria-label="Search timezone"
-                className="mb-2 w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+                className="mb-2 w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
               />
               <ul role="listbox" aria-label="Timezone" className="max-h-64 overflow-auto">
                 {visible.map((zone) => (
@@ -154,7 +154,7 @@ export const ContestCountdownTimezoneMenu = memo(function ContestCountdownTimezo
                         setIsOpen(false);
                       }}
                       className={cn(
-                        'flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
+                        'flex w-full items-center justify-between gap-3 rounded-none px-3 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
                         zone === value && 'bg-accent text-accent-foreground',
                       )}
                     >

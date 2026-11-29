@@ -117,7 +117,7 @@ export function DatasetManagersTab({
           <EmptyState icon={FileCode} title="No manager files uploaded" description="Upload files like `checker`, `grader`, `*.lib.h`." />
         ) : (
           managers.map((manager) => (
-            <div key={manager.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border border-border">
+            <div key={manager.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-none border border-border">
               <div className="flex items-center gap-3">
                 <FileText className="w-4 h-4 text-success" />
                 <div>

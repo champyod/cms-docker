@@ -13,7 +13,7 @@ function RerunMenuItem({ label, onSelect }: {
     <button
       type="button"
       role="menuitem"
-      className="block w-full rounded-md px-2 py-1.5 text-left text-sm text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
+      className="block w-full rounded-none px-2 py-1.5 text-left text-sm text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50"
       onClick={onSelect}
     >
       {label}
@@ -50,7 +50,7 @@ export function SubmissionRerunMenu({ onFullRerun }: { readonly onFullRerun: () 
         <div
           role="menu"
           aria-label={actions.rerun}
-          className="absolute right-0 z-20 mt-1 w-48 rounded-lg border border-border bg-popover p-1 shadow-lg"
+          className="absolute right-0 z-20 mt-1 w-48 rounded-none border border-border bg-popover p-1 shadow-lg"
         >
           <RerunMenuItem label={actions.fullRerun} onSelect={() => {
             setOpen(false);

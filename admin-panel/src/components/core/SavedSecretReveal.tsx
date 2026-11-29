@@ -100,7 +100,7 @@ function SecretField({ label, outcome, isOpen, isLoading, canReveal, onToggle }:
         value={isShown ? shownValue : ''}
         aria-label={label}
         placeholder="••••••••"
-        className="w-full rounded-lg border border-border bg-muted/40 px-3 py-2 pr-14 font-mono text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="w-full rounded-none border border-border bg-muted/40 px-3 py-2 pr-14 font-mono text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       />
       {canReveal && outcome.kind !== 'bcrypt' ? (
         <div className="absolute right-2 top-1/2 -translate-y-1/2">

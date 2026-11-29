@@ -42,7 +42,7 @@ export function PasswordKindSelector({
 }) {
   return (
     <div
-      className="inline-flex items-center gap-0.5 p-0.5 bg-muted/60 border border-border rounded-lg"
+      className="inline-flex items-center gap-0.5 p-0.5 bg-muted/60 border border-border rounded-none"
       role="group"
       aria-label="Password storage format"
     >
@@ -53,7 +53,7 @@ export function PasswordKindSelector({
           aria-pressed={kind === option.value}
           onClick={() => onKind(option.value)}
           className={cn(
-            'px-2.5 py-1 text-xs font-medium rounded-md transition-all',
+            'px-2.5 py-1 text-xs font-medium rounded-none transition-all',
             kind === option.value
               ? 'bg-secondary text-secondary-foreground'
               : 'text-muted-foreground hover:text-foreground'
@@ -104,7 +104,7 @@ function SavedPasswordField({ reveal }: SavedPasswordFieldProps) {
         value={reveal.value ?? ''}
         aria-label="Current password"
         placeholder="••••••••"
-        className="w-full rounded-lg border border-border bg-muted/40 px-3 py-2 pr-14 font-mono text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="w-full rounded-none border border-border bg-muted/40 px-3 py-2 pr-14 font-mono text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       />
       <div className="absolute right-2 top-1/2 -translate-y-1/2">
         <Button

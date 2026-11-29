@@ -25,7 +25,7 @@ type RosterCopy = Dictionary['contests']['roster'];
 
 export type ContestRosterSectionProps = { contestId: number; permissionKeys: readonly string[] };
 
-const CHIP_CLASSES = 'rounded-full px-2 py-0.5 text-xs';
+const CHIP_CLASSES = 'rounded-none px-2 py-0.5 text-xs';
 
 const STATE_CHIP_CLASS: Record<ContestRosterState, string> = {
   inherited: 'bg-muted text-muted-foreground',
@@ -57,7 +57,7 @@ function ContestRosterRow({ row, copy, canManage, busy, onSet, onAdd, onRemove }
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-muted/50">
       <div className="flex items-center gap-3">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">{row.code.substring(0, 2).toUpperCase()}</div>
+        <div className="flex h-8 w-8 items-center justify-center rounded-none bg-secondary text-xs font-bold text-secondary-foreground">{row.code.substring(0, 2).toUpperCase()}</div>
         <div>
           <div className="font-medium text-foreground">{row.code}</div>
           <div className="text-xs text-muted-foreground">{row.name}</div>

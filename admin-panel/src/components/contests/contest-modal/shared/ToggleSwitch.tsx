@@ -20,13 +20,13 @@ export function ToggleSwitch({ checked, onToggle }: ToggleSwitchProps) {
     >
       <div
         className={cn(
-          'relative h-6 w-12 rounded-full transition-colors',
+          'relative h-6 w-12 rounded-none transition-colors',
           checked ? 'bg-primary' : 'bg-muted'
         )}
       >
         <div
           className={cn(
-            'absolute top-1 size-4 rounded-full bg-background transition-all',
+            'absolute top-1 size-4 rounded-none bg-background transition-all',
             checked ? 'left-7' : 'left-1'
           )}
         />

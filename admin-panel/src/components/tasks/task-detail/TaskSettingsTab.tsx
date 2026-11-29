@@ -30,10 +30,10 @@ export function TaskSettingsTab({ data }: TaskSettingsTabProps): React.JSX.Eleme
           )}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-3"><label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Score Mode</label><div className="text-sm capitalize text-foreground">{data.task.score_mode.replace(/_/g, ' ')}</div></div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3"><label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Feedback</label><div className="text-sm capitalize text-foreground">{data.task.feedback_level.replace(/_/g, ' ')}</div></div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3"><label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Score Precision</label><div className="text-sm text-foreground">{data.task.score_precision ?? '-'}</div></div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3"><label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Token Mode</label><div className="text-sm capitalize text-foreground">{data.task.token_mode.replace(/_/g, ' ')}</div></div>
+          <div className="rounded-none border border-border bg-muted/30 p-3"><label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Score Mode</label><div className="text-sm capitalize text-foreground">{data.task.score_mode.replace(/_/g, ' ')}</div></div>
+          <div className="rounded-none border border-border bg-muted/30 p-3"><label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Feedback</label><div className="text-sm capitalize text-foreground">{data.task.feedback_level.replace(/_/g, ' ')}</div></div>
+          <div className="rounded-none border border-border bg-muted/30 p-3"><label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Score Precision</label><div className="text-sm text-foreground">{data.task.score_precision ?? '-'}</div></div>
+          <div className="rounded-none border border-border bg-muted/30 p-3"><label className="mb-1 block text-xs font-bold uppercase text-muted-foreground">Token Mode</label><div className="text-sm capitalize text-foreground">{data.task.token_mode.replace(/_/g, ' ')}</div></div>
         </div>
       </Card>
       {state.isOpen && (

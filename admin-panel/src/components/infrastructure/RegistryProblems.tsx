@@ -19,7 +19,7 @@ export function RegistryProblems({
 }): React.JSX.Element | null {
   if (problems.length === 0) return null;
   return (
-    <section className="space-y-2 rounded-xl border border-destructive/40 bg-destructive/10 p-4">
+    <section className="space-y-2 rounded-none border border-destructive/40 bg-destructive/10 p-4">
       <h2 className="text-sm font-medium text-destructive">
         {interpolate(problems.length === 1 ? copy.problems.one : copy.problems.title, { count: problems.length })}
       </h2>

@@ -25,7 +25,7 @@ const COLOR_CLASSES: Record<StatColor, string> = {
 export function StatsCardSkeleton(): React.JSX.Element {
   return (
     <Card className="p-4 flex items-center gap-4">
-      <Skeleton className="size-11 rounded-xl" />
+      <Skeleton className="size-11 rounded-none" />
       <div className="space-y-2">
         <Skeleton className="h-7 w-16" />
         <Skeleton className="h-3 w-24" />
@@ -37,7 +37,7 @@ export function StatsCardSkeleton(): React.JSX.Element {
 export function StatsCard({ icon: Icon, label, value, color }: StatsCardProperties): React.JSX.Element {
   return (
     <Card className="p-4 flex items-center gap-4">
-      <div className={cn('p-3 rounded-xl', COLOR_CLASSES[color])}>
+      <div className={cn('p-3 rounded-none', COLOR_CLASSES[color])}>
         <Icon className="w-5 h-5" />
       </div>
       <div>

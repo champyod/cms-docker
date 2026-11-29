@@ -37,7 +37,7 @@ interface TableRowProps {
 
 function TableRow({ table, selected, disabled, locked, onToggle }: TableRowProps) {
     return (
-        <label className="flex items-center gap-2 rounded-md px-2 py-1 cursor-pointer hover:bg-muted/50">
+        <label className="flex items-center gap-2 rounded-none px-2 py-1 cursor-pointer hover:bg-muted/50">
             <input
                 type="checkbox"
                 checked={selected}
@@ -118,7 +118,7 @@ export function BackupSelectionSection({ onBackupComplete, locationId }: BackupS
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-amber-500/10 rounded-lg">
+                    <div className="p-2 bg-amber-500/10 rounded-none">
                         <Layers className="w-5 h-5 text-amber-400" />
                     </div>
                     <Text variant="h2">Selective Backup</Text>
@@ -152,7 +152,7 @@ export function BackupSelectionSection({ onBackupComplete, locationId }: BackupS
                     </Text>
                 </Stack>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1 max-h-64 overflow-y-auto rounded-lg border border-border p-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1 max-h-64 overflow-y-auto rounded-none border border-border p-2">
                     {BACKUP_TABLES.map((table) => (
                         <TableRow
                             key={table.name}
@@ -166,7 +166,7 @@ export function BackupSelectionSection({ onBackupComplete, locationId }: BackupS
                 </div>
 
                 {validation.warnings.length > 0 && (
-                    <Stack gap={2} className="p-4 bg-amber-500/10 rounded-xl border border-amber-500/30">
+                    <Stack gap={2} className="p-4 bg-amber-500/10 rounded-none border border-amber-500/30">
                         <Stack direction="row" align="center" gap={2}>
                             <AlertTriangle className="w-4 h-4 text-amber-400" />
                             <Text variant="label" className="text-amber-400">
@@ -183,14 +183,14 @@ export function BackupSelectionSection({ onBackupComplete, locationId }: BackupS
 
                 {isRunning && (
                     <Stack gap={3} role="status" aria-live="polite"
-                        className="p-4 bg-sky-500/10 rounded-xl border border-sky-500/30">
+                        className="p-4 bg-sky-500/10 rounded-none border border-sky-500/30">
                         <Stack direction="row" align="center" gap={2}>
                             <Text variant="label" className="text-sky-300">
                                 Backup running
                             </Text>
                         </Stack>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-sky-500/20">
-                            <div className="h-full w-1/3 animate-pulse rounded-full bg-sky-400" />
+                        <div className="h-1.5 w-full overflow-hidden rounded-none bg-sky-500/20">
+                            <div className="h-full w-1/3 animate-pulse rounded-none bg-sky-400" />
                         </div>
                         <Text variant="small" className="text-sky-200/90">
                             Dumping {orderedSelection.length} table(s) inside the monitor container: {orderedSelection.join(', ')}.

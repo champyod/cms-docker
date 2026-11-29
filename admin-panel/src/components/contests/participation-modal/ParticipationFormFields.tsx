@@ -6,7 +6,7 @@ import { useDictionary } from '@/hooks/useDictionary';
 import type { ParticipationFormData } from './useParticipationForm';
 
 const LABEL_CLASSES = 'mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground';
-const FIELD_CLASSES = 'w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50';
+const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50';
 
 interface Props {
   formData: ParticipationFormData;
@@ -26,12 +26,12 @@ export function ParticipationFormFields({ formData, onChange, teams }: Props) {
         </select>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-muted/30 p-3 transition-colors hover:bg-muted/50">
-          <input type="checkbox" checked={formData.hidden} onChange={(e) => onChange({ hidden: e.target.checked })} className="h-4 w-4 rounded" />
+        <label className="flex cursor-pointer items-center gap-3 rounded-none bg-muted/30 p-3 transition-colors hover:bg-muted/50">
+          <input type="checkbox" checked={formData.hidden} onChange={(e) => onChange({ hidden: e.target.checked })} className="h-4 w-4 rounded-none" />
           <div><div className="text-sm font-medium text-foreground">Hidden</div><div className="text-xs text-muted-foreground">Hide from ranking</div></div>
         </label>
-        <label className="flex cursor-pointer items-center gap-3 rounded-lg bg-muted/30 p-3 transition-colors hover:bg-muted/50">
-          <input type="checkbox" checked={formData.unrestricted} onChange={(e) => onChange({ unrestricted: e.target.checked })} className="h-4 w-4 rounded" />
+        <label className="flex cursor-pointer items-center gap-3 rounded-none bg-muted/30 p-3 transition-colors hover:bg-muted/50">
+          <input type="checkbox" checked={formData.unrestricted} onChange={(e) => onChange({ unrestricted: e.target.checked })} className="h-4 w-4 rounded-none" />
           <div><div className="text-sm font-medium text-foreground">Unrestricted</div><div className="text-xs text-muted-foreground">Bypass limits</div></div>
         </label>
       </div>

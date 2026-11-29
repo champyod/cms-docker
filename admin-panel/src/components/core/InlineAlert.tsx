@@ -95,7 +95,7 @@ export function InlineAlert({ tone, title, children, actions, className, density
   return (
     <div
       role={ANNOUNCEMENT_ROLE[announce]}
-      className={cn('flex items-start rounded-lg border', scale.shell, shell, className)}
+      className={cn('flex items-start rounded-none border', scale.shell, shell, className)}
     >
       <Icon className={cn('mt-0.5 shrink-0', scale.icon, appearance.accent)} aria-hidden />
       <div className="min-w-0 flex-1 space-y-1">

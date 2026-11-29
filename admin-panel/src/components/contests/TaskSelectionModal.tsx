@@ -108,7 +108,7 @@ export function TaskSelectionModal({
           placeholder={copy.filterPlaceholder}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="w-full rounded-lg border border-border bg-muted/50 py-2 pl-10 pr-4 text-sm text-foreground focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none"
+          className="w-full rounded-none border border-border bg-muted/50 py-2 pl-10 pr-4 text-sm text-foreground focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none"
         />
       </div>
 
@@ -128,7 +128,7 @@ export function TaskSelectionModal({
           <p className="py-4 text-center text-sm text-muted-foreground">{copy.attachEmpty}</p>
         ) : (
           filteredTasks.map((task) => (
-            <label key={task.id} className="flex items-center justify-between gap-3 rounded-lg bg-muted/30 p-3 transition-colors hover:bg-muted/50">
+            <label key={task.id} className="flex items-center justify-between gap-3 rounded-none bg-muted/30 p-3 transition-colors hover:bg-muted/50">
               <span className="flex items-center gap-3">
                 <input
                   type="checkbox"
@@ -137,7 +137,7 @@ export function TaskSelectionModal({
                   aria-label={`${copy.selectRow} ${task.name}`}
                   onChange={(event) => toggle(task.id, event.target.checked)}
                 />
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary">
+                <span className="flex h-8 w-8 items-center justify-center rounded-none bg-primary/10 text-sm font-bold text-primary">
                   {task.name.substring(0, 2).toUpperCase()}
                 </span>
                 <span>

@@ -64,7 +64,7 @@ export function StatusBadge({ status, running = 0, total = 0 }: StatusBadgeProps
           <p className="text-sm font-medium text-muted-foreground">System Status</p>
           <h3 className={cn("text-2xl font-bold mt-2", config.textClass)}>{config.label}</h3>
         </div>
-        <div className={cn("p-2 rounded-lg", CHIP_CLASSES[config.variant])}>
+        <div className={cn("p-2 rounded-none", CHIP_CLASSES[config.variant])}>
           <Icon className="w-5 h-5" />
         </div>
       </div>

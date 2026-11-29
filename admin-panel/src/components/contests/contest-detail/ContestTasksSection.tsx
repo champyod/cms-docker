@@ -71,7 +71,7 @@ function TaskRow({
             onChange={(event) => onToggle(task.id, event.target.checked)}
           />
         )}
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary text-sm font-bold text-secondary-foreground">{task.name.substring(0, 2).toUpperCase()}</div>
+        <div className="flex h-8 w-8 items-center justify-center rounded-none bg-secondary text-sm font-bold text-secondary-foreground">{task.name.substring(0, 2).toUpperCase()}</div>
         <div>
           <div className="font-medium text-foreground">{task.name}</div>
           <div className="text-xs text-muted-foreground">{task.title}</div>
@@ -82,12 +82,12 @@ function TaskRow({
           href={buildRoute(locale, 'tasks.tabs.overview', { id: task.id })}
           aria-label={`Open ${task.name}`}
           prefetch
-          className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:underline"
+          className="flex size-11 shrink-0 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-muted hover:underline"
         >
           <Settings aria-hidden className="h-4 w-4" />
         </Link>
         {canManage && (
-          <Button variant="ghost" iconOnly icon={Trash2} tooltip="Remove" aria-label={`Remove ${task.name}`} onClick={() => onRemoveTask(task.id)} className="shrink-0 rounded-lg hover:underline" />
+          <Button variant="ghost" iconOnly icon={Trash2} tooltip="Remove" aria-label={`Remove ${task.name}`} onClick={() => onRemoveTask(task.id)} className="shrink-0 rounded-none hover:underline" />
         )}
       </div>
     </div>

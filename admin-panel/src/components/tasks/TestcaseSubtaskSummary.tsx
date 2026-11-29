@@ -19,7 +19,7 @@ export function TestcaseSubtaskSummary({
   onApplyChange,
 }: TestcaseSubtaskSummaryProps): React.JSX.Element {
   return (
-    <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+    <div className="rounded-none border border-border bg-muted/20 p-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-foreground">
           Detected subtasks ({groups.length})
@@ -29,7 +29,7 @@ export function TestcaseSubtaskSummary({
             type="checkbox"
             checked={applySubtasks}
             onChange={(e) => onApplyChange(e.target.checked)}
-            className="rounded border-border"
+            className="rounded-none border-border"
           />
           Set subtask scores from groups
         </label>
@@ -38,7 +38,7 @@ export function TestcaseSubtaskSummary({
         {groups.map((group) => (
           <span
             key={group.name}
-            className="rounded-md border border-border bg-card px-2 py-0.5 text-xs text-foreground"
+            className="rounded-none border border-border bg-card px-2 py-0.5 text-xs text-foreground"
           >
             {group.name}, {group.testcases.length}
           </span>
@@ -49,7 +49,7 @@ export function TestcaseSubtaskSummary({
           <span className="block text-xs font-bold text-muted-foreground uppercase mb-1.5">
             Score parameters to apply
           </span>
-          <pre className="max-h-32 overflow-auto rounded-lg border border-border bg-muted/40 p-2 font-mono text-xs text-foreground">
+          <pre className="max-h-32 overflow-auto rounded-none border border-border bg-muted/40 p-2 font-mono text-xs text-foreground">
 {JSON.stringify(rowsToParams(rows, scoreType), null, 2)}
           </pre>
           <p className="text-xs text-muted-foreground mt-1.5">

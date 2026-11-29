@@ -40,7 +40,7 @@ export function ContestSettingsForm({ globalSettings, saving, isDirty, onGlobalC
                             type="text"
                             value={globalSettings.CONTEST_WEB_CPU_LIMIT || ''}
                             onChange={(e) => onGlobalChange('CONTEST_WEB_CPU_LIMIT', e.target.value)}
-                            className="w-full bg-card/50 px-4 py-2 rounded-lg border border-input text-foreground outline-none focus:border-ring/60 text-sm"
+                            className="w-full bg-card/50 px-4 py-2 rounded-none border border-input text-foreground outline-none focus:border-ring/60 text-sm"
                             placeholder="e.g. 2"
                         />
                     </Stack>
@@ -50,7 +50,7 @@ export function ContestSettingsForm({ globalSettings, saving, isDirty, onGlobalC
                             type="text"
                             value={globalSettings.CONTEST_WEB_MEMORY_LIMIT || ''}
                             onChange={(e) => onGlobalChange('CONTEST_WEB_MEMORY_LIMIT', e.target.value)}
-                            className="w-full bg-card/50 px-4 py-2 rounded-lg border border-input text-foreground outline-none focus:border-ring/60 text-sm"
+                            className="w-full bg-card/50 px-4 py-2 rounded-none border border-input text-foreground outline-none focus:border-ring/60 text-sm"
                             placeholder="e.g. 2G"
                         />
                     </Stack>
@@ -62,7 +62,7 @@ export function ContestSettingsForm({ globalSettings, saving, isDirty, onGlobalC
                         type="number"
                         value={globalSettings.COOKIE_DURATION || ''}
                         onChange={(e) => onGlobalChange('COOKIE_DURATION', e.target.value)}
-                        className="w-full bg-card/50 px-4 py-2 rounded-lg border border-input text-foreground outline-none focus:border-ring/60 text-sm"
+                        className="w-full bg-card/50 px-4 py-2 rounded-none border border-input text-foreground outline-none focus:border-ring/60 text-sm"
                         placeholder="10800"
                     />
                 </Stack>
@@ -74,7 +74,7 @@ export function ContestSettingsForm({ globalSettings, saving, isDirty, onGlobalC
                             id="tls"
                             checked={globalSettings.ENABLE_TLS === 'true'}
                             onChange={(e) => onGlobalChange('ENABLE_TLS', e.target.checked ? 'true' : 'false')}
-                            className="rounded border-input bg-card accent-primary"
+                            className="rounded-none border-input bg-card accent-primary"
                         />
                         <label htmlFor="tls" className="text-xs text-muted-foreground">Enable HTTPS (Traefik)</label>
                     </Stack>
@@ -84,7 +84,7 @@ export function ContestSettingsForm({ globalSettings, saving, isDirty, onGlobalC
                             id="localCopy"
                             checked={globalSettings.SUBMIT_LOCAL_COPY === 'true'}
                             onChange={(e) => onGlobalChange('SUBMIT_LOCAL_COPY', e.target.checked ? 'true' : 'false')}
-                            className="rounded border-input bg-card accent-primary"
+                            className="rounded-none border-input bg-card accent-primary"
                         />
                         <label htmlFor="localCopy" className="text-xs text-muted-foreground">Store Local Copy of Submissions</label>
                     </Stack>

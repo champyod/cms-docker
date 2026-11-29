@@ -15,7 +15,7 @@ function HistoryRow({ entry }: { readonly entry: SubmissionHistoryEntry }): Reac
   const formatTimestamp = useFormatTimestamp();
   const labels = useDictionary().submissions.record.history;
   return (
-    <li className="rounded-lg border border-border bg-muted/40 px-3 py-2">
+    <li className="rounded-none border border-border bg-muted/40 px-3 py-2">
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <span>
           <span className="text-muted-foreground">{labels.timestamp}: </span>

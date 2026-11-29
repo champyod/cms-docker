@@ -93,7 +93,7 @@ function ReservedField({ name, label, value, toggle = false }: {
 function ThrottleSection({ formData, setFormData, validationErrors }: LimitsTabProps) {
   const throttle = useDictionary().limits.throttle;
   return (
-    <div className="space-y-4 rounded-lg border border-border p-4 md:col-span-2">
+    <div className="space-y-4 rounded-none border border-border p-4 md:col-span-2">
       <p className="text-sm font-bold text-foreground">{throttle.title}</p>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* The one consumed column: 0 means "no throttle delay of my own", so it is kept as a 0. */}

@@ -27,10 +27,10 @@ export function TestcasePairsList({ pairs, onPreview }: PairsListProps): React.J
       {pairs.map((pair) => (
         <div
           key={pair.id}
-          className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/30 p-3"
+          className="flex items-center justify-between gap-4 rounded-none border border-border bg-muted/30 p-3"
         >
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-xs font-bold text-secondary-foreground">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-none bg-secondary text-xs font-bold text-secondary-foreground">
               {pair.id}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -39,7 +39,7 @@ export function TestcasePairsList({ pairs, onPreview }: PairsListProps): React.J
                   In: <span className="text-foreground">{pair.inputFile?.name ?? 'Missing'}</span>
                 </span>
                 {pair.subtask && (
-                  <span className="rounded-md border border-border bg-secondary px-1.5 py-px text-xs text-secondary-foreground">
+                  <span className="rounded-none border border-border bg-secondary px-1.5 py-px text-xs text-secondary-foreground">
                     {pair.subtask}
                   </span>
                 )}
@@ -66,7 +66,7 @@ export function TestcasePairsList({ pairs, onPreview }: PairsListProps): React.J
           <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={() => onPreview(pair.id)}
-              className="flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-accent"
+              className="flex min-h-11 items-center gap-1.5 rounded-none border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-accent"
             >
               <Eye className="h-3.5 w-3.5" aria-hidden />
               Preview

@@ -59,7 +59,7 @@ export function ParticipantModal({ isOpen, onClose, contestId, availableUsers, o
           placeholder="Search users..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-border bg-muted/50 py-2 pl-10 pr-4 text-sm text-foreground focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none"
+          className="w-full rounded-none border border-border bg-muted/50 py-2 pl-10 pr-4 text-sm text-foreground focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none"
         />
       </div>
 
@@ -68,9 +68,9 @@ export function ParticipantModal({ isOpen, onClose, contestId, availableUsers, o
           <p className="py-4 text-center text-sm text-muted-foreground">No users available</p>
         ) : (
           filteredUsers.map((user) => (
-            <div key={user.id} className="flex items-center justify-between rounded-lg bg-muted/30 p-3 transition-colors hover:bg-muted/50">
+            <div key={user.id} className="flex items-center justify-between rounded-none bg-muted/30 p-3 transition-colors hover:bg-muted/50">
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                <div className="flex h-8 w-8 items-center justify-center rounded-none bg-primary/10 text-sm font-bold text-primary">
                   {user.username.charAt(0).toUpperCase()}
                 </div>
                 <div>

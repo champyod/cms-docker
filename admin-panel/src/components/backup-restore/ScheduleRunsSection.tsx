@@ -144,7 +144,7 @@ export function ScheduleRunsSection() {
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-teal-500/10 rounded-lg">
+                    <div className="p-2 bg-teal-500/10 rounded-none">
                         <History className="w-5 h-5 text-teal-400" />
                     </div>
                     <Text variant="h2" className="mr-auto">
@@ -176,7 +176,7 @@ export function ScheduleRunsSection() {
                         description="Runs appear here once a schedule fires or a backup is triggered."
                     />
                 ) : (
-                    <ul className="divide-y divide-border rounded-lg border border-border">
+                    <ul className="divide-y divide-border rounded-none border border-border">
                         {runs.map((run) => (
                             <RunRow
                                 key={run.id}

@@ -23,14 +23,14 @@ export function UsersSection(): React.JSX.Element {
           <h3 className="font-bold text-foreground mb-2">Participation Settings</h3>
           <p className="text-sm text-muted-foreground mb-4">When a user is added to a contest, a Participation object tracks constraints.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-muted/50 p-4 rounded-lg border border-border">
+            <div className="bg-muted/50 p-4 rounded-none border border-border">
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Time Adjustments</span>
               <ul className="text-xs text-muted-foreground mt-2 space-y-2">
                 <li><strong className="text-foreground">Extra Time:</strong> Minutes added to duration.</li>
                 <li><strong className="text-foreground">Delay Time:</strong> Minutes before user can log in.</li>
               </ul>
             </div>
-            <div className="bg-muted/50 p-4 rounded-lg border border-border">
+            <div className="bg-muted/50 p-4 rounded-none border border-border">
               <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Security Flags</span>
               <ul className="text-xs text-muted-foreground mt-2 space-y-2">
                 <li><strong className="text-foreground">Unrestricted:</strong> Bypasses IP restrictions.</li>

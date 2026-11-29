@@ -15,13 +15,13 @@ interface ParticipationEditModalProps {
   adminId: number;
 }
 
-const TAB_BASE = 'flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2.5 sm:py-2 min-h-11 sm:min-h-0 text-sm font-medium transition-colors';
+const TAB_BASE = 'flex flex-1 items-center justify-center gap-2 rounded-none px-4 py-2.5 sm:py-2 min-h-11 sm:min-h-0 text-sm font-medium transition-colors';
 const TAB_ACTIVE = 'bg-card text-foreground shadow-xs';
 const TAB_INACTIVE = 'text-muted-foreground hover:text-foreground';
 
 function EditTabs({ activeTab, onSelect }: { activeTab: 'settings' | 'message'; onSelect: (tab: 'settings' | 'message') => void }) {
   return (
-    <div className="mb-4 flex gap-1 rounded-lg bg-muted/50 p-1">
+    <div className="mb-4 flex gap-1 rounded-none bg-muted/50 p-1">
       <button type="button" onClick={() => onSelect('settings')} className={cn(TAB_BASE, activeTab === 'settings' ? TAB_ACTIVE : TAB_INACTIVE)}><Shield className="h-4 w-4" />Settings</button>
       <button type="button" onClick={() => onSelect('message')} className={cn(TAB_BASE, activeTab === 'message' ? TAB_ACTIVE : TAB_INACTIVE)}><Mail className="h-4 w-4" />Send Message</button>
     </div>

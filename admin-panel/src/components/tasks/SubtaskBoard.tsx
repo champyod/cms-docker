@@ -87,7 +87,7 @@ export function SubtaskBoard({ scoreType, rows, testcases, onRowsChange }: Subta
 
   if (testcases.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+      <p className="rounded-none border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
         Upload testcases for this dataset first, then drag them into subtasks here.
       </p>
     );
@@ -137,7 +137,7 @@ function BoardFooter({ groups, pool, derivedRows, onAddGroup }: BoardFooterProps
         <button
           type="button"
           onClick={onAddGroup}
-          className="flex items-center gap-2 px-3 py-1.5 bg-muted/40 text-muted-foreground rounded-lg text-sm hover:bg-muted transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 bg-muted/40 text-muted-foreground rounded-none text-sm hover:bg-muted transition-colors"
         >
           <Plus className="w-4 h-4" />
           Add subtask
@@ -148,7 +148,7 @@ function BoardFooter({ groups, pool, derivedRows, onAddGroup }: BoardFooterProps
       </div>
       <div>
         <label className="block text-xs font-bold text-muted-foreground uppercase mb-1.5">Resulting score parameters</label>
-        <pre className="max-h-40 overflow-auto rounded-lg border border-border bg-muted/40 p-3 font-mono text-xs text-foreground">
+        <pre className="max-h-40 overflow-auto rounded-none border border-border bg-muted/40 p-3 font-mono text-xs text-foreground">
 {JSON.stringify(derivedRows, null, 2)}
         </pre>
         {groups.some((group) => group.testcases.length === 0) && (
@@ -164,7 +164,7 @@ function BoardFooter({ groups, pool, derivedRows, onAddGroup }: BoardFooterProps
 function SubtaskPoolCard({ pool }: { pool: readonly string[] }): React.JSX.Element {
   const { setNodeRef, isOver } = useDroppable({ id: SUBTASK_POOL_ZONE_ID });
   return (
-    <div ref={setNodeRef} className={cn('flex flex-col gap-2 rounded-xl border border-dashed p-3 transition-colors', isOver ? 'border-ring bg-ring/10' : 'border-border bg-muted/10')}>
+    <div ref={setNodeRef} className={cn('flex flex-col gap-2 rounded-none border border-dashed p-3 transition-colors', isOver ? 'border-ring bg-ring/10' : 'border-border bg-muted/10')}>
       <span className="text-sm font-semibold text-muted-foreground">Unassigned ({pool.length})</span>
       <div className="flex flex-wrap gap-1.5">
         {pool.length === 0 && <span className="text-xs text-muted-foreground">Every testcase belongs to a subtask</span>}

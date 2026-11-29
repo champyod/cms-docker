@@ -56,7 +56,7 @@ export function TestcasePreviewDialog({ pair, onClose, onUpdateEncoding }: Previ
                     onChange={(event) => onUpdateEncoding(pair.id, side, event.target.value as FileEncoding)}
                     aria-label={`${label} encoding selection`}
                     title={`${label} encoding selection`}
-                    className="rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm text-foreground focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none"
+                    className="rounded-none border border-border bg-muted/50 px-3 py-1.5 text-sm text-foreground focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none"
                   >
                     {ENCODING_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -71,7 +71,7 @@ export function TestcasePreviewDialog({ pair, onClose, onUpdateEncoding }: Previ
               {!file ? (
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">No file available.</div>
               ) : (
-                <pre className="min-h-full whitespace-pre-wrap break-words rounded-xl border border-border bg-muted/30 p-4 font-mono text-sm leading-6 text-foreground">
+                <pre className="min-h-full whitespace-pre-wrap break-words rounded-none border border-border bg-muted/30 p-4 font-mono text-sm leading-6 text-foreground">
                   {renderPreviewText(file)}
                 </pre>
               )}

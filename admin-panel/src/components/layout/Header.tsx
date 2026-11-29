@@ -45,7 +45,7 @@ function HeaderNotifications({ permissionKeys }: { permissionKeys: readonly stri
           <span className="relative flex">
             <Bell className="size-4" />
             {unansweredCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-destructive animate-pulse" />
+              <span className="absolute -top-0.5 -right-0.5 size-2 rounded-none bg-destructive animate-pulse" />
             )}
           </span>
         </Button>
@@ -84,13 +84,13 @@ export const Header: React.FC<{ className?: string; username?: string; permissio
         type="button"
         aria-label="Search navigation, entities, and actions (Control plus K)"
         onClick={() => setPaletteOpen(true)}
-        className="group flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-input bg-muted/50 text-sm text-foreground outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:h-9 sm:w-64 sm:justify-start sm:px-3"
+        className="group flex h-11 w-11 cursor-pointer items-center justify-center gap-2 rounded-none border border-input bg-muted/50 text-sm text-foreground outline-none transition-colors hover:bg-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 sm:h-9 sm:w-64 sm:justify-start sm:px-3"
       >
         <Search className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-focus-visible:text-primary" aria-hidden />
         <span className="hidden flex-1 truncate text-left text-muted-foreground sm:inline" aria-hidden>
           Search…
         </span>
-        <kbd className="ml-auto hidden h-5 items-center rounded border border-border bg-muted px-1.5 font-mono text-xs font-semibold text-muted-foreground sm:inline-flex" aria-hidden>
+        <kbd className="ml-auto hidden h-5 items-center rounded-none border border-border bg-muted px-1.5 font-mono text-xs font-semibold text-muted-foreground sm:inline-flex" aria-hidden>
           ⌘K
         </kbd>
       </button>
@@ -101,8 +101,8 @@ export const Header: React.FC<{ className?: string; username?: string; permissio
           <p className="text-sm font-medium text-foreground">{username || 'Admin User'}</p>
           <p className="text-xs text-muted-foreground">Admin</p>
         </div>
-        <div className="size-10 rounded-full bg-linear-to-tr from-primary to-info p-0.5">
-          <div className="flex size-full items-center justify-center overflow-hidden rounded-full bg-card">
+        <div className="size-10 rounded-none bg-linear-to-tr from-primary to-info p-0.5">
+          <div className="flex size-full items-center justify-center overflow-hidden rounded-none bg-card">
             <User className="size-5 text-muted-foreground" />
           </div>
         </div>

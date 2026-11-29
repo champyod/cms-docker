@@ -103,7 +103,7 @@ export function StatementModal({ isOpen, onClose, taskId, existingLanguages, onS
           <label className="mb-2 block text-xs font-bold uppercase text-muted-foreground">PDF File</label>
           <div className="relative">
             <input type="file" accept=".pdf" onChange={handleFileChange} className="hidden" id="statement-file" />
-            <label htmlFor="statement-file" className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/30 px-4 py-8 text-muted-foreground transition-colors hover:bg-muted/50 hover:border-ring/50">
+            <label htmlFor="statement-file" className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-none border border-dashed border-border bg-muted/30 px-4 py-8 text-muted-foreground transition-colors hover:bg-muted/50 hover:border-ring/50">
               <Upload className="w-5 h-5" />
               {file ? file.name : 'Click to select PDF file'}
             </label>

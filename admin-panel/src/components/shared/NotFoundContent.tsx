@@ -21,7 +21,7 @@ export function NotFoundContent() {
         </div>
         <Link
           href={buildRoute(locale, 'home')}
-          className="inline-flex items-center gap-2 rounded-xl border border-foreground bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
+          className="inline-flex items-center gap-2 rounded-none border border-foreground bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
         >
           Go to Dashboard
         </Link>

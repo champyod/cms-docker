@@ -26,7 +26,7 @@ interface PendingDrop {
   lane: string;
 }
 
-const FIELD_CLASSES = 'w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring';
+const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring';
 
 // Why module scope: every card formats its own timestamp, so a per-card formatter
 // would be rebuilt for each row on every render.
@@ -120,7 +120,7 @@ function LaneColumn({ lane, items, laneNames, canMove, expandedId, pending, onTo
 }): React.ReactNode {
   const { setNodeRef, isOver } = useDroppable({ id: `lane:${lane}`, disabled: !canMove });
   return (
-    <section ref={setNodeRef} aria-label={`Lane ${lane}`} className={cn('rounded-xl border border-border bg-muted/20 p-3 space-y-3', isOver && 'border-primary ring-2 ring-primary/30')}>
+    <section ref={setNodeRef} aria-label={`Lane ${lane}`} className={cn('rounded-none border border-border bg-muted/20 p-3 space-y-3', isOver && 'border-primary ring-2 ring-primary/30')}>
       <h2 className="text-sm font-semibold flex items-center justify-between">
         {lane}
         <span className="text-xs text-muted-foreground tabular-nums">{items.length}</span>
@@ -153,7 +153,7 @@ function LaneCard({ item, laneNames, canMove, expanded, pending, onToggle, onDon
 }): React.ReactNode {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.submissionId, data: { lane: item.lane }, disabled: !canMove });
   return (
-    <article ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={cn('rounded-lg border border-border bg-background p-3 space-y-1.5', isDragging && 'opacity-50 ring-2 ring-primary/40')}>
+    <article ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={cn('rounded-none border border-border bg-background p-3 space-y-1.5', isDragging && 'opacity-50 ring-2 ring-primary/40')}>
       <div {...attributes} {...listeners} className={canMove ? 'cursor-grab active:cursor-grabbing' : undefined}>
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-xs text-muted-foreground">#{item.submissionId}</span>
@@ -193,7 +193,7 @@ function DropConfirm({ pending, onDone, onCancel }: { pending: PendingDrop; onDo
     }
   };
   return (
-    <div className="rounded-md border border-primary/40 bg-primary/5 p-2 space-y-2">
+    <div className="rounded-none border border-primary/40 bg-primary/5 p-2 space-y-2">
       <p className="text-xs font-medium">Move #{pending.submissionId} to {pending.lane}?</p>
       <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={500} placeholder="Reason (required)" disabled={busy} className={FIELD_CLASSES} />
       <div className="flex gap-2">

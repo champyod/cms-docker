@@ -5,8 +5,8 @@ import { useDictionary } from '@/hooks/useDictionary';
 import { IpAllowlistInput } from './IpAllowlistInput';
 import type { ContestOption } from './bulkEditActions';
 
-const CONTEST_SELECT_CLASS = 'bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ink)] focus:ring-ring/30 transition-colors';
-const TEXT_INPUT_CLASS = 'bg-background/60 border border-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ink)] focus:ring-ring/30 transition-colors';
+const CONTEST_SELECT_CLASS = 'bg-background/60 border border-border rounded-none px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ink)] focus:ring-ring/30 transition-colors';
+const TEXT_INPUT_CLASS = 'bg-background/60 border border-border rounded-none px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ink)] focus:ring-ring/30 transition-colors';
 
 interface SectionBoxProps {
   title: string;
@@ -15,7 +15,7 @@ interface SectionBoxProps {
 
 function SectionBox({ title, children }: SectionBoxProps) {
   return (
-    <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-3">
+    <div className="rounded-none border border-border bg-muted/30 p-3 space-y-3">
       <div className="text-xs text-muted-foreground">{title}</div>
       {children}
     </div>

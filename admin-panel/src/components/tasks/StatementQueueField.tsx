@@ -49,7 +49,7 @@ export function StatementQueueField({ queue, onChange, disabled = false }: State
         />
         <label
           htmlFor={inputId}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/30 px-4 py-6 text-muted-foreground transition-colors hover:border-ring/50 hover:bg-muted/50"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-none border border-dashed border-border bg-muted/30 px-4 py-6 text-muted-foreground transition-colors hover:border-ring/50 hover:bg-muted/50"
         >
           <Upload className="h-4 w-4" />
           Click to select PDF files
@@ -59,7 +59,7 @@ export function StatementQueueField({ queue, onChange, disabled = false }: State
       {queue.length > 0 && (
         <ul className="space-y-2">
           {queue.map((item, index) => (
-            <li key={`${item.file.name}-${index}`} className="flex items-center gap-3 rounded-lg bg-muted/30 p-3">
+            <li key={`${item.file.name}-${index}`} className="flex items-center gap-3 rounded-none bg-muted/30 p-3">
               <div className="min-w-0 flex-1">
                 <LanguagePicker
                   value={item.language}

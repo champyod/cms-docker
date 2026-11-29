@@ -24,7 +24,7 @@ interface Props {
   onRemove: (id: number) => void;
 }
 
-const CHIP_CLASSES = 'rounded-full px-2 py-0.5 text-xs';
+const CHIP_CLASSES = 'rounded-none px-2 py-0.5 text-xs';
 
 function ParticipationChips({ participation }: { participation: Participation }): React.JSX.Element {
   return (
@@ -43,7 +43,7 @@ function ParticipationIdentity({ participation }: { participation: Participation
   const fullName = participation.users ? `${participation.users.first_name} ${participation.users.last_name}`.trim() : '';
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">{username.substring(0, 2).toUpperCase()}</div>
+      <div className="flex h-8 w-8 items-center justify-center rounded-none bg-secondary text-xs font-bold text-secondary-foreground">{username.substring(0, 2).toUpperCase()}</div>
       <div>
         <div className="font-medium text-foreground">{username}</div>
         {fullName && <div className="text-xs text-muted-foreground">{fullName}</div>}

@@ -45,7 +45,7 @@ export function RecordListPager({
     <div className="flex flex-wrap items-center justify-center gap-2">
       {hrefForPage !== undefined && !atFirstPage ? (
         <Link
-          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center rounded-none px-3 text-sm underline-offset-4 hover:underline"
           href={hrefForPage(currentPage - 1)}
           rel="prev"
         >
@@ -71,7 +71,7 @@ export function RecordListPager({
       </div>
       {hrefForPage !== undefined && !atLastPage ? (
         <Link
-          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center rounded-none px-3 text-sm underline-offset-4 hover:underline"
           href={hrefForPage(currentPage + 1)}
           rel="next"
         >

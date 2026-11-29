@@ -48,7 +48,7 @@ export type SubmissionActionBarProps<E extends readonly SubmissionActionEntry[] 
 function PendingSlot({ pending }: { readonly pending: boolean }): React.JSX.Element {
   return (
     <span className="inline-flex w-3 shrink-0 justify-center" aria-hidden="true">
-      {pending && <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+      {pending && <span className="h-3 w-3 animate-spin rounded-none border-2 border-current border-t-transparent" />}
     </span>
   );
 }
@@ -143,14 +143,14 @@ function OfficialSwitch({ submissionId, official }: {
       disabled={saving}
       onClick={() => { void flip(true); }}
       className={cn(
-        'inline-flex h-11 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex h-11 items-center gap-2 rounded-none border px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
         official
           ? 'border-success/40 bg-success/10 text-success'
           : 'border-border bg-muted/40 text-muted-foreground',
       )}
     >
-      <span aria-hidden="true" className={cn('relative h-4 w-7 rounded-full transition-colors', official ? 'bg-success' : 'bg-muted-foreground/40')}>
-        <span className={cn('absolute top-0.5 h-3 w-3 rounded-full bg-background transition-all', official ? 'left-3.5' : 'left-0.5')} />
+      <span aria-hidden="true" className={cn('relative h-4 w-7 rounded-none transition-colors', official ? 'bg-success' : 'bg-muted-foreground/40')}>
+        <span className={cn('absolute top-0.5 h-3 w-3 rounded-none bg-background transition-all', official ? 'left-3.5' : 'left-0.5')} />
       </span>
       {official ? record.official.on : record.official.off}
     </button>
@@ -183,7 +183,7 @@ export function SubmissionActionBar<const E extends readonly SubmissionActionEnt
         className="flex flex-wrap items-center justify-end gap-2"
       >
         {canRecompute && (
-          <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
+          <div className="flex items-center gap-1 bg-muted rounded-none p-1">
             {RECOMPUTE_CHOICES.map(({ kind, labelKey }, index) => (
               <span key={kind} className="flex items-center gap-1">
                 {index > 0 && <span className="w-px h-4 bg-border" aria-hidden="true" />}

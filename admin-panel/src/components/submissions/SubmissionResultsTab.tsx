@@ -48,13 +48,13 @@ function ResultCard({ result }: { readonly result: ResultRow }): React.JSX.Eleme
   const record = useDictionary().submissions.record;
   const compilationFailed = result.compilationOutcome === 'fail';
   return (
-    <div className="bg-muted/40 rounded-xl p-4 border border-border space-y-3">
+    <div className="bg-muted/40 rounded-none p-4 border border-border space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           {interpolate(record.results.dataset, { id: result.datasetId })}
         </h3>
         {result.score !== null && (
-          <span className={cn('text-sm px-2 py-0.5 rounded-full border shrink-0', scoreTone(result))}>
+          <span className={cn('text-sm px-2 py-0.5 rounded-none border shrink-0', scoreTone(result))}>
             {interpolate(record.status.points, { score: result.score.toFixed(1) })}
           </span>
         )}

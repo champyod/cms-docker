@@ -23,11 +23,11 @@ interface EditorProps {
   onLintError: (error: string) => void;
 }
 
-const CONTROL_CLASS = 'w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50';
-const CODE_CLASS = 'w-full px-4 py-2.5 bg-muted/40 border border-border rounded-lg text-foreground font-mono text-sm focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50';
+const CONTROL_CLASS = 'w-full px-3 py-2 bg-muted/40 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50';
+const CODE_CLASS = 'w-full px-4 py-2.5 bg-muted/40 border border-border rounded-none text-foreground font-mono text-sm focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50';
 const LABEL_CLASS = 'text-xs font-bold text-muted-foreground uppercase mb-1.5 block';
-const TOGGLE_ACTIVE = 'rounded-lg border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground';
-const TOGGLE_IDLE = 'px-3 py-1 rounded-lg text-xs text-muted-foreground hover:bg-muted';
+const TOGGLE_ACTIVE = 'rounded-none border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground';
+const TOGGLE_IDLE = 'px-3 py-1 rounded-none text-xs text-muted-foreground hover:bg-muted';
 const CODE_PLACEHOLDER = 'e.g. ["alone", ["input.txt", "output.txt"], "diff"]';
 const PASTE_NOTICE = 'Pasted content applied without lint. Edit manually to re-lint.';
 const INVALID_JSON = 'Task type parameters must be valid JSON.';

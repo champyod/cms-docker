@@ -54,7 +54,7 @@ export function ActiveContestCard({
                     emptyText="No enabled registry row binds a shard to a contest."
                 />
 
-                <div className="p-4 bg-muted/20 border border-border rounded-xl">
+                <div className="p-4 bg-muted/20 border border-border rounded-none">
                     <Stack direction="row" align="center" gap={3}>
                         <AlertTriangle className="w-4 h-4 text-muted-foreground shrink-0" />
                         <Text variant="small" color="text-muted-foreground">

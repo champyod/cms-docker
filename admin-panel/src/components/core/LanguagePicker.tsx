@@ -111,7 +111,7 @@ export function LanguagePicker({
         disabled={disabled}
         aria-invalid={showWarning ? true : undefined}
         className={cn(
-          'flex h-11 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none',
+          'flex h-11 w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none',
           'placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]',
           'disabled:cursor-not-allowed disabled:opacity-50',
           showWarning ? 'border-warning ring-warning/20' : ''
@@ -121,7 +121,7 @@ export function LanguagePicker({
         <p className="ml-1 text-xs text-warning">Unrecognised language code, will be saved as “{normalized}” but may not match any statement. Recognised codes come from the shared languages list (languages.json).</p>
       ) : null}
       {open ? (
-        <div className="absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-md border border-border bg-popover shadow-md">
+        <div className="absolute z-50 mt-1 max-h-56 w-full overflow-auto rounded-none border border-border bg-popover shadow-md">
           {filtered.length === 0 ? (
             <div className="p-3 text-sm text-muted-foreground">No matches, press Enter to use “{normalized}”</div>
           ) : (

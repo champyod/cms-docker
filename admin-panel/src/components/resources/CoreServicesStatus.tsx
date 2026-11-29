@@ -30,7 +30,7 @@ export function CoreServicesStatus({ services, loading, freshness }: CoreService
   return (
     <Card className="p-6 density:p-4">
       <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-lg bg-success/10 text-success">
+        <div className="p-2 rounded-none bg-success/10 text-success">
           <ShieldCheck className="w-5 h-5" />
         </div>
         <h2 className="text-lg font-bold text-foreground">Core Services</h2>
@@ -44,7 +44,7 @@ export function CoreServicesStatus({ services, loading, freshness }: CoreService
         ) : (
           services.map((service) => {
             const row = (
-              <div className="flex justify-between items-center text-sm py-2 density:py-1 px-3 density:px-2 rounded-lg hover:bg-muted/50 transition-colors">
+              <div className="flex justify-between items-center text-sm py-2 density:py-1 px-3 density:px-2 rounded-none hover:bg-muted/50 transition-colors">
                 <span className="text-muted-foreground text-xs font-mono truncate flex-1">{service.name.replace('cms-', '')}</span>
                 <StatusPill status={service.status} />
               </div>

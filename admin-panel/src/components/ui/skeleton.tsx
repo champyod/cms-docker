@@ -9,7 +9,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
       role="status"
       aria-busy="true"
       aria-label="Loading"
-      className={cn('bg-accent animate-pulse rounded-md', className)}
+      className={cn('bg-accent animate-pulse rounded-none', className)}
       {...props}
     />
   );

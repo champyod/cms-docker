@@ -6,7 +6,7 @@ import { Button } from '@/components/core/Button';
 import type { PasswordKind } from '@/lib/password-format';
 
 const LABEL_CLASSES = 'mb-2 block text-xs font-bold uppercase tracking-widest text-muted-foreground';
-const FIELD_CLASSES = 'w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50';
+const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] focus-visible:ring-ring/50';
 
 interface SettingsForm {
   hidden: boolean;
@@ -44,8 +44,8 @@ export function SettingsTab({ formData, onForm, canRevealSecret, onRevealSecret,
         </div>
       </div>
       <div className="space-y-3">
-        <div className="flex items-center justify-between"><div><label className="text-sm text-foreground">Hidden</label><p className="text-xs text-muted-foreground">User won&apos;t appear in ranking</p></div><input type="checkbox" checked={formData.hidden} onChange={(e) => onForm({ hidden: e.target.checked })} className="h-4 w-4 rounded" /></div>
-        <div className="flex items-center justify-between"><div><label className="text-sm text-foreground">Unrestricted</label><p className="text-xs text-muted-foreground">Bypass contest constraints</p></div><input type="checkbox" checked={formData.unrestricted} onChange={(e) => onForm({ unrestricted: e.target.checked })} className="h-4 w-4 rounded" /></div>
+        <div className="flex items-center justify-between"><div><label className="text-sm text-foreground">Hidden</label><p className="text-xs text-muted-foreground">User won&apos;t appear in ranking</p></div><input type="checkbox" checked={formData.hidden} onChange={(e) => onForm({ hidden: e.target.checked })} className="h-4 w-4 rounded-none" /></div>
+        <div className="flex items-center justify-between"><div><label className="text-sm text-foreground">Unrestricted</label><p className="text-xs text-muted-foreground">Bypass contest constraints</p></div><input type="checkbox" checked={formData.unrestricted} onChange={(e) => onForm({ unrestricted: e.target.checked })} className="h-4 w-4 rounded-none" /></div>
       </div>
       <div className="flex gap-3 pt-2">
         <Button variant="secondary" className="flex-1" onClick={onClose}>Cancel</Button>

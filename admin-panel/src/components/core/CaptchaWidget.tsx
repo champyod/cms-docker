@@ -70,7 +70,7 @@ export function CaptchaWidget({
   }, [provider, siteKey, onToken]);
 
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-4 backdrop-blur-sm">
+    <div className="flex flex-col items-center gap-2 rounded-none border border-border bg-card p-4 backdrop-blur-sm">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5" />
         <span>Security check required</span>

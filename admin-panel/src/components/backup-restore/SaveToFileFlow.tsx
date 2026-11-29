@@ -73,7 +73,7 @@ export function SaveToFileFlow(): React.JSX.Element {
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-emerald-500/10 rounded-lg"><FileDown className="w-5 h-5 text-emerald-400" /></div>
+                    <div className="p-2 bg-emerald-500/10 rounded-none"><FileDown className="w-5 h-5 text-emerald-400" /></div>
                     <Text variant="h2" className="mr-auto">Save Tables To A File</Text>
                 </Stack>
                 <Text variant="small" color="text-muted-foreground">
@@ -83,12 +83,12 @@ export function SaveToFileFlow(): React.JSX.Element {
                 </Text>
                 {started && (
                     <Stack gap={3} role="status" aria-live="polite"
-                        className="p-4 bg-emerald-500/10 rounded-xl border border-emerald-500/30">
+                        className="p-4 bg-emerald-500/10 rounded-none border border-emerald-500/30">
                         <Text variant="label" className="text-emerald-300">
                             Preparing your download
                         </Text>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-emerald-500/20">
-                            <div className="h-full w-1/3 animate-pulse rounded-full bg-emerald-400" />
+                        <div className="h-1.5 w-full overflow-hidden rounded-none bg-emerald-500/20">
+                            <div className="h-full w-1/3 animate-pulse rounded-none bg-emerald-400" />
                         </div>
                         <Text variant="small" className="text-emerald-200/90">
                             {`Dumping ${selection.length} table(s): ${selection.join(', ')}.`}

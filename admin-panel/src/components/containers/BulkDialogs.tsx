@@ -46,7 +46,7 @@ function SelectedNames({ names }: {
   readonly names: readonly string[];
 }): React.JSX.Element {
   return (
-    <div className="bg-muted/40 border border-border rounded-lg p-3 text-sm font-mono text-foreground break-words">
+    <div className="bg-muted/40 border border-border rounded-none p-3 text-sm font-mono text-foreground break-words">
       {names.join(', ')}
     </div>
   );
@@ -91,7 +91,7 @@ export function BulkDialogs({
       >
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">{copy.restartDescription}</p>
-          <div className="bg-muted/40 border border-border rounded-lg p-3">
+          <div className="bg-muted/40 border border-border rounded-none p-3">
             <div className="text-xs font-bold text-muted-foreground mb-1">{copy.restartPreviewLabel}</div>
             <div className="text-sm font-mono text-foreground break-words">
               {restartPreview.length > 0 ? restartPreview.join(' -> ') : selectedNames.join(', ')}

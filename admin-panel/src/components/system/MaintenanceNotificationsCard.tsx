@@ -27,7 +27,7 @@ function NotificationStatus({ controller }: { readonly controller: MaintenanceCo
 
 function MonitoringSummary(): React.JSX.Element {
   return (
-    <Stack gap={2} className="p-4 bg-muted/50 rounded-xl border border-border">
+    <Stack gap={2} className="p-4 bg-muted/50 rounded-none border border-border">
       <Stack direction="row" align="center" gap={2} className="mb-2">
         <Shield className="w-4 h-4 text-indigo-400" />
         <Text variant="h4">Active Monitoring</Text>
@@ -35,7 +35,7 @@ function MonitoringSummary(): React.JSX.Element {
       <ul className="text-xs text-muted-foreground space-y-2">
         {MONITORED_EVENTS.map((event) => (
           <li key={event} className="flex items-center gap-2">
-            <span className="w-1 h-1 rounded-full bg-indigo-500" />
+            <span className="w-1 h-1 rounded-none bg-indigo-500" />
             {event}
           </li>
         ))}
@@ -54,7 +54,7 @@ export function MaintenanceNotificationsCard({
     <Stack gap={6}>
       <Card className="p-6 h-full">
         <Stack direction="row" align="center" gap={3} className="mb-6">
-          <div className="p-2 bg-indigo-500/10 rounded-lg">
+          <div className="p-2 bg-indigo-500/10 rounded-none">
             <Bell className="w-5 h-5 text-indigo-400" />
           </div>
           <Text variant="h2">Discord Notifications</Text>

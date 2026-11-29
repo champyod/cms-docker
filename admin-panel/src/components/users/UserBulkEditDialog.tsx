@@ -69,7 +69,7 @@ export function UserBulkEditDialog({ isOpen, onClose, selectedUsers, unavailable
       className="sm:max-w-6xl"
     >
       <div className="space-y-4">
-        <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+        <div className="rounded-none border border-border bg-muted/30 p-3 text-xs">
           Selected: {rows.length} user(s)
           {unavailableCount > 0 && (
             <span className="text-warning">

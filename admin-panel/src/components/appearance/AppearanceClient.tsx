@@ -92,7 +92,7 @@ export function BrandingTab({
             <ExternalLink className="size-3" />
           </Link>
         </div>
-        <div className="flex justify-center rounded-xl bg-muted/40 p-4">
+        <div className="flex justify-center rounded-none bg-muted/40 p-4">
           {logoPreview ? (
             <NextImage
               alt="Ranking logo preview"
@@ -124,7 +124,7 @@ export function BrandingTab({
                 value={branding.rankingLogoPath}
                 onChange={(e) => onFieldChange?.('rankingLogoPath', e.target.value)}
                 placeholder='e.g. "./config/assets/logo.png"'
-                className="h-11 w-full rounded-lg border border-input bg-card/50 px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring/60 focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="h-11 w-full rounded-none border border-input bg-card/50 px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring/60 focus-visible:ring-2 focus-visible:ring-ring/50"
               />
             </label>
           </div>
@@ -145,7 +145,7 @@ function ServicesTab({ values, copy }: { values: Record<string, string>; copy: D
           </div>
           <div className="grid gap-3">
             {group.keys.map((key) => (
-              <div key={key} className="flex items-center justify-between rounded-lg border border-border bg-card/30 px-3 py-2">
+              <div key={key} className="flex items-center justify-between rounded-none border border-border bg-card/30 px-3 py-2">
                 <code className="text-xs font-mono text-foreground">{key}</code>
                 <span className="max-w-3/5 truncate text-xs text-muted-foreground text-right">{values[key] ?? ', '}</span>
               </div>

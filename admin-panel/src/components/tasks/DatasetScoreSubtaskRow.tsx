@@ -30,7 +30,7 @@ export function DatasetScoreSubtaskRow({
           step="any"
           value={row.maxScore}
           onChange={(e) => onFieldChange(index, 'maxScore', e.target.value)}
-          className="w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="w-full px-3 py-2 bg-muted/40 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
           placeholder="e.g. 40"
         />
       </div>
@@ -40,7 +40,7 @@ export function DatasetScoreSubtaskRow({
           type="text"
           value={row.testcases}
           onChange={(e) => onFieldChange(index, 'testcases', e.target.value)}
-          className="w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="w-full px-3 py-2 bg-muted/40 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
           placeholder="3 or subtask1_.*"
         />
       </div>
@@ -54,7 +54,7 @@ export function DatasetScoreSubtaskRow({
             step="any"
             value={row.threshold}
             onChange={(e) => onFieldChange(index, 'threshold', e.target.value)}
-            className="w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="w-full px-3 py-2 bg-muted/40 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
             placeholder="e.g. 1"
           />
         </div>
@@ -64,7 +64,7 @@ export function DatasetScoreSubtaskRow({
         onClick={() => onRemove(index)}
         disabled={!canRemove}
         aria-label={`Remove subtask ${index + 1}`}
-        className="mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-destructive disabled:opacity-30"
+        className="mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-muted hover:text-destructive disabled:opacity-30"
       >
         <Trash2 className="h-4 w-4" />
       </button>
