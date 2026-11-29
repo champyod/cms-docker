@@ -1705,6 +1705,13 @@ main() {
          exit 1
        }
        rm -f "$_env_restore"
+       # The proxy posts scores to the ranking URL in the config injection just wrote, and the
+       # credential belongs in that URL's userinfo — which the template cannot carry (it is copied
+       # by every deployment). Rendering it here is what keeps the pair out of the repository, and
+       # refusing here is what stops a deploy that has no pair from posting under a placeholder.
+       [[ -f "config/cms.toml" ]] || log_die "config/cms.toml was not produced — nothing to render the ranking URL into" 1
+       bash scripts/__ranking_credentials.sh render-core \
+         || log_die "the ranking credential could not be rendered into config/cms.toml: set CMS_RANKING_USERNAME and CMS_RANKING_PASSWORD (scripts/__ranking_credentials.sh generate prints a fresh pair) and re-run ./cms config sync" 1
      else
        log_warn "__inject_config.sh not found — skipping cms.toml generation"
      fi

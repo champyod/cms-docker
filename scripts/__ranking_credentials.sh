@@ -16,6 +16,10 @@
 # Modes:
 #   render [--out FILE]  render config/cms.ranking.toml from the sample and the environment
 #                        (CMS_RANKING_USERNAME, CMS_RANKING_PASSWORD); writes 0600 and prints no value
+#   render-core [--out FILE]
+#                        write the environment's pair into the ranking URL of the generated core
+#                        config (config/cms.toml), which is what the proxy service posts scores
+#                        with; refuses when the pair is unset
 #   check [--template] [FILE]
 #                        exit 0 when FILE carries a usable password, 1 when it is empty or a
 #                        placeholder, 2 when the file is missing (default: the rendered file, else
@@ -51,6 +55,10 @@ Usage: __ranking_credentials.sh <mode> [options]
   render [--out FILE]   Render the ranking config from config/cms.ranking.sample.toml and the
                         environment (CMS_RANKING_USERNAME, CMS_RANKING_PASSWORD). Refuses a missing,
                         empty, placeholder or too-short password, and refuses a git-tracked target.
+  render-core [--out FILE]
+                        Write the same pair into the ranking URL of the generated core config
+                        (config/cms.toml) that the proxy posts scores to. Refuses when either
+                        variable is unset; leaves a config without a ranking URL alone.
   check [--template] [FILE]
                         Exit 0 when FILE carries a usable password, 1 when it is empty or a
                         placeholder, 2 when the file is missing. --template asks the opposite
@@ -132,6 +140,32 @@ cmd_check() {
   return 1
 }
 
+# The pair, read once for both modes: the server-side file and the proxy's ranking URL must carry
+# the same credential, and a second parsing of the environment would let them disagree.
+_read_env_pair() {
+  RANKING_USER_VALUE="${CMS_RANKING_USERNAME:-}"
+  RANKING_PASS_VALUE="${CMS_RANKING_PASSWORD:-}"
+  [[ -n "$RANKING_USER_VALUE" ]] || log_die "CMS_RANKING_USERNAME is unset — the ranking credential is rendered from the environment, never read from this repository"
+  [[ -n "$RANKING_PASS_VALUE" ]] || log_die "CMS_RANKING_PASSWORD is unset — the ranking credential is rendered from the environment, never read from this repository"
+  case "$RANKING_USER_VALUE" in *:*|*[[:space:]]*) log_die "CMS_RANKING_USERNAME must not contain ':' or whitespace" ;; esac
+  is_usable_password "$RANKING_PASS_VALUE" "$RANKING_USER_VALUE" \
+    || log_die "CMS_RANKING_PASSWORD is not a usable credential (blank, a placeholder, equal to the username, or shorter than ${MIN_PASSWORD_LENGTH} characters)"
+}
+
+# Percent-encoding for the userinfo of a URL, so a password holding '@', '/' or ':' still produces
+# one URL the ranking server can parse instead of a second host and a truncated secret.
+_urlencode() {
+  local out="" c i
+  for (( i = 0; i < ${#1}; i++ )); do
+    c="${1:i:1}"
+    case "$c" in
+      [a-zA-Z0-9._~-]) out+="$c" ;;
+      *) out+="$(printf '%%%02X' "'$c")" ;;
+    esac
+  done
+  printf '%s' "$out"
+}
+
 cmd_render() {
   local out="${REPO_ROOT}/${TARGET_REL}"
   while [[ $# -gt 0 ]]; do
@@ -144,12 +178,8 @@ cmd_render() {
   local sample="${REPO_ROOT}/${SAMPLE_REL}"
   [[ -f "$sample" ]] || log_die "missing ${SAMPLE_REL} — there is no template to render from"
 
-  local user="${CMS_RANKING_USERNAME:-}" pass="${CMS_RANKING_PASSWORD:-}"
-  [[ -n "$user" ]] || log_die "CMS_RANKING_USERNAME is unset — the ranking credential is rendered from the environment, never read from this repository"
-  [[ -n "$pass" ]] || log_die "CMS_RANKING_PASSWORD is unset — the ranking credential is rendered from the environment, never read from this repository"
-  case "$user" in *:*|*[[:space:]]*) log_die "CMS_RANKING_USERNAME must not contain ':' or whitespace" ;; esac
-  is_usable_password "$pass" "$user" \
-    || log_die "CMS_RANKING_PASSWORD is not a usable credential (blank, a placeholder, equal to the username, or shorter than ${MIN_PASSWORD_LENGTH} characters)"
+  _read_env_pair
+  local user="$RANKING_USER_VALUE" pass="$RANKING_PASS_VALUE"
 
   local target_rel="$out"
   case "$out" in
@@ -180,6 +210,83 @@ cmd_render() {
   log_info "ranking credentials rendered to ${out} (user: ${user}; the password is not printed)"
 }
 
+# The proxy's side of the same pair. The core config the proxy service reads lists the ranking URLs
+# it posts scores to, and the username/password belong in that URL's userinfo — so the file the
+# deploy renders has to carry them. The template cannot: it is copied by every deployment, which is
+# how a working pair ended up in a public repository (F-102/F-309).
+#
+# WHY a separate mode rather than a mount: the proxy reads one TOML file, and the value has to be
+# there when it starts. This rewrites the ranking URL in the generated core config and refuses when
+# the environment cannot supply the pair, so a deploy that cannot authenticate refuses here instead
+# of posting scores under a placeholder.
+CORE_REL="config/cms.toml"
+
+cmd_render_core() {
+  local file="${REPO_ROOT}/${CORE_REL}"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --out) file="${2:?--out needs a path}"; shift 2 ;;
+      *) log_die "unknown option: $1 (see --help)" ;;
+    esac
+  done
+  [[ -f "$file" ]] || die_missing_core
+
+  local target_rel="$file"
+  case "$file" in
+    "${REPO_ROOT}/"*) target_rel="${file#"${REPO_ROOT}/"}" ;;
+  esac
+  local tracked_rc=0
+  is_tracked "$target_rel" || tracked_rc=$?
+  case "$tracked_rc" in
+    0) log_die "refusing to write a credential into ${target_rel}: git tracks that path, so the value would be public" ;;
+    3) log_die "git is unavailable, so the tracked-path check cannot run — refusing to render a credential into an unchecked path" ;;
+  esac
+
+  # A core config with no ranking URL has nothing to authenticate: say so and leave it alone,
+  # rather than demanding a pair a contest-only deployment does not need.
+  if ! grep -qE '^[[:space:]]*rankings[[:space:]]*=' "$file"; then
+    log_info "no rankings URL in ${target_rel} — nothing to authenticate"
+    return 0
+  fi
+  if grep -qE '^[[:space:]]*rankings[[:space:]]*=.*[^/]@' "$file"; then
+    log_info "the rankings URL in ${target_rel} already carries credentials — left as it is"
+    return 0
+  fi
+  _read_env_pair
+  local userinfo
+  userinfo="$(_urlencode "$RANKING_USER_VALUE"):$(_urlencode "$RANKING_PASS_VALUE")"
+
+  local dir tmp
+  dir="$(dirname "$file")"
+  tmp="$(mktemp "${dir}/.cms.core.XXXXXX")"
+  # Only the ranking URL is rewritten: every other line of the rendered core config is what the
+  # sync just produced and stays byte-identical.
+  USERINFO="$userinfo" awk '
+    /^[[:space:]]*rankings[[:space:]]*=/ && !done {
+      line = $0
+      if (match(line, /http:\/\/[^"'"'"' ]+/)) {
+        url = substr(line, RSTART, RLENGTH)
+        rest = substr(url, 8)
+        sub(/^[^\/]*@/, "", rest)
+        sub(/^/, "", rest)
+        new = "http://" ENVIRON["USERINFO"] "@" rest
+        line = substr(line, 1, RSTART - 1) new substr(line, RSTART + RLENGTH)
+      }
+      print line
+      done = 1
+      next
+    }
+    { print }
+  ' "$file" > "$tmp"
+  chmod 600 "$tmp"
+  mv -f "$tmp" "$file"
+  log_info "ranking URL in ${target_rel} rendered with the environment's pair (the password is not printed)"
+}
+
+die_missing_core() {
+  log_die "no ${CORE_REL} to render — run the config sync that writes it first"
+}
+
 cmd_generate() {
   command -v openssl >/dev/null 2>&1 || log_die "openssl is required to generate a ranking credential"
   local user="${CMS_RANKING_USERNAME:-cms-ranking}" pass
@@ -192,7 +299,8 @@ cmd_generate() {
 }
 
 case "${1:-}" in
-  render)   shift; cmd_render "$@" ;;
+  render)        shift; cmd_render "$@" ;;
+  render-core)   shift; cmd_render_core "$@" ;;
   check)    shift; cmd_check "$@" ;;
   generate) shift; cmd_generate ;;
   --help|-h|help) usage ;;
