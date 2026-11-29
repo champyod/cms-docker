@@ -16,6 +16,7 @@ import {
   readPatchingSnapshot,
   type PatchingSnapshot,
 } from '@/lib/security/patching-read';
+import { readSecurityCountTrends, type SecurityCountTrends } from '@/lib/security/patching-read-trends';
 import type { PatchingListState, PatchingQueryInput } from '@/lib/security/patching';
 
 const PATCHING_PAGE_PATH = '/[locale]/security/patching';
@@ -45,6 +46,17 @@ async function requirePatchingRead(): Promise<void> {
 export async function readPatchingState(): Promise<PatchingSnapshot> {
   await requirePatchingRead();
   return readPatchingSnapshot();
+}
+
+/**
+ * The per-day history behind the overview counts, counted from stored timestamps.
+ *
+ * WHY behind the same permission as the snapshot: a trend of unresolved findings leaks exactly what
+ * the findings themselves leak, so it is not a second, weaker surface.
+ */
+export async function readPatchingCountTrends(): Promise<SecurityCountTrends> {
+  await requirePatchingRead();
+  return readSecurityCountTrends();
 }
 
 /**

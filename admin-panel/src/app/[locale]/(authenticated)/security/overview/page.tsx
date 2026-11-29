@@ -4,7 +4,7 @@ import { getDictionary } from '@/i18n';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { bucketDailyCounts } from '@/lib/count-trends';
 import { readBannedAddresses, readLoginLockouts } from '@/app/actions/securityBlocks';
-import { readPatchingState } from '@/app/actions/securityPatching';
+import { readPatchingCountTrends, readPatchingState } from '@/app/actions/securityPatching';
 import { readTlsState } from '@/app/actions/securityTls';
 import { readWafState } from '@/app/actions/securityWaf';
 
@@ -22,13 +22,14 @@ export default async function SecurityOverviewPage({
 }): Promise<React.JSX.Element> {
   const { locale } = await params;
   await authorizeRoutePage('security.overview');
-  const [waf, banned, lockouts, tls, patching, dict] = await Promise.all([
+  const [waf, banned, lockouts, tls, patching, trends, dict] = await Promise.all([
     readWafState(),
     readBannedAddresses(),
     readLoginLockouts(),
     readTlsState(),
     // One read feeds these cards, so they cannot disagree with the patching page about what is unresolved.
     readPatchingState(),
+    readPatchingCountTrends(),
     getDictionary(locale),
   ]);
   const expiring = tls.lineages.filter((lineage) => lineage.expiresSoon);
@@ -64,10 +65,10 @@ export default async function SecurityOverviewPage({
           state: { tone: banned.agentReported ? 'success' : 'destructive', label: banned.agentReported ? values.reporting : values.notReporting },
           detail: { label: labels.hostAgent, href: '/' + locale + '/security/blocks' },
         },
-        { id: 'staleImages', label: dict.security.patching.cards.staleImages, value: patching.cards.staleImages, detail: { label: dict.security.patching.cards.staleImages, href: '/' + locale + '/security/patching' } },
-        { id: 'unresolvedCves', label: dict.security.patching.cards.unresolvedCves, value: patching.cards.unresolvedCves, detail: { label: dict.security.patching.cards.unresolvedCves, href: '/' + locale + '/security/patching' } },
-        { id: 'expiredWaivers', label: dict.security.patching.cards.expiredWaivers, value: patching.cards.expiredWaivers, detail: { label: dict.security.patching.cards.expiredWaivers, href: '/' + locale + '/security/patching' } },
-        { id: 'hostOsUpdates', label: dict.security.patching.cards.hostOsUpdates, value: patching.cards.hostOsUpdates, detail: { label: dict.security.patching.cards.hostOsUpdates, href: '/' + locale + '/security/patching' } },
+        { id: 'staleImages', label: dict.security.patching.cards.staleImages, value: patching.cards.staleImages, series: trends.openBySource.diun, detail: { label: dict.security.patching.cards.staleImages, href: '/' + locale + '/security/patching' } },
+        { id: 'unresolvedCves', label: dict.security.patching.cards.unresolvedCves, value: patching.cards.unresolvedCves, series: trends.openBySource.osv, detail: { label: dict.security.patching.cards.unresolvedCves, href: '/' + locale + '/security/patching' } },
+        { id: 'expiredWaivers', label: dict.security.patching.cards.expiredWaivers, value: patching.cards.expiredWaivers, series: trends.expiredWaivers, detail: { label: dict.security.patching.cards.expiredWaivers, href: '/' + locale + '/security/patching' } },
+        { id: 'hostOsUpdates', label: dict.security.patching.cards.hostOsUpdates, value: patching.cards.hostOsUpdates, series: trends.hostOsUpdates, detail: { label: dict.security.patching.cards.hostOsUpdates, href: '/' + locale + '/security/patching' } },
       ]}
     />
   );

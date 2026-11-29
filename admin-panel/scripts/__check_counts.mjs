@@ -24,6 +24,19 @@ if (!table.includes('sortByUrgency(counts)')) problems.push('CountsTable no long
 if (/Reference|Target/.test(table)) problems.push('CountsTable states a reference or target again; the owner removed that column');
 if (!/series\.length > 1/.test(table)) problems.push('CountsTable draws a trend without at least two points');
 
+const trends = read('src/lib/security/patching-read-trends.ts');
+for (const required of ['openCountSeries', 'first_seen', 'resolved_at', 'review_by', 'ended_at']) {
+  if (!trends.includes(required)) problems.push('the trend read no longer counts ' + required);
+}
+if (!trends.includes('end: row.resolved_at')) {
+  problems.push('the finding trend no longer closes a row when it resolves');
+}
+if (!trends.includes('start: row.review_by') || !trends.includes('end: row.ended_at')) {
+  problems.push('the waiver trend no longer counts a waiver from its review date to its end');
+}
+if (trends.includes('bucketDailyCounts')) {
+  problems.push('the trend read buckets creation dates again instead of counting open intervals');
+}
 const sparkline = read('src/components/core/Sparkline.tsx');
 if (!/values\.length < 2/.test(sparkline)) problems.push('Sparkline draws a line through fewer than two points');
 
@@ -31,6 +44,10 @@ const page = read('src/app/[locale]/(authenticated)/security/overview/page.tsx')
 if (!/counts=\{/.test(page)) problems.push('the security overview no longer passes counts');
 if (/totals=/.test(page)) problems.push('the security overview passes totals again');
 if (!page.includes('bucketDailyCounts(banned.bans.map')) problems.push('the security overview attaches no stored series to a count');
+for (const series of ['trends.openBySource.diun', 'trends.openBySource.osv', 'trends.expiredWaivers', 'trends.hostOsUpdates']) {
+  if (!page.includes('series: ' + series)) problems.push('the overview no longer attaches ' + series);
+}
+if (!page.includes('readPatchingCountTrends')) problems.push('the overview no longer reads the stored trends');
 
 if (problems.length) {
   console.error('counts: ' + problems.length + ' problem(s)');
