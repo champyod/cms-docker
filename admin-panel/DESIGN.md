@@ -49,6 +49,7 @@ Only the owner's choices. Empty until he makes one.
 | 14b-7 | Dashboard attention rail | Group by domain in the fixed order Contest, Security, Administration. Every permitted item appears exactly once in its own section; a domain with no permitted item is omitted. No tabs, no urgency reordering, no duplicate urgent band. | grouped rail, Contest then Security then Administration, empty groups omitted | 2026-11-28 | `t14-rail-principles.html` candidate A chosen after the question was re-asked; all three candidates held the same seven items in light and dark |
 | 14c-1 | List layers | Five layers: Header, Query, Selection, Rows, Pagination. Selection appears only when rows are selected and bulk action is permitted. | header / query / selection / rows / pagination | 2026-11-27 | `t14-list.html`, live permission and selection pruning |
 | 17 | Table anatomy | The name is the row's identity with the id beneath it as reference, never an id column first. Related sizes sit adjacent and right aligned so they compare down the column. State is one chip; a date range states dates only. Every list table carries a caption naming what it holds. | name+id cell, right-aligned sizes, one state chip, caption | 2026-11-27 | `t17-list.html` model 2 chosen; NN/g first-column and adjacency rules, GOV.UK caption requirement |
+| 15 | Card | A card is the container for one named block: 1px ink edge plus the 4px hard offset, square, filled with the ground, with a header bar separated from the body by a 1px rule that carries the block's title. A surface holds at most three. Where a block's own actions, filters and counts sit is **not** decided by this row. | edge 1px `var(--border)`; offset `4px 4px 0 var(--offset)`; radius 0; fill `var(--card)`; header rule 1px; max 3 per surface | 2026-11-29 | `t15-cards.html` candidate B, chosen over A (rule only), C (edge only) and D (label rail); the same answer left every interior control position to topic 16 |
 
 Each row states: what was decided, the exact values, the date, and the render or measurement
 that settled it. A row here needs no other justification and may not be re-argued by a later
@@ -61,8 +62,7 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
-| 15 | Card design | whether cards exist, what one contains, its title, its edge, and how many a page may hold |
-| 16 | Layout and placement | how a page distributes its blocks, and where the decision sits |
+| 16 | Layout and placement | how a page distributes its blocks, and where the decision sits. This includes where a block's own actions, filters and counts sit, which topic 15 deliberately left open |
 | 18 | Dialog | how a dialog opens, its width, its title, its actions, and what closes it |
 | 19 | Tooltip | what earns a tooltip, how much it says, and how it is reached by keyboard |
 | 20 | Overflow and menus | which actions stay visible and which hide behind a menu or a row action |
