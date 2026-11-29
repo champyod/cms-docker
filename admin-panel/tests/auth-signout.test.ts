@@ -81,9 +81,14 @@ async function callSignout(route: SignoutRoute, locale: string) {
   const { getURLFromRedirectError, getRedirectStatusCodeFromError } = await import(
     'next/dist/client/components/redirect'
   );
-  const request = new NextRequest(new URL(`/${locale}/auth/signout`, ORIGIN));
+  // The sign-out answers only a same-origin POST, so the request carries what a browser sends with
+  // the confirmation form: the Origin and the Host the panel was reached on.
+  const request = new NextRequest(new URL(`/${locale}/auth/signout`, ORIGIN), {
+    method: 'POST',
+    headers: { origin: ORIGIN, host: 'localhost:3000' },
+  });
   try {
-    return await route.GET(request, { params: Promise.resolve({ locale }) });
+    return await route.POST(request, { params: Promise.resolve({ locale }) });
   } catch (error) {
     // The route delegates to Next's `redirect()`, which signals the target by throwing rather
     // than by returning a Response. The framework catches that throw and turns it into a

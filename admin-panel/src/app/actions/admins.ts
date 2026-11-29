@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/auth';
-import { recordAudit } from '@/lib/audit';
+import { recordAudit, recordRefusal } from '@/lib/audit';
 import { stripDisallowedFields } from '@/lib/field-permissions';
 import {
   hasEffectivePermission,
@@ -14,7 +14,13 @@ import { getTargetEffectivePermissions } from '@/lib/server/target-permissions';
 import { ensurePermission, getPermissions, invalidateAccessCache } from '@/lib/permissions';
 import { type ListSortInput } from '@/lib/list-sorting';
 import { adminSortOrderBy } from '@/lib/admin-sorting';
-import { getAdminReadClient, getAdminSecurityClient } from '@/lib/prisma';
+import {
+  ADMIN_SECURITY_DATABASE_URL_ENV,
+  ADMIN_SECURITY_GRANT_STEP,
+  getAdminReadClient,
+  getAdminSecurityClient,
+  hasAdminSecurityRole,
+} from '@/lib/prisma';
 import { safeAdminSelect, type AdminWithLogin } from '@/lib/prisma-selects';
 import {
   findAdminTarget,
@@ -25,7 +31,7 @@ import {
   wouldRemoveLastSuperadmin,
   type UpdateAdminInput,
 } from '@/lib/admin-helpers';
-import { formatBcryptPassword } from '@/lib/password-format';
+import { formatAdminCredential } from '@/lib/password-format';
 import { ROOT_ACTOR_USERNAME } from '@/lib/permission-groups';
 import { handleAdminUpdateWrite } from './admin-update-helpers';
 
@@ -43,6 +49,29 @@ interface CreateAdminInput extends AdminPermissionAssignment {
   name: string;
   username: string;
   password: string;
+}
+
+const ADMIN_CREATE_REFUSAL = 'Could not create the admin account.';
+const ADMIN_CREATE_UNIQUE_REFUSAL = 'Admin username already exists';
+
+function errorCode(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null) return undefined;
+  const { code } = error as { code?: unknown };
+  return typeof code === 'string' ? code : undefined;
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  if (errorCode(error) === 'P2002') return true;
+  return error instanceof Error && error.message.includes('unique constraint');
+}
+
+// Why two shapes: Prisma reports a failed statement as P2010 with the SQLSTATE in meta, while a
+// driver error carries 42501 as its own code; the message is the fallback for a pooled connection.
+function isPrivilegeDenial(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const candidate = error as { code?: unknown; meta?: { code?: unknown } };
+  if (candidate.code === '42501' || candidate.meta?.code === '42501') return true;
+  return error instanceof Error && /permission denied for (table|relation) .*admins/i.test(error.message);
 }
 
 interface AdminMutationError {
@@ -80,15 +109,42 @@ export async function getAdmins(sort?: ListSortInput): Promise<AdminWithLogin[]>
   });
 }
 
+/**
+ * Files the refusal before answering it, so an attempted create is on the trail.
+ *
+ * WHY one helper: every refusal return in this action owes the same row, and four copies of the
+ * payload is how one of them comes to omit the reason. The browser still sees the fixed text only.
+ */
+async function refuseCreate(data: CreateAdminInput, reason: string): Promise<ActionResult> {
+  await recordRefusal({
+    verb: 'admin:create',
+    entity: 'admin',
+    entityId: String(data.username),
+    reason,
+    afterValues: { username: data.username },
+  });
+  return { success: false, error: reason };
+}
+
 export async function createAdmin(data: CreateAdminInput): Promise<ActionResult> {
   await ensurePermission(ACTION_PERMISSIONS.createAdmin);
   // WHY: creation is gated by `admin:create`; stripDisallowedFields models the UPDATE contract (per-field `update` keys) and must not be applied to create payloads
+  // Why refuse rather than fall back: the application connection holds every column of every row,
+  // so writing an account through it would widen a role instead of provisioning the right one.
+  if (!hasAdminSecurityRole()) {
+    console.error(
+      `createAdmin refused: ${ADMIN_SECURITY_DATABASE_URL_ENV} is not set, so the account-security ` +
+        `role is not provisioned. Operator step: set it to that role's connection string, then apply ` +
+        ADMIN_SECURITY_GRANT_STEP,
+    );
+    return refuseCreate(data, ADMIN_CREATE_REFUSAL);
+  }
   try {
     const created = await getAdminSecurityClient().admins.create({
       data: {
         name: data.name,
         username: data.username,
-        authentication: await formatBcryptPassword(data.password),
+        authentication: await formatAdminCredential(data.password),
         enabled: true,
       },
       select: { id: true },
@@ -103,11 +159,18 @@ export async function createAdmin(data: CreateAdminInput): Promise<ActionResult>
     revalidatePath('/[locale]/administration/admins', 'page');
     return { success: true };
   } catch (error) {
-    const e = error as Error;
-    if (e.message?.includes('unique constraint')) {
-      return { success: false, error: 'Admin username already exists' };
+    if (isUniqueViolation(error)) {
+      return refuseCreate(data, ADMIN_CREATE_UNIQUE_REFUSAL);
     }
-    return { success: false, error: e.message };
+    if (isPrivilegeDenial(error)) {
+      console.error(
+        `createAdmin was refused by the database role. Operator step: ${ADMIN_SECURITY_GRANT_STEP}`,
+      );
+      return refuseCreate(data, ADMIN_CREATE_REFUSAL);
+    }
+    // Why the name alone: a driver message can carry the refused statement, and this is a server log.
+    console.error(`createAdmin failed (${error instanceof Error ? error.name : typeof error}).`);
+    return refuseCreate(data, ADMIN_CREATE_REFUSAL);
   }
 }
 

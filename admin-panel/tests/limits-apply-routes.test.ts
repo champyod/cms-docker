@@ -11,6 +11,10 @@ const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
 }));
 
+vi.mock('@/lib/api-utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api-utils')>()),
+  verifyApiPermission: async () => ({ authorized: true, session: { userId: '1', username: 'ada' } }),
+}));
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock('@/lib/services/contests', () => ({
   updateContestLimits: mocks.updateContestLimits,

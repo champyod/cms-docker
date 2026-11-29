@@ -34,18 +34,27 @@ async function loadBasePath(basePath: string): Promise<typeof import('@/lib/base
   return await import('@/lib/base-path');
 }
 
+interface RequestOptions {
+  readonly cookie?: string;
+  readonly method?: string;
+  readonly headers?: Record<string, string>;
+}
+
 /** A request as Next hands middleware: the URL still carries the prefix and reports it separately
  * on `nextUrl.basePath`, which is what leaves `nextUrl.pathname` with the prefix stripped. */
 async function buildRequest(
   pathname: string,
   basePath: string,
-  cookie?: string,
+  options: RequestOptions = {},
 ): Promise<NextRequest> {
   const { NextRequest: RequestCtor } = await import('next/server');
   const url = new URL(pathname, ORIGIN);
+  const headers: Record<string, string> = { ...options.headers };
+  if (options.cookie !== undefined) headers.cookie = options.cookie;
   const init = {
     ...(basePath === ROOT_BASE_PATH ? {} : { nextConfig: { basePath } }),
-    ...(cookie === undefined ? {} : { headers: { cookie } }),
+    ...(options.method === undefined ? {} : { method: options.method }),
+    ...(Object.keys(headers).length === 0 ? {} : { headers }),
   };
   return new RequestCtor(url, init);
 }
@@ -74,15 +83,19 @@ function locationPathname(response: Response): string {
   return pathnameOf(location);
 }
 
-/** Runs the signout route and translates the thrown redirect the way the framework does, so the
- * path under test is the one the browser would be sent to. */
+/** Runs the signout POST and translates the thrown redirect the way the framework does, so the
+ * path under test is the one the browser would be sent to. The sign-out only answers a same-origin
+ * POST, so the request carries the Origin and Host a browser would send with it. */
 async function signoutLocation(locale: string, basePath: string): Promise<string> {
   const route = await loadSignoutRoute(basePath);
   const { isRedirectError } = await import('next/dist/client/components/redirect-error');
   const { getURLFromRedirectError } = await import('next/dist/client/components/redirect');
-  const request = await buildRequest(`/${locale}/auth/signout`, basePath);
+  const request = await buildRequest(`/${locale}/auth/signout`, basePath, {
+    method: 'POST',
+    headers: { origin: ORIGIN, host: 'localhost:3000' },
+  });
   try {
-    await route.GET(request, { params: Promise.resolve({ locale }) });
+    await route.POST(request, { params: Promise.resolve({ locale }) });
   } catch (error) {
     if (!isRedirectError(error)) throw error;
     return pathnameOf(getURLFromRedirectError(error));
@@ -150,7 +163,7 @@ describe('proxy locale redirect', () => {
     // A session, because this asserts the locale logic does not re-prefix — not that an
     // unauthenticated request is served; the proxy gate now sends that to the login.
     const cookie = await mintSessionCookie();
-    const response = await proxy(await buildRequest('/beta/en/dashboard', BETA_BASE_PATH, cookie));
+    const response = await proxy(await buildRequest('/beta/en/dashboard', BETA_BASE_PATH, { cookie }));
 
     expect(response.status).toBe(200);
     expect(response.headers.get('location')).toBeNull();
