@@ -1,12 +1,19 @@
 import { NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { apiError, apiSuccess, parseIdList } from '@/lib/api-utils';
+import { apiError, apiSuccess, parseIdList, verifyApiPermission } from '@/lib/api-utils';
+import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import { pickLimitPatch } from '@/lib/limit-patch';
 import * as taskService from '@/lib/services/tasks';
 
 const BATCH_ACTIONS = ['assign', 'update-limits'] as const;
 
 export async function POST(req: NextRequest): Promise<Response> {
+  // Why before the body: the batch dispatches on an action name it read from the payload, so a
+  // parse that runs first lets an anonymous caller pick a branch before any gate (F-206). Both
+  // branches demand task:update — assignTaskToContest restates it inside the service.
+  const { authorized, response } = await verifyApiPermission(ACTION_PERMISSIONS.updateTask);
+  if (!authorized) return response;
+
   try {
     const body = (await req.json()) as Record<string, unknown>;
     const action = BATCH_ACTIONS.find((candidate) => candidate === body?.action);

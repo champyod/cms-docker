@@ -12,13 +12,40 @@ export const DEFAULT_PASSWORD_KIND: PasswordKind = 'bcrypt';
 
 const BCRYPT_PREFIX = 'bcrypt:';
 const PLAINTEXT_PREFIX = 'plaintext:';
-const BCRYPT_SALT_ROUNDS = 10;
+
+// Same difficulty as `cmscommon.crypto.BCRYPT_ROUNDS`: one credential store, one work factor.
+const BCRYPT_SALT_ROUNDS = 12;
+
+/** A bcrypt hash as bcrypt itself writes it, so a stored hash is never re-hashed as a password. */
+const BCRYPT_HASH = /^\$2[abxy]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+
+/** Raised instead of storing a value that is already a credential, which would make it the password. */
+export class AdminCredentialFormatError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AdminCredentialFormatError';
+  }
+}
 
 /** Admin credentials are bcrypt-only; participant credentials keep the explicit storage-kind contract. */
 export async function formatBcryptPassword(raw: string): Promise<string> {
   const salt = await bcrypt.genSalt(BCRYPT_SALT_ROUNDS);
   const hash = await bcrypt.hash(raw, salt);
   return `${BCRYPT_PREFIX}${hash}`;
+}
+
+/**
+ * The one way an admin password becomes stored credential material: bcrypt, and no storage mode to
+ * choose. A value that already carries a storage prefix or is a bare hash is refused rather than
+ * hashed — storing it would replace the password with the stored form of another one.
+ */
+export async function formatAdminCredential(raw: string): Promise<string> {
+  if (raw.startsWith(BCRYPT_PREFIX) || raw.startsWith(PLAINTEXT_PREFIX) || BCRYPT_HASH.test(raw)) {
+    throw new AdminCredentialFormatError(
+      'An admin credential must be the raw password, not a stored credential form.',
+    );
+  }
+  return formatBcryptPassword(raw);
 }
 
 /**
@@ -32,7 +59,7 @@ export function isPasswordKind(value: unknown): value is PasswordKind {
 /**
  * Formats a raw password into its prefixed storage representation.
  * - `plaintext` → `plaintext:<raw>`
- * - `bcrypt`    → `bcrypt:<hash>` via bcryptjs genSalt/hash at 10 rounds
+ * - `bcrypt`    → `bcrypt:<hash>` via bcryptjs genSalt/hash at the shared cost
  *
  * The legacy CMS validator (`cmscommon.crypto.validate_password`) requires the
  * prefix — never persist a raw unprefixed value.

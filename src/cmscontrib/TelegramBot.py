@@ -16,7 +16,6 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-import collections
 from collections.abc import Awaitable, Callable
 from typing import Any
 from sqlalchemy.orm import Query
@@ -24,12 +23,6 @@ from sqlalchemy.orm import Query
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyParameters, Update
 
 from cms.db.base import Base
-
-try:
-    collections.MutableMapping
-except:
-    # Monkey-patch: Tornado 4.5.3 does not work on Python 3.11 by default
-    collections.MutableMapping = collections.abc.MutableMapping
 
 import datetime
 import argparse

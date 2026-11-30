@@ -26,10 +26,22 @@ export function sanitize<T>(value: T | undefined | null): T | null {
   return value;
 }
 
+/**
+ * A deliberate refusal, in the one body the panel's API speaks.
+ *
+ * WHY this exists beside apiError: apiError reports a *thrown* fault, while the gate refuses before
+ * any work runs — and the two used to disagree on the body (`{"error":...}` against
+ * `{"success":false,...}`), so the same unauthenticated condition read as two different failures to
+ * a client keying on `success` (F-010). Every refusal leaves through this function.
+ */
+export function apiRefusal(status: number, error: string): NextResponse {
+  return NextResponse.json({ success: false, error }, { status });
+}
+
 export async function verifyApiAuth(): Promise<ApiAuthResult> {
   const session = await getSession();
   if (!session) {
-    return { authorized: false, response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
+    return { authorized: false, response: apiRefusal(401, 'Unauthorized') };
   }
   return { authorized: true, session };
 }
@@ -37,16 +49,18 @@ export async function verifyApiAuth(): Promise<ApiAuthResult> {
 export async function verifyApiPermission(permission: PermissionKey): Promise<ApiAuthResult> {
   const session = await getSession();
   if (!session) {
-    return { authorized: false, response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
+    return { authorized: false, response: apiRefusal(401, 'Unauthorized') };
   }
 
   const effective = await getFreshPermissions(session.userId);
   if (!effective) {
-    return { authorized: false, response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
+    return { authorized: false, response: apiRefusal(401, 'Unauthorized') };
   }
 
   if (!hasEffectivePermission(effective, permission)) {
-    return { authorized: false, response: NextResponse.json({ error: `Forbidden: Missing ${permission} permission` }, { status: 403 }) };
+    // Why a different message and status: 403 is a decision about this account, and a client that
+    // cannot tell it from 401 cannot tell "sign in" from "ask for the key".
+    return { authorized: false, response: apiRefusal(403, `Forbidden: Missing ${permission} permission`) };
   }
 
   return { authorized: true, session };

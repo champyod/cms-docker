@@ -14,8 +14,14 @@ http_port = 8890
 #https_keyfile = "..."
 
 # Login information for adding and editing data.
-username = "usern4me"
-password = "passw0rd"
+#
+# WHY both are empty in the template: every deploy copies this file, so a literal here is a
+# credential the whole world can read (F-102, F-309). The deploy renders the real file from the
+# environment instead — CMS_RANKING_USERNAME and CMS_RANKING_PASSWORD, applied by
+# scripts/__ranking_credentials.sh, which refuses to write a credential into a tracked path or
+# to render an empty or default one.
+username = ""
+password = ""
 realm_name = "Scoreboard"
 
 # How many events to keep buffered for the server-sent events stream.

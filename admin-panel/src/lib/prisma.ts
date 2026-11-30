@@ -222,12 +222,25 @@ export function getAdminReadClient(): PrismaClient {
 }
 
 /** Distinct from login and read: only this role may write an account. */
-const ADMIN_SECURITY_DATABASE_URL_ENV = 'ADMIN_SECURITY_DATABASE_URL';
+export const ADMIN_SECURITY_DATABASE_URL_ENV = 'ADMIN_SECURITY_DATABASE_URL';
 
 /** The role that variable connects as; restated in the failure so an operator can search for it. */
 const ADMIN_SECURITY_ROLE = 'cms_admin_account_security';
 
+/**
+ * The operator step that lets that role create an account. It is logged on a refusal and never
+ * returned to a browser: the statements are the deployment's, not an API client's.
+ */
+export const ADMIN_SECURITY_GRANT_STEP =
+  `GRANT INSERT (username, authentication, enabled, name) ON public.admins TO ${ADMIN_SECURITY_ROLE}; ` +
+  `GRANT USAGE ON SEQUENCE public.admins_id_seq TO ${ADMIN_SECURITY_ROLE};`;
+
 let adminSecurityClient: PrismaClient | undefined;
+
+/** Whether the account-security role is configured, so a write can refuse before it reaches a client. */
+export function hasAdminSecurityRole(): boolean {
+  return Boolean(process.env[ADMIN_SECURITY_DATABASE_URL_ENV]?.trim());
+}
 
 // Write connection for admin accounts: lazy, and no fallback to DATABASE_URL, which still holds every column.
 export function getAdminSecurityClient(): PrismaClient {

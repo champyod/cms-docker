@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::net::SocketAddr;
 
 use axum::extract::{ConnectInfo, Form, State};
-use axum::http::{header, HeaderMap, StatusCode};
+use axum::http::{header, HeaderMap};
 use axum::response::{IntoResponse, Redirect, Response};
 
 use crate::auth::counter::Counter;
@@ -16,6 +16,7 @@ use crate::store::{
 use crate::AppState;
 
 use super::gate::client_address;
+use super::throttle::{self, Throttle};
 
 /// The path a failed sign-in is recorded against; the page and its POST share it.
 const LOGIN_PATH: &str = "/login";
@@ -35,37 +36,47 @@ pub async fn submit(
     headers: HeaderMap,
     Form(fields): Form<HashMap<String, String>>,
 ) -> Response {
-    let Some(counter) = state.counter() else {
-        return refuse("the failure counters are unreachable, so no login is accepted");
-    };
-    let Some(secret) = state.config().session_secret.clone() else {
-        return refuse("no RANKING_SESSION_SECRET is configured");
-    };
     let username = field(&fields, "username");
     let password = field(&fields, "password");
     if username.is_empty() || password.is_empty() {
         return Redirect::to("/login?error=empty").into_response();
     }
     let address = client_address(&headers, peer.ip(), &state.config().trusted_proxies);
-    let address_key = lockout::address_key(&address);
-    if !lockout::username_within_limit(&username) {
-        let facts = AttemptFacts {
-            username: &username,
-            address: &address,
-            ua: headers
-                .get(header::USER_AGENT)
-                .and_then(|value| value.to_str().ok()),
-        };
-        if let Some(response) =
-            enforce_throttle(&state, counter, &fields, None, &address_key, &facts).await
-        {
-            return response;
-        }
-        record_failure(counter, None, &address_key, &facts).await;
-        eprintln!("cms-ranking: refused oversized username from {address}");
-        return Redirect::to("/login?error=credentials").into_response();
-    }
     let account_key = lockout::account_key(&username, &address);
+    let address_key = lockout::address_key(&address);
+    let username_within_limit = lockout::username_within_limit(&username);
+    let counter = state.counter();
+    let standing = match counter {
+        Some(counter) => {
+            match standing(
+                counter,
+                username_within_limit.then_some(account_key.as_str()),
+                &address_key,
+            )
+            .await
+            {
+                Ok(standing) => standing,
+                Err(error) => return refuse(&error),
+            }
+        }
+        None => Throttle::Allow,
+    };
+    if standing == Throttle::Lock {
+        return throttle::lockout_response();
+    }
+    // The challenge is verified before the credential comparison: a token that does not
+    // verify ends the attempt here, so no password is ever compared behind it (F-202).
+    if (state.config().captcha.enabled || standing == Throttle::Challenge)
+        && !challenge_verified(&state, &fields, &address).await
+    {
+        return Redirect::to("/login?error=challenge").into_response();
+    }
+    let Some(counter) = counter else {
+        return refuse("the failure counters are unreachable, so no login is accepted");
+    };
+    let Some(secret) = state.config().session_secret.clone() else {
+        return refuse("no RANKING_SESSION_SECRET is configured");
+    };
     let facts = AttemptFacts {
         username: &username,
         address: &address,
@@ -73,17 +84,10 @@ pub async fn submit(
             .get(header::USER_AGENT)
             .and_then(|value| value.to_str().ok()),
     };
-    if let Some(response) = enforce_throttle(
-        &state,
-        counter,
-        &fields,
-        Some(&account_key),
-        &address_key,
-        &facts,
-    )
-    .await
-    {
-        return response;
+    if !username_within_limit {
+        record_failure(counter, None, &address_key, &facts).await;
+        eprintln!("cms-ranking: refused oversized username from {address}");
+        return Redirect::to("/login?error=credentials").into_response();
     }
     match authenticate(&state, &username, &password).await {
         Ok(Some(user)) => accept(&state, counter, &secret, user, &account_key, &address_key).await,
@@ -95,59 +99,36 @@ pub async fn submit(
     }
 }
 
-/// Answers the locked account or address, and the challenge that does not verify.
-async fn enforce_throttle(
+/// Verifies the presented challenge and answers whether the attempt may continue. A
+/// console with the challenge switched off accepts, because that switch is the
+/// deployment's own choice; an enabled challenge that cannot be verified refuses,
+/// because a check nobody can pass is not a check.
+async fn challenge_verified(
     state: &AppState,
-    counter: &Counter,
     fields: &HashMap<String, String>,
-    account_key: Option<&str>,
-    address_key: &str,
-    facts: &AttemptFacts<'_>,
-) -> Option<Response> {
-    let address = facts.address;
-    let (verdict, failures) = match standing(counter, account_key, address_key).await {
-        Ok(standing) => standing,
-        Err(error) => return Some(refuse(&error)),
-    };
-    if verdict.locked {
-        return Some(locked_response(&verdict));
+    address: &str,
+) -> bool {
+    let config = &state.config().captcha;
+    if !config.enabled {
+        return true;
     }
-    if captcha::challenge_required(failures, state.config().captcha.threshold) {
-        let active = captcha::select_active(&state.config().captcha, state.counter())
-            .await
-            .map(|(provider, _)| provider);
-        let requested = fields
-            .get("captchaProvider")
-            .and_then(|name| CaptchaProvider::parse(name))
-            .or(active);
-        let token = requested
-            .map(|provider| captcha_token(fields, provider))
-            .unwrap_or_default();
-        let verified = captcha::verify(
-            &state.config().captcha,
-            state.http(),
-            &token,
-            Some(address),
-            requested,
-            state.counter(),
-        )
-        .await;
-        if verified.is_err() {
-            record_failure(counter, account_key, address_key, facts).await;
-            return Some(Redirect::to("/login?error=challenge").into_response());
-        }
-    }
-    None
-}
-
-/// The 429 a locked account or address gets, carrying Retry-After when it is known.
-fn locked_response(verdict: &lockout::Verdict) -> Response {
-    let mut response = refuse("too many failed attempts").into_response();
-    *response.status_mut() = StatusCode::TOO_MANY_REQUESTS;
-    if let Ok(value) = verdict.retry_after_seconds.to_string().parse() {
-        response.headers_mut().insert(header::RETRY_AFTER, value);
-    }
-    response
+    let requested = fields
+        .get("captchaProvider")
+        .and_then(|name| CaptchaProvider::parse(name))
+        .or_else(|| config.active().map(|(provider, _)| provider));
+    let token = requested
+        .map(|provider| captcha_token(fields, provider))
+        .unwrap_or_default();
+    captcha::verify(
+        config,
+        state.http(),
+        &token,
+        Some(address),
+        requested,
+        state.counter(),
+    )
+    .await
+    .is_ok()
 }
 
 async fn authenticate(
@@ -234,7 +215,7 @@ async fn standing(
     counter: &Counter,
     account_key: Option<&str>,
     address_key: &str,
-) -> Result<(lockout::Verdict, u32), String> {
+) -> Result<Throttle, String> {
     let account = match account_key {
         Some(key) => counter.read(key).await.map_err(|error| error.to_string())?,
         None => None,
@@ -243,12 +224,7 @@ async fn standing(
         .read(address_key)
         .await
         .map_err(|error| error.to_string())?;
-    let count = account
-        .as_ref()
-        .map(|(count, _)| *count)
-        .unwrap_or(0)
-        .max(address.as_ref().map(|(count, _)| *count).unwrap_or(0));
-    Ok((lockout::verdict(account, address), count))
+    Ok(throttle::decide(account, address))
 }
 
 async fn record_failure(

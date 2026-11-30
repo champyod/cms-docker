@@ -6,7 +6,7 @@ x-admin-panel: &admin-panel
   build:
     context: ./admin-panel
     dockerfile: Dockerfile
-  image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-major-admin-panel}
+  image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-unpinned}
   restart: unless-stopped
   depends_on:
     database:
@@ -73,6 +73,15 @@ x-admin-panel: &admin-panel
     DEPLOYMENT_TYPE: ${DEPLOYMENT_TYPE:-img}
     IS_DOCKER: "true"
   volumes:
+    # ACCEPTED RESIDUAL — read-write, and the only read-write socket mount on the panel (F-305).
+    # WHY it stays read-write: this container IS the container-control surface (CLAUDE.md law 9:
+    # docker socket = root, gated by the container:control / service:restart permissions). Starting,
+    # stopping and recreating a service through docker needs POST on the socket; the read-only
+    # proxy in docker-compose.socket-proxy.yml cannot express that, and a proxy configured to allow
+    # it would grant the same authority under another name. So the exception is named here, the
+    # mount is not shared with any other service, and every other consumer in this repository
+    # mounts it :ro. Removing it means moving container control out of the panel - a product
+    # decision, not a configuration one.
     - /var/run/docker.sock:/var/run/docker.sock
     - ./:/repo-root
     # WHY read-only: server-stats.ts prefers /host/proc for the CPU, RAM and uptime figures.
@@ -101,10 +110,26 @@ x-admin-panel: &admin-panel
     retries: 5
     start_period: 30s
 
+# Every container is bounded. The daemon's default json-file driver keeps an unbounded log per
+# container, and on a contest host the noisiest writers are the ones nobody watches (the checker,
+# the evaluator, the front proxy), so a single runaway service fills the disk and takes the stack
+# with it (F-306). One anchor, referenced by every service in this file, so a new service cannot
+# ship unbounded by forgetting a stanza.
+#
+# WHY the two numbers are literals here and repeated per file: a YAML anchor cannot cross files, and
+# a compose variable would be a new config.toml key this lane does not own. One value is still the
+# truth — tests/test_container_logging.sh fails if the anchors ever disagree.
+x-logging: &cms-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
 
   # PostgreSQL Database
   database:
+    logging: *cms-logging
     image: postgres:15@sha256:5a407822929c3789ff5154d3d35bd7e2090318149344c8a3d4ca942b035822ed
     container_name: cms-database
     restart: unless-stopped
@@ -130,12 +155,13 @@ services:
 
   # CMS Log Service - Centralized logging
   log-service:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-log-service
     restart: unless-stopped
     profiles:
@@ -171,12 +197,13 @@ services:
 
   # CMS Resource Service - Resource monitoring and management
   resource-service:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-resource-service
     restart: unless-stopped
     profiles:
@@ -212,12 +239,13 @@ services:
 
   # CMS Scoring Service - Handles scoring and ranking
   scoring-service:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-scoring-service
     restart: unless-stopped
     profiles:
@@ -254,12 +282,13 @@ services:
 
   # CMS Checker Service - Validates submissions
   checker-service:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-checker-service
     restart: unless-stopped
     profiles:
@@ -296,12 +325,13 @@ services:
 
   # CMS Evaluation Service - Contest scoped evaluation queue
   evaluation-service:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-evaluation-service
     restart: unless-stopped
     profiles:
@@ -339,12 +369,13 @@ services:
 
   # CMS Proxy Service - Contest scoped ranking relay
   proxy-service:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-proxy-service
     restart: unless-stopped
     profiles:
@@ -382,12 +413,13 @@ services:
 
   # CMS Contest Web Server - Contestant interface
   contest-web-server:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-contest-web-server
     # survive daemon/host restarts like every other service; admin-panel lifecycle actions still work (stop/start overrides policy at runtime)
     restart: unless-stopped
@@ -457,6 +489,7 @@ services:
 
   # Shared store for the login failure counters (LOGIN_RATE_LIMIT_REDIS_*).
   redis-rate-limit:
+    logging: *cms-logging
     image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     container_name: grader-redis-rate-limit
     restart: unless-stopped
@@ -477,6 +510,7 @@ services:
 
   # Optional contest front door (TLS via ENABLE_TLS=true).
   nginx-proxy:
+    logging: *cms-logging
     image: nginx:alpine@sha256:713fc2ebfd92e8217db451477182ee91944b123d2b1ee9fd5a8c6e91ca6c3a11
     container_name: cms-nginx-contest
     restart: unless-stopped
@@ -533,6 +567,7 @@ services:
 
 
   admin-panel-next:
+    logging: *cms-logging
     <<: *admin-panel
     container_name: cms-admin-panel-next
     profiles:
@@ -543,6 +578,7 @@ services:
 
   # The standby colour.
   admin-panel-next-b:
+    logging: *cms-logging
     <<: *admin-panel
     container_name: cms-admin-panel-b
     # WHY its own profile: a routine `--profile admin` deploy must never start the standby, or the box runs two panels for no reason.
@@ -552,12 +588,13 @@ services:
 
   # CMS Admin Web Server (Legacy Python Version)
   admin-web-server:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-admin-web-server
     restart: unless-stopped
     profiles:
@@ -596,12 +633,13 @@ services:
 
   # Ranking Web Server - Live rankings display
   ranking-web-server:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
       args:
         APT_MIRROR: ${APT_MIRROR:-archive.ubuntu.com}
-    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
     container_name: cms-ranking-web-server
     restart: unless-stopped
     profiles:
@@ -659,10 +697,11 @@ services:
 
   # CMS Worker - Evaluates submissions in isolated sandboxes
   worker:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: Dockerfile
-    image: ghcr.io/champyod/cms-docker-worker:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-worker:${IMG_TAG:-unpinned}
     container_name: cms-worker-${WORKER_SHARD:-0}
     restart: unless-stopped
     profiles:
@@ -790,13 +829,14 @@ services:
       start_period: 20s
 
   monitor:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: docker/monitor/Dockerfile
       # WHY: the monitor writes backups through the ./backups bind mount, so the image's runtime uid must match that directory's owner on this host (stat -c %u backups).
       args:
         DOCKER_UID: ${DOCKER_UID:-1000}
-    image: ghcr.io/champyod/cms-docker-monitor:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-monitor:${IMG_TAG:-unpinned}
     container_name: cms-monitor
     restart: unless-stopped
     profiles:
@@ -842,10 +882,11 @@ services:
 
   # Backup Schedule Poller - fires due backup_schedules rows on its own socket
   scheduler:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: docker/scheduler/Dockerfile
-    image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-unpinned}
     container_name: cms-scheduler
     restart: unless-stopped
     profiles:
@@ -864,14 +905,18 @@ services:
       - BACKUP_MAX_AGE_DAYS=${BACKUP_MAX_AGE_DAYS:-10}
       - BACKUP_MAX_SIZE_GB=${BACKUP_MAX_SIZE_GB:-5}
     volumes:
-      # Read-write, unlike cms-monitor: docker exec creates an exec instance in the target container, which the socket refuses when mounted read-only.
+      # ACCEPTED RESIDUAL — read-write, unlike cms-monitor: docker exec creates an exec instance in
+      # the target container, which the socket refuses when mounted read-only. WHY this service
+      # needs it while the monitor does not: the monitor only reads container state, and this one
+      # has to run a command inside the containers its schedule names.
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - cms-network
 
   # Audit-log retention — the ONE thing allowed to delete an audit row, on its own profile.
   audit-retention:
-    image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-major-admin-panel}
+    logging: *cms-logging
+    image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-unpinned}
     container_name: cms-audit-retention
     restart: unless-stopped
     profiles:
@@ -899,7 +944,8 @@ services:
 
   # The exposure reconciler: a row written outside the panel (a migration, a seed, another agent, a raw SQL fix) reaches the front through this loop, which re-renders from the database and reloads only when the rendered set differs.
   exposure-reconciler:
-    image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-major-admin-panel}
+    logging: *cms-logging
+    image: ghcr.io/champyod/cms-docker-admin-panel:${IMG_TAG:-unpinned}
     container_name: cms-exposure-reconciler
     restart: unless-stopped
     profiles:

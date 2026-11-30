@@ -123,6 +123,8 @@ All seven landed on 2026-11-29, each as its own commit with its lane test, the r
 
 Each of the seven is a real gap on the landing branch and each lane fix closes its test. What is missing is only the landing act.
 
+| FD | **Fix diamond of the completed penetration test** — 17 leaves landed on `fix/integration` (L01–L21 minus the host leaves, plus `fix/gate-lib-contract`, `fix/panel-merged`, `fix/L11b`–`fix/L11d`, `fix/L18b`/`fix/L18c`, `fix/L12-cleanup`); per-leaf evidence and the host dossier in `.pentest/fix-handback.md` | `.worktrees/fix-integration` | `fix/integration` | lead | `admin-panel/**`, `ranking-web/**`, `src/**`, `config/**`, `scripts/**`, `docker-compose*.yml`, `Makefile`, `tests/**`, `.pentest/fix-handback.md`, `coordination/BOARD.md` | handback written; no push, no image build, no host change — awaiting the owner's deploy | verify |
+
 ### Decision-gated candidates (no work starts until the operator picks a method)
 
 | # | Item | Files (likely) | Waiting on |

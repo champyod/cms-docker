@@ -38,13 +38,29 @@ x-security-scan: &security-scan
   # `${github.repository}-<part>` by the workflow's metadata step. This one said
   # `cms-security-scan`, which no workflow ever produced — so the overlay started by failing with
   # `No such image` on the first host it ran on.
-  image: ghcr.io/champyod/cms-docker-security-scan:${IMG_TAG:-major-admin-panel}
+  image: ghcr.io/champyod/cms-docker-security-scan:${IMG_TAG:-unpinned}
+
+# Every container is bounded. The daemon's default json-file driver keeps an unbounded log per
+# container, and on a contest host the noisiest writers are the ones nobody watches (the checker,
+# the evaluator, the front proxy), so a single runaway service fills the disk and takes the stack
+# with it (F-306). One anchor, referenced by every service in this file, so a new service cannot
+# ship unbounded by forgetting a stanza.
+#
+# WHY the two numbers are literals here and repeated per file: a YAML anchor cannot cross files, and
+# a compose variable would be a new config.toml key this lane does not own. One value is still the
+# truth — tests/test_container_logging.sh fails if the anchors ever disagree.
+x-logging: &cms-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
 
   # Renovate opens the version PRs. It has no findings webhook upstream and this file does not
   # invent one — its half of the feed is PRs plus the dependency dashboard issue.
   renovate:
+    logging: *cms-logging
     image: ghcr.io/renovatebot/renovate:44.181.3@sha256:00f4f69be3060d6ad1ff3481a0e44490aba37ab17c501cbf2de179bc3751dc78
     container_name: cms-renovate
     restart: on-failure
@@ -87,6 +103,7 @@ services:
 
   # Diun compares what is RUNNING against what the registry serves now.
   diun:
+    logging: *cms-logging
     image: crazymax/diun:4.33.1@sha256:8cc638b4c54e8a0c47898a51b20dae73037ad43310168b5da543a311dc668f77
     container_name: cms-diun
     restart: unless-stopped
@@ -120,6 +137,7 @@ services:
 
   # The Diun translator. Same image as the scanners (one build, one POST path), different mode.
   diun-bridge:
+    logging: *cms-logging
     <<: *security-scan
     container_name: cms-diun-bridge
     restart: unless-stopped
@@ -155,6 +173,7 @@ services:
   # The scanners: osv over the checked-out repo, trivy over the host root read-only.
   # `docker compose run --rm security-scan osv|rootfs|all` for one run by hand.
   security-scan:
+    logging: *cms-logging
     <<: *security-scan
     container_name: cms-security-scan
     restart: on-failure
@@ -205,6 +224,7 @@ services:
   # It writes a report and nothing else. The scanner reads that file and posts it through
   # feed.sh like every other producer, so the feed keeps one HTTP path and one mapper per source.
   zap:
+    logging: *cms-logging
     image: ghcr.io/zaproxy/zaproxy:stable@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
     container_name: cms-zap-baseline
     restart: unless-stopped
@@ -274,10 +294,11 @@ services:
   # WHY no host mount and no docker socket: it reads Postgres, Prometheus and one webhook. Nothing on
   # the host is touched, and the container is read-only with every capability dropped.
   security-signal:
+    logging: *cms-logging
     build:
       context: .
       dockerfile: docker/scheduler/Dockerfile
-    image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-major-admin-panel}
+    image: ghcr.io/champyod/cms-docker-scheduler:${IMG_TAG:-unpinned}
     container_name: cms-security-signal
     restart: unless-stopped
     profiles:

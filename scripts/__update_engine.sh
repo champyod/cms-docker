@@ -614,7 +614,7 @@ VAR_SPECS=(
   "Core & Network|[core]|CMS_CACHE_DIR|str||/var/local/cache/cms"
   "Core & Network|[core]|CMS_DATA_DIR|str||/var/local/lib/cms"
   "Core & Network|[core]|APT_MIRROR|str||archive.ubuntu.com"
-  "Core & Network|[core]|IMG_TAG|str||major-admin-panel"
+  "Core & Network|[core]|IMG_TAG|str||unpinned"
   "Core & Network|[core]|LOG_SERVICE_SHARD|num||0"
   "Core & Network|[core]|RESOURCE_SERVICE_SHARD|num||0"
   "Core & Network|[core]|SCORING_SERVICE_SHARD|num||0"

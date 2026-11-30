@@ -32,7 +32,7 @@ the file human-readable, the digest fixes the bits, and moving either is a diff.
 3. **Pinning is not upgrading.** No tag's version was changed in this pass.
 4. **Our own images are exempt, and that is deliberate.**
    `ghcr.io/champyod/cms-docker-*` and `ghcr.io/champyod/cms-security-scan` are built by this
-   repo's CI and selected at deploy time by `${IMG_TAG:-major-admin-panel}`.
+   repo's CI and selected at deploy time by `${IMG_TAG:-unpinned}`.
    WHY no digest on our own images: the tag *is* the deploy selector — a digest would freeze the
    stack to one build and make `IMG_TAG=<sha>` stop working, which is the opposite of what CI
    publishing is for. The repository's own pipeline is the trust boundary here, not a registry

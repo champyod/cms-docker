@@ -1248,7 +1248,7 @@ render_registry_compose() {
       [[ "$http_port" =~ ^[0-9]+$ ]] && service_env+="      SERVICE_HTTP_PORT: $http_port"$'\n'
       [[ "$rpc_port" =~ ^[0-9]+$ ]] && service_env+="      SERVICE_RPC_PORT: $rpc_port"$'\n'
       # Else IMG_TAG is left for compose to resolve; baking it would freeze the tag in the generated file.
-      image_line="    image: ghcr.io/champyod/cms-docker-core:\${IMG_TAG:-major-admin-panel}"
+      image_line="    image: ghcr.io/champyod/cms-docker-core:\${IMG_TAG:-unpinned}"
       [[ -n "$image" ]] && image_line="    image: $image"
       printf '  %s:\n' "$name"
       printf '%s\n' \
@@ -1310,6 +1310,81 @@ toml_value_or() {
     return 0
   fi
   printf '%s' "$fallback"
+}
+
+# The panel's bulk-upload limits, read from the module that enforces them.
+#
+# WHY the source rather than a copy here: the proxy cap is derived from the number the panel
+# refuses on, and a copy would drift the first time either one changed — which is how the two
+# layers disagreed in the first place (F-501: nginx accepted 12 MB, the panel refused at 50 MB,
+# and an upload between the two died as a bare nginx 413 with nothing from the panel).
+_PANEL_LIMITS_TS="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/admin-panel/src/lib/testcase-limits.ts"
+
+# A TypeScript integer constant, multiplied out. The source spells these as `50 * 1024 * 1024`, so
+# concatenating the factors would read a cap a thousand times too large.
+_panel_limit_constant() {
+  local name="$1" expr factor product=1
+  [[ -r "${_PANEL_LIMITS_TS}" ]] || return 1
+  expr="$(sed -n "s/^\(export \)\?const ${name} = \([0-9][0-9* ]*\);.*/\2/p" \
+    "${_PANEL_LIMITS_TS}" 2>/dev/null | head -1 | tr -d '[:space:]')"
+  [[ "$expr" =~ ^[0-9]+(\*[0-9]+)*$ ]] || return 1
+  local IFS='*'
+  for factor in $expr; do product=$(( product * factor )); done
+  unset IFS
+  printf '%s' "$product"
+}
+
+# The proxy body cap both layers are rendered from.
+#
+# WHY derived and not configured: two independent caps allow the state F-501 measured, where the
+# proxy refuses a request the panel would have answered with its own 413 and an explanation. The
+# panel's cap is the source; the proxy cap is the smallest nginx size above the last byte the panel
+# accepts, so every refusal the panel defines comes from the panel. A deployment whose proxy must
+# accept more (an external backend on the same vhosts) raises PROXY_MAX_BODY_SIZE, which is honoured
+# only when it is at or above that floor — a lower value stops the sync instead of rendering the
+# bare-413 state silently.
+derive_proxy_body_size() {
+  local cap overhead configured configured_bytes floor_bytes floor_size
+  # The configured cap first, because it is what compose hands the panel. A config that never grew
+  # the key still has a panel cap: the module's own default, which is the fallback the panel uses.
+  cap="${__TOML[admin.MAX_TESTCASE_UPLOAD_BYTES]:-}"
+  if ! [[ "$cap" =~ ^[0-9]+$ ]] || (( cap <= 0 )); then
+    cap="$(_panel_limit_constant DEFAULT_UPLOAD_BYTES)" || cap=""
+  fi
+  [[ "$cap" =~ ^[0-9]+$ ]] && (( cap > 0 )) \
+    || log_die "MAX_TESTCASE_UPLOAD_BYTES='${__TOML[admin.MAX_TESTCASE_UPLOAD_BYTES]:-}' is not a byte count and ${_PANEL_LIMITS_TS} names no default — the proxy body cap is derived from the panel's upload cap" 1
+  overhead="$(_panel_limit_constant MULTIPART_OVERHEAD_BYTES)" \
+    || log_die "MULTIPART_OVERHEAD_BYTES could not be read from ${_PANEL_LIMITS_TS} — the proxy body cap is derived from the panel's upload boundary" 1
+  # One byte past the largest Content-Length the panel accepts, rounded up to the next whole MiB
+  # because that is the finest unit an nginx size has.
+  floor_bytes=$(( cap + overhead + 1 ))
+  floor_size="$(( (floor_bytes + 1048575) / 1048576 ))M"
+  configured="${__TOML[infra.PROXY_MAX_BODY_SIZE]:-}"
+  if [[ -z "$configured" ]]; then
+    __TOML[infra.PROXY_MAX_BODY_SIZE]="$floor_size"
+    log_info "proxy body cap ${floor_size} derived from the panel's ${cap}-byte upload cap"
+    return 0
+  fi
+  configured_bytes="$(_nginx_size_bytes "$configured")" \
+    || log_die "PROXY_MAX_BODY_SIZE='${configured}' is not a size nginx understands (K/M/G suffix or bare bytes)" 1
+  (( configured_bytes >= floor_bytes )) \
+    || log_die "PROXY_MAX_BODY_SIZE='${configured}' is below ${floor_size}, the floor the panel's ${cap}-byte upload cap needs: an upload between the two is refused by nginx with no explanation from the panel. Raise it to ${floor_size} or more." 1
+  log_info "proxy body cap ${configured} keeps the panel's ${cap}-byte upload cap below the refusal"
+}
+
+# An nginx size as bytes: the spelling the config key accepts, read the way nginx reads it.
+_nginx_size_bytes() {
+  local raw="$1" number unit
+  raw="$(printf '%s' "$raw" | tr '[:lower:]' '[:upper:]' | tr -d '[:space:]')"
+  [[ "$raw" =~ ^([0-9]+)([KMG]?)$ ]] || return 1
+  number="${BASH_REMATCH[1]}"
+  unit="${BASH_REMATCH[2]}"
+  case "$unit" in
+    K) printf '%s' "$(( number * 1024 ))" ;;
+    M) printf '%s' "$(( number * 1024 * 1024 ))" ;;
+    G) printf '%s' "$(( number * 1024 * 1024 * 1024 ))" ;;
+    *) printf '%s' "$number" ;;
+  esac
 }
 
 # One place the CMS_DOMAIN fallback lives, so the vhost map and the .env writer cannot publish different vhosts.
@@ -1573,6 +1648,8 @@ main() {
   # Derived before the .env write: a value only derived here never existed in config.toml, so it must reach .env on this run.
   __TOML[contest.CONTEST_DOMAIN]="$(resolve_vhost_domain contest.CONTEST_DOMAIN)"
   __TOML[admin.DOMAIN_NAME]="$(resolve_vhost_domain admin.DOMAIN_NAME)"
+  # Both body caps are one rendered value: the proxy layer is derived from the panel's own cap.
+  derive_proxy_body_size
 
   # Write unified .env with section headers for diff readability
   if [[ "$DRY_RUN" -eq 0 ]]; then
@@ -1705,6 +1782,13 @@ main() {
          exit 1
        }
        rm -f "$_env_restore"
+       # The proxy posts scores to the ranking URL in the config injection just wrote, and the
+       # credential belongs in that URL's userinfo — which the template cannot carry (it is copied
+       # by every deployment). Rendering it here is what keeps the pair out of the repository, and
+       # refusing here is what stops a deploy that has no pair from posting under a placeholder.
+       [[ -f "config/cms.toml" ]] || log_die "config/cms.toml was not produced — nothing to render the ranking URL into" 1
+       bash scripts/__ranking_credentials.sh render-core \
+         || log_die "the ranking credential could not be rendered into config/cms.toml: set CMS_RANKING_USERNAME and CMS_RANKING_PASSWORD (scripts/__ranking_credentials.sh generate prints a fresh pair) and re-run ./cms config sync" 1
      else
        log_warn "__inject_config.sh not found — skipping cms.toml generation"
      fi

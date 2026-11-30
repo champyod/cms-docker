@@ -5,9 +5,25 @@ version: '3.8'
 # Usage: docker compose -f docker-compose.yml -f docker-compose.tailscale.yml --env-file .env up -d
 # Tailscale settings live in the [tailscale] section of config.toml, rendered into .env by ./cms config sync.
 
+# Every container is bounded. The daemon's default json-file driver keeps an unbounded log per
+# container, and on a contest host the noisiest writers are the ones nobody watches (the checker,
+# the evaluator, the front proxy), so a single runaway service fills the disk and takes the stack
+# with it (F-306). One anchor, referenced by every service in this file, so a new service cannot
+# ship unbounded by forgetting a stanza.
+#
+# WHY the two numbers are literals here and repeated per file: a YAML anchor cannot cross files, and
+# a compose variable would be a new config.toml key this lane does not own. One value is still the
+# truth — tests/test_container_logging.sh fails if the anchors ever disagree.
+x-logging: &cms-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   # Tailscale container with Funnel enabled
   tailscale:
+    logging: *cms-logging
     # Tag+digest: this was `tailscale/tailscale:latest`, which floated. `v1.104.2` is the
     # release that `:latest`/`:stable` resolved to at pin time (identical manifest digest),
     # so the pin changes nothing that runs — it only stops the next upstream push from

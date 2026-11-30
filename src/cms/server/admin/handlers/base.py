@@ -36,16 +36,9 @@ import traceback
 from datetime import datetime, timedelta
 from functools import wraps
 
-import collections
 import typing
 
 from cms.db.session import AdminSecuritySessionGen, Session
-
-try:
-    collections.MutableMapping
-except:
-    # Monkey-patch: Tornado 4.5.3 does not work on Python 3.11 by default
-    collections.MutableMapping = collections.abc.MutableMapping
 
 import tornado.web
 from sqlalchemy.exc import IntegrityError

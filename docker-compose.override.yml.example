@@ -30,6 +30,6 @@ services:
   # service the merged model does not define (grader-nginx-proxy, say) creates a new
   # service and needs the image line above for exactly the same reason.
   # contest-web-server:
-  #   image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-major-admin-panel}
+  #   image: ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}
   #   ports:
   #     - "127.0.0.1:18888:8888"

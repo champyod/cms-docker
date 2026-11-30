@@ -19,7 +19,7 @@ describe('People and Evaluation API permission boundaries', () => {
     const response = await getUsers(new NextRequest('http://localhost/api/users'));
 
     expect(response.status).toBe(401);
-    expect(await response.json()).toEqual({ error: 'Unauthorized' });
+    expect(await response.json()).toEqual({ success: false, error: 'Unauthorized' });
   });
 
   it('returns 403 for an authenticated caller without user:list', async () => {
@@ -29,7 +29,7 @@ describe('People and Evaluation API permission boundaries', () => {
     const response = await getUsers(new NextRequest('http://localhost/api/users'));
 
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: 'Forbidden: Missing user:list permission' });
+    expect(await response.json()).toEqual({ success: false, error: 'Forbidden: Missing user:list permission' });
   });
 
   it('returns 403 for an authenticated caller without team:create', async () => {
@@ -42,7 +42,7 @@ describe('People and Evaluation API permission boundaries', () => {
     }));
 
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: 'Forbidden: Missing team:create permission' });
+    expect(await response.json()).toEqual({ success: false, error: 'Forbidden: Missing team:create permission' });
   });
 
   it('returns 403 for an authenticated caller without submission:update', async () => {
@@ -58,6 +58,6 @@ describe('People and Evaluation API permission boundaries', () => {
     );
 
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: 'Forbidden: Missing submission:update permission' });
+    expect(await response.json()).toEqual({ success: false, error: 'Forbidden: Missing submission:update permission' });
   });
 });

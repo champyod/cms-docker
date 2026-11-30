@@ -8,6 +8,14 @@ import { readSessionClaims, SESSION_COOKIE_NAME } from "@/lib/session-token";
 
 const BYPASSED_PATH_FRAGMENTS = ["_next", "api", "static", "."];
 
+/** Next's own header on a server-action POST; present means the request runs an action, not a page. */
+const ACTION_HEADER = "next-action";
+
+/** The refusal an anonymous action gets: the API's body, because the caller is a fetch, not a page. */
+const ANONYMOUS_ACTION_BODY = { success: false, error: "Unauthorized" } as const;
+
+const IMAGE_OPTIMIZER_PATH = "/_next/image";
+
 // Why: these routes own the session cookie themselves, so sliding here would race their
 // own Set-Cookie and could hand a disabled admin a fresh token on the signout response
 const SESSION_OWNED_PATH_FRAGMENT = "/auth/";
@@ -33,6 +41,30 @@ function aliasAuthPath(pathname: string): string | undefined {
 
 function isBypassedPath(pathname: string): boolean {
   return BYPASSED_PATH_FRAGMENTS.some((fragment) => pathname.includes(fragment));
+}
+
+/**
+ * Whether this request executes a server action.
+ *
+ * WHY the check lives before the render: an action runs ahead of any page, so the layout's redirect
+ * cannot stand in for a gate — an anonymous invocation reached the action decoder and answered 500
+ * with a digest (F-105). The login action itself must stay reachable without a session, which is why
+ * the auth paths are exempt below.
+ */
+function isServerAction(request: NextRequest): boolean {
+  return request.method === "POST" && request.headers.get(ACTION_HEADER) !== null;
+}
+
+/**
+ * Whether the request is Next's image optimizer.
+ *
+ * WHY it needs its own check: the optimizer is not a static chunk. It fetches any same-origin path
+ * and answers with that path's own status (401 for /api/users, 405 for an API route without a GET,
+ * 500 for a missing file), so bypassing it leaves an anonymous oracle over the API surface — and
+ * `_next` sitting in the bypass list is exactly what kept it outside the gate (F-503, F-310).
+ */
+function isImageOptimizer(pathname: string): boolean {
+  return pathname === IMAGE_OPTIMIZER_PATH || pathname.startsWith(`${IMAGE_OPTIMIZER_PATH}/`);
 }
 
 /**
@@ -90,8 +122,20 @@ function resolveLocaleRedirect(request: NextRequest): NextResponse | undefined {
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
 
+  if (isImageOptimizer(pathname) && !(await hasLiveSession(request))) {
+    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+  }
+
   if (isBypassedPath(pathname)) {
     return forward(request);
+  }
+
+  if (
+    isServerAction(request) &&
+    !pathname.includes(SESSION_OWNED_PATH_FRAGMENT) &&
+    !(await hasLiveSession(request))
+  ) {
+    return NextResponse.json(ANONYMOUS_ACTION_BODY, { status: 401 });
   }
 
   const localeRedirect = resolveLocaleRedirect(request);
@@ -118,5 +162,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 export const config = {
   matcher: [
     "/((?!_next|favicon.ico).*)",
+    // The optimizer is named on its own because the pattern above must keep static chunks out.
+    "/_next/image",
   ],
 };
