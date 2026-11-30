@@ -21,13 +21,14 @@
 
 import logging
 
-import tornado.wsgi
+import tornado.web
 from gevent.pywsgi import WSGIServer
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from werkzeug.middleware.shared_data import SharedDataMiddleware
 
 from cms.db.filecacher import FileCacher
 from cms.server.file_middleware import FileServerMiddleware
+from . import tornado_wsgi
 from .proxy_trust import TrustedProxyFix
 from .service import Service
 from .web_rpc import RPCMiddleware
@@ -61,7 +62,8 @@ class WebService(Service):
         num_proxies_used = parameters.pop('num_proxies_used', None)
         forwarded_trust_marker = parameters.pop('forwarded_trust_marker', None)
 
-        self.wsgi_app = tornado.wsgi.WSGIApplication(handlers, **parameters)
+        self.wsgi_app = tornado_wsgi.WSGIAdapter(
+            tornado.web.Application(handlers, **parameters))
         self.wsgi_app.service = self
 
         for entry in static_files:
