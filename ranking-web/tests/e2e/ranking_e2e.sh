@@ -150,13 +150,15 @@ PY
 }
 
 start_service() {
-    RANKING_BIND_ADDRESS="127.0.0.1:${PORT}" \
+    local -a extra_env=("$@")
+    env RANKING_BIND_ADDRESS="127.0.0.1:${PORT}" \
         RANKING_REDIS_URL="${SERVICE_REDIS_URL}" \
         RANKING_TRUSTED_PROXIES="${SERVICE_TRUSTED_PROXIES}" \
         COOKIE_SECURE=false \
         RANKING_SESSION_SECRET="${SESSION_SECRET}" \
         RANKING_STATIC_DIR="${REPO}/ranking-web/static" \
         CMS_CREDITS_FILE="${REPO}/credits.json" \
+        "${extra_env[@]}" \
         "${BIN}" >"${LOG}" 2>&1 &
     SERVICE_PID=$!
     local attempt
@@ -169,6 +171,24 @@ start_service() {
         sleep 0.25
     done
     fail "the service never became ready: $(cat "${LOG}")"
+}
+
+# The address counter is the challenge arm now: when it is spent the console asks for a
+# challenge instead of answering 429. A challenge-capable console refuses a token-less
+# challenge locally, so the ask is observable without a provider round trip.
+address_counter_asks_for_the_challenge() {
+    local ip="$1" headers code
+    stop_service
+    start_service CAPTCHA_ENABLED=1
+    headers="$(curl -sS -D - -o /dev/null -H "X-Forwarded-For: ${ip}" \
+        -d "username=e2e" -d "password=wrong" "${BASE}/login")"
+    stop_service
+    start_service
+    code="$(head -1 <<<"${headers}" | awk '{print $2}')"
+    [[ "${code}" != "429" ]] ||
+        fail "the address counter answered with a lockout, got ${code}"
+    grep -qi '^location: /login?error=challenge' <<<"${headers}" ||
+        fail "the address counter did not ask for a challenge"
 }
 
 compare_to_oracle() {
@@ -289,19 +309,36 @@ console_login_refuses_an_admin_without_the_key() {
 }
 
 console_login_treats_a_malformed_credential_as_a_credential_failure() {
-    local ip="198.51.100.203" code
+    local ip="198.51.100.203" headers code
     for _ in 1 2 3 4 5; do
-        code="$(curl -sS -o /dev/null -w "%{http_code}" -H "X-Forwarded-For: ${ip}" \
+        headers="$(curl -sS -D - -o /dev/null -H "X-Forwarded-For: ${ip}" \
             -d "username=e2e-bad" -d "password=***" "${BASE}/login")"
+        code="$(head -1 <<<"${headers}" | awk '{print $2}')"
         [[ "${code}" == "303" || "${code}" == "307" ]] ||
             fail "a malformed stored credential should look like a wrong password, got ${code}"
+        grep -qi '^location: /login?error=credentials' <<<"${headers}" ||
+            fail "a malformed stored credential did not take the generic refusal"
     done
-    # The malformed attempts must feed the address counter; five of them lock the source.
-    code="$(curl -sS -o /dev/null -w "%{http_code}" -H "X-Forwarded-For: ${ip}" \
-        -d "username=e2e" -d "password=***" "${BASE}/login")"
+    # The malformed attempts must feed the counter: five of them spend this account's budget,
+    # so a malformed row is not a free oracle. The source lockout the old assertion expected
+    # is gone by design (F-203): the address family only asks for a challenge, and the account
+    # family owns the 429.
+    code="$(curl -sS -o "${WORK}/malformed.body" -w "%{http_code}" -H "X-Forwarded-For: ${ip}" \
+        -d "username=e2e-bad" -d "password=***" "${BASE}/login")"
     [[ "${code}" == "429" ]] ||
-        fail "malformed credentials did not count toward the source lockout, got ${code}"
-    pass "a malformed credential is counted and cannot confirm a username"
+        fail "malformed credentials did not count toward the account lockout, got ${code}"
+    grep -q '"status":"locked"' "${WORK}/malformed.body" ||
+        fail "the malformed account's lockout did not name itself: $(cat "${WORK}/malformed.body")"
+    # A different account from the same address is not locked by another account's failures.
+    code="$(curl -sS -o "${WORK}/other.body" -w "%{http_code}" -H "X-Forwarded-For: ${ip}" \
+        -d "username=e2e" -d "password=wrong" "${BASE}/login")"
+    [[ "${code}" != "429" ]] ||
+        fail "one account's failures locked a different account from the same address"
+    if grep -q '"status":"locked"' "${WORK}/other.body"; then
+        fail "the refusal for a different account from the same address named a lockout"
+    fi
+    address_counter_asks_for_the_challenge "${ip}"
+    pass "a malformed credential is counted, locks its own account and cannot lock another"
 }
 
 console_cookie_attributes_match_the_http_override() {
@@ -337,20 +374,24 @@ console_login_refuses_an_overlong_candidate() {
 }
 
 console_login_rejects_an_oversized_username() {
-    local ip="198.51.100.204" code long
+    local ip="198.51.100.204" headers code long
     long="$(python3 -c 'print("a" * 4096)')"
     for _ in 1 2 3 4 5; do
-        code="$(curl -sS -o /dev/null -w "%{http_code}" -H "X-Forwarded-For: ${ip}" \
+        headers="$(curl -sS -D - -o /dev/null -H "X-Forwarded-For: ${ip}" \
             --data-urlencode "username=${long}" -d "password=wrong" "${BASE}/login")"
+        code="$(head -1 <<<"${headers}" | awk '{print $2}')"
         [[ "${code}" == "303" || "${code}" == "307" ]] ||
             fail "an oversized username should be a generic refusal, got ${code}"
     done
+    grep -q 'refused oversized username' "${LOG}" || fail "oversized username left no log signal"
+    # The oversized attempts feed the address counter only, and that counter never locks: a
+    # valid account from the same address is still served (F-203).
     code="$(curl -sS -o /dev/null -w "%{http_code}" -H "X-Forwarded-For: ${ip}" \
         -d "username=e2e" -d "password=wrong" "${BASE}/login")"
-    [[ "${code}" == "429" ]] ||
-        fail "oversized usernames did not count toward the source lockout, got ${code}"
-    grep -q 'refused oversized username' "${LOG}" || fail "oversized username left no log signal"
-    pass "an oversized username is refused, logged and counted without a database lookup"
+    [[ "${code}" != "429" ]] ||
+        fail "oversized usernames locked a valid account from the same address"
+    address_counter_asks_for_the_challenge "${ip}"
+    pass "an oversized username is refused, logged and counted without locking the address"
 }
 
 spoofed_forwarded_header_cannot_choose_a_bucket() {
