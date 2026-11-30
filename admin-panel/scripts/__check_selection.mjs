@@ -35,11 +35,13 @@ function walk(dir, out = []) {
 // Scoped to the surfaces that render table rows: a chip that happens to be called "selected" is a
 // different control, and a card list outside a table keeps its own mark until its page comes up.
 const TABLE_SURFACES = new RegExp("from '@/components/core/(ResponsiveTable|SelectionColumn)'");
+/** A card list outside a table also marks checked rows, and topic 8 applies to it the same way. */
+const CARD_SURFACES = new RegExp("from '@/components/core/(StatusPill|MobileCard)'");
 for (const file of walk(join(ROOT, 'src'))) {
   const rel = file.replace(ROOT + '/', '');
   if (rel === 'src/hooks/shortcut-rows.ts') continue;
   const source = read(rel);
-  if (!TABLE_SURFACES.test(source)) continue;
+  if (!TABLE_SURFACES.test(source) && !CARD_SURFACES.test(source)) continue;
   if (source.includes('ROW_CHECKED_CLASSES')) continue;
   // Any list that marks a selected row with a fill, a ring or a border of its own is the defect.
   const marksOwnSelection = /selected(Id|Ids|Row|Rows|Indices)?[^;]{0,80}\?[^;]{0,80}(bg-|ring-|border-)/i.test(source)

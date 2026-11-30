@@ -1,6 +1,7 @@
 'use client';
 import { RowActions, rowActionGroupLabel } from '@/components/core/RowActions';
 import { useDictionary } from '@/hooks/useDictionary';
+import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { StatusPill } from '@/components/core/StatusPill';
 import { cn } from '@/lib/utils';
@@ -204,7 +205,7 @@ export function ContainerRow({ container, config, restartCount, actionLoading, o
   };
   const stopPropagation = (event: React.MouseEvent): void => { event.stopPropagation(); };
   return (
-    <div data-shortcut-row role={onToggleSelection ? 'button' : undefined} tabIndex={onToggleSelection ? 0 : undefined} onClick={onToggleSelection ? handleRowClick : undefined} onKeyDown={onToggleSelection ? handleKeyDown : undefined} aria-selected={onToggleSelection ? isSelected : undefined} className={cn('p-4 hover:bg-muted/30 transition-colors group cursor-pointer flex items-center gap-3', isSelected && 'border-l-2 border-l-foreground bg-muted/40')}>
+    <div data-shortcut-row role={onToggleSelection ? 'button' : undefined} tabIndex={onToggleSelection ? 0 : undefined} onClick={onToggleSelection ? handleRowClick : undefined} onKeyDown={onToggleSelection ? handleKeyDown : undefined} aria-selected={onToggleSelection ? isSelected : undefined} className={cn('p-4 hover:bg-muted/30 transition-colors group cursor-pointer flex items-center gap-3', isSelected && ROW_CHECKED_CLASSES.join(' '))}>
       {onToggleSelection && <SelectionCheckbox name={container.name} isSelected={isSelected} onToggle={() => onToggleSelection(container.id)} />}
       <div className="flex-1 min-w-0">
         <ContainerMainRow container={container} actionLoading={actionLoading} onViewLogs={onViewLogs} onOpenSettings={onOpenSettings} onControl={onControl} />
