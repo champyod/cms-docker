@@ -65,6 +65,7 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 
 | # | Topic | What he decides |
 |---|---|---|
+| 14b-5a | Dashboard summary set | Row 14b-5 recorded ten summaries (services, judge queue, answers sent, answers to check, next deadline, people taking part, questions waiting, last backup, admin actions, tasks) but the page renders eight different ones (tasks, people taking part, last backup, admins, groups, monitor targets, bans, participants) plus a rail of answers to check, next deadline, judge queue and lockouts. The recorded set and the code disagree, and reconciling them is a composition decision, not a bug fix. |
 | 18 | Dialog | how a dialog opens, its width, its title, its actions, and what closes it |
 | 19 | Tooltip | what earns a tooltip, how much it says, and how it is reached by keyboard |
 | 20 | Overflow and menus | which actions stay visible and which hide behind a menu or a row action |
