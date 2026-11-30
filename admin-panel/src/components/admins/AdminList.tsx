@@ -90,11 +90,17 @@ export function AdminList({
   };
 
   const handleToggleEnabled = useCallback(async (admin: { id: number; enabled: boolean }): Promise<void> => {
+    // Topic 21 (F3): the outcome is a snackbar, and because the toggle is reversible the reversal
+    // rides on that snackbar instead of asking the reader to find the row again.
     await runAction(
       {
         pending: admin.enabled ? 'Disabling admin...' : 'Enabling admin...',
         success: admin.enabled ? 'Admin disabled' : 'Admin enabled',
         failure: 'Failed to update admin',
+        undo: {
+          label: admin.enabled ? 'Undo: enable again' : 'Undo: disable again',
+          onClick: () => { void updateAdmin(admin.id, { enabled: admin.enabled }).then(() => router.refresh()); },
+        },
       },
       () => updateAdmin(admin.id, { enabled: !admin.enabled })
     );
