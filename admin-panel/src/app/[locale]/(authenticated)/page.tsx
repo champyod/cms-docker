@@ -4,14 +4,16 @@ import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { getDailyScoredCounts, getDailySubmissionCounts, getStats } from '@/lib/dashboard-reads';
 import {
-  readAdminSummary,
+  readAdminActionsToday,
+
   readBackupSummary,
   readContestSummary,
   readPendingSummary,
   readProductSummary,
+  readQuestionsWaiting,
 } from '@/lib/dashboard-extras';
-import { getMonitorTargets } from '@/app/actions/monitor';
-import { readBannedAddresses, readLoginLockouts } from '@/app/actions/securityBlocks';
+
+import { readLoginLockouts } from '@/app/actions/securityBlocks';
 import { DashboardPage } from '@/components/patterns/DashboardPage';
 import { DashboardWorkbench } from '@/components/patterns/DashboardWorkbench';
 import { DailyActivityChart } from '@/components/dashboard/DailyActivityChart';
@@ -47,15 +49,15 @@ export default async function DashboardRoute({
   const canSeeTasks = permissions.has('task:list');
   const canSeeEvaluation = permissions.has('evaluation:list');
   const canSeeSecurity = permissions.has('security:read');
-  const canSeeBans = canSeeSecurity && permissions.has('ban:read');
   const canSeeLockouts = canSeeSecurity && permissions.has('lockout:read');
-  const canSeeAdmins = permissions.has('admin:list') && permissions.has('group:list');
-  const canSeeMonitor = permissions.has('monitor:read') && permissions.has('monitor:list');
-  const canSeePeople = permissions.has('user:list');
+  // Topic 14b-5a: the recorded ten summaries. Questions ride the contest read and actions ride the
+  // audit read, so each needs its own key beside the page's.
+  const canSeeQuestions = permissions.has('question:read');
+  const canSeeAudit = permissions.has('audit:list');
   // scored_at belongs to submission_results, whose read verb owns the column.
   const canSeeScored = permissions.has('submissionresult:read');
 
-  const [stats, dailyCounts, scoredCounts, pending, clock, backup, product, admins, monitors, bans, lockouts] =
+  const [stats, dailyCounts, scoredCounts, pending, clock, backup, product, lockouts, questions, adminActions] =
     await Promise.all([
       getStats(),
       canSeeSubmissions ? getDailySubmissionCounts() : Promise.resolve([]),
@@ -64,10 +66,9 @@ export default async function DashboardRoute({
       canSeeContests ? readContestSummary() : Promise.resolve(null),
       canSeeBackups ? readBackupSummary() : Promise.resolve(null),
       canSeeTasks ? readProductSummary() : Promise.resolve(null),
-      canSeeAdmins ? readAdminSummary() : Promise.resolve(null),
-      canSeeMonitor ? getMonitorTargets() : Promise.resolve(null),
-      canSeeBans ? readBannedAddresses() : Promise.resolve(null),
       canSeeLockouts ? readLoginLockouts() : Promise.resolve(null),
+      canSeeQuestions ? readQuestionsWaiting() : Promise.resolve(null),
+      canSeeAudit ? readAdminActionsToday() : Promise.resolve(null),
     ]);
 
   const now = new Date();
@@ -137,12 +138,37 @@ export default async function DashboardRoute({
     },
   ].filter((group) => group.items.length > 0);
 
+  // Topic 14b-5a (owner's choice 2026-11-30): the strip states the ten summaries row 14b-5 recorded,
+  // in that order, each pruned by the permission its read needs.
+  //
+  // Why "services" is absent and is the only one absent: the panel's only running/total source is
+  // getServiceStatus, which writes an audit row per call, so putting it on every dashboard load would
+  // flood the trail it feeds. A summary of services needs a read that does not audit itself; that is
+  // recorded rather than faked with a number.
   const system: SystemSummaryItem[] = [
-    product !== null
-      ? { id: 'tasks', label: copy.tasksTotal, value: product.tasks, action: copy.open }
+    canSeeEvaluation
+      ? { id: 'judgeQueue', label: copy.judgeQueue, value: stats.queuedSubmissions, action: copy.queue }
+      : null,
+    canSeeSubmissions
+      ? { id: 'answersSent', label: copy.answersSent, value: stats.submissionsCount, action: copy.open }
+      : null,
+    pending !== null
+      ? { id: 'answersToCheck', label: copy.answersToCheck, value: pending.count, action: copy.open }
+      : null,
+    clock !== null && clock.nextStopAt !== null
+      ? {
+          id: 'nextDeadline',
+          label: copy.nextDeadlineLabel,
+          // The template names the instant, so the label must too; both come from the dictionary.
+          value: fillPlaceholders(copy.nextDeadline, { time: distance(now, clock.nextStopAt) }),
+          action: copy.open,
+        }
       : null,
     stats.activeContesters > 0
       ? { id: 'people', label: copy.peopleTakingPart, value: stats.activeContesters, action: copy.open }
+      : null,
+    questions !== null
+      ? { id: 'questionsWaiting', label: copy.questionsWaiting, value: questions.count, action: copy.open }
       : null,
     backup !== null
       ? {
@@ -156,30 +182,11 @@ export default async function DashboardRoute({
           action: copy.open,
         }
       : null,
-    admins !== null
-      ? { id: 'admins', label: copy.adminAccounts, value: admins.admins, action: copy.open }
+    adminActions !== null
+      ? { id: 'adminActions', label: copy.adminActions, value: adminActions, action: copy.open }
       : null,
-    admins !== null
-      ? { id: 'groups', label: copy.groupsCount, value: admins.groups, action: copy.open }
-      : null,
-    monitors !== null && monitors.success && monitors.data !== undefined
-      ? {
-          id: 'monitors',
-          label: copy.monitorTargets,
-          value: monitors.data.length,
-          action: copy.open,
-        }
-      : null,
-    bans !== null
-      ? { id: 'bans', label: copy.bansCount, value: bans.bans.length, action: copy.open }
-      : null,
-    canSeePeople && !canSeeTasks && canSeeSubmissions
-      ? {
-          id: 'participants',
-          label: copy.participantsCount,
-          value: stats.usersCount,
-          action: copy.open,
-        }
+    product !== null
+      ? { id: 'tasks', label: copy.tasksTotal, value: product.tasks, action: copy.open }
       : null,
   ].filter((item) => item !== null);
 

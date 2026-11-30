@@ -104,3 +104,25 @@ export async function readContestSummary(): Promise<ContestSummary> {
   ]);
   return { active, closingToday, nextStopAt: next?.stop ?? null };
 }
+
+/**
+ * Unanswered contest questions: the ones a competitor is still waiting on.
+ *
+ * Why ignored rows are excluded: an ignored question was deliberately set aside, so counting it as
+ * waiting would keep a number alive that nobody intends to answer.
+ */
+export async function readQuestionsWaiting(): Promise<{ readonly count: number; readonly oldestAt: Date | null }> {
+  const open = { reply_timestamp: null, ignored: false };
+  const [count, oldest] = await Promise.all([
+    prisma.questions.count({ where: open }),
+    prisma.questions.findFirst({ where: open, select: { question_timestamp: true }, orderBy: { question_timestamp: 'asc' } }),
+  ]);
+  return { count, oldestAt: oldest?.question_timestamp ?? null };
+}
+
+/** Audit rows written since midnight: what the panel itself did today. */
+export async function readAdminActionsToday(now: Date = new Date()): Promise<number> {
+  const startOfDay = new Date(now);
+  startOfDay.setHours(0, 0, 0, 0);
+  return prisma.audit_log.count({ where: { timestamp: { gte: startOfDay } } });
+}

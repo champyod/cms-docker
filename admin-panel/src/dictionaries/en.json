@@ -172,7 +172,9 @@
     "monitorTargets": "Monitored targets",
     "bansCount": "Banned addresses",
     "lockoutsCount": "Accounts locked out",
-    "participantsCount": "Participants"
+    "participantsCount": "Participants",
+    "answersSent": "Answers sent",
+    "nextDeadlineLabel": "Next deadline"
   },
   "errors": {
     "permissionDenied": "Permission Denied",

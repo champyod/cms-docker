@@ -172,7 +172,9 @@
     "monitorTargets": "ปลายทางที่ตรวจสอบ",
     "bansCount": "ที่อยู่ที่ถูกแบน",
     "lockoutsCount": "บัญชีที่ถูกล็อก",
-    "participantsCount": "ผู้เข้าร่วม"
+    "participantsCount": "ผู้เข้าร่วม",
+    "answersSent": "คำตอบที่ส่งแล้ว",
+    "nextDeadlineLabel": "กำหนดปิดครั้งถัดไป"
   },
   "errors": {
     "permissionDenied": "ไม่มีสิทธิ์เข้าถึง",

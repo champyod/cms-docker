@@ -15,6 +15,8 @@ export interface DashboardStats {
   readonly activeContestsCount: number;
   readonly submissionsCount: number;
   readonly pendingSubmissions: number;
+  /** Submissions the evaluation service has not picked up yet: no result row exists at all. */
+  readonly queuedSubmissions: number;
   readonly activeContesters: number;
 }
 
@@ -26,6 +28,7 @@ export async function getStats(): Promise<DashboardStats> {
     activeContestsCount,
     submissionsCount,
     pendingSubmissions,
+    queuedSubmissions,
     activeContesters,
   ] = await Promise.all([
     prisma.users.count(),
@@ -34,6 +37,9 @@ export async function getStats(): Promise<DashboardStats> {
     prisma.submissions.count(),
     // Pending counts submissions with any unscored result, because a reviewer works one at a time.
     prisma.submissions.count({ where: { submission_results: { some: { score: null } } } }),
+    // The queue is the other half of that fact: a submission with no result row at all has not been
+    // picked up by the evaluation service yet, so it is waiting to be judged, not waiting to be read.
+    prisma.submissions.count({ where: { submission_results: { none: {} } } }),
     prisma.participations.count({
       where: { contests: { start: { lte: now }, stop: { gte: now } } },
     }),
@@ -45,6 +51,7 @@ export async function getStats(): Promise<DashboardStats> {
     activeContestsCount,
     submissionsCount,
     pendingSubmissions,
+    queuedSubmissions,
     activeContesters,
   };
 }
