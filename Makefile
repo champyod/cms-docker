@@ -151,19 +151,15 @@ admin: expose
 		bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(COMPOSE_FLAGS) $(ADMIN_UP_PROFILES) config --images | sort -u) || { \
 			echo "REFUSED: admin image signature verification failed (reason above) — nothing was pulled." >&2; \
 			exit 1; }; \
-		echo "DEPLOYMENT_TYPE=img → pulling admin images..."; \
-		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(ADMIN_UP_PROFILES) pull || true; \
-		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(ADMIN_UP_PROFILES) up -d --no-build; \
-	else \
-		echo "DEPLOYMENT_TYPE=src → building admin images..."; \
-		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(ADMIN_UP_PROFILES) up -d --build; \
-	fi
+	fi; \
+	COMPOSE_CMD='$(COMPOSE_CMD)' COMPOSE_FLAGS='$(COMPOSE_FLAGS)' ADMIN_UP_PROFILES='$(ADMIN_UP_PROFILES)' \
+		bash scripts/__admin_panel_deploy.sh --mode "$$DEPLOY_TYPE"
 	@# The reconciler writes config/generated as the panel's uid; hand the directory over first.
 	@bash -c '. scripts/__lib/common.sh && ensure_generated_dir_perms "$$PWD"' || true
 	@# A rebuilt tag never reaches a running overlay; reconcile moves it onto the image its tag names.
 	@bash scripts/__security_stack.sh reconcile
 	@$(DOMAIN_PROXY_RELOAD)
-	@echo "Admin profile started."
+	@echo "Admin profile deployed — a running colour was swapped, never recreated."
 
 contest: expose
 	@DEPLOY_TYPE="$${DEPLOYMENT_TYPE_OVERRIDE:-}"; \
