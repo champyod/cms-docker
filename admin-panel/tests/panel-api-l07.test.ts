@@ -40,8 +40,8 @@ async function callWithMalformedBody(
   path: string,
   method: 'POST' | 'PUT',
 ): Promise<Call> {
-  const module = (await import(`@/app/api${path}/route`)) as RouteModule;
-  const handler = module[method];
+  const routeModule = (await import(`@/app/api${path}/route`)) as RouteModule;
+  const handler = routeModule[method];
   if (handler === undefined) throw new Error(`${method} ${path} exports no handler`);
   const { NextRequest } = await import('next/server');
   const request = new NextRequest(new URL(`/api${path}`, ORIGIN), {
