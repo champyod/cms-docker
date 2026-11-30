@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
+import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
 import type { PreviewRow } from './csvPreview';
 
 const CARD_FIELDS = ['first_name', 'last_name', 'username', 'password', 'email', 'timezone', 'team'] as const;
@@ -81,7 +82,7 @@ export function PreviewTable({ caption, rows, totalRowCount, selectedRowIndices,
         columns={columns}
         rows={rows}
         getRowKey={(row) => row.rowIndex}
-        getRowClassName={(row) => (selectedRowIndices.has(row.rowIndex) ? 'bg-primary/10' : undefined)}
+        getRowClassName={(row) => (selectedRowIndices.has(row.rowIndex) ? ROW_CHECKED_CLASSES.join(' ') : undefined)}
         outerClassName="max-h-80"
         emptyState={<div className="py-2 text-center text-xs text-muted-foreground">No preview rows yet</div>}
       />

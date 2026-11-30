@@ -2,7 +2,7 @@
 
 import { ResponsiveTable } from '@/components/core/ResponsiveTable';
 import type { ResponsiveColumn, ResponsiveRowProps } from '@/components/core/ResponsiveTable';
-import { ROW_SELECTED_CLASSES } from '@/hooks/shortcut-rows';
+import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
 
 export interface SelectableGridTableProps<Row> {
     readonly rows: readonly Row[];
@@ -47,7 +47,7 @@ export function SelectableGridTable<Row>({
             role: 'button',
             tabIndex: 0,
             'aria-selected': isSelected(row),
-            className: isSelected(row) ? ROW_SELECTED_CLASSES.join(' ') : 'cursor-pointer',
+            className: isSelected(row) ? ROW_CHECKED_CLASSES.join(' ') : 'cursor-pointer',
             onClick: () => onToggle(row),
             onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
                 if (event.key === 'Enter' || event.key === ' ') {

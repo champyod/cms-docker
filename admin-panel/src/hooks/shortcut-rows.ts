@@ -10,7 +10,17 @@
  */
 
 export const SHORTCUT_ROW_ATTRIBUTE = 'data-shortcut-row';
-export const ROW_SELECTED_CLASSES = ['ring-2', 'ring-ring/70', 'ring-inset', 'bg-accent/40'] as const;
+/**
+ * The row a checked selection marks.
+ *
+ * Topic 8 (2026-11-27) decided a selection reads as a 2px accent outline, not a tint and not a ring;
+ * topic 22 (2026-11-30) is what gave that rule its consumer. The outline is inset by 2px so it sits
+ * inside the row rather than bleeding into its neighbours.
+ */
+export const ROW_CHECKED_CLASSES = ['outline-2', '-outline-offset-2', 'outline-[var(--primary)]'] as const;
+
+/** The row the keyboard cursor is on. A cursor is not a selection, so it keeps its own quieter mark. */
+export const ROW_CURSOR_CLASSES = ['ring-2', 'ring-ring/70', 'ring-inset', 'bg-accent/40'] as const;
 
 export interface ShortcutRowTarget {
   readonly key: string;
@@ -72,7 +82,7 @@ function getShortcutRows(): HTMLElement[] {
 
 function paintRowSelection(rows: HTMLElement[], selectedIndex: number): void {
   rows.forEach((row, index) => {
-    ROW_SELECTED_CLASSES.forEach((className) =>
+    ROW_CURSOR_CLASSES.forEach((className) =>
       row.classList.toggle(className, index === selectedIndex),
     );
   });

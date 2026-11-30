@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/core/Skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/core/Table';
 import { useDictionary } from '@/hooks/useDictionary';
 import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
-import { ROW_SELECTED_CLASSES } from '@/hooks/shortcut-rows';
+import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
 import { CHECKBOX_CLASS, buildUserColumns, getUserRowProps } from './userColumns';
 import type { UserRow, UserTableProps } from './userTableTypes';
 
@@ -45,7 +45,7 @@ export function UserTable({
   );
 
   const getRowClassName = (row: UserRow): string | undefined =>
-    selectedIds.has(row.user.id) ? ROW_SELECTED_CLASSES.join(' ') : undefined;
+    selectedIds.has(row.user.id) ? ROW_CHECKED_CLASSES.join(' ') : undefined;
 
   // Why: shared by desktop rows and mobile cards, with 44px targets kept
   // in this fragment so both layouts stay touch-sized.

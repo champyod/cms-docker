@@ -10,7 +10,7 @@ import { Button } from '@/components/core/Button';
 import { RowActions, rowActionGroupLabel, type RowAction } from '@/components/core/RowActions';
 import { Pencil, Trash2, Plus, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ROW_SELECTED_CLASSES } from '@/hooks/shortcut-rows';
+import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
 import { EmptyState } from '@/components/core/EmptyState';
 import type { ListSortInput } from '@/lib/list-sorting';
 import { TaskModal } from './TaskModal';
@@ -176,7 +176,7 @@ export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys
         getRowClassName={(task) => cn(
           'border-b border-border hover:bg-muted/50 transition-colors cursor-pointer',
           task.diagnostics.some((d) => d.type === 'error') && 'opacity-60',
-          ROW_SELECTED_CLASSES,
+          ROW_CHECKED_CLASSES,
         )}
         getRowProps={(task) => ({
           'data-shortcut-row': task.id,
