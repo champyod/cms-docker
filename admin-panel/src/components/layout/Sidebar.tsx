@@ -12,7 +12,7 @@ import {
   type ShellNavSection,
 } from '@/components/navigation/shell-nav';
 import { LogoMark, LogoWordmark } from '@/components/brand/Logo';
-import { SectionLabel, SidebarNavItem } from '@/components/layout/SidebarNavItem';
+import { NavGroupBar, SidebarNavItem } from '@/components/layout/SidebarNavItem';
 import { withBasePath } from '@/lib/base-path';
 
 export const SIDEBAR_STORAGE_KEY = 'cms-sidebar-expanded';
@@ -74,7 +74,7 @@ export function SignOutLink({ locale, collapsed, density = 'compact' }: { locale
 function NavGroup({ section, collapsed }: { section: ShellNavSection; collapsed: boolean }): React.JSX.Element {
   return (
     <Fragment>
-      {section.label && <SectionLabel label={section.label} collapsed={collapsed} />}
+      {section.label && <NavGroupBar label={section.label} count={section.items.length} collapsed={collapsed} />}
       {section.items.map((item: ShellNavItem) => (
         <SidebarNavItem key={item.id} item={item} collapsed={collapsed} />
       ))}
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ className, locale, permissionK
   }
 
   return (
-    <aside className={cn('sticky top-0 relative flex h-screen shrink-0 flex-col border-r border-border bg-background/95 backdrop-blur transition-[width] duration-200', expanded ? 'w-56' : 'w-14', className)}>
+    <aside className={cn('sticky top-0 relative flex h-screen shrink-0 flex-col border-r border-border bg-background/95 backdrop-blur transition-[width] duration-200', expanded ? 'w-[190px]' : 'w-14', className)}>
       {expanded ? <ExpandedBrandRow onToggle={handleToggle} /> : <CollapsedBrandRow onToggle={handleToggle} />}
       <SidebarMainNav sections={sections} collapsed={!expanded} />
       <div className="shrink-0 border-t border-border px-2 py-3">

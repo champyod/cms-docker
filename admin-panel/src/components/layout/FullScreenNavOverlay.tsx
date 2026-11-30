@@ -9,7 +9,7 @@ import {
   type ShellNavSection,
 } from '@/components/navigation/shell-nav';
 import { LogoMark, LogoWordmark } from '@/components/brand/Logo';
-import { SidebarNavItem, SectionLabel } from '@/components/layout/SidebarNavItem';
+import { NavGroupBar, SidebarNavItem } from '@/components/layout/SidebarNavItem';
 import { SignOutLink } from '@/components/layout/Sidebar';
 
 interface FullScreenNavOverlayProps {
@@ -38,7 +38,7 @@ function OverlayHeader({ onClose }: { onClose: () => void }): React.JSX.Element 
 function OverlayGroup({ section, onClose }: { section: ShellNavSection; onClose: () => void }): React.JSX.Element {
   return (
     <Fragment>
-      {section.label && <SectionLabel label={section.label} collapsed={false} />}
+      {section.label && <NavGroupBar label={section.label} count={section.items.length} collapsed={false} />}
       {section.items.map((item) => (
         <SidebarNavItem key={item.id} item={item} collapsed={false} density="touch" onClick={onClose} />
       ))}

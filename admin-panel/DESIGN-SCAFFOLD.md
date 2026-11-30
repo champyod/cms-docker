@@ -65,7 +65,7 @@ A decision is not a change until the code carries it. This column is the honest 
 | 8 state and focus | yes | yes, pinned by `design:state` (2026-11-29): hover inverts the fill to the ground with accent ink, press to ink, focus is the 3px accent ring at 2px offset, disabled is .45. Selected (2px accent outline) has no consumer until topic 22 models selection |
 | 10 dark mode | yes | yes, pinned by `design:darkmode` (2026-11-29): three states with System as the default, an explicit choice stored in the operator's browser (cookie + localStorage) and outranking the OS; the display settings carry the three-option control and the header control cycles all three |
 | 11 logo | yes | yes, pinned by `design:logo` (2026-11-29): outline mark in the accent (light maroon, dark pink), no badge fill, served icon matches its brand source, mark on sidebar, narrow nav and login. A dark-scheme favicon is not served yet: the generator also writes the ranking and CMS favicons, outside this lane |
-| 12a/12b navigation | yes | not re-measured in this pass |
+| 12a/12b navigation | yes | yes (2026-11-30), pinned by `design:navigation`: the expanded sidebar is 190px (it was 224), each group is a secondary-filled non-routable bar with a square marker and its route count, page links are indented 17px and carry a chevron, and the current page is stated by a 2px accent outline inset by 2px instead of a fill. The narrow full-screen menu draws the same group bars |
 | 13 page frame | yes | yes, pinned by `design:frame` (2026-11-29) |
 | 14b-1 to 14b-7 dashboard | yes | mostly applied on `/`; 14b-7 applied in `60b040f4` |
 | 15 card | yes | applied; the stroke sweep emptied `scripts/card-baseline.json` of hand frames (0 left, 1 surface over cap) |
