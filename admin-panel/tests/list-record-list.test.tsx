@@ -181,11 +181,15 @@ describe('RecordList', () => {
     expect(desktop?.querySelector('button')).toBeNull();
   });
 
-  it('falls back to the caller empty state when no row is readable', () => {
+  it('keeps the table header and states emptiness in its own first row', () => {
+    // Topic 23a (2026-11-30): an empty block keeps its table, so the reader still sees what a row will
+    // hold; the emptiness is a row, not a replacement of the block.
     mockPush.mockClear();
     const container = renderList([]);
 
-    expect(container.querySelector('table')).toBeNull();
+    expect(container.querySelector('table')).not.toBeNull();
+    expect(container.querySelectorAll('thead th').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('tbody tr').length).toBe(1);
     expect(document.body.textContent).toContain('No teams found');
     expect(mockPush).not.toHaveBeenCalled();
   });

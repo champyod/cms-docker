@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 
 import { renderWithDictionary } from './support/render-with-dictionary';
 
@@ -127,7 +127,10 @@ describe('the bulk waiver on the patching page', () => {
     renderWithDictionary(<PatchingPanel state={STATE} copy={th.security.patching} canWaive />);
     expect(screen.getByRole('button', { name: th.security.patching.bulkWaive.button })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: th.security.patching.bulkWaive.button }));
-    expect(screen.getByText(th.security.patching.bulkWaive.title)).toBeTruthy();
-    expect(screen.getByText(th.security.patching.bulkWaive.reviewByLabel)).toBeTruthy();
+    // Scoped to the dialog: topic 23a keeps the block's table header when the block is empty, so the
+    // same label also exists as a column header on the page behind it.
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(th.security.patching.bulkWaive.title)).toBeTruthy();
+    expect(within(dialog).getByText(th.security.patching.bulkWaive.reviewByLabel)).toBeTruthy();
   });
 });

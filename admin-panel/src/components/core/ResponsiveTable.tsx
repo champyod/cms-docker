@@ -197,7 +197,22 @@ function renderDesktopRows<Row>(props: ResponsiveTableProps<Row>): React.ReactNo
 export function ResponsiveTable<Row>(props: ResponsiveTableProps<Row>): React.ReactElement {
   const { rows, columns, emptyState, renderRowActions, actionsHeader, outerClassName, className, sort, onSortChange, caption } = props;
   if (rows.length === 0) {
-    return <>{emptyState ?? <EmptyState title="No data available" description="Table has no rows to display" />}</>;
+    // Topic 23a (2026-11-30): an empty block keeps its table. The header stays, so the reader sees what
+    // a row will hold, and the emptiness is stated in the table's own first row rather than replacing
+    // the whole block with a centred surface.
+    const span = columns.length + (typeof renderRowActions === 'function' ? 1 : 0);
+    return (
+      <Table outerClassName={outerClassName} className={className} caption={caption}>
+        {renderDesktopHeader(columns, typeof renderRowActions === 'function', actionsHeader, sort, onSortChange)}
+        <TableBody>
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={span} className="px-3 py-8 text-center">
+              {emptyState ?? <EmptyState title="No data available" description="Table has no rows to display" />}
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
   }
   // Why: delegate to Table's mobileCards switch instead of re-declaring
   // breakpoints, so a future breakpoint change stays in one place.
