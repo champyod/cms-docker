@@ -183,6 +183,29 @@ if [[ "$BOOTSTRAP_ROLES" -eq 1 ]]; then
       log_warn "failed to apply $sql_file — continuing; the membership check below decides whether the bootstrap may report success"
     fi
   done
+  # WHY these grants live here and not in a migration: a migration runs as cms_platform_migrator,
+  # which can grant only on objects it owns, and WS-76 revoked cms_backup's membership in cmsuser —
+  # so a table created by cms_platform_owner or cms_platform_migrator carries no cms_backup privilege
+  # and pg_dump stops on it. The bootstrap is the one step that runs as a role able to grant on
+  # another role's objects, and GRANT ... ON ALL TABLES is what covers the tables that already exist.
+  # The per-role defaults cover the next table each of those roles creates, without another run.
+  backup_grant_sql() {
+    cat <<'SQL'
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO cms_backup;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO cms_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE cmsuser IN SCHEMA public GRANT SELECT ON TABLES TO cms_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE cmsuser IN SCHEMA public GRANT SELECT ON SEQUENCES TO cms_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE cms_platform_owner IN SCHEMA public GRANT SELECT ON TABLES TO cms_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE cms_platform_owner IN SCHEMA public GRANT SELECT ON SEQUENCES TO cms_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE cms_platform_migrator IN SCHEMA public GRANT SELECT ON TABLES TO cms_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE cms_platform_migrator IN SCHEMA public GRANT SELECT ON SEQUENCES TO cms_backup;
+SQL
+  }
+  log_info "granting cms_backup read access on every public table and sequence, whichever role owns it..."
+  if ! backup_grant_sql | bootstrap_psql -v ON_ERROR_STOP=1 -f -; then
+    log_die "could not grant cms_backup read access — the pre-update dump would fail on a table cmsuser does not own (do cms_platform_owner and cms_platform_migrator exist in $DB_NAME?)" 1
+  fi
+
   # WHY read pg_auth_members instead of trusting the REVOKE: on a database installed before WS-76 the
   # bootstrap connects as the demoted owner, where the revoke is refused (42501) and the file can only
   # warn. A scrolling warning is how the owner-equivalent backup role survived, so the catalog decides.
