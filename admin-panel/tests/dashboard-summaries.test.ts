@@ -24,3 +24,26 @@ describe('dashboard read boundaries', () => {
     expect(source).toContain('orderBy: { timestamp: \'asc\' }');
   });
 });
+
+describe('the facts topic 14b-5a added', () => {
+  it('counts only questions nobody has answered or set aside', () => {
+    const source = readFileSync(READS, 'utf8');
+    expect(source).toContain('prisma.questions.count');
+    expect(source).toMatch(/reply_timestamp:\s*null/);
+    expect(source).toMatch(/ignored:\s*false/);
+  });
+
+  it('counts the audit rows written since midnight, not the whole trail', () => {
+    const source = readFileSync(READS, 'utf8');
+    expect(source).toContain('prisma.audit_log.count');
+    expect(source).toMatch(/timestamp:\s*\{\s*gte:\s*startOfDay\s*\}/);
+  });
+
+  it('tells the judge queue from the answers a reader has to check', () => {
+    // Two different facts: a submission the evaluation service has not picked up has no result row
+    // at all, while one waiting to be read has a result whose score is still null.
+    const reads = readFileSync(resolve(__dirname, '../src/lib/dashboard-reads.ts'), 'utf8');
+    expect(reads).toMatch(/submission_results:\s*\{\s*some:\s*\{\s*score:\s*null\s*\}\s*\}/);
+    expect(reads).toMatch(/submission_results:\s*\{\s*none:\s*\{\}\s*\}/);
+  });
+});
