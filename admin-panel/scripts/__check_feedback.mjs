@@ -31,6 +31,37 @@ if (!/keepalive/.test(admin) && !/updateAdmin\(admin\.id, \{ enabled: admin\.ena
   problems.push('the admin toggle undo does not restore the previous state');
 }
 
+// A success strip inside a block is the shape topic 21 replaced: the message belongs to the moment,
+// not to the surface. Every remaining one is debt, held in a ratchet that may only fall.
+import { readdirSync, statSync } from 'node:fs';
+function walk(dir, out = []) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else if (/\.tsx$/.test(full)) out.push(full);
+  }
+  return out;
+}
+const STRIP_BASELINE = resolve(ROOT, 'scripts', 'feedback-strips-baseline.json');
+const strips = walk(join(ROOT, 'src'))
+  .map((file) => file.replace(ROOT + '/', ''))
+  .filter((rel) => {
+    const source = read(rel);
+    // A success strip that reports an action's outcome: it both renders success and keeps a message.
+    return /<InlineAlert[^>]*tone="success"/.test(source);
+  });
+if (process.argv.includes('--update')) {
+  writeFileSync(STRIP_BASELINE, JSON.stringify({ strips: [...strips].sort() }, null, 2) + '\n');
+  console.log('feedback: baseline written with ' + strips.length + ' success strip(s) left');
+  process.exit(0);
+}
+const stripBaseline = JSON.parse(readFileSync(STRIP_BASELINE, 'utf8'));
+for (const file of strips.filter((rel) => !stripBaseline.strips.includes(rel))) {
+  problems.push(file + ' draws a success strip for an action outcome; topic 21 says the corner snackbar');
+}
+for (const file of stripBaseline.strips.filter((rel) => !strips.includes(rel))) {
+  problems.push(file + ' left the strip baseline; lower it');
+}
 if (problems.length) {
   console.error('feedback: ' + problems.length + ' problem(s)');
   for (const problem of problems) console.error('  - ' + problem);

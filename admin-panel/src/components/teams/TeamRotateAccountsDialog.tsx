@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { rotateContestAccounts } from '@/app/actions/contest-accounts';
 import { Button } from '@/components/core/Button';
+import { toast } from 'sonner';
 import { Dialog } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import type { Dictionary } from '@/lib/dictionary';
@@ -55,14 +56,12 @@ export function TeamRotateAccountsDialog({
   const [includeTeam, setIncludeTeam] = useState(true);
   const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   const reset = (): void => {
     setContestId('');
     setIncludeTeam(true);
     setReason('');
-    setMessage('');
     setError('');
   };
 
@@ -84,16 +83,15 @@ export function TeamRotateAccountsDialog({
     }
     setLoading(true);
     setError('');
-    setMessage('');
     const result = await rotateContestAccounts(contest, selectedUserIds, includeTeam ? teamId : null, reason);
     setLoading(false);
     if (!result.success) {
       setError(result.error ?? strings.failed);
       return;
     }
-    setMessage(
-      interpolate(strings.done, { rotated: result.rotated ?? 0, assigned: result.assigned ?? 0 }),
-    );
+    // Topic 21 (F3, 2026-11-30): the outcome of an action is a corner snackbar, so it survives this
+    // dialog closing and is not drawn inside the block that changed.
+    toast.success(interpolate(strings.done, { rotated: result.rotated ?? 0, assigned: result.assigned ?? 0 }));
     onSuccess();
   };
 
@@ -107,7 +105,6 @@ export function TeamRotateAccountsDialog({
     >
       <div className="space-y-4">
         {error !== '' && <InlineAlert tone="destructive" density="regular">{error}</InlineAlert>}
-        {message !== '' && <InlineAlert tone="success" density="regular">{message}</InlineAlert>}
 
         <label className="block space-y-1 text-sm">
           <span className="text-muted-foreground">{strings.contest}</span>

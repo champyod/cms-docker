@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { Dialog } from '@/components/core/Dialog';
+import { toast } from 'sonner';
 import { ModalFooter } from '@/components/core/ModalFooter';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { addUsersToTeamByUsername, applyTeamParticipationSettings } from '@/app/actions/team-members';
@@ -84,13 +85,12 @@ export function TeamBulkActionsDialog({
   const [delayTime, setDelayTime] = useState('');
   const [ip, setIp] = useState('');
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   const reset = (): void => {
     setRegisterable('no-change'); setContestId(''); setUsernames('');
     setHidden('no-change'); setUnrestricted('no-change');
-    setExtraTime(''); setDelayTime(''); setIp(''); setMessage(''); setError('');
+    setExtraTime(''); setDelayTime(''); setIp(''); setError('');
   };
 
   const settingsRequested = hidden !== 'no-change' || unrestricted !== 'no-change'
@@ -99,7 +99,6 @@ export function TeamBulkActionsDialog({
   const handleSubmit = async (event: React.FormEvent): Promise<void> => {
     event.preventDefault();
     setError('');
-    setMessage('');
     setLoading(true);
     try {
       const contest = Number(contestId);
@@ -135,7 +134,8 @@ export function TeamBulkActionsDialog({
         if (!result.success) { setError(result.error ?? copy.bulkActions.applied); return; }
       }
 
-      setMessage(copy.bulkActions.applied);
+      // Topic 21 (F3, 2026-11-30): the outcome is a corner snackbar, so it survives the dialog closing.
+      toast.success(copy.bulkActions.applied);
       onSuccess();
     } finally {
       setLoading(false);
@@ -158,7 +158,6 @@ export function TeamBulkActionsDialog({
     >
       <form id="team-bulk-form" onSubmit={(event) => { void handleSubmit(event); }} className="space-y-4">
         {error && <InlineAlert tone="destructive" density="regular">{error}</InlineAlert>}
-        {message && <InlineAlert tone="success" density="regular">{message}</InlineAlert>}
 
         {canUpdateTeam && (
           <Field label={copy.bulkActions.registerable}>
