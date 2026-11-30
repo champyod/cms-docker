@@ -57,7 +57,7 @@ export function TeamBulkAddModal({ isOpen, onClose, contestId, teams: availableT
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }} title="Add Team to Contest" className="sm:max-w-md">
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }} title="Add Team to Contest" width="confirm">
       {error && <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>

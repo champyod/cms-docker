@@ -94,7 +94,7 @@ export function AttachmentModal({ isOpen, onClose, taskId, onSuccess }: Attachme
           confirmDisabled={loading || !file}
         />
       }
-      className="sm:max-w-md"
+      width="confirm"
     >
       {error && <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert>}
       <form id="attachment-form" onSubmit={handleSubmit} className="space-y-4">

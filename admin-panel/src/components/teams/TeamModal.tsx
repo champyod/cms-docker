@@ -97,7 +97,7 @@ export function TeamModal({ isOpen, onClose, onSuccess, initialData, permissionK
       }}
       title={initialData ? 'Edit Team' : 'Add Team'}
       description={navigation.people.teams.label}
-      className="sm:max-w-md"
+      width="confirm"
     >
       <form id="team-form" onSubmit={handleSubmit} className="space-y-4">
         {error && <InlineAlert tone="destructive" density="regular" className="border-destructive/30">{error}</InlineAlert>}

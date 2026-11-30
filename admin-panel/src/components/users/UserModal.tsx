@@ -141,7 +141,7 @@ export function UserModal({ isOpen, onClose, user, contests = [], canReadContest
       }}
       title={user ? 'Edit User' : 'Create New User'}
       description={navigation.people.users.label}
-      className="sm:max-w-md"
+      width="confirm"
     >
       {error && <InlineAlert tone="destructive" density="regular" className="mb-4 border-destructive/30">{error}</InlineAlert>}
       <form id="user-form" onSubmit={handleSubmit} className="space-y-4">

@@ -88,7 +88,7 @@ export function TaskBulkAssignDialog({ isOpen, onClose, taskIds, onSuccess }: Ta
       open={isOpen}
       onOpenChange={(open) => { if (!open) onClose(); }}
       title={`Assign ${count} task${count === 1 ? '' : 's'} to contests`}
-      className="sm:max-w-md"
+      width="confirm"
       pending={loading}
     >
       {error && <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert>}

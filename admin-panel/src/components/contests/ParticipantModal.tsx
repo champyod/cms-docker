@@ -51,7 +51,7 @@ export function ParticipantModal({ isOpen, onClose, contestId, availableUsers, o
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }} title="Add Participant" className="sm:max-w-md">
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }} title="Add Participant" width="confirm">
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input

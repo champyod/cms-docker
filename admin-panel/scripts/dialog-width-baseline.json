@@ -4,27 +4,19 @@
     "src/components/containers/ContainerSettingsModal.tsx",
     "src/components/containers/LogViewerModal.tsx",
     "src/components/contests/DeployConfirmModal.tsx",
-    "src/components/contests/ParticipantModal.tsx",
-    "src/components/contests/TaskSelectionModal.tsx",
-    "src/components/contests/TeamBulkAddModal.tsx",
     "src/components/contests/contest-list/ContestBulkEditDialog.tsx",
     "src/components/contests/contest-modal/ContestModalShell.tsx",
     "src/components/core/ApplyToTargetsDialog.tsx",
     "src/components/groups/GroupDeleteDialog.tsx",
     "src/components/layout/ShortcutOverlay.tsx",
     "src/components/security/PatchingPanel.tsx",
-    "src/components/tasks/AttachmentModal.tsx",
     "src/components/tasks/DatasetModal.tsx",
-    "src/components/tasks/StatementModal.tsx",
-    "src/components/tasks/TaskBulkAssignDialog.tsx",
     "src/components/tasks/TaskModal.tsx",
     "src/components/tasks/TestcasePreviewDialog.tsx",
     "src/components/tasks/TestcaseUploadModal.tsx",
     "src/components/teams/TeamBulkActionsDialog.tsx",
-    "src/components/teams/TeamModal.tsx",
     "src/components/teams/TeamRotateAccountsDialog.tsx",
     "src/components/users/UserBulkCreateCsv.tsx",
-    "src/components/users/UserBulkEditDialog.tsx",
-    "src/components/users/UserModal.tsx"
+    "src/components/users/UserBulkEditDialog.tsx"
   ]
 }

@@ -94,7 +94,7 @@ export function StatementModal({ isOpen, onClose, taskId, existingLanguages, onS
           confirmDisabled={loading || !file}
         />
       }
-      className="sm:max-w-md"
+      width="confirm"
     >
       {error ? <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert> : null}
       <form id="statement-form" onSubmit={handleSubmit} className="space-y-4">
