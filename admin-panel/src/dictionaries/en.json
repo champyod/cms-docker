@@ -980,7 +980,8 @@
     "noGroupsDescription": "Create a group to get started.",
     "deleteTooltip": "Delete group",
     "editTooltip": "Edit group",
-    "loadFailed": "Groups could not be loaded."
+    "loadFailed": "Groups could not be loaded.",
+    "saveConsequence": "Saving replaces this group’s permission set."
   },
   "permissions": {
     "title": "Permissions",

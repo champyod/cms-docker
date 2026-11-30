@@ -12,6 +12,18 @@ import {
 import { EmptyState } from '@/components/core/EmptyState';
 import type { DismissReason } from '@/hooks/useUnsavedChangesGuard';
 
+/**
+ * Topic 18 (2026-11-30) decided the width follows the job: a confirmation opens compact, an editor
+ * opens wide. Two values and no third, because a third is how a dialog ends up sized by whichever
+ * page happened to need one.
+ */
+export type DialogWidth = 'confirm' | 'editor';
+
+const WIDTH_CLASS: Readonly<Record<DialogWidth, string>> = {
+  confirm: 'sm:max-w-md',
+  editor: 'sm:max-w-2xl',
+};
+
 interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean, reason: DismissReason) => void;
@@ -32,6 +44,8 @@ interface DialogProps {
    * keeps its focus and its presses.
    */
   modal?: boolean;
+  /** The job the dialog does: a confirmation is compact, an editor is wide. Defaults to confirm. */
+  width?: DialogWidth;
   /**
    * A press or focus move outside the content, for a caller that owns a control the
    * dialog belongs to: preventing the event keeps that control's own toggle
@@ -51,6 +65,7 @@ export function Dialog({
   className,
   pending = false,
   modal = true,
+  width = 'confirm',
   onInteractOutside,
 }: DialogProps) {
   const invokeRef = useRef<HTMLElement | null>(null);
@@ -92,7 +107,7 @@ export function Dialog({
   return (
     <UIDialog modal={modal} open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className={className}
+        className={[WIDTH_CLASS[width], className].filter(Boolean).join(' ')}
         onOpenAutoFocus={rememberInvoker}
         onCloseAutoFocus={restoreInvoker}
         onEscapeKeyDown={(): void => { reasonRef.current = 'escape'; }}
@@ -115,6 +130,25 @@ export function Dialog({
 }
 
 export { UIDialogFooter as DialogFooter };
+
+/**
+ * The footer topic 18 decided: the consequence on the left, the actions on the right.
+ *
+ * WHY a component: a footer built per dialog is a second place where the order of consequence and
+ * action gets decided, and the one dialog that puts the buttons first teaches the opposite rule.
+ */
+export function DialogFooterBar({ consequence, children }: { readonly consequence?: React.ReactNode; readonly children: React.ReactNode }): React.JSX.Element {
+  return (
+    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+      {consequence === undefined ? (
+        <span />
+      ) : (
+        <span className="text-xs text-muted-foreground">{consequence}</span>
+      )}
+      <span className="flex items-center gap-2">{children}</span>
+    </div>
+  );
+}
 
 // Why the raw parts are re-exported here: a consumer that assembles its own
 // dialog body (a command palette, a confirm modal) still has to reach the

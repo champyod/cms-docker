@@ -72,14 +72,16 @@ A decision is not a change until the code carries it. This column is the honest 
 | 16a totals | yes (2026-11-29) | yes, pinned by `design:counts`: `CountsTable` orders rows by urgency, states a value or one chip, draws a sparkline only from stored timestamps, and opens every detail; `StatGrid` and its tests are deleted. Series are counted from stored intervals: bans from `bannedAt`, findings per producer family from `first_seen` to `resolved_at`, OS updates with a fixing version, and waivers from `review_by` to `ended_at`. WAF alerts, the host agent, certificates and lockouts store no history and say so. The patching page draws the same table from the same read (2026-11-30), replacing four tiles with a 2xl number over a small label |
 | 16b block actions | yes (2026-11-29) | yes, pinned by `design:block-action`: `BlockActionRow` sits above the block's card, right aligned and outside it, the card bar carries only the block name and its scope, and the env sections are the first surface on it. Icon-only vs labelled block actions is topic 20's call |
 | 16 placement | yes (2026-11-29) | yes: the page band, the facts band, content-only cards, the page-level pager, the list action and the save published into the record header are applied and pinned by `design:placement` |
+| 18 dialog | yes (2026-11-30) | yes, pinned by `design:dialog`: `Dialog` carries two widths by job (confirm 448px, editor 672px), one `DialogFooterBar` states the consequence left and the actions right, and the group editor is the first dialog on both. 26 dialogs still size themselves through a className, held as a ratchet that may only fall |
 | 17 table anatomy | yes | identity rule applied 2026-11-29: one shared `RecordIdentityCell` (name, id beneath) with the owner's 40px identity row amending row 7, serving the contests, admins, teams, tasks and groups lists after their id-first columns were removed; captions on all 18 list tables in both languages, `design:captions` baseline empty (it may only stay empty); the state chip and the dates-only range are applied on the contests exemplar and rolled to the admins, audit, patching, people and submissions lists, all pinned by `design:row-anatomy` (nine mutations); a score is a plain number, not a chip; the contest status, service strip, deployment phase, security verdict, backup schedule state, restore statuses, lane queue states, testcase verdict, certificate flags and worker lag also draw the outline chip, pinned by `design:outline-chip` (nine mutations) |
 
 ## 5. Order of work
 
 1. **16 placement** (recorded 2026-11-29): the band, the facts band, content-only cards, the
-   page-level pager and the list action are applied. 16a totals is the open question (four forms rendered
-   2026-11-29, awaiting the owner); 16b a block's own secondary actions follows.
-2. **18 dialog, 19 tooltip, 20 overflow, 21 feedback, 22 bulk, 23 states** in that order: each is a
-   surface every page reuses, so each is applied once, not per page.
+   page-level pager and the list action are applied, and 16a totals (the urgency counts table) and
+   16b a block's own secondary actions are decided and applied.
+2. **19 tooltip, 20 overflow, 21 feedback, 22 bulk, 23 states** in that order: each is a surface
+   every page reuses, so each is applied once, not per page. The dialog is decided (row 18, 2026-11-30,
+   D2 wide editor) and applied through `Dialog`'s two widths and one footer bar.
 3. **Per-page exceptions**, one page at a time, against its archetype. A page may only be rebuilt
    after the pieces it waits on are decided and applied.

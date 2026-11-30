@@ -11,6 +11,8 @@ export interface GroupsDict {
   permissions: string;
   save: string;
   cancel: string;
+  /** Topic 18: what saving this group does, stated beside the actions. */
+  saveConsequence: string;
   reasonPlaceholder: string;
   deleteConfirm: string;
   noGroups: string;

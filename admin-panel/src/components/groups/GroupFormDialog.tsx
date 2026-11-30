@@ -5,7 +5,7 @@ import { ShieldCheck } from 'lucide-react';
 
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
-import { Dialog } from '@/components/core/Dialog';
+import { Dialog, DialogFooterBar } from '@/components/core/Dialog';
 import { Input } from '@/components/core/Input';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import type { PermissionDefinition } from '@/lib/permission-registry';
@@ -56,7 +56,8 @@ export function GroupFormDialog({
         if (!next) setOpen(false);
       }}
       title={selectedGroup ? dict.editGroup : dict.createGroup}
-      className="max-w-2xl sm:max-h-[85vh]"
+      width="editor"
+      className="sm:max-h-[85vh]"
     >
       {error && <InlineAlert tone="destructive" density="regular">{error}</InlineAlert>}
       <div className="space-y-4">
@@ -182,14 +183,15 @@ export function GroupFormDialog({
           placeholder={dict.reasonPlaceholder}
         />
 
-        <div className="flex justify-end gap-2">
+        {/* Topic 18: the consequence on the left, the actions on the right. */}
+        <DialogFooterBar consequence={dict.saveConsequence}>
           <Button variant="secondary" onClick={() => setOpen(false)}>
             {dict.cancel}
           </Button>
           <Button variant="positive" onClick={onSave} loading={loading}>
             {dict.save}
           </Button>
-        </div>
+        </DialogFooterBar>
       </div>
     </Dialog>
   );

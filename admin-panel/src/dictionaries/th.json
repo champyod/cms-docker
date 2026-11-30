@@ -980,7 +980,8 @@
     "noGroupsDescription": "สร้างกลุ่มเพื่อเริ่มต้น",
     "deleteTooltip": "ลบกลุ่ม",
     "editTooltip": "แก้ไขกลุ่ม",
-    "loadFailed": "ไม่สามารถโหลดกลุ่มได้"
+    "loadFailed": "ไม่สามารถโหลดกลุ่มได้",
+    "saveConsequence": "การบันทึกจะแทนที่ชุดสิทธิ์ของกลุ่มนี้"
   },
   "permissions": {
     "title": "สิทธิ์การเข้าถึง",
