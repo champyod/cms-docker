@@ -48,6 +48,31 @@ match a rule nobody made".
 | `design:archetypes` | a fixed set of six page archetypes and a route registry | topics 13–17 (page frame, contents, layout, lists) |
 | `design:inventory` | that every page is documented against those archetypes | same |
 
+## 2a. Open conflict: the status-colour gate against topics 3 and 8 (needs the owner's word)
+
+Measured 2026-11-30, and the same run repeated against the session's start commit `60b040f4` to separate
+what was inherited from what this lane introduced:
+
+| Gate | At `60b040f4` | Now | What changed |
+|---|---|---|---|
+| `design:colour` (`scripts/__check_status_colour.mjs`) | 18 files over, total 194 (baseline 189) | 21 files over, total 204 (baseline 189) | this lane added `src/components/core/StateChip.tsx` (4) and `src/components/ui/button.tsx` rose to 13 where the baseline allows 8; the patching panel's 2 and the audit toolbar's 1 came out |
+| `design:controls` (`scripts/__check_raw_controls.mjs`) | 20 files over (baseline 154) | 21 files over, total 243 (baseline 154) | no file this lane touched was added; the contest rows stopped counting one |
+
+Both were already red before this lane started, so neither is a regression of a green gate. But two of
+the colour-gate hits come from decisions the owner made:
+
+- `StateChip` is a core primitive whose only job is to render a state, which is exactly what the gate's
+  own comment reserves the status colours for; the gate's allow-list names StatusBadge, StatusPill,
+  Badge and InlineAlert but not StateChip, because topic 3's outline chip did not exist when the list
+  was written.
+- `ui/button.tsx` names the accent ink for hover and press, which is topic 8's decided inversion; the
+  gate counts `hover:text-primary` as a status colour because it matches the same token.
+
+Adding either to the gate's allow-list is **re-pointing a gate**, which the protocol puts in Tier C:
+it may not be done without the owner's word. The alternatives are equally his to weigh: register the
+two files as sanctioned renderers, or change the code so the accent is not named through a status
+utility. Neither has been done, and nothing was suppressed or baselined upward.
+
 ## 3. What this means in practice
 
 - `bun run design:check` no longer claims to be the gate that decides whether a UI change is
