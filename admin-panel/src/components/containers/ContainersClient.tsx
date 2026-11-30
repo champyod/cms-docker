@@ -97,10 +97,10 @@ export function ContainersClient(): React.JSX.Element {
                   {pageCopy.discordBadge}
                 </span>
               )}
-              <Button variant="ghost" iconOnly icon={X} tooltip={pageCopy.clearSelection} aria-label={pageCopy.clearSelection} onClick={controller.handleClearSelection} className="rounded-none" />
+              <Button variant="ghost" iconOnly icon={X} aria-label={pageCopy.clearSelection} onClick={controller.handleClearSelection} className="rounded-none" />
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="positiveOutline" size="sm" onClick={() => void controller.handleOpenBulkRestart()} disabled={controller.bulkLoading} tooltip={pageCopy.restartSelection}>
+              <Button variant="positiveOutline" size="sm" onClick={() => void controller.handleOpenBulkRestart()} disabled={controller.bulkLoading}>
                 <motion.span
                   animate={controller.bulkLoading ? { rotate: 360 } : { rotate: 0 }}
                   transition={controller.bulkLoading ? { repeat: Infinity, duration: 1, ease: 'linear' } : { duration: 0.2 }}
@@ -110,11 +110,11 @@ export function ContainersClient(): React.JSX.Element {
                 </motion.span>
                 {pageCopy.restart}
               </Button>
-              <Button variant="negativeOutline" size="sm" onClick={controller.handleOpenBulkRemove} tooltip={pageCopy.stopSelection}>
+              <Button variant="negativeOutline" size="sm" onClick={controller.handleOpenBulkRemove}>
                 <Trash2 className="w-4 h-4" />
                 {pageCopy.remove}
               </Button>
-              <Button variant="secondary" size="sm" onClick={controller.handleOpenBulkLogs} tooltip={pageCopy.logsSelection}>
+              <Button variant="secondary" size="sm" onClick={controller.handleOpenBulkLogs}>
                 <ScrollText className="w-4 h-4" />
                 {pageCopy.logs}
               </Button>

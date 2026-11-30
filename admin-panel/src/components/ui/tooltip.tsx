@@ -30,9 +30,20 @@ function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimiti
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
 }
 
+/**
+ * The popup surface topic 19a decided (2026-11-30, option B): an outline panel on the panel's own
+ * card surface, with the same 1px edge and 4px offset as a card, no arrow, opening below the trigger
+ * and aligned to its left edge.
+ *
+ * WHY not the accent fill: the accent is the panel's action colour, so a popup painted in it competes
+ * with the very control it describes. WHY no arrow: the box is aligned to the trigger instead of
+ * chasing it, so it needs nothing to point with.
+ */
 function TooltipContent({
   className,
-  sideOffset = 0,
+  sideOffset = 6,
+  side = 'bottom',
+  align = 'start',
   children,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
@@ -42,14 +53,15 @@ function TooltipContent({
       <TooltipPrimitive.Content
         data-slot="tooltip-content"
         sideOffset={sideOffset}
+        side={side}
+        align={align}
         className={cn(
-          'bg-primary text-primary-foreground animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-none px-3 py-1.5 text-xs text-balance min-h-11 flex items-center',
+          'bg-card text-foreground border border-border shadow-[var(--shadow-hard)] animate-in fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 z-50 w-fit origin-(--radix-tooltip-content-transform-origin) rounded-none px-3 py-1.5 text-xs text-balance min-h-11 flex items-center',
           className
         )}
         {...props}
       >
         {isEmpty ? 'No content available' : children}
-        <TooltipPrimitive.Arrow className="bg-primary fill-primary z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-none" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );

@@ -68,7 +68,8 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 | # | Topic | What he decides |
 |---|---|---|
 
-| 19 | Tooltip | what earns a tooltip, how much it says, and how it is reached by keyboard |
+| 19 | Tooltip and popup, content | A control with a visible label gets no tooltip. An icon-only control names itself on hover and on keyboard focus, and the same words are its accessible name, so the tooltip never becomes the only place a control is named. The tooltip states the control's name only; a consequence belongs in the label or the block, not in a popup that disappears. | icon-only triggers only, name only, hover and focus, aria-label equals the tooltip text | 2026-11-30 | `comparison.html` topic 19, T3 chosen over T1 (every control names itself) and T2 (name plus one sentence of consequence) |
+| 19a | Tooltip surface and alignment | The popup's own look and placement were never put to the owner: the filled accent box with an arrow arrived with the pre-existing UI. It needs its own rendered decision: the surface (filled accent, outline panel, ink panel), the side it opens on, whether it carries an arrow, and its offset from the trigger. |
 | 20 | Overflow and menus | which actions stay visible and which hide behind a menu or a row action |
 | 21 | Feedback | what happens after an action: nothing, a message, a snackbar, an undo |
 | 22 | Bulk actions | how a selection is made, shown, previewed and undone |
