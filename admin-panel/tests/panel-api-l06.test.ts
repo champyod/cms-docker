@@ -63,8 +63,8 @@ function paramsFor(path: string): Record<string, string> {
 }
 
 async function callRoute(path: string, method: string): Promise<CallResult | undefined> {
-  const module = (await import(`@/app/api${path}/route`)) as RouteModule;
-  const handler = module[method];
+  const routeModule = (await import(`@/app/api${path}/route`)) as RouteModule;
+  const handler = routeModule[method];
   if (typeof handler !== 'function') return undefined;
   const { NextRequest } = await import('next/server');
   const request = new NextRequest(new URL(`/api${path === '/' ? '' : path}`, ORIGIN), {
