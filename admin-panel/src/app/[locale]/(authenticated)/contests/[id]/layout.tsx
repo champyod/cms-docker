@@ -11,6 +11,7 @@ import { PageActionOutlet, PageActionScope } from '@/components/core/PageActionS
 import { DetailPage } from '@/components/patterns/DetailPage';
 import { getContestDetailSummary } from '@/lib/queries/contest-detail';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
+import { ContestDangerZone } from '@/components/contests/contest-detail/ContestDangerZone';
 import { ContestRecordHeader } from '@/components/contests/contest-detail/ContestRecordHeader';
 import { TimezoneProvider } from '@/components/layout/TimezoneProvider';
 import { RecordTabRefreshRegistrar } from '@/hooks/useRecordTabRefresh';
@@ -110,6 +111,8 @@ export default async function ContestDetailLayout({
         facts={facts}
       >
         {children}
+        {/* Topic 20a: the one action that removes the record sits at its end, never beside the daily verbs. */}
+        <ContestDangerZone contestId={summary.id} name={summary.name} permissionKeys={summary.permissionKeys} />
       </DetailPage>
       </PageActionScope>
     </TimezoneProvider>

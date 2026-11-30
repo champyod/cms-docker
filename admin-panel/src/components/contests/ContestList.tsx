@@ -11,7 +11,7 @@ import { ResponsiveTable } from '@/components/core/ResponsiveTable';
 import { TablePaginationControls } from '@/components/core/TablePaginationControls';
 import { ContestModal } from './ContestModal';
 import { DeployConfirmModal } from './DeployConfirmModal';
-import { ContestRowActions, buildContestColumns, getContestRowClassName, getContestRowProps, type ContestRowData } from './contest-list/ContestTableRows';
+import { buildContestColumns, getContestRowClassName, getContestRowProps, type ContestRowData } from './contest-list/ContestTableRows';
 import { ContestBulkEditDialog } from './contest-list/ContestBulkEditDialog';
 import { useContestListActions } from './contest-list/useContestListActions';
 import { Button } from '@/components/core/Button';
@@ -102,9 +102,8 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
     [handleOpenContest, selection, dict.contests.list],
   );
 
-  const renderRowActions = useCallback((contest: ContestRowData) => (
-    <ContestRowActions contest={contest} permissionKeys={permissionKeys} onSetActive={actions.requestDeploy} onEdit={(id) => { void handleEdit(id); }} />
-  ), [permissionKeys, actions.requestDeploy, handleEdit]);
+  // Topic 20 (O3, 2026-11-30): a row states no mutating action. Edit, set active and delete live in
+  // the record, so the list's only job is to open it.
 
   const applySort = (next: ListSortInput): void => {
     const params = new URLSearchParams(window.location.search);
@@ -157,7 +156,6 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
         getRowKey={(contest) => contest.id}
         getRowClassName={getContestRowClassName}
         getRowProps={(contest) => getContestRowProps(contest, handleOpenContest)}
-        renderRowActions={renderRowActions}
         sort={initialSort}
         onSortChange={applySort}
         emptyState={

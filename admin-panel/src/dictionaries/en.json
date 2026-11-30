@@ -242,7 +242,8 @@
       "window": "Window",
       "timezone": "Timezone",
       "timezoneUnset": "Not set"
-    }
+    },
+    "deleteConsequence": "Removes the contest and its settings. Entries are kept. This cannot be undone."
   },
   "tasks": {
     "title": "Tasks",

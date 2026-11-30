@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Pencil, Trash2 } from 'lucide-react';
@@ -8,7 +10,7 @@ import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { RowActions } from '@/components/core/RowActions';
 import { AdminRowActions } from '@/components/admins/AdminRowActions';
 import { ContainerRow } from '@/components/containers/ContainerRow';
-import { ContestRowActions, type ContestRowData } from '@/components/contests/contest-list/ContestTableRows';
+
 import { QuestionsPanel, type QuestionRow } from '@/components/contests/contest-communications/QuestionsPanel';
 import { GroupList } from '@/components/groups/GroupList';
 import { TaskList } from '@/components/tasks/TaskList';
@@ -30,7 +32,6 @@ afterEach(() => cleanup());
 
 const CONTAINER_CONFIG = { autoRestart: true, maxRestarts: 3, currentRestarts: 0, discordNotifications: true };
 const CONTAINER = { id: 'abc123', name: 'api', image: 'cms/api', status: 'Up 2 days', created: '', isCmsContainer: true, protected: false };
-const CONTEST: ContestRowData = { id: 4, name: 'Autumn', is_active: true, start: new Date('2026-01-01'), stop: new Date('2026-12-01'), timezone: 'Asia/Bangkok' };
 const GROUP: GroupWithPermissions = { id: 3, name: 'Judges', description: null, is_seeded: false, permissionKeys: [] };
 const QUESTION: QuestionRow = { id: 9, subject: 'Scoring', text: 'How is it scored?', ignored: false, reply_timestamp: null, reply_subject: null, reply_text: null, question_timestamp: '2026-01-02T03:04:00Z', participations: { users: { username: 'ada' } } };
 const TASK = { id: 5, name: 'sum', title: 'Sum', contest_tasks: [], statements: [], datasets_datasets_task_idTotasks: [], _count: { submissions: 0 }, diagnostics: [] };
@@ -64,9 +65,7 @@ function adminActions(permissionKeys: readonly string[]): React.JSX.Element {
   return <AdminRowActions permissionKeys={permissionKeys} editLabel="Edit admin" deleteLabel="Delete admin" onEdit={noop} onDelete={noop} />;
 }
 
-function contestActions(permissionKeys: readonly string[]): React.JSX.Element {
-  return <ContestRowActions contest={CONTEST} permissionKeys={permissionKeys} onSetActive={noop} onEdit={noop} />;
-}
+
 
 function containerRow(state: string, onToggleSelection: () => void, actionLoading: string | null = null): React.JSX.Element {
   return <ContainerRow container={{ ...CONTAINER, state }} config={CONTAINER_CONFIG} restartCount={0} actionLoading={actionLoading} onViewLogs={noop} onOpenSettings={noop} onControl={noop} onToggleAutoRestart={noop} onResetRestartCount={noop} onToggleDiscordNotifications={noop} onToggleSelection={onToggleSelection} />;
@@ -113,23 +112,18 @@ describe('admin row actions', () => {
   });
 });
 
-describe('contest row actions', () => {
-  it('names the record on the action, keeps 44px targets, and stops the click', () => {
-    const onRowClick = vi.fn();
-    renderInsideRow(contestActions(['contest:update', 'deployment:deploy', 'contest:delete']), onRowClick);
-    const edit = screen.getByRole('button', { name: 'Edit Autumn' });
-    expect(screen.getByRole('group', { name: en.rowActions.contests })).not.toBeNull();
-    expectTouchTarget(edit);
-    expect(edit.getAttribute('title')).toBeNull();
-    fireEvent.click(edit);
-    expect(onRowClick).not.toHaveBeenCalled();
+describe('contest rows carry no mutating action', () => {
+  // Topic 20 (2026-11-30): a row states no mutating action; edit, set active and delete live in the
+  // record, so a list cannot offer a verb the record does not own.
+  it('does not export a contest row-action cluster any more', () => {
+    const source = readFileSync(resolve(__dirname, '../src/components/contests/contest-list/ContestTableRows.tsx'), 'utf8');
+    expect(source).not.toContain('RowActions');
+    expect(source).not.toContain('ContestRowActions');
   });
 
-  it('withholds edit and set-active for a reader without the key or on an active contest', () => {
-    render(withDictionary(contestActions(['deployment:deploy', 'contest:delete'])));
-    expect(screen.queryByRole('button', { name: 'Edit Autumn' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Set Active' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeNull();
+  it('and the list renders no row actions at all', () => {
+    const source = readFileSync(resolve(__dirname, '../src/components/contests/ContestList.tsx'), 'utf8');
+    expect(source).not.toContain('renderRowActions');
   });
 });
 

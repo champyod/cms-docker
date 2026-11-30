@@ -2,17 +2,8 @@
 
 import { RecordIdentityCell } from '@/components/core/RecordIdentityCell';
 import { StateChip, type StateTone } from '@/components/core/StateChip';
-import { RowActions, rowActionGroupLabel } from '@/components/core/RowActions';
 import type { ResponsiveColumn, ResponsiveRowProps } from '@/components/core/ResponsiveTable';
-import { useAppRouter } from '@/hooks/useAppRouter';
-import { useActionFeedback } from '@/hooks/useActionFeedback';
-import { useConfirm } from '@/hooks/useConfirm';
-import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
-import { useDictionary } from '@/hooks/useDictionary';
-import { Pencil, Power, Trash2 } from 'lucide-react';
-import { apiClient } from '@/lib/apiClient';
 import { formatListMomentInZone } from '@/lib/timezone';
-import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
 
 export interface ContestRowData {
   id: number;
@@ -109,43 +100,4 @@ export function getContestRowProps(contest: ContestRowData, onOpenContest: (id: 
       if (event.key === 'Enter' && event.target === event.currentTarget) onOpenContest(contest.id);
     },
   };
-}
-
-interface ContestRowActionsProps {
-  contest: ContestRowData;
-  permissionKeys: readonly string[];
-  onSetActive: (id: number) => void;
-  onEdit: (id: number) => void;
-}
-
-// Why: shared by desktop rows and mobile cards, with 44px targets kept
-// in this fragment so both layouts stay touch-sized.
-export function ContestRowActions({ contest, permissionKeys, onSetActive, onEdit }: ContestRowActionsProps): React.JSX.Element {
-  const router = useAppRouter();
-  const confirm = useConfirm();
-  const { destructiveConfirm } = useConfirmationCopy();
-  const runAction = useActionFeedback();
-  const dict = useDictionary();
-  const effective = new Set(permissionKeys);
-
-  const handleDelete = async (): Promise<void> => {
-    if (!hasEffectivePermission(effective, ACTION_PERMISSIONS.deleteContest)) return;
-    if (!(await confirm(destructiveConfirm('contest')))) return;
-    const result = await runAction(
-      { pending: 'Deleting contest...', success: 'Contest deleted', failure: 'Failed to delete contest' },
-      () => apiClient.delete(`/api/contests/${contest.id}`)
-    );
-    if (result?.success) router.refresh();
-  };
-  return (
-    <RowActions
-      ariaLabel={rowActionGroupLabel(dict, 'contests')}
-      permissionKeys={permissionKeys}
-      actions={[
-        { key: 'edit', label: 'Edit', ariaLabel: `Edit ${contest.name}`, icon: Pencil, onClick: () => onEdit(contest.id), permission: ACTION_PERMISSIONS.updateContest, className: 'min-h-11 min-w-11' },
-        { key: 'activate', label: 'Set Active', icon: Power, onClick: () => onSetActive(contest.id), permission: ACTION_PERMISSIONS.deployContest, showWhen: contest.is_active !== true, className: 'min-h-11 min-w-11' },
-        { key: 'delete', label: 'Delete', icon: Trash2, onClick: () => { void handleDelete(); }, permission: ACTION_PERMISSIONS.deleteContest, className: 'min-h-11 min-w-11' },
-      ]}
-    />
-  );
 }

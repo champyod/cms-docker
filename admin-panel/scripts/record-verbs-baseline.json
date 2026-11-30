@@ -1,0 +1,15 @@
+{
+  "carriers": [
+    "src/components/admins/AdminRowActions.tsx",
+    "src/components/containers/ContainerRow.tsx",
+    "src/components/contests/contest-communications/QuestionsPanel.tsx",
+    "src/components/contests/contest-detail/ContestParticipantsSection.tsx",
+    "src/components/groups/GroupList.tsx",
+    "src/components/infrastructure/registry-columns.tsx",
+    "src/components/settings/EnvSectionCard.tsx",
+    "src/components/submissions/SubmissionList.tsx",
+    "src/components/tasks/TaskList.tsx",
+    "src/components/tasks/task-detail-datasets.tsx",
+    "src/components/users/UserTable.tsx"
+  ]
+}
