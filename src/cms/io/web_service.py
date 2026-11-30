@@ -21,7 +21,7 @@
 
 import logging
 
-import tornado.wsgi
+import tornado.web
 from gevent.pywsgi import WSGIServer
 from werkzeug.middleware.dispatcher import DispatcherMiddleware
 from werkzeug.middleware.shared_data import SharedDataMiddleware
@@ -31,6 +31,7 @@ from cms.server.file_middleware import FileServerMiddleware
 from .proxy_trust import TrustedProxyFix
 from .service import Service
 from .web_rpc import RPCMiddleware
+from .wsgi_adapter import WSGIAdapter
 
 
 logger = logging.getLogger(__name__)
@@ -61,8 +62,12 @@ class WebService(Service):
         num_proxies_used = parameters.pop('num_proxies_used', None)
         forwarded_trust_marker = parameters.pop('forwarded_trust_marker', None)
 
-        self.wsgi_app = tornado.wsgi.WSGIApplication(handlers, **parameters)
-        self.wsgi_app.service = self
+        # WHY the Application carries the service: a handler reaches it as
+        # self.application.service (cms/server/util.py). Tornado 6 no longer serves an
+        # Application as WSGI, so the adapter in .wsgi_adapter supplies that direction.
+        application = tornado.web.Application(handlers, **parameters)
+        application.service = self
+        self.wsgi_app = WSGIAdapter(application)
 
         for entry in static_files:
             # TODO If we will introduce a flag to trigger autoreload in
