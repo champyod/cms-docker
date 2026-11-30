@@ -1500,7 +1500,9 @@
         "failed": "The bulk waiver could not be recorded.",
         "previewFailed": "The plan could not be read.",
         "reviewRequired": "Choose the review date first."
-      }
+      },
+      "countsTitle": "Counts",
+      "findingsTitle": "Findings"
     },
     "signal": {
       "title": "Security digest",
@@ -1542,7 +1544,8 @@
       "lineagesEmpty": "No readable lineage under config/letsencrypt/live.",
       "expires": "expires {date} ({days} days)",
       "expiringBadge": "expiring soon"
-    }
+    },
+    "overviewCountsTitle": "Counts"
   },
   "navigation": {
     "groups": {

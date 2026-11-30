@@ -47,6 +47,8 @@ export type DashboardPageProps = Omit<PageSlots, 'children'> &
     readonly chart?: ReactNode;
     /** The counts this page read, rendered as the urgency-sorted table (topic 16a). */
     readonly counts?: readonly CountRow[];
+    /** The block name above those counts; a literal here would ship an English-only bar. */
+    readonly countsTitle?: string;
     readonly locale?: string;
   };
 

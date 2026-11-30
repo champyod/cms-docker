@@ -1500,7 +1500,9 @@
         "failed": "ไม่สามารถบันทึกการยกเว้นแบบกลุ่มได้",
         "previewFailed": "ไม่สามารถอ่านแผนได้",
         "reviewRequired": "เลือกวันทบทวนก่อน"
-      }
+      },
+      "countsTitle": "จำนวน",
+      "findingsTitle": "สิ่งที่พบ"
     },
     "signal": {
       "title": "สรุปความปลอดภัย",
@@ -1542,7 +1544,8 @@
       "lineagesEmpty": "ไม่พบชุดใบรับรองที่อ่านได้ใน config/letsencrypt/live",
       "expires": "หมดอายุ {date} (อีก {days} วัน)",
       "expiringBadge": "ใกล้หมดอายุ"
-    }
+    },
+    "overviewCountsTitle": "จำนวน"
   },
   "navigation": {
     "groups": {

@@ -37,6 +37,17 @@ if (!trends.includes('start: row.review_by') || !trends.includes('end: row.ended
 if (trends.includes('bucketDailyCounts')) {
   problems.push('the trend read buckets creation dates again instead of counting open intervals');
 }
+// The patching page drew four tiles with a 2xl number over a small label: the exact shape topic 16a
+// replaced. Its counts are the same urgency table now, with the stored series attached.
+const patching = read('src/components/security/PatchingPanel.tsx');
+if (!patching.includes('<CountsTable')) problems.push('the patching page draws count tiles again instead of the counts table');
+if (/font-mono text-2xl/.test(patching)) problems.push('the patching page states a count as a big number again');
+if (!patching.includes('series: trends?.openBySource.diun')) problems.push('the patching counts no longer carry their stored series');
+if (!patching.includes('text-2xl') === false) problems.push('the patching page still draws a headline number');
+const patchingPage = read('src/app/[locale]/(authenticated)/security/patching/page.tsx');
+if (!/readPatchingCountTrends\(\)/.test(patchingPage)) problems.push('the patching page no longer reads the stored trends');
+if (!patchingPage.includes('trends={trends}')) problems.push('the patching page reads the trends but no longer passes them to the panel');
+
 const sparkline = read('src/components/core/Sparkline.tsx');
 if (!/values\.length < 2/.test(sparkline)) problems.push('Sparkline draws a line through fewer than two points');
 

@@ -40,6 +40,7 @@ export default async function SecurityOverviewPage({
     <DashboardPage
       ownsHeader={false}
       state={<SecuritySignalCard digest={patching.signal} locale={locale} copy={dict.security.signal} />}
+      countsTitle={dict.security.overviewCountsTitle}
       counts={[
         {
           id: 'waf',

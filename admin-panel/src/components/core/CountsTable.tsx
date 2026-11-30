@@ -53,10 +53,10 @@ export function sortByUrgency(rows: readonly CountRow[]): CountRow[] {
   });
 }
 
-export function CountsTable({ counts }: { readonly counts: readonly CountRow[] }): React.JSX.Element {
+export function CountsTable({ counts, title }: { readonly counts: readonly CountRow[]; readonly title: string }): React.JSX.Element {
   const rows = sortByUrgency(counts);
   return (
-    <CardBlock title="Counts" flush>
+    <CardBlock title={title} flush>
       <Table outerClassName="rounded-none border-0 bg-transparent shadow-none" className="text-sm">
         <TableHeader>
           <TableRow className="h-8 hover:bg-transparent">

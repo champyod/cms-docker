@@ -1,4 +1,4 @@
-import { readPatchingFindingsPage } from '@/app/actions/securityPatching';
+import { readPatchingCountTrends, readPatchingFindingsPage } from '@/app/actions/securityPatching';
 import { PatchingPanel } from '@/components/security/PatchingPanel';
 import { getDictionary } from '@/i18n';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
@@ -28,12 +28,13 @@ export default async function SecurityPatchingPage({
   // The descriptor is the gate: it demands security:read + patching:read, so a reader
   // missing either key is concealed as a 404 rather than shown an empty page.
   const effective = await authorizeRoutePage('security.patching');
-  const [state, dict] = await Promise.all([readPatchingFindingsPage(query), getDictionary(locale)]);
+  const [state, trends, dict] = await Promise.all([readPatchingFindingsPage(query), readPatchingCountTrends(), getDictionary(locale)]);
   return (
     <PatchingPanel
       state={state}
       copy={dict.security.patching}
       canWaive={hasEffectivePermission(effective, 'patching:waive')}
+      trends={trends}
     />
   );
 }

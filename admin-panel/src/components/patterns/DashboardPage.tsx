@@ -16,6 +16,7 @@ export function DashboardPage({
   state,
   chart,
   counts,
+  countsTitle,
   locale,
   children,
   ...slots
@@ -26,7 +27,7 @@ export function DashboardPage({
       <div className="space-y-4">
         {state}
         {chart}
-        {counts && counts.length > 0 && <CountsTable counts={counts} />}
+        {counts && counts.length > 0 && countsTitle !== undefined && <CountsTable title={countsTitle} counts={counts} />}
         {children}
       </div>
     </PageSurface>

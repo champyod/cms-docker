@@ -26,6 +26,9 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/lib/navigation/page-authorization', () => ({ authorizeRoutePage: mocks.authorizeRoutePage }));
 vi.mock('@/app/actions/securityPatching', () => ({
   readPatchingFindingsPage: mocks.readPatchingFindingsPage,
+  // The page also reads the stored per-day history behind its counts; a page under test without it
+  // simply draws no series, which is what "no history" means.
+  readPatchingCountTrends: async () => ({ openBySource: { diun: [], rootfs: [], osv: [], dast: [] }, hostOsUpdates: [], expiredWaivers: [] }),
   createPatchingWaiver: mocks.createPatchingWaiver,
   endPatchingWaiver: mocks.endPatchingWaiver,
 }));

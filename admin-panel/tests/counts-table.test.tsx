@@ -19,13 +19,14 @@ function labels(): string[] {
 
 describe('CountsTable', () => {
   it('orders rows by urgency: severity first, then the count', () => {
-    render(<CountsTable counts={ROWS} />);
+    render(<CountsTable title="Counts" counts={ROWS} />);
     expect(labels()).toEqual(['Bans', 'Stale images', 'Unresolved CVEs', 'Lockouts']);
   });
 
   it('draws a sparkline only where a series has enough points', () => {
     const { container } = render(
       <CountsTable
+        title="Counts"
         counts={[
           { id: 'with', label: 'Bans', value: 3, series: [1, 0, 2, 0] },
           { id: 'without', label: 'CVEs', value: 7 },
@@ -37,7 +38,7 @@ describe('CountsTable', () => {
   });
 
   it('states the value or the one chip, never a reference column', () => {
-    render(<CountsTable counts={ROWS} />);
+    render(<CountsTable title="Counts" counts={ROWS} />);
     expect(screen.getByText('Banned')).toBeTruthy();
     expect(screen.queryByText('Reference')).toBeNull();
     expect(screen.queryByText('Target')).toBeNull();

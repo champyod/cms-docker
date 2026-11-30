@@ -4,8 +4,12 @@ import { useMemo, useState, useTransition } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { createPatchingWaiver, endPatchingWaiver } from '@/app/actions/securityPatching';
+import { CountsTable, type CountRow } from '@/components/core/CountsTable';
+import { PageBand } from '@/components/core/PageBand';
+import type { SecurityCountTrends } from '@/lib/security/patching-read-trends';
 import { StateChip, type StateTone } from '@/components/core/StateChip';
 import { Button } from '@/components/core/Button';
+import { CardBlock } from '@/components/core/CardBlock';
 import { Card } from '@/components/core/Card';
 import { Dialog } from '@/components/core/Dialog';
 import { EmptyState } from '@/components/core/EmptyState';
@@ -45,6 +49,8 @@ interface PatchingPanelProps {
   readonly copy: PatchingCopy;
   /** Whether the reader holds patching:waive; the read key alone must not offer a write. */
   readonly canWaive: boolean;
+  /** Per-day history for the four counts, when the page could read it. */
+  readonly trends?: SecurityCountTrends;
 }
 
 /** Deterministic day label: the same string on the server render and the client hydration. */
@@ -120,7 +126,7 @@ function WaiverCell({ waiver, copy }: { waiver: WaiverState; copy: PatchingCopy 
   return <StateChip tone="destructive" label={fill(copy.waiver.expired, waiver.reviewBy)} />;
 }
 
-export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): React.JSX.Element {
+export function PatchingPanel({ state, copy, canWaive, trends }: PatchingPanelProps): React.JSX.Element {
   const dict = useDictionary();
   const [waiveTarget, setWaiveTarget] = useState<{ source: string; match: string } | null>(null);
   const [endTarget, setEndTarget] = useState<PatchingWaiver | null>(null);
@@ -326,11 +332,13 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
     },
   ];
 
+  // Topic 15: a card holds one named block. The findings are one block; the source groups are
+  // sections inside it, not four cards on one surface.
   function renderGroup(group: PatchingGroup): React.JSX.Element {
     return (
-      <Card key={group.source}>
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-medium">{copy.sources[group.source]}</h2>
+      <section key={group.source} className="min-w-0">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
+          <h3 className="text-base font-medium">{copy.sources[group.source]}</h3>
           <span className="font-mono text-sm text-muted-foreground">{group.findings.length}</span>
         </div>
         <ResponsiveTable
@@ -353,13 +361,33 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
               : undefined
           }
         />
-      </Card>
+      </section>
     );
   }
 
+  // The four counts this page reads, in the shape topic 16a decided: a value, the stored series
+  // where one exists, and a link into the rows that produced the number.
+  const countRows: CountRow[] = [
+    { id: 'staleImages', label: copy.cards.staleImages, value: state.cards.staleImages, series: trends?.openBySource.diun, detail: { label: copy.cards.staleImages, href: hrefFor({ source: 'diun', page: 1 }) } },
+    { id: 'unresolvedCves', label: copy.cards.unresolvedCves, value: state.cards.unresolvedCves, series: trends?.openBySource.osv, detail: { label: copy.cards.unresolvedCves, href: hrefFor({ source: 'osv', page: 1 }) } },
+    { id: 'expiredWaivers', label: copy.cards.expiredWaivers, value: state.cards.expiredWaivers, series: trends?.expiredWaivers, detail: { label: copy.cards.expiredWaivers, href: hrefFor({ flip: 'waived', page: 1 }) } },
+    { id: 'hostOsUpdates', label: copy.cards.hostOsUpdates, value: state.cards.hostOsUpdates, series: trends?.hostOsUpdates, detail: { label: copy.cards.hostOsUpdates, href: hrefFor({ source: 'rootfs', page: 1 }) } },
+  ];
+
   return (
-    <div className="space-y-4">
-      <Card>
+    <div className="space-y-5">
+      <PageBand
+        aside={
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-mono text-sm text-muted-foreground">{counted(copy.filters.match, total)}</p>
+            {canWaive && (
+              <Button variant="secondary" onClick={() => setBulkOpen(true)}>
+                {copy.bulkWaive.button}
+              </Button>
+            )}
+          </div>
+        }
+      >
         <div className="flex flex-wrap items-end gap-3">
           <SelectField
             id="patching-source"
@@ -451,18 +479,8 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
             <option value="desc">{copy.filters.descending}</option>
             <option value="asc">{copy.filters.ascending}</option>
           </SelectField>
-          <div className="ml-auto flex flex-wrap items-center gap-3">
-            <p className="font-mono text-sm text-muted-foreground">{counted(copy.filters.match, total)}</p>
-            {/* Why the bulk control lives with the filters: it acts on the whole feed, so a page
-                spot beside the counts is the honest place for it, not a row inside a page of rows. */}
-            {canWaive && (
-              <Button variant="secondary" onClick={() => setBulkOpen(true)}>
-                {copy.bulkWaive.button}
-              </Button>
-            )}
-          </div>
         </div>
-      </Card>
+      </PageBand>
 
       {/* Why above the cards: the count is the one number on this page that names a decision that
           no longer fits its host, and it must lead to the rows rather than sit among inventories. */}
@@ -472,29 +490,9 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
         copy={copy}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {(
-          [
-            ['staleImages', state.cards.staleImages],
-            ['unresolvedCves', state.cards.unresolvedCves],
-            ['expiredWaivers', state.cards.expiredWaivers],
-            ['hostOsUpdates', state.cards.hostOsUpdates],
-          ] as const
-        ).map(([key, value]) => (
-          <Card key={key}>
-            <p className="text-sm text-muted-foreground">{copy.cards[key]}</p>
-            <p
-              className={
-                key === 'expiredWaivers' && value > 0
-                  ? 'mt-1 font-mono text-2xl text-destructive'
-                  : 'mt-1 font-mono text-2xl text-foreground'
-              }
-            >
-              {String(value)}
-            </p>
-          </Card>
-        ))}
-      </div>
+      {/* Topic 16a: the counts are one urgency-sorted table, not four tiles with a big number over a
+          small label. The two that store history carry a real series; the other two say so. */}
+      <CountsTable title={copy.countsTitle} counts={countRows} />
 
       {feedback !== null && <p className="text-sm text-muted-foreground">{feedback}</p>}
 
@@ -506,7 +504,9 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
         </Card>
       ) : (
         <>
-          {state.groups.map(renderGroup)}
+          <CardBlock title={copy.findingsTitle}>
+            <div className="space-y-6">{state.groups.map(renderGroup)}</div>
+          </CardBlock>
           <div className="space-y-2">
             <p className="text-center text-sm text-muted-foreground">
               {filled(copy.pager.range, {
@@ -526,11 +526,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
         </>
       )}
 
-      <Card>
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-medium">{copy.waiversTitle}</h2>
-          <span className="font-mono text-sm text-muted-foreground">{state.waivers.length}</span>
-        </div>
+      <CardBlock title={copy.waiversTitle} aside={<span className="font-mono text-sm text-muted-foreground">{state.waivers.length}</span>}>
         {expired.length > 0 && (
           <p className="mb-3 text-sm text-destructive">{counted(copy.expiredNotice, expired.length)}</p>
         )}
@@ -560,7 +556,7 @@ export function PatchingPanel({ state, copy, canWaive }: PatchingPanelProps): Re
               : undefined
           }
         />
-      </Card>
+      </CardBlock>
 
       <Dialog
         open={waiveTarget !== null}
