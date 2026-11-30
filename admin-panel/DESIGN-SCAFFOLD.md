@@ -81,6 +81,24 @@ A decision is not a change until the code carries it. This column is the honest 
 | 18 dialog | yes (2026-11-30) | yes, pinned by `design:dialog`: `Dialog` carries two widths by job (confirm 448px, editor 672px), one `DialogFooterBar` states the consequence left and the actions right, and the group editor is the first dialog on both. 26 dialogs still size themselves through a className, held as a ratchet that may only fall |
 | 17 table anatomy | yes | identity rule applied 2026-11-29: one shared `RecordIdentityCell` (name, id beneath) with the owner's 40px identity row amending row 7, serving the contests, admins, teams, tasks and groups lists after their id-first columns were removed; captions on all 18 list tables in both languages, `design:captions` baseline empty (it may only stay empty); the state chip and the dates-only range are applied on the contests exemplar and rolled to the admins, audit, patching, people and submissions lists, all pinned by `design:row-anatomy` (nine mutations); a score is a plain number, not a chip; the contest status, service strip, deployment phase, security verdict, backup schedule state, restore statuses, lane queue states, testcase verdict, certificate flags and worker lag also draw the outline chip, pinned by `design:outline-chip` (nine mutations) |
 
+### Prepared, waiting on the owner (2026-11-30/12-01)
+
+Every remaining state and wording decision has three rendered variants prepared in the scratch
+comparison harness, so the next step after an answer is a build and a question, not a design:
+
+| Decision | Variants prepared |
+|---|---|
+| 23a-copy, the words in the empty row | W1 name it and say what it holds · W2 the absence only, button carries the instruction · W3 explained with a second line |
+| 23b loading | L1 spinner and a sentence · L2 skeleton rows without a header · L3 header kept with a skeleton body |
+| 23c error | C1 centred surface state · C2 destructive strip, block keeps its frame · C3 cause, effect and the last good read |
+| 23d denied | D1 named surface in the block · D2 one line inside the block · D3 block absent, stated once |
+| 23e stale | T1 the block header states the age · T2 a warning strip above the rows · T3 every row carries its own age |
+| 23f dense | F1 tighter padding at 32px · F2 24px row with the second line dropped · F3 two-line compact row |
+| 23g narrow | G1 the shared mobile card with labels · G2 the table scrolled sideways · G3 one card, name first, facts after |
+
+The copy track's first row (**C1, the panel's voice**) inherits every wording decision and has no
+render yet: it is a rule about register, sentence length and what a sentence is allowed to claim.
+
 ## 5. Order of work
 
 1. **16 placement** (recorded 2026-11-29): the band, the facts band, content-only cards, the
