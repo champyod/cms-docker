@@ -39,8 +39,8 @@ export function DeployConfirmModal({ isOpen, phase, targetLabel, extraNote = DEF
           {(phase === 'idle' || phase === 'already_running') && (
             <>
               <p className="text-sm text-muted-foreground">
-                This will mark <strong className="text-foreground">{targetLabel}</strong> as the active contest,
-                set CONTEST_ID in config.toml [contest], and restart the contest stack. {extraNote}
+                This will mark <strong className="text-foreground">{targetLabel}</strong> as the active contest
+                in the database, and restart the contest stack. {extraNote}
               </p>
               <ModalFooter
                 cancelLabel="Cancel"

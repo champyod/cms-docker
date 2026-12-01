@@ -19,7 +19,7 @@ import {
   type DeployMeta,
 } from '@/lib/deploy-operation-store';
 import { buildContestDeployCommand, buildDeployScript, type ContestDeployPlan } from '@/lib/deploy-command';
-import { revertActiveContest, runConfigSync } from '@/lib/deploy-config';
+import { restartContestStack, revertActiveContest } from '@/lib/deploy-config';
 import { readActiveContestId, writeActiveContestId } from '@/lib/active-contest';
 import { fetchDeployStatus } from '@/lib/deploy-status';
 import { getRepoRoot } from '@/lib/repo-root';
@@ -107,15 +107,14 @@ export async function runDeployContest(contestId: number, plan: ContestDeployPla
 
     const previousContestId = (await readActiveContestId()) ?? undefined;
 
-    // The database is the single source of truth for the active contest; config.toml and .env are
-    // derived from it by the sync below. Writing the row is what this deploy actually moves — the
-    // file is only the projection compose reads.
+    // The database is the single source of truth for the active contest: writing the row is what this
+    // deploy actually moves, and the restart below is what makes the running stack read it.
     await writeActiveContestId(contestId);
     try {
-      await runConfigSync();
+      await restartContestStack();
     } catch (error) {
       await revertActiveContest(previousContestId);
-      return { success: false, error: 'Config sync failed: ' + (error as Error).message };
+      return { success: false, error: 'Contest stack restart failed: ' + (error as Error).message };
     }
 
     const operationId = generateOperationId();

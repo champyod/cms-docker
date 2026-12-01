@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # scripts/__contest_set_active.sh — set the active contest in the database.
 #
-# WHY the database and not config.toml: contests.is_active is the single source of truth
-# for the active contest. config.toml [contest] CONTEST_ID and the generated .env are
-# derived from it by scripts/__config_sync.sh (database -> config.toml -> .env); writing
-# the file here would be the second writable copy this change removes. The `cms` shim and
-# the Rust CLI both route `contest set-active` to this script, so the mutation lives in one
-# place: database -> config sync -> contest stack restart.
+# WHY the database is the whole write: contests.is_active is the single source of truth for the
+# active contest. This script mutates the database, then restarts the contest stack so its
+# services — which resolve the active contest once at startup — read the new row. config.toml
+# [contest] CONTEST_ID and the generated .env are left alone: they hold the bootstrap value a
+# fresh install reads before the contests table exists, and nothing derives them from the row any
+# more. The `cms` shim and the Rust CLI both route `contest set-active` to this script, so the
+# mutation lives in one place: database -> contest stack restart.
 #
 # Usage:
 #   __contest_set_active.sh <id>
@@ -30,8 +31,8 @@ usage() {
 Usage:
   __contest_set_active.sh <id>
 
-  Sets contests.is_active in the database to <id>, regenerates config.toml and .env
-  from it, and restarts the contest stack so it serves that contest.
+  Sets contests.is_active in the database to <id> and restarts the contest stack so it
+  serves that contest.
 USAGE
 }
 
@@ -91,22 +92,28 @@ set_active_contest() {
   log_info "active contest set to ${id} in '$POSTGRES_DB_VAL' (contests.is_active)"
 }
 
-# WHY restart: the Python services resolve the active contest once at start, so a running
-# stack keeps serving the previous one until it is recreated. compose's `up -d` recreates
-# only the services whose config changed, which is exactly the contest profile.
+# The containers that resolve the active contest once at startup: the three contest services read
+# contests.is_active then, and the nginx front caches their address.
+CONTEST_CONTAINERS=(cms-contest-web-server cms-evaluation-service cms-proxy-service)
+
+# WHY a restart and not `make contest`: nothing on disk changes any more, and compose's `up -d`
+# leaves a running service that it finds unchanged — the stack would keep serving the previous
+# contest. Only the containers this deployment already runs are restarted, so a stopped service is
+# not started here. The nginx front is handed to the script that owns that fix rather than
+# restarted blind: it waits for the web server so the front resolves its new address.
 restart_contest_stack() {
-  local deploy_type
-  if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -qE '^cms-(contest-web-server|evaluation-service|proxy-service)$'; then
+  local running_names name running=()
+  running_names="$(docker ps --format '{{.Names}}' 2>/dev/null || true)"
+  for name in "${CONTEST_CONTAINERS[@]}"; do
+    if grep -qx "$name" <<<"$running_names"; then running+=("$name"); fi
+  done
+  if [[ "${#running[@]}" -eq 0 ]]; then
     log_info "contest stack is not running — nothing to restart; 'make contest' will serve the active contest"
     return 0
   fi
-  deploy_type="$(read_env_value DEPLOYMENT_TYPE)"
   log_info "restarting the contest stack to serve the active contest..."
-  if [[ "$deploy_type" == "img" ]]; then
-    make -e DEPLOYMENT_TYPE_OVERRIDE=img contest
-  else
-    make contest
-  fi
+  docker restart "${running[@]}"
+  bash scripts/__contest_dns_refresh.sh
 }
 
 main() {
@@ -122,11 +129,6 @@ main() {
   require_database
   require_existing_contest "$id"
   set_active_contest "$id"
-
-  if ! bash scripts/__config_sync.sh; then
-    log_die "contests.is_active now names ${id}, but './cms config sync' failed — config.toml/.env may still describe the previous contest. Fix the error above, then run './cms config sync'." 1
-  fi
-
   restart_contest_stack
 }
 

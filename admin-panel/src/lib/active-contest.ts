@@ -1,9 +1,9 @@
 import { prisma } from '@/lib/prisma';
 
 // The active contest lives in exactly one place: contests.is_active in the database.
-// config.toml [contest] CONTEST_ID and the generated .env are derived from it by
-// scripts/__config_sync.sh (see ./cms contest set-active), so neither is a writable copy
-// and nothing here reads or writes them. This module is the panel's only accessor of it.
+// config.toml [contest] CONTEST_ID and the generated .env keep only the bootstrap value a fresh
+// install reads before the contests table exists; nothing derives them from the row, and nothing
+// here reads or writes them. This module is the panel's only accessor of the active contest.
 export const CONTEST_ID_KEY = 'CONTEST_ID';
 
 /**

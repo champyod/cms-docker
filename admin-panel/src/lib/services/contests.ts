@@ -4,6 +4,7 @@ import { stripDisallowedFields } from '@/lib/field-permissions';
 import { validateContestData, CONTEST_NAME_MESSAGE, CONTEST_NAME_REGEX } from '@/lib/contest-validation';
 import { recordAudit } from '@/lib/audit';
 import { writeActiveContestId } from '@/lib/active-contest';
+import { restartContestStack } from '@/lib/deploy-config';
 import { resyncRankingUsers } from '@/lib/ranking-projection';
 import {
   fetchContestsPage,
@@ -205,6 +206,9 @@ export async function activateContest(id: number): Promise<MutationResult> {
   await requirePermission('contest:switch');
   try {
     await writeActiveContestId(id);
+    // The running services resolve contests.is_active once at startup, so the row alone leaves the
+    // stack serving the previous contest until it is restarted.
+    await restartContestStack();
     await recordAudit({
       verb: 'contest:switch',
       entity: 'contest',

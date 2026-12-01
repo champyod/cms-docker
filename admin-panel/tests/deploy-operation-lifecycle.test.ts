@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => ({
   activateContest: vi.fn(),
   logToDiscord: vi.fn(),
   exec: vi.fn(),
+  execFile: vi.fn(),
   spawn: vi.fn(),
   realSpawn: null as typeof import('node:child_process').spawn | null,
   /** The script the store asked the fake spawn to run. */
@@ -111,7 +112,7 @@ vi.mock('child_process', async (importOriginal) => {
       unref: (): void => {},
     };
   });
-  return { ...actual, exec: mocks.exec, spawn: mocks.spawn };
+  return { ...actual, exec: mocks.exec, execFile: mocks.execFile, spawn: mocks.spawn };
 });
 
 /**
@@ -342,6 +343,9 @@ beforeEach(async () => {
   mocks.exec.mockImplementation((_command: string, _options: unknown, callback: (error: Error | null, result: { stdout: string; stderr: string }) => void) => {
     callback(null, { stdout: '', stderr: '' });
   });
+  mocks.execFile.mockImplementation((_file: string, _args: string[], callback: (error: Error | null, result: { stdout: string; stderr: string }) => void) => {
+    callback(null, { stdout: '', stderr: '' });
+  });
   await fs.rm(path.join(repoRoot, 'logs'), { recursive: true, force: true });
   activeStore.id = 10;
 });
@@ -489,7 +493,7 @@ describe('contest deploy lifecycle', () => {
     expect(operationId).toBeDefined();
     if (operationId === undefined) return;
     await killDeployProcesses();
-    const syncsBefore = mocks.exec.mock.calls.length;
+    const restartsBefore = mocks.execFile.mock.calls.length;
     const spawnsBefore = mocks.spawn.mock.calls.length;
 
     // The settler holds its write of contests.is_active after it decided the row is still its
@@ -513,7 +517,7 @@ describe('contest deploy lifecycle', () => {
     expect(settled.status).toBe('failed');
     // The second settler repeats the claimed result instead of reverting a second time.
     expect(repeated.status).toBe('failed');
-    expect(mocks.exec.mock.calls.length - syncsBefore).toBe(1);
+    expect(mocks.execFile.mock.calls.length - restartsBefore).toBe(1);
     expect(await readConfigContestId()).toBe(10);
     expect(await readOrNull(lockPath())).toBeNull();
   });
@@ -944,17 +948,18 @@ describe('contest deploy lifecycle', () => {
     if (operationId === undefined) return;
     await killDeployProcesses();
 
-    // The panel claimed the failure and died before reverting: config.toml keeps naming the contest
-    // the deploy did not reach, while the database still has the previous one — the split this module
-    // exists to prevent, and the one nothing retried once the outcome was on the record.
+    // The panel claimed the failure and died before reverting: the row still names the contest the
+    // deploy never reached, so nothing put the database back — the split this module exists to
+    // prevent, and the one nothing retried once the outcome was on the record.
     await crashedAfterClaiming(operationId, { status: 'failed', error: 'Deploy process is gone without reporting a result.' }, DEPLOY_EFFECT_LEASE_MS + 60_000);
     expect(await readConfigContestId()).toBe(12);
 
+    const restartsBefore = mocks.execFile.mock.calls.length;
     const settled = await store.fetchDeployStatus(operationId);
     expect(settled.status).toBe('failed');
     expect(settled.error).toBe('Deploy process is gone without reporting a result.');
     expect(await readConfigContestId()).toBe(10);
-    expect(mocks.exec).toHaveBeenCalled();
+    expect(mocks.execFile.mock.calls.length - restartsBefore).toBe(1);
     expect(await readOrNull(lockPath())).toBeNull();
     expect(await readRecordedMeta(operationId)).toMatchObject({ outcomeAppliedAt: expect.any(String) });
   });

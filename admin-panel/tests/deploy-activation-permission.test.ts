@@ -6,12 +6,14 @@ import { DEFAULT_GROUPS } from '@/lib/permission-groups';
  * A deploy is gated on `deployment:deploy` (src/app/actions/services.ts) and ends by activating its
  * contest, which is gated on `contest:switch` (src/lib/services/contests.ts). A role that may deploy
  * but not activate therefore passes the deploy gate and fails its own last step: the containers and
- * config.toml run the contest while the panel still marks another one active.
+ * the active row disagree about which contest runs.
  *
  * These tests pin both halves: the seeded deploy role holds `contest:switch`, and the real
  * `contest:switch` gate accepts an admin whose only group is that role.
  */
 const DEPLOY_ROLE = 'Storage';
+
+const { execFileMock } = vi.hoisted(() => ({ execFileMock: vi.fn() }));
 
 function groupKeys(name: string): string[] {
   const group = DEFAULT_GROUPS.find((definition) => definition.name === name);
@@ -40,8 +42,6 @@ describe('every role that may deploy may also activate', () => {
 });
 
 describe('the contest:switch gate accepts a deploy-holding role', () => {
-  beforeEach(() => vi.resetModules());
-
   async function loadContestServiceAs(roleName: string) {
     vi.doMock('@/lib/auth', () => ({
       getSession: vi.fn(async () => ({
@@ -63,8 +63,19 @@ describe('the contest:switch gate accepts a deploy-holding role', () => {
       },
     }));
     vi.doMock('@/lib/audit', () => ({ recordAudit: vi.fn(async () => {}) }));
+    // The activation ends by restarting the contest stack. Mocked so the gate is what is under
+    // assertion here, and so no test reaches a docker daemon.
+    vi.doMock('child_process', () => ({ exec: vi.fn(), execFile: execFileMock }));
     return import('@/lib/services/contests');
   }
+
+  beforeEach(() => {
+    vi.resetModules();
+    execFileMock.mockReset();
+    execFileMock.mockImplementation((_file: string, _args: string[], callback: (error: Error | null, result: { stdout: string; stderr: string }) => void) => {
+      callback(null, { stdout: '', stderr: '' });
+    });
+  });
 
   it('activates the contest for an admin whose only group is the deploy role', async () => {
     // The premise of the defect: this identity is allowed to start a deploy.
