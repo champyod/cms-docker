@@ -1325,7 +1325,8 @@
     "selection": {
       "count": "{count} selected",
       "clear": "Clear selection"
-    }
+    },
+    "behindTheRope": "Behind the rope"
   },
   "rowActions": {
     "admins": "Administrator actions",

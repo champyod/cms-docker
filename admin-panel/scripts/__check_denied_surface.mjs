@@ -24,6 +24,17 @@ if (/from 'lucide-react'/.test(surface)) problems.push('the mark is an icon agai
 if (/permission/i.test(surface.replace(/\/\*[\s\S]*?\*\//g, ''))) problems.push('the surface explains a permission again');
 if (!/readonly label: string/.test(surface)) problems.push('the words are no longer the caller\'s to pass');
 
+// The wording is decided (23d-copy, 2026-12-01): one phrase in both dictionaries, read through one hook.
+const en = JSON.parse(read('src/dictionaries/en.json'));
+const th = JSON.parse(read('src/dictionaries/th.json'));
+if (en.states?.behindTheRope !== 'Behind the rope') problems.push('the English phrase is not the decided one');
+if (th.states?.behindTheRope !== 'หลังเชือกกั้น') problems.push('the Thai phrase is not the decided one');
+const hook = read('src/components/core/useDeniedWords.ts');
+if (!hook.includes('states.behindTheRope')) problems.push('the denial words no longer come from the dictionary');
+if (/Behind the rope/.test(read('src/components/core/DeniedSurface.tsx')) || /Behind the rope/.test(read('src/components/core/DeniedPage.tsx'))) {
+  problems.push('a denial component spells the phrase instead of taking it');
+}
+
 // The whole-page variant: a veil at 72% with the skeleton ghosting through and a rubber stamp on it.
 const page = read('src/components/core/DeniedPage.tsx');
 for (const required of ['data-denied-page', '-rotate-6', 'border-2 border-primary', '4px 4px 0', '72%']) {

@@ -1325,7 +1325,8 @@
     "selection": {
       "count": "เลือก {count} รายการ",
       "clear": "ล้างการเลือก"
-    }
+    },
+    "behindTheRope": "หลังเชือกกั้น"
   },
   "rowActions": {
     "admins": "การดำเนินการผู้ดูแลระบบ",
