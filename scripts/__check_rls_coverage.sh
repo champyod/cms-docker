@@ -54,16 +54,20 @@ if [ ! -s "$tmp_schema" ]; then
   log_die "no models found in $SCHEMA" 1
 fi
 
-# WHY: extract table set from ENABLE ROW LEVEL SECURITY across migration history.
+# WHY: extract the RLS-covered table set from migration history. Coverage is the ALTER TABLE
+# ... ENABLE ROW LEVEL SECURITY statement and nothing else. A bare to_regclass('public.X')
+# occurrence is NOT evidence of RLS: the same guard wraps CREATE TABLE, so counting it made a
+# newly created table look covered while it had no policy and no RLS at all — a fail-open hole
+# in the very check written to catch one. The ENABLE regex still matches the EXECUTE-wrapped
+# form used by the generated guards, so the ENABLE form alone is sufficient.
 # WHY LC_ALL=C on these sorts and on the comms below: collation is machine-dependent, so unpinned
 # sort/comm disagree about ordering — comm only agrees with inputs sorted its own way — and the
 # check then passes locally and fails wherever the locale differs from the author's (a real CI failure).
 tmp_a=$(mktemp)
 tmp_b=$(mktemp)
 trap 'rm -f "$tmp_schema" "$tmp_mig" "$tmp_chk" "$tmp_a" "$tmp_b"' EXIT
-grep -h "to_regclass('public\." "$MIGRATIONS_DIR"/*/migration.sql 2>/dev/null | grep -o "to_regclass('public\.[^']*')" | sed "s/.*public\.//;s/'.*//" | LC_ALL=C sort -u > "$tmp_a" || : > "$tmp_a"
 grep -hE 'ALTER TABLE public\.[A-Za-z_][A-Za-z0-9_]* ENABLE ROW LEVEL SECURITY' "$MIGRATIONS_DIR"/*/migration.sql 2>/dev/null | sed -n 's/.*ALTER TABLE public\.\([A-Za-z_][A-Za-z0-9_]*\) ENABLE ROW LEVEL SECURITY.*/\1/p' | LC_ALL=C sort -u > "$tmp_b" || : > "$tmp_b"
-cat "$tmp_a" "$tmp_b" | LC_ALL=C sort -u > "$tmp_mig"
+cat "$tmp_b" | LC_ALL=C sort -u > "$tmp_mig"
 
 # WHY two-direction comm: missing = fail-open security hole (model has no RLS), extra = drift (RLS for a dropped table).
 missing=$(LC_ALL=C comm -23 "$tmp_schema" "$tmp_mig" || true)

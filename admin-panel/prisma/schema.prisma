@@ -22,6 +22,7 @@ model admins {
   enabled              Boolean
   last_login_at        DateTime?
   announcements        announcements[]
+  evaluation_lanes     evaluation_lanes[]
   messages             messages[]
   questions            questions[]
   admin_groups         admin_groups[]
@@ -144,6 +145,33 @@ model evaluations {
   @@index([dataset_id], map: "ix_evaluations_dataset_id")
   @@index([submission_id], map: "ix_evaluations_submission_id")
   @@index([testcase_id], map: "ix_evaluations_testcase_id")
+}
+
+model evaluation_workers {
+  id               Int                @id @default(autoincrement())
+  shard            Int                @unique
+  name             String             @db.VarChar
+  host             String             @db.VarChar
+  port             Int
+  enabled          Boolean            @default(true)
+  last_seen_at     DateTime?          @db.Timestamp(6)
+  evaluation_lanes evaluation_lanes[]
+}
+
+model evaluation_lanes {
+  id                 Int                 @id @default(autoincrement())
+  name               String              @unique @db.VarChar
+  sort_order         Int                 @default(0)
+  created_at         DateTime            @default(now()) @db.Timestamp(6)
+  worker_id          Int?
+  created_by_id      Int?
+  submissions        submissions[]       @relation("lane_submissions")
+  admins             admins?             @relation(fields: [created_by_id], references: [id])
+  evaluation_workers evaluation_workers? @relation(fields: [worker_id], references: [id], onDelete: SetNull)
+
+  @@index([created_by_id], map: "ix_evaluation_lanes_created_by_id")
+  @@index([sort_order], map: "ix_evaluation_lanes_sort_order")
+  @@index([worker_id], map: "ix_evaluation_lanes_worker_id")
 }
 
 model executables {
@@ -293,6 +321,7 @@ model submissions {
   id                 Int                  @id @default(autoincrement())
   participation_id   Int
   task_id            Int
+  lane_id            Int?
   timestamp          DateTime             @db.Timestamp(6)
   language           String?              @db.VarChar
   comment            String               @db.VarChar
@@ -301,11 +330,13 @@ model submissions {
   executables        executables[]
   files              files[]
   submission_results submission_results[]
+  evaluation_lanes   evaluation_lanes?    @relation("lane_submissions", fields: [lane_id], references: [id], onDelete: SetNull)
   participations     participations       @relation(fields: [participation_id], references: [id], onDelete: Cascade)
   tasks              tasks                @relation(fields: [task_id], references: [id], onDelete: Cascade)
   tokens             tokens?
 
   @@unique([participation_id, opaque_id], map: "participation_opaque_unique")
+  @@index([lane_id], map: "ix_submissions_lane_id")
   @@index([participation_id], map: "ix_submissions_participation_id")
   @@index([task_id], map: "ix_submissions_task_id")
 }

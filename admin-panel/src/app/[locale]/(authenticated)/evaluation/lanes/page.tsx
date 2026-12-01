@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getLaneBoard, type LaneBoard as LaneBoardData } from '@/app/actions/evaluationLanes';
+import { getLaneBoard, type LaneBoard as LaneBoardData } from '@/app/actions/evaluationLaneBoard';
 import { PageSurface } from '@/components/core/PageSurface';
 import { LaneBoard } from '@/components/submissions/LaneBoard';
 import { getDictionary } from '@/i18n';
@@ -55,7 +55,7 @@ export default async function EvaluationLanesPage({
       title={lanesLabel}
       description={dict.submissions.lanesDescription}
     >
-      <LaneBoard board={board} permissionKeys={permissionKeys} />
+      <LaneBoard board={board} permissionKeys={permissionKeys} labels={dict.submissions} locale={locale} />
     </PageSurface>
   );
 }

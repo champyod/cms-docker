@@ -70,13 +70,15 @@ tmp_a=$(mktemp)
 tmp_b=$(mktemp)
 trap 'rm -f "$tmp_models" "$tmp_covered" "$tmp_a" "$tmp_b"' EXIT
 
-# WHY: collect every table with ENABLE ROW LEVEL SECURITY somewhere in migration history.
-# Handles both the to_regclass guard form and the direct ALTER TABLE form (including inside EXECUTE).
+# WHY: collect every table that actually has ENABLE ROW LEVEL SECURITY in migration history.
+# Coverage is that statement alone: a bare to_regclass('public.X') occurrence must NOT count,
+# because the same guard wraps CREATE TABLE — counting it marked a brand-new table as covered
+# while it carried no RLS, so this generator emitted nothing for it and the table shipped
+# unprotected. The regex matches the EXECUTE-wrapped form the emitted guards use.
 # WHY LC_ALL=C on these sorts: the committed migration history is emitted in C order, so anything
 # emitted below must use that same order, and comm only agrees with inputs sorted the same way.
-grep -h "to_regclass('public\." "$MIGRATIONS_DIR"/*/migration.sql 2>/dev/null | grep -o "to_regclass('public\.[^']*')" | sed "s/.*public\.//;s/'.*//" | LC_ALL=C sort -u > "$tmp_a" || : > "$tmp_a"
 grep -hE 'ALTER TABLE public\.[A-Za-z_][A-Za-z0-9_]* ENABLE ROW LEVEL SECURITY' "$MIGRATIONS_DIR"/*/migration.sql 2>/dev/null | sed -n 's/.*ALTER TABLE public\.\([A-Za-z_][A-Za-z0-9_]*\) ENABLE ROW LEVEL SECURITY.*/\1/p' | LC_ALL=C sort -u > "$tmp_b" || : > "$tmp_b"
-cat "$tmp_a" "$tmp_b" | LC_ALL=C sort -u > "$tmp_covered"
+cat "$tmp_b" | LC_ALL=C sort -u > "$tmp_covered"
 
 count=$(wc -l < "$tmp_models" | tr -d ' ')
 
