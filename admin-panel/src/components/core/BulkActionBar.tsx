@@ -3,38 +3,43 @@
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/core/Button';
-import { interpolate } from '@/lib/interpolate';
 
 interface BulkActionBarProps {
   readonly selectedCount: number;
-  /** A template carrying `{count}`; the bar owns the number so a list cannot print its own. */
-  readonly countLabel: string;
+  /** The noun for one selected row, already pluralised by the dictionary: "row" / "rows". */
+  readonly countNoun: string;
   readonly clearLabel: string;
   readonly onClear: () => void;
   readonly children: ReactNode;
 }
 
 /**
- * The bar a selectable list shows once rows are checked. It owns the count and
- * the clear affordance, so a list only contributes its own actions.
+ * The bar a selectable list shows once rows are checked. It owns the count and the clear affordance, so
+ * a list only contributes its own actions.
  *
- * Topic 22 (2026-11-30) decided where it lives and how it behaves: above the block at page level,
- * and held to the top of the viewport while the reader scrolls the rows it acts on. The surface is
- * opaque for that reason alone — a sticky bar over scrolling rows that kept the old 5% tint would
- * print the rows through it.
+ * Topic 22 (2026-11-30) decided where it lives: above the block, held to the top of the viewport while the
+ * reader scrolls the rows it acts on, and opaque for that reason alone — a sticky bar over scrolling rows
+ * that kept the old 5% tint printed the rows through it.
  *
- * WHY the labels arrive as templates and not as literals: the count and the clear affordance are
- * the two strings every list would otherwise spell for itself, and a literal here would ship an
- * English-only bar under a Thai page. The list passes its dictionary's own strings.
+ * Topic 22a (2026-12-01) decided its size and shape: 44px tall, the count as a square chip on the accent
+ * followed by its noun, a rule after the count, the actions at 32px, and the dismiss at the far end. The
+ * chip is what tells a reader a mode is active; the old plain sentence read like a row label.
+ *
+ * WHY the noun arrives from the dictionary: the count is the one string every list would otherwise spell
+ * for itself, and a literal here would ship an English-only bar under a Thai page.
  */
-export function BulkActionBar({ selectedCount, countLabel, clearLabel, onClear, children }: BulkActionBarProps): React.JSX.Element | null {
+export function BulkActionBar({ selectedCount, countNoun, clearLabel, onClear, children }: BulkActionBarProps): React.JSX.Element | null {
   if (selectedCount === 0) return null;
   return (
     <div
       data-bulk-bar=""
-      className="sticky top-0 z-20 flex flex-wrap items-center gap-3 rounded-none border border-primary/30 bg-background p-3"
+      className="sticky top-0 z-20 flex h-11 flex-wrap items-center gap-3 rounded-none border border-border bg-background px-3"
     >
-      <span className="text-sm font-medium text-foreground">{interpolate(countLabel, { count: selectedCount })}</span>
+      <span data-bulk-count="" className="inline-flex h-6 min-w-6 items-center justify-center bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+        {selectedCount}
+      </span>
+      <span className="text-sm text-foreground">{countNoun}</span>
+      <span aria-hidden className="h-5 w-px bg-border" />
       <div className="flex flex-wrap items-center gap-2">{children}</div>
       <Button variant="ghost" className="ml-auto" onClick={onClear}>{clearLabel}</Button>
     </div>

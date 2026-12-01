@@ -211,7 +211,7 @@ export function TeamMembersTab({ teamId, members, permissionKeys, contests, navi
     <div className="px-4 pb-4">
       <BulkActionBar
         selectedCount={selected.size}
-        countLabel={copy.members.selectionCount}
+        countNoun={copy.members.selectionNoun}
         clearLabel={copy.members.selectionClear}
         onClear={() => setSelected(new Set())}
       >

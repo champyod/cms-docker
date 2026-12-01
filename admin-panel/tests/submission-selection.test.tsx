@@ -112,6 +112,13 @@ function checkedIds(): boolean[] {
   return [11, 12, 13, 14].map((id) => checkbox(id).checked);
 }
 
+
+function expectSelectedCount(count: number): void {
+  const chip = document.querySelector('[data-bulk-count]');
+  expect(chip?.textContent).toBe(String(count));
+  expect(screen.getByText('selected')).toBeTruthy();
+}
+
 describe('submission list selection', () => {
   it('selects a row from its checkbox without opening the record', () => {
     mockPush.mockClear();
@@ -141,7 +148,7 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(11));
     fireEvent.click(checkbox(13));
 
-    expect(screen.getByText('2 selected')).toBeTruthy();
+    expectSelectedCount(2);
     expect(screen.getByRole('button', { name: 'Rescore' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Clear selection' })).toBeTruthy();
   });
@@ -152,7 +159,7 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(11));
     fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
 
-    expect(screen.queryByText('1 selected')).toBeNull();
+    expect(document.querySelector('[data-bulk-count]')).toBeNull();
     expect(checkbox(11).checked).toBe(false);
   });
 
@@ -164,7 +171,7 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(14), { shiftKey: true });
 
     expect(checkedIds()).toEqual([true, true, true, true]);
-    expect(screen.getByText('4 selected')).toBeTruthy();
+    expectSelectedCount(4);
   });
 
   it('toggles a shift-range to the deselected anchor state', () => {
@@ -186,7 +193,7 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(13), { shiftKey: true });
 
     expect(checkedIds()).toEqual([false, false, true, false]);
-    expect(screen.getByText('1 selected')).toBeTruthy();
+    expectSelectedCount(1);
   });
 
   it('keeps select-all additive for the header box', () => {

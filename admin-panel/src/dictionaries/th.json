@@ -403,7 +403,8 @@
       "selectAll": "เลือกสมาชิกทุกคนที่ตรงกับตัวกรอง",
       "selectRow": "เลือกสมาชิกคนนี้",
       "selectionCount": "เลือก {count} รายการ",
-      "selectionClear": "ล้างการเลือก"
+      "selectionClear": "ล้างการเลือก",
+      "selectionNoun": "รายการที่เลือก"
     },
     "contests": {
       "emptyTitle": "ไม่พบการแข่งขัน",
@@ -908,7 +909,8 @@
       "filtersAuthor": "ผู้บันทึก",
       "filtersAuthorPanel": "บันทึกจากแผงควบคุม",
       "filtersAuthorOutside": "เขียนจากนอกแผงควบคุม",
-      "outsidePanelBadge": "นอกแผงควบคุม"
+      "outsidePanelBadge": "นอกแผงควบคุม",
+      "selectionNoun": "รายการที่เลือก"
     },
     "hides": {
       "title": "สิ่งที่กระดานซ่อนไว้",
@@ -947,6 +949,9 @@
       "scoresEmpty": "ยังไม่มีผลงานที่ได้คะแนน",
       "activeOverrides": "การปรับที่ใช้งานอยู่",
       "overridesEmpty": "ไม่มีการปรับที่ใช้งานกับผู้ใช้รายนี้"
+    },
+    "members": {
+      "selectionNoun": "รายการที่เลือก"
     }
   },
   "settings": {
@@ -1324,7 +1329,8 @@
     },
     "selection": {
       "count": "เลือก {count} รายการ",
-      "clear": "ล้างการเลือก"
+      "clear": "ล้างการเลือก",
+      "noun": "รายการที่เลือก"
     },
     "behindTheRope": "หลังเชือกกั้น"
   },

@@ -191,7 +191,7 @@ export function ContestTasksSection({
         <div className="space-y-2 px-4 pt-4">
           <BulkActionBar
             selectedCount={selection.selectedCount}
-            countLabel={copy.states.selection.count}
+            countNoun={copy.states.selection.noun}
             clearLabel={copy.states.selection.clear}
             onClear={selection.clear}
           >

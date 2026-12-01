@@ -403,7 +403,8 @@
       "selectAll": "Select every filtered member",
       "selectRow": "Select this member",
       "selectionCount": "{count} selected",
-      "selectionClear": "Clear selection"
+      "selectionClear": "Clear selection",
+      "selectionNoun": "selected"
     },
     "contests": {
       "emptyTitle": "No contests found.",
@@ -908,7 +909,8 @@
       "filtersAuthor": "Author",
       "filtersAuthorPanel": "Filed from the panel",
       "filtersAuthorOutside": "Written outside the panel",
-      "outsidePanelBadge": "outside the panel"
+      "outsidePanelBadge": "outside the panel",
+      "selectionNoun": "selected"
     },
     "hides": {
       "title": "Hidden from the board",
@@ -947,6 +949,9 @@
       "scoresEmpty": "No scored submissions yet.",
       "activeOverrides": "Active overrides",
       "overridesEmpty": "No overrides are active on this user."
+    },
+    "members": {
+      "selectionNoun": "selected"
     }
   },
   "settings": {
@@ -1324,7 +1329,8 @@
     },
     "selection": {
       "count": "{count} selected",
-      "clear": "Clear selection"
+      "clear": "Clear selection",
+      "noun": "selected"
     },
     "behindTheRope": "Behind the rope"
   },
