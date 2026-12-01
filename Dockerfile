@@ -6,7 +6,7 @@
 # digest (Renovate's dockerfile manager) rather than by an in-build upgrade. An operator
 # override via --build-arg BASE_IMAGE=... must carry its own tag AND @sha256 digest; a bare
 # tag here would reintroduce the float this pin removes.
-ARG BASE_IMAGE=ubuntu:noble@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac
+ARG BASE_IMAGE=ubuntu:noble@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
 
 # The ranking web server is a Rust binary. It is built in a stage of its own
 # because the runtime image must not carry a compiler: the same image also
