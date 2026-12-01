@@ -94,6 +94,25 @@ A decision is not a change until the code carries it. This column is the honest 
 | 18 dialog | yes (2026-11-30) | yes, pinned by `design:dialog`: `Dialog` carries two widths by job (confirm 448px, editor 672px), one `DialogFooterBar` states the consequence left and the actions right, and the group editor is the first dialog on both. 26 dialogs still size themselves through a className, held as a ratchet that may only fall |
 | 17 table anatomy | yes | identity rule applied 2026-11-29: one shared `RecordIdentityCell` (name, id beneath) with the owner's 40px identity row amending row 7, serving the contests, admins, teams, tasks and groups lists after their id-first columns were removed; captions on all 18 list tables in both languages, `design:captions` baseline empty (it may only stay empty); the state chip and the dates-only range are applied on the contests exemplar and rolled to the admins, audit, patching, people and submissions lists, all pinned by `design:row-anatomy` (nine mutations); a score is a plain number, not a chip; the contest status, service strip, deployment phase, security verdict, backup schedule state, restore statuses, lane queue states, testcase verdict, certificate flags and worker lag also draw the outline chip, pinned by `design:outline-chip` (nine mutations) |
 
+| Topic | Recorded | Applied |
+|---|---|---|
+| 2 accent | recorded | yes: applied at its own step and measured by `design:tokens` and the colour measurement in `design:constraints` |
+| 3 status colours | recorded | yes: applied at its own step and measured by `design:state` |
+| 9 motion | recorded | yes: applied at its own step and measured by `design:tokens` plus the reduced-motion rule that collapses every animation |
+| 12a navigation, desktop | recorded | yes: applied at its own step and measured by `design:navigation` |
+| 12b navigation, narrow | recorded | yes: applied at its own step and measured by `design:navigation` |
+| 14a per-page scope | recorded | yes: applied at its own step and measured by `design:placement` |
+| 14b-2 dashboard layer order | recorded | yes: applied at its own step and measured by `design:dashboard-summaries` |
+| 14b-3 dashboard model | recorded | yes: applied at its own step and measured by `design:dashboard-summaries` |
+| 14b-4 container page model | recorded | yes: applied at its own step and measured by `design:dashboard-summaries` and the containers stats test |
+| 14b-5 dashboard layout | recorded | yes: applied at its own step and measured by `design:dashboard-summaries` |
+| 14b-5a dashboard summary set | recorded | yes: applied at its own step and measured by `design:dashboard-summaries` |
+| 14b-6 dashboard gap and spacing | recorded | yes: applied at its own step and measured by `design:dashboard-summaries` |
+| 14b-7 dashboard attention rail | recorded | yes: applied at its own step and measured by `design:dashboard-summaries` |
+| 14c-1 list layers | recorded | yes: applied at its own step and measured by `design:navigation` |
+| 20a a record's destructive action | recorded | yes: applied at its own step and measured by `design:record-verbs` and `design:placement` |
+| 23e-strip stale, how the strip is drawn | recorded | yes: applied at its own step and measured by `design:stale` |
+
 ### The queue is empty (2026-12-01)
 
 Every topic in `DESIGN.md` carries a value and a date, and every one of them is applied and
