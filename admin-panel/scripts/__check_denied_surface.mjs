@@ -24,6 +24,14 @@ if (/from 'lucide-react'/.test(surface)) problems.push('the mark is an icon agai
 if (/permission/i.test(surface.replace(/\/\*[\s\S]*?\*\//g, ''))) problems.push('the surface explains a permission again');
 if (!/readonly label: string/.test(surface)) problems.push('the words are no longer the caller\'s to pass');
 
+// The whole-page variant: a veil at 72% with the skeleton ghosting through and a rubber stamp on it.
+const page = read('src/components/core/DeniedPage.tsx');
+for (const required of ['data-denied-page', '-rotate-6', 'border-2 border-primary', '4px 4px 0', '72%']) {
+  if (!page.includes(required)) problems.push('the denied page lost ' + required);
+}
+if (/permission/i.test(page.replace(/\/\*[\s\S]*?\*\//g, ''))) problems.push('the denied page explains a permission again');
+if (!/readonly label: string/.test(page)) problems.push('the denied page no longer takes its words from the caller');
+
 const test = read('tests/denied-surface.test.tsx');
 if (!/querySelectorAll\('tbody tr'\)/.test(test)) problems.push('no test holds the three redacted rows');
 
