@@ -940,3 +940,26 @@
 .source-code .hljs-strong {
   font-weight: 700;
 }
+
+/* Topic 23b-t (2026-12-01): a block that is reading draws its placeholder rows as a shimmer sweep.
+   WHY motion at all: the skeleton is the only thing on screen, and a still block reads as a stalled page.
+   WHY this shape: NN/g's progress-indicator study found a moving indicator raises tolerance roughly
+   threefold, and the sweep is the shape the libraries ship. The global reduced-motion rule at the top of
+   this file already collapses the animation to a single frame, so a reader who asked for no motion keeps
+   the block without the sweep. */
+@keyframes skeleton-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 40%, var(--background)) 50%,
+    var(--accent) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s linear infinite;
+}
+
