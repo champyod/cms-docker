@@ -53,7 +53,10 @@ export function SurfaceState({
       )}
     >
       <Text as="h2" className="text-base font-semibold">{status.title}</Text>
-      {status.description && (
+      {/* Topic 23c-copy (2026-12-01, N1): an error surface states the title and the one action, not a second
+          sentence. An empty or missing record keeps its description, because there the sentence is the
+          explanation; an error already names itself and offers the retry. */}
+      {status.description && status.kind !== 'error' && (
         <Text variant="muted" className="max-w-lg">{status.description}</Text>
       )}
       {status.action && <div className="flex flex-wrap justify-center gap-2">{status.action}</div>}

@@ -23,8 +23,9 @@ export default async function GroupsPage({
       <SurfaceState
         status={{
           kind: 'error',
-          title: dict.groups.loadFailed,
-          description: result.error,
+          // Topic 23c-copy (N1, 2026-12-01): one line, so the server's own message rides the title
+          // rather than a second sentence under it.
+          title: result.error === undefined ? dict.groups.loadFailed : dict.groups.loadFailed + ': ' + result.error,
         }}
       />
     );

@@ -51,8 +51,9 @@ export default async function AuditPage({
       <SurfaceState
         status={{
           kind: 'error',
-          title: dict.audit.loadFailed,
-          description: result.error,
+          // Topic 23c-copy (N1, 2026-12-01): one line, so the server's own message rides the title
+          // rather than a second sentence under it.
+          title: result.error === undefined ? dict.audit.loadFailed : dict.audit.loadFailed + ': ' + result.error,
         }}
       />
     );
