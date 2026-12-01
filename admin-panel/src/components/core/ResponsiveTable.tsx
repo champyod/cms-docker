@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { EmptyState } from '@/components/core/EmptyState';
-import { MobileCard, MobileCardRow } from '@/components/core/MobileCard';
+import { MobileCard } from '@/components/core/MobileCard';
 import { SortableHeader } from '@/components/core/SortableHeader';
 import {
   Table,
@@ -118,11 +118,25 @@ function renderMobileCards<Row>(props: ResponsiveTableProps<Row>): React.ReactNo
     // "no data" (e.g. non-seeded group badge), so mobile omits the row
     // instead of rendering an empty label/value pair; desktop keeps the
     // empty cell to preserve column alignment.
-    const cards = visible.flatMap((column) => {
+    // Topic 23g (2026-12-01): a narrow row is one card with the name first and the facts after it, with no
+    // labels. The first visible column is the row's identity in every list, so it leads; the rest follow on
+    // one wrapping line. WHY no labels: the labels cost a line each, and the reader of a phone list is
+    // scanning names, not learning the schema.
+    const [identity, ...facts] = visible.flatMap((column) => {
       const value = column.render(row);
       if (value === null || value === undefined) return [];
-      return <MobileCardRow key={column.key} label={labelFor(column)} value={value} />;
+      return [{ key: column.key, value }];
     });
+    const cards = identity === undefined ? [] : (
+      <>
+        <div data-mobile-identity="" className="text-sm font-medium text-foreground">{identity.value}</div>
+        {facts.length > 0 && (
+          <div data-mobile-facts="" className="flex flex-wrap items-center gap-2 pt-1">
+            {facts.map((fact) => <span key={fact.key} className="text-xs text-muted-foreground">{fact.value}</span>)}
+          </div>
+        )}
+      </>
+    );
     return (
       <MobileCard
         key={getRowKey(row, index)}

@@ -34,12 +34,28 @@ describe('ResponsiveTable', () => {
     expect(getByRole('table').textContent).toContain('Ada Lovelace');
   });
 
-  it('renders mobile cards with labels and honours hideOnMobile', () => {
+  it('renders a narrow row as one card with the name first and no labels (topic 23g)', () => {
     const { container } = render(<ResponsiveTable {...baseProps()} />);
     const mobile = container.querySelector('.space-y-3.md\\:hidden');
-    expect(mobile?.textContent).toContain('Name');
-    expect(mobile?.textContent).toContain('Ada Lovelace');
+    // The identity leads and the facts follow without their labels: the labels were a line each, and a
+    // phone reader is scanning names rather than learning the schema.
+    expect(mobile?.querySelector('[data-mobile-identity]')?.textContent).toContain('Ada Lovelace');
+    expect(mobile?.textContent).not.toContain('Name');
+    // hideOnMobile still removes the column entirely, so this card has one fact and no fact line.
     expect(mobile?.textContent).not.toContain('ada@example.com');
+    expect(mobile?.querySelector('[data-mobile-facts]')).toBeNull();
+  });
+
+  it('puts the facts after the identity on one line when a narrow row has more than one', () => {
+    const columns: ResponsiveColumn<Person>[] = [
+      { key: 'name', header: 'Name', render: (row) => row.name },
+      { key: 'email', header: 'Email', render: (row) => row.email },
+    ];
+    const { container } = render(<ResponsiveTable columns={columns} rows={ROWS} getRowKey={(row) => row.id} />);
+    const facts = container.querySelector('[data-mobile-facts]');
+    expect(facts?.textContent).toContain('ada@example.com');
+    // No label travels with the fact: the card is a name and what follows it.
+    expect(facts?.textContent).not.toContain('Email');
   });
 
   it('shares the row actions slot between desktop and mobile layouts', () => {
