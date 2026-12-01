@@ -408,12 +408,12 @@ run_check() {
   # first: a later migration is allowed to supersede an earlier rendering.
   local committed=""
   local f
-  for f in $(LC_ALL=C ls -1 "$MIGRATIONS_DIR"/*/migration.sql 2>/dev/null | LC_ALL=C sort -r); do
+  while IFS= read -r f; do
     if grep -q 'BEGIN GENERATED POLICY SET' "$f"; then
       committed="$f"
       break
     fi
-  done
+  done < <(LC_ALL=C ls -1 "$MIGRATIONS_DIR"/*/migration.sql 2>/dev/null | LC_ALL=C sort -r)
 
   if [ -z "$committed" ]; then
     printf '[FAIL] RLS policy set — no migration carries the generated policy markers:\n' >&2
