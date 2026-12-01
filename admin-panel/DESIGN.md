@@ -83,7 +83,6 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 | 23b | Loading, layout | A block that is reading keeps its table: the header stays and skeleton rows stand in for the body, so the columns never move and the block keeps the shape it is about to have. |
 | 23b-t | Loading, the skeleton itself | The placeholder rows are a shimmer sweep: a highlight travels across each block, one keyframe in the stylesheet, and it collapses to a still block when the reader's system asks for reduced motion. | shimmer sweep, 1.6s linear, one keyframe; still block under prefers-reduced-motion; the shared Skeleton carries it so every placeholder in the panel draws the same | 2026-12-01 | `comparison.html` topic 23b-treatment, K3 chosen over K1 (static blocks), K2 (the pulse the panel shipped) and K4 (content-shaped static blocks); chosen after reading NN/g on skeleton types and progress indicators, Smashing on skeleton screens, and PatternFly on skeletons as an incremental loading state, which agree on the shape-first purpose and disagree on the motion |
 | 23c | Error | what a block shows when its read failed, and what it says about what was not changed |
-| 23c | Error | what a block shows when its read failed, and what it says about what was not changed |
 | 23d | Denied | what a block shows when the reader may not see it |
 | 23e | Stale | what a block says when the rows it holds are older than they look |
 | 23f | Dense | how a block packs more rows into the same surface |
