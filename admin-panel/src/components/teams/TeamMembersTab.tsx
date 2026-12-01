@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ExternalLink, RotateCcw, Users } from 'lucide-react';
 
 import { BulkActionBar } from '@/components/core/BulkActionBar';
+import { TwoLineCell } from '@/components/core/TwoLineCell';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
@@ -65,10 +66,12 @@ function MemberRow({ member, locale, copy, selected, onToggle }: {
         <div className="flex h-8 w-8 items-center justify-center rounded-none bg-secondary text-xs font-bold text-secondary-foreground">
           {(member.username ?? ', ').substring(0, 2).toUpperCase()}
         </div>
-        <div>
-          <div className="font-medium">{member.username ?? ', '}</div>
-          <div className="text-xs text-muted-foreground">{`${member.firstName ?? ''} ${member.lastName ?? ''}`.trim() || ', '}</div>
-        </div>
+        {/* Topic 23f (2026-12-01): the name and the person behind it are two facts about one row, so they
+            stack inside the row in compact density instead of the second line being dropped to buy height. */}
+        <TwoLineCell
+          primary={<span className="font-medium">{member.username ?? ', '}</span>}
+          secondary={`${member.firstName ?? ''} ${member.lastName ?? ''}`.trim() || ', '}
+        />
       </div>
       <div className="flex items-center gap-2">
         {member.contests.slice(0, 3).map((contest, index) => (
