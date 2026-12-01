@@ -1,0 +1,37 @@
+#!/usr/bin/env bun
+/**
+ * The denied-surface gate: topic 23d's shape as a measurement.
+ *
+ * WHY this exists: a denied block used to hide itself entirely, and the first proposals drew an icon with
+ * a sentence explaining the permission, which the owner rejected: that is a developer's note, not the
+ * reader's information. He chose redacted rows under a keyhole mark (2026-12-01), with the words decided
+ * separately (row 23d-copy).
+ *
+ * Usage: bun scripts/__check_denied_surface.mjs
+ */
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dir, '..');
+const read = (path) => readFileSync(join(ROOT, path), 'utf8');
+const problems = [];
+
+const surface = read('src/components/core/DeniedSurface.tsx');
+for (const required of ['data-denied-surface', 'border-2 border-primary', 'bg-foreground', 'TableHeader', '<KeyholeMark />']) {
+  if (!surface.includes(required)) problems.push('the denied surface lost ' + required);
+}
+if (/from 'lucide-react'/.test(surface)) problems.push('the mark is an icon again; topic 23d draws it as geometry');
+if (/permission/i.test(surface.replace(/\/\*[\s\S]*?\*\//g, ''))) problems.push('the surface explains a permission again');
+if (!/readonly label: string/.test(surface)) problems.push('the words are no longer the caller\'s to pass');
+
+const test = read('tests/denied-surface.test.tsx');
+if (!/querySelectorAll\('tbody tr'\)/.test(test)) problems.push('no test holds the three redacted rows');
+
+if (problems.length) {
+  console.error('denied surface: ' + problems.length + ' problem(s)');
+  for (const problem of problems) console.error('  - ' + problem);
+  console.error('\nDESIGN.md §1 rows 23d and 23d-copy are the source.');
+  process.exit(1);
+}
+
+console.log('denied surface: OK - the header stays, three rows are redacted, the mark is geometry, and the words arrive from the caller');
