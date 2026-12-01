@@ -221,7 +221,9 @@ export function ResponsiveTable<Row>(props: ResponsiveTableProps<Row>): React.Re
         <TableBody>
           <TableRow className="hover:bg-transparent">
             <TableCell colSpan={span} className="px-3 py-8 text-center">
-              {emptyState ?? <EmptyState title="No data available" description="Table has no rows to display" />}
+              {/* Topic 23a-copy (2026-12-01, E1): an empty row states the absence and nothing else, so the
+                  fallback carries one sentence rather than a title and a description. */}
+              {emptyState ?? <EmptyState title="No data available" />}
             </TableCell>
           </TableRow>
         </TableBody>

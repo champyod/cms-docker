@@ -59,11 +59,9 @@ export default async function ContestsPage({
       isEmpty={contests.length === 0}
       // A filtered list must not tell the reader to create a contest that already exists.
       emptyState={
-        <EmptyState
-          icon={Trophy}
-          title={isFiltered ? copy.emptyFiltered : copy.emptyTitle}
-          description={isFiltered ? undefined : copy.emptyDescription}
-        />
+        // Topic 23a-copy (2026-12-01, E1): the absence and the control. The explanation line is gone,
+        // because a reader who can create the thing is offered the button in the page header.
+        <EmptyState icon={Trophy} title={isFiltered ? copy.emptyFiltered : copy.emptyTitle} />
       }
     >
       <ContestList

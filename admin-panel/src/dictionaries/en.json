@@ -228,7 +228,6 @@
       "selectOne": "Select contest {id}",
       "editWindow": "Edit window",
       "emptyTitle": "No contests yet",
-      "emptyDescription": "Create a contest to get started. It appears here as soon as it exists.",
       "emptyFiltered": "No contest matches this search. Clear the search to see every contest.",
       "loadFailed": "The contest could not be loaded: {reason}",
       "deactivateNote": "The contest that is active now will be deactivated.",
