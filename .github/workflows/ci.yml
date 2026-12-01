@@ -576,11 +576,13 @@ jobs:
       - name: Waiver suppressions for the audit
         run: bash scripts/__security_waivers.sh render --audit-ids "$RUNNER_TEMP/waiver-audit-ids"
 
-      # WHY blocking now: the tree audits clean at high/critical except the advisories the waiver
-      # table owns. The ids this run may skip are rendered from security/waivers.json — the export
-      # of the panel's `security_waivers` table — so a suppression has an owner, a reason and a
-      # review date, and a new advisory with no waiver still fails the run. There is no `--ignore`
-      # literal here: an id nobody waived cannot reach this command.
+      # WHY moderate, not high: seven moderate `next` advisories were production-reachable and a
+      # high-only run did not see any of them (epic 020). The tree audits clean at that level except
+      # the advisories the waiver table owns. The ids this run may skip are rendered from
+      # security/waivers.json — the export of the panel's `security_waivers` table — so a
+      # suppression has an owner, a reason and a review date, and an advisory the feed reports
+      # with no waiver still fails the run. There is no `--ignore` literal here: an id nobody
+      # waived cannot reach this command.
       - name: Dependency audit
         working-directory: admin-panel
         run: |
@@ -591,9 +593,9 @@ jobs:
             if [ -n "$id" ]; then args+=(--ignore "$id"); fi
           done < "$RUNNER_TEMP/waiver-audit-ids"
           if [ "${#args[@]}" -eq 0 ]; then
-            bun audit --audit-level=high
+            bun audit --audit-level=moderate
           else
-            bun audit --audit-level=high "${args[@]}"
+            bun audit --audit-level=moderate "${args[@]}"
           fi
 
       - name: Secret scan

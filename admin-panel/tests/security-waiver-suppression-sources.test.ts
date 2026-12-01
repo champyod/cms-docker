@@ -36,6 +36,17 @@ describe('the suppressions CI reads come from the waiver table', () => {
     expect(workflow).not.toMatch(/--ignore\s+GHSA-/);
   });
 
+  it('gates the dependency audit at moderate, in both invocations', () => {
+    const workflow = readFileSync(WORKFLOW, 'utf8');
+    const levels = [...workflow.matchAll(/bun audit --audit-level=(\w+)/g)].map((match) => match[1]);
+
+    // WHY: seven moderate `next` advisories were production-reachable while the gate ran at
+    // `high` and saw none of them. Both invocations — with and without rendered waiver args —
+    // must name the level so the workflow states the severity floor it enforces, and so the two
+    // branches cannot diverge without a diff that says so.
+    expect(levels).toEqual(['moderate', 'moderate']);
+  });
+
   it('exports one well-formed row per waiver, with an owner, a reason and a future date', () => {
     expect(EXPORTED.ok).toBe(true);
     if (!EXPORTED.ok) return;

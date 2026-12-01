@@ -252,7 +252,7 @@ CI then, on a plain checkout with no credential at all:
 | job | command | what it does |
 |---|---|---|
 | `waivers` | `scripts/__security_waivers.sh check` | fails the build, naming ids and dates, when any waiver is past `review_by`, when the export is malformed, or when the export is older than 30 days |
-| `panel` | `... render --audit-ids $RUNNER_TEMP/waiver-audit-ids` | the only `--ignore` ids `bun audit` receives are the live `osv` waivers |
+| `panel` | `... render --audit-ids $RUNNER_TEMP/waiver-audit-ids` | the only `--ignore` ids `bun audit` receives are the live `osv` waivers; the audit gates at `--audit-level=moderate`, so a production-reachable moderate fails the run |
 | `container-scan` | `... render --trivy .trivyignore` | writes Trivy's ignore file from the live `rootfs` waivers; expired and ended ones are not written, so they stop suppressing immediately |
 | `image-scan` (nightly) | `... render --trivy .trivyignore` | the same ignore file, for the pinned **third-party** images — see "Nightly image scan" below |
 
