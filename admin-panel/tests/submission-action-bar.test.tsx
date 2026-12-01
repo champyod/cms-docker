@@ -178,7 +178,9 @@ describe('SubmissionActionBar lock hint', () => {
       lockHintKeys: ['evaluation:delete', 'submissionresult:delete'],
     });
 
-    expect(container.textContent).toContain('Read-only, you lack evaluation:delete, submissionresult:delete');
+    // Topic C1 (2026-12-01) put the panel's copy in the dry voice: the hint names what is missing instead
+    // of addressing the reader.
+    expect(container.textContent).toContain('Read-only, missing evaluation:delete, submissionresult:delete');
     expect(container.querySelector('[role="toolbar"]')?.textContent).not.toContain('Read-only');
   });
 

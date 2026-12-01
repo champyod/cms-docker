@@ -127,7 +127,7 @@
   },
   "dashboard": {
     "welcome": "Welcome back, Admin",
-    "description": "Here is what is happening with your contests today.",
+    "description": "Today's state across contests.",
     "stats": {
       "totalUsers": "Total Users",
       "totalContests": "Total Contests",
@@ -178,8 +178,8 @@
   },
   "errors": {
     "permissionDenied": "Permission Denied",
-    "permissionRequired": "You need {permission} permission to access this page.",
-    "contactAdmin": "Contact your administrator to request access.",
+    "permissionRequired": "This page requires {permission}.",
+    "contactAdmin": "An administrator can grant access.",
     "returnToDashboard": "Return to Dashboard"
   },
   "participation": {
@@ -306,7 +306,7 @@
     "editSelected": "Edit Selected",
     "searchPlaceholder": "Search users...",
     "tableEmptyTitle": "No users found.",
-    "tableEmptyDescription": "Adjust your search or create a new user to get started.",
+    "tableEmptyDescription": "No user matches the search.",
     "bulkCreateTitle": "Bulk Add Users (CSV)",
     "bulkEditTitle": "Edit Selected Users",
     "bulkEdit": {
@@ -392,7 +392,7 @@
       "name": "Team Name",
       "registerable": "Registerable",
       "registerableHint": "Offer this team to contestants at registration",
-      "readOnlyHint": "Read-only, you lack team:update",
+      "readOnlyHint": "Read-only, missing team:update",
       "saveChanges": "Save Changes"
     },
     "members": {
@@ -539,7 +539,7 @@
       "description": "The evaluation service did not take the request. Retry to queue it again.",
       "action": "Retry"
     },
-    "lockHint": "Read-only, you lack {keys}",
+    "lockHint": "Read-only, missing {keys}",
     "record": {
       "actions": {
         "rescore": "Rescore",
@@ -579,7 +579,7 @@
           "Wrong answer on edge cases.",
           "Time limit exceeded, optimize the solution.",
           "Compilation error, check the submitted files.",
-          "Please follow the required output format.",
+          "Follow the required output format.",
           "Rejudged after a checker fix.",
           "Accepted, nice work."
         ],
@@ -740,7 +740,7 @@
       "restartDependents": "Includes dependent services via restart policies",
       "restartConfirm": "Confirm Restart",
       "stopTitle": "Confirm Stop",
-      "stopDescription": "This will stop the selected containers. You can start them again from the control center.",
+      "stopDescription": "Stops the selected containers. They can be started again from the containers page.",
       "stopConfirm": "Confirm Stop",
       "logsTitle": "View Logs",
       "logsDescription": "Open logs for the first selected container. Use individual rows for more containers.",
@@ -763,7 +763,7 @@
     },
     "diagnostics": {
       "title": "Dropped rows",
-      "hint": "What the ranking service could not apply, counted per cause. A row dropped by a hide you applied is expected; a row nothing explains is not.",
+      "hint": "What the ranking service could not apply, counted per cause. A row drops out of the board while its cause stands.",
       "overridesLabel": "Overrides not applied",
       "subchangesTitle": "Rows the board dropped",
       "subchangeTotal": "All dropped rows",
@@ -981,7 +981,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "reasonPlaceholder": "Reason for this change (required)",
-    "deleteConfirm": "Are you sure you want to delete this group? This action cannot be undone.",
+    "deleteConfirm": "Delete this group? This cannot be undone.",
     "noGroups": "No groups found",
     "noGroupsDescription": "Create a group to get started.",
     "deleteTooltip": "Delete group",
@@ -1195,7 +1195,7 @@
     "maintenance": {
       "saveFailed": "Failed to save: {error}",
       "notificationSaveFailed": "Notification settings not saved: {error}",
-      "saved": "Maintenance settings saved successfully!",
+      "saved": "Maintenance settings saved.",
       "backupTriggered": "Backup triggered in background. Check Discord for status.",
       "failed": "Failed: {error}",
       "notificationsSaved": "Notification settings saved to config.toml and .env.",
@@ -1216,7 +1216,7 @@
       "saveFailed": "Failed to save {filename}: {error}",
       "restarted": "Saved and restarted: {services}",
       "restartFailed": "Saved, but failed to restart: {error}",
-      "saved": "Saved {filename} successfully!",
+      "saved": "Saved {filename}.",
       "unexpectedError": "An error occurred while saving."
     },
     "monitor": {
@@ -1288,7 +1288,7 @@
     "markAllRead": "Mark all read",
     "clear": "Clear",
     "empty": "No alerts yet.",
-    "questionTitle": "New Question Received!",
+    "questionTitle": "New question",
     "questionDetail": "From {username}: {subject}",
     "questionUnnamedAsker": "User",
     "audit": {
@@ -1497,7 +1497,7 @@
         "description": "One waiver per CVE, for findings stored as not running. Reachable and unknown findings are refused and listed, nothing is hidden.",
         "reviewByLabel": "Review by",
         "preview": "Preview",
-        "previewHint": "Preview first: nothing is written until you confirm the plan.",
+        "previewHint": "Preview first: nothing is written until the plan is confirmed.",
         "confirm": "Waive {count} CVEs",
         "candidates": "Findings examined",
         "planned": "Waivers to create",
