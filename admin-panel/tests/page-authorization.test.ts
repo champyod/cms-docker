@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RouteDeniedError } from '@/lib/navigation/route-denied';
 
 import type { RouteDescriptor } from '@/lib/navigation/types';
 
@@ -105,13 +106,13 @@ describe('authorizeRoutePage route-state and auth contract', () => {
     expect(mocks.getFreshPermissions).toHaveBeenCalledExactlyOnceWith('1');
   });
 
-  it('conceals an enabled route when its permission predicate fails', async () => {
+  it('reveals an enabled route the reader may not open, instead of concealing it', async () => {
+    // Topic 23d-where (2026-12-01, C): a route that exists is revealed under the veil and the stamp; only
+    // a route that does not exist, or is disabled, stays a 404.
     mocks.routes.push(descriptor(true));
     mocks.getFreshPermissions.mockResolvedValue(new Set(['audit:list']));
-    await expect(authorizeRoutePage('administration.audit')).rejects.toThrow(
-      'NEXT_HTTP_ERROR_FALLBACK;404',
-    );
-    expect(mocks.notFound).toHaveBeenCalledOnce();
+    await expect(authorizeRoutePage('administration.audit')).rejects.toBeInstanceOf(RouteDeniedError);
+    expect(mocks.notFound).not.toHaveBeenCalled();
   });
 
   it('rethrows an unexpected session failure unchanged', async () => {

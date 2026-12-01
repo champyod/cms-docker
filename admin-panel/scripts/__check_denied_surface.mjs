@@ -24,6 +24,17 @@ if (/from 'lucide-react'/.test(surface)) problems.push('the mark is an icon agai
 if (/permission/i.test(surface.replace(/\/\*[\s\S]*?\*\//g, ''))) problems.push('the surface explains a permission again');
 if (!/readonly label: string/.test(surface)) problems.push('the words are no longer the caller\'s to pass');
 
+// Reveal instead of conceal (23d-where, C): a route that exists but is withheld throws the typed error and
+// the boundary draws the veiled page; a route that does not exist stays a 404.
+const authorization = read('src/lib/navigation/page-authorization.ts');
+if (!/throw new RouteDeniedError\(routeId\)/.test(authorization)) problems.push('a withheld route conceals as a 404 again');
+if (!/if \(!descriptor\) notFound\(\)/.test(authorization)) problems.push('a route that does not exist no longer 404s');
+const boundary = read('src/app/[locale]/(authenticated)/error.tsx');
+if (!/<DeniedPage /.test(boundary)) problems.push('the boundary no longer renders the veiled page');
+if (!/instanceof RouteDeniedError/.test(boundary)) problems.push('the boundary cannot tell a denial from a crash');
+// Fields and actions stay withheld: a denied field is not a place to explain access.
+if (/DeniedSurface/.test(read('src/components/core/RestrictedField.tsx'))) problems.push('a restricted field renders a denial block');
+
 // The wording is decided (23d-copy, 2026-12-01): one phrase in both dictionaries, read through one hook.
 const en = JSON.parse(read('src/dictionaries/en.json'));
 const th = JSON.parse(read('src/dictionaries/th.json'));

@@ -2,6 +2,8 @@ import 'server-only';
 
 import { notFound } from 'next/navigation';
 
+import { RouteDeniedError } from '@/lib/navigation/route-denied';
+
 import { getSession } from '@/lib/auth';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
@@ -42,8 +44,10 @@ export async function authorizeRoutePage(
   routeId: RouteId,
 ): Promise<ReadonlySet<string>> {
   const descriptor = findEnabledDescriptor(routeId);
+  // A route that does not exist, or is disabled, stays a 404: there is nothing to reveal.
   if (!descriptor) notFound();
   const effective = await getRoutePermissions();
-  if (!isRoutePermitted(descriptor, effective)) notFound();
+  // A route that exists but is withheld renders the veiled page instead (topic 23d-where, C).
+  if (!isRoutePermitted(descriptor, effective)) throw new RouteDeniedError(routeId);
   return effective;
 }
