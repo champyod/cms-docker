@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useMemo, useState } from 'react';
 import { useSyncedState } from '@/hooks/useSyncedState';
@@ -7,8 +7,8 @@ import { usePathname } from 'next/navigation';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { ResponsiveTable } from '@/components/core/ResponsiveTable';
 import { Button } from '@/components/core/Button';
-import { RowActions, rowActionGroupLabel, type RowAction } from '@/components/core/RowActions';
-import { Pencil, Trash2, Plus, FileText } from 'lucide-react';
+
+import { Plus, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
 import { EmptyState } from '@/components/core/EmptyState';
@@ -36,17 +36,6 @@ interface TaskListProps {
   initialSort?: ListSortInput;
 }
 
-function buildTaskRowActions(
-  task: TaskRow,
-  onEdit: (task: TaskRow) => void,
-  onDelete: (id: number) => void,
-): RowAction[] {
-  return [
-    { key: 'edit', label: 'Edit task', icon: Pencil, onClick: () => onEdit(task), permission: ACTION_PERMISSIONS.updateTask, className: 'text-muted-foreground hover:text-primary' },
-    { key: 'delete', label: 'Delete task', icon: Trash2, onClick: () => { void onDelete(task.id); }, permission: ACTION_PERMISSIONS.deleteTask, className: 'text-muted-foreground hover:text-destructive' },
-  ];
-}
-
 export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys, initialSort }: TaskListProps): React.JSX.Element {
   const router = useAppRouter();
   const pathname = usePathname();
@@ -56,36 +45,19 @@ export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TaskRow | null>(null);
   const confirm = useConfirm();
-  const { destructiveConfirm, removeTaskFromContestConfirm } = useConfirmationCopy();
+  const { removeTaskFromContestConfirm } = useConfirmationCopy();
   const dict = useDictionary();
 
   const effective = useMemo(() => new Set(permissionKeys), [permissionKeys]);
   const canCreateTasks = hasEffectivePermission(effective, ACTION_PERMISSIONS.createTask);
   const canUpdateTasks = hasEffectivePermission(effective, ACTION_PERMISSIONS.updateTask);
-  const canDeleteTasks = hasEffectivePermission(effective, ACTION_PERMISSIONS.deleteTask);
   // The bar offers only what the write route accepts: task:update and task:switch_dataset.
   const canAssignToContest = canUpdateTasks && effective.has('task:switch_dataset');
 
   const taskIds = useMemo(() => tasks.map((task) => task.id), [tasks]);
   const selection = useListSelection('tasks.list', taskIds);
 
-  const handleEdit = (task: TaskRow): void => {
-    if (!canUpdateTasks) return;
-    setSelectedTask(task);
-    setIsModalOpen(true);
-  };
-
   const runAction = useActionFeedback();
-
-  const handleDelete = async (id: number): Promise<void> => {
-    if (!canDeleteTasks) return;
-    if (!(await confirm(destructiveConfirm('task')))) return;
-    const result = await runAction(
-      { pending: 'Deleting task...', success: 'Task deleted', failure: 'Failed to delete task' },
-      () => apiClient.delete(`/api/tasks/${id}`)
-    );
-    if (result?.success) router.refresh();
-  };
 
   const handleCreate = (): void => {
     if (!canCreateTasks) return;
@@ -188,13 +160,6 @@ export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys
             }
           },
         })}
-        renderRowActions={(task) => (
-          <RowActions
-            ariaLabel={rowActionGroupLabel(dict, 'tasks')}
-            permissionKeys={permissionKeys}
-            actions={buildTaskRowActions(task, handleEdit, handleDelete)}
-          />
-        )}
         sort={initialSort}
         onSortChange={applySort}
         emptyState={<EmptyState icon={FileText} title={dict.tasks.list.emptyTitle} />}

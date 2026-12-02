@@ -194,44 +194,17 @@ describe('group row actions', () => {
   });
 });
 
-describe('task row actions', () => {
-  it('keeps both layouts at 44px and stops edit from opening the task row', () => {
-    mockPush.mockClear();
+describe('task row states the record and carries no verbs (topics 20, 20a)', () => {
+  it('renders the row without an edit or delete cluster in either layout', () => {
     const onRowClick = vi.fn();
     renderInsideRow(taskList(['task:update', 'task:delete']), onRowClick);
-    const edits = screen.getAllByRole('button', { name: 'Edit task' });
-    expect(edits).toHaveLength(2);
-    expect(screen.getAllByRole('group', { name: en.rowActions.tasks })).toHaveLength(2);
-    for (const edit of edits) expectTouchTarget(edit);
-    expect(edits[1].className).toContain('hover:text-primary');
-    fireEvent.click(edits[1]);
-    expect(mockPush).not.toHaveBeenCalled();
-    expect(onRowClick).not.toHaveBeenCalled();
-  });
-
-  // Why both layouts are asserted: the card used to gate Delete on update alone, so a reader
-  // with task:update and no task:delete saw a Delete button the server action always refused.
-  it('offers delete in both layouts only for a reader holding task:delete', () => {
-    render(withDictionary(taskList(['task:update'])));
-    expect(screen.queryByRole('button', { name: 'Delete task' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Edit task' })).toHaveLength(2);
-    cleanup();
-    render(withDictionary(taskList(['task:update', 'task:delete'])));
-    expect(screen.getAllByRole('button', { name: 'Delete task' })).toHaveLength(2);
-  });
-
-  // Why: the cluster is no longer wrapped in a task:update guard, so a delete-only reader
-  // reaches Delete on both layouts and a reader with neither key sees no group at all.
-  it('gives a delete-only reader delete alone, and a reader with neither key no cluster', () => {
-    render(withDictionary(taskList(['task:delete'])));
-    expect(screen.getAllByRole('button', { name: 'Delete task' })).toHaveLength(2);
+    // A row that opened with a click and also offered two buttons beside that gesture was one
+    // miss-click from deleting a task; both verbs now live in the record.
     expect(screen.queryByRole('button', { name: 'Edit task' })).toBeNull();
-    cleanup();
-    render(withDictionary(taskList(['task:list'])));
+    expect(screen.queryByRole('button', { name: 'Delete task' })).toBeNull();
     expect(screen.queryByRole('group', { name: en.rowActions.tasks })).toBeNull();
   });
 });
-
 describe('the primary marker key', () => {
   it('stays valid while a gate hides the action it names', () => {
     // Why the hidden edit: the key is checked against every action, not the visible ones, so a

@@ -11,6 +11,7 @@ import { DetailSurface, type DetailSurfaceProps } from '@/components/core/Detail
 import { getTaskDetailSummary } from '@/lib/queries/task-detail';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { TaskRecordHeader } from '@/components/tasks/TaskRecordHeader';
+import { TaskDangerZone } from '@/components/tasks/TaskDangerZone';
 import { RecordTabRefreshRegistrar } from '@/hooks/useRecordTabRefresh';
 
 function getTaskTabLabel(dictionary: Dictionary, routeId: RouteId): string {
@@ -78,7 +79,13 @@ export default async function TaskDetailLayout({
       </>
     ),
     tabs: buildTaskTabs(locale, summary.id, effective, dictionary),
-    children,
+    children: (
+      <>
+        {children}
+        {/* Topics 20 and 20a: the action that removes the record sits at its end, never on a list row. */}
+        <TaskDangerZone taskId={summary.id} canDelete={effective.has('task:delete')} locale={locale} />
+      </>
+    ),
     className: 'space-y-6',
   } satisfies DetailSurfaceProps;
   // Why: tab action hooks refresh through a registered router instead of
