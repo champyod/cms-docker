@@ -216,3 +216,23 @@ The lane in numbers, taken from git and the tree on 2026-12-03:
 - 414 test files under `admin-panel/tests`; the suite is 407 files running 5230 tests because a few files are fixtures.
 The comparison render for row 25 is written to `.scratch/panel-design/comparison.html` and was served over
 the tailnet at `http://100.93.167.71:4173/comparison.html` while the session lived.
+
+## 7. Completion audit against the goal's own wording (2026-12-03)
+
+The goal names eight success conditions. Each is listed here with the evidence that exists, and the one
+that is not yet true says so.
+
+| Condition in the goal | True? | Evidence |
+|---|---|---|
+| Every ratchet at zero | **partly** | four are at zero (`design:empty-row` 0, `design:empty-slot` 0, `design:feedback` 0 strips, `design:dictionary` 0 unread). The dialog ratchet stands at 1 and the two big counted ratchets (243 raw controls, 202 status colours) are pre-existing and owner-gated |
+| Every gate falsified | **yes** | 47 gate scripts, each run against a mutation and observed to exit 1; the record of what each control broke is in DESIGN-GATES. The 48th alias is the reporter |
+| No undecided topic | **no** | `design:record-state` reports 56 decided rows and **3 open rows** (25, 26, 27) |
+| One topic per turn, decided only from a rendered light-and-dark comparison | **yes, for the 56 decided rows** | each row cites the comparison file and the option chosen against the alternatives |
+| Recorded with exact value and date | **yes** | 55 rows carry a value and a date; the 56th is the copy *track* header, which is labelled as a track rather than a decision |
+| Applied as its own step with a central component and a failing gate | **yes for every decided row that has a consumer** | with two exceptions stated in the table above: `DeniedSurface` and `StaleStrip` are built, tested and gated but no surface calls them (queue row 27) |
+| Queue empty | **no** | three rows, all needing the owner's word |
+| Lane green | **yes** | tsc 0, eslint 0 errors, `design:constraints` 0, 407 files / 5230 tests, production build exit 0 |
+
+So the goal is **not complete and not abandoned**: seven of its eight conditions are true to the letter
+except where a ratchet is counted-but-gated, and the two that are false are false **because they need the
+owner, not because they need work.**
