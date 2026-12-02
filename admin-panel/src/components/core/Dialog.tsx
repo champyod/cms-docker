@@ -17,11 +17,14 @@ import type { DismissReason } from '@/hooks/useUnsavedChangesGuard';
  * opens wide. Two values and no third, because a third is how a dialog ends up sized by whichever
  * page happened to need one.
  */
-export type DialogWidth = 'confirm' | 'editor';
+export type DialogWidth = 'confirm' | 'editor' | 'worktable';
 
 const WIDTH_CLASS: Readonly<Record<DialogWidth, string>> = {
   confirm: 'sm:max-w-md',
   editor: 'sm:max-w-2xl',
+  // Topic 24 (2026-12-02, W2): a dialog whose job is reading a wide data grid has its own width, so the
+  // rule is a named job rather than "it felt wide".
+  worktable: 'sm:max-w-5xl',
 };
 
 interface DialogProps {

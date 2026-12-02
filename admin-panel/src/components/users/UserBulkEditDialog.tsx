@@ -67,7 +67,7 @@ export function UserBulkEditDialog({ isOpen, onClose, selectedUsers, unavailable
       }}
       title="Edit Selected Users"
       description={navigation.people.users.label}
-      className="sm:max-w-6xl"
+      width="worktable"
     >
       <div className="space-y-4">
         <div className="rounded-none border border-border bg-muted/30 p-3 text-xs">

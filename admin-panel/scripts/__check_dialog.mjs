@@ -17,11 +17,13 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 const problems = [];
 
 const dialog = read('src/components/core/Dialog.tsx');
-if (!/export type DialogWidth = 'confirm' \| 'editor'/.test(dialog)) problems.push('DialogWidth is not the decided pair');
+// Topic 24 (2026-12-02, W2): a third width for a dialog whose job is reading a wide data grid.
+if (!/export type DialogWidth = 'confirm' \| 'editor' \| 'worktable'/.test(dialog)) problems.push('DialogWidth is not the decided set of three');
 if (!/confirm: 'sm:max-w-md'/.test(dialog)) problems.push('the confirm width is not 448px at the sm breakpoint');
 if (!/editor: 'sm:max-w-2xl'/.test(dialog)) problems.push('the editor width is not 672px at the sm breakpoint');
 if (!/export function DialogFooterBar/.test(dialog)) problems.push('DialogFooterBar is gone');
-if (/max-w-\[|max-w-3xl|max-w-4xl|max-w-5xl|max-w-6xl/.test(dialog)) problems.push('Dialog itself carries a width beyond the decided pair');
+if (!/worktable: 'sm:max-w-5xl'/.test(dialog)) problems.push('the worktable width is not 1024px at the sm breakpoint');
+if (!/confirm: 'sm:max-w-md'/.test(dialog) || !/editor: 'sm:max-w-2xl'/.test(dialog)) problems.push('a decided width moved');
 
 const group = read('src/components/groups/GroupFormDialog.tsx');
 if (!/width="editor"/.test(group)) problems.push('the group editor is not the wide dialog');

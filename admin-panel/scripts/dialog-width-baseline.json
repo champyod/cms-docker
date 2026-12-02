@@ -2,7 +2,6 @@
   "dialogs": [
     "src/components/admins/AdminModal.tsx",
     "src/components/containers/ContainerSettingsModal.tsx",
-    "src/components/containers/LogViewerModal.tsx",
     "src/components/contests/contest-list/ContestBulkEditDialog.tsx",
     "src/components/contests/contest-modal/ContestModalShell.tsx",
     "src/components/core/ApplyToTargetsDialog.tsx",
@@ -14,8 +13,6 @@
     "src/components/tasks/TestcasePreviewDialog.tsx",
     "src/components/tasks/TestcaseUploadModal.tsx",
     "src/components/teams/TeamBulkActionsDialog.tsx",
-    "src/components/teams/TeamRotateAccountsDialog.tsx",
-    "src/components/users/UserBulkCreateCsv.tsx",
-    "src/components/users/UserBulkEditDialog.tsx"
+    "src/components/teams/TeamRotateAccountsDialog.tsx"
   ]
 }
