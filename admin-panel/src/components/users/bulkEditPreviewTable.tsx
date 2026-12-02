@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { EmptyState } from '@/components/core/EmptyState';
 import { Eye, EyeOff } from 'lucide-react';
 
 import { Button } from '@/components/core/Button';
@@ -144,7 +145,7 @@ export function BulkEditPreviewTable({
       rows={rows}
       getRowKey={(row) => row.id}
       outerClassName="max-h-80"
-      emptyState={<div className="py-2 text-center text-xs text-muted-foreground">No selected users</div>}
+      emptyState={<EmptyState title="No selected users" />}
     />
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { EmptyState } from '@/components/core/EmptyState';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
 import type { PreviewRow } from './csvPreview';
@@ -84,7 +85,7 @@ export function PreviewTable({ caption, rows, totalRowCount, selectedRowIndices,
         getRowKey={(row) => row.rowIndex}
         getRowClassName={(row) => (selectedRowIndices.has(row.rowIndex) ? ROW_CHECKED_CLASSES.join(' ') : undefined)}
         outerClassName="max-h-80"
-        emptyState={<div className="py-2 text-center text-xs text-muted-foreground">No preview rows yet</div>}
+        emptyState={<EmptyState title="No preview rows yet" />}
       />
       {rowsLeft > 0 && (
         <div className="px-3 py-2 text-xs text-muted-foreground border-t border-border bg-muted/30">

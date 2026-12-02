@@ -168,7 +168,7 @@ export function StatementsSection({ statements, expanded, onToggle, onUpload, on
               rows={filtered}
               getRowKey={(stmt) => stmt.id}
               renderRowActions={renderActions}
-              emptyState={<p className="text-center text-sm text-muted-foreground">No statements for &quot;{activeLanguage}&quot;.</p>}
+              emptyState={<EmptyState title="No statements for this language." />}
             />
           </>
         )}

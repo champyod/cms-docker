@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { EmptyState } from '@/components/core/EmptyState';
 import { CellText } from '@/components/core/CellText';
 import { useDictionary } from '@/hooks/useDictionary';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
@@ -68,7 +69,7 @@ export function RankingTable({ ranking }: Props): React.JSX.Element | null {
       getRowKey={(entry) => entry.participationId}
       outerClassName="w-full overflow-x-auto"
       className="w-full"
-      emptyState={<p className="py-4 text-center text-sm text-muted-foreground">No submissions yet.</p>}
+      emptyState={<EmptyState title="No submissions yet" />}
     />
   );
 }
