@@ -142,7 +142,7 @@ variants it listed were each answered, and the answer is the row itself.
 | Success strips drawn inside a block | **0** | reached this round: the bulk-edit dialog announces through the snackbar, and the failure list stays in the block because it is data, not a moment |
 | Dialogs still sizing themselves | 3 | the owner chose the third width (row 24) on 2026-12-02; the deploy dialog and the four wide data dialogs moved onto it |
 | Lists carrying row actions | **8, all classified** | four migrated onto their record (contests, users, tasks, submissions); the eight left are six sub-tables inside a record the reader already has open and two lists with no record route to move a verb to. `design:record-verbs` names each with its reason and refuses an unclassified carrier |
-| Dictionary keys with no static reader | 17 | 33 pruned this round from sections read only by explicit property names (dashboard, containers, errors, submissions, teams, users bulk). The 17 left sit in sections a toast map or a language filter may index by variable, so they stay until a reader is proven absent |
+| Dictionary keys with no static reader | **0** | reached this round: 33 pruned on the explicit-section test, then the last 17 after checking each of their sections for a computed index, an Object.entries walk, a spread or a whole-section hand-off, none of which exists |
 
 What is left is not a decision but a migration: the gate count above says how much of the panel
 still carries the old shape, and each ratchet may only fall.

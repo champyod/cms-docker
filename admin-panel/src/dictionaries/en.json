@@ -235,7 +235,6 @@
     "statements": {
       "title": "Statements",
       "upload": "Upload Statement",
-      "languageLabel": "Language",
       "tableEmptyTitle": "No statements",
       "tableEmptyDescription": "No statements uploaded yet.",
       "columns": {
@@ -246,12 +245,10 @@
         "actions": "Actions"
       },
       "filters": {
-        "all": "All",
-        "filterByLanguage": "Filter by language"
+        "all": "All"
       },
       "download": "Download",
-      "delete": "Delete statement",
-      "uploadDialogTitle": "Add Statement"
+      "delete": "Delete statement"
     },
     "contestTasks": {
       "filterPlaceholder": "Filter tasks…",
@@ -782,7 +779,6 @@
       "show": "Show",
       "showFailed": "The contest could not be shown",
       "empty": "No contest is shown",
-      "emptyHint": "The board draws nothing until a contest is added here.",
       "endTitle": "Take this contest off the board",
       "end": "Take off the board",
       "ended": "The contest is off the board",
@@ -793,7 +789,6 @@
       "title": "Manual ranking overrides",
       "hint": "A row here changes what the scoreboard shows without touching the contest data. Ending one keeps its history.",
       "contestId": "Contest id",
-      "chooseContest": "Select a contest",
       "target": "Target",
       "targetUser": "user",
       "targetTeam": "team",
@@ -801,7 +796,6 @@
       "targetTask": "task",
       "targetContest": "contest",
       "targetKey": "Target key",
-      "chooseTargetKey": "Select a target",
       "action": "Action",
       "actionHide": "hide the row",
       "actionHideTask": "hide the task column",
@@ -829,10 +823,8 @@
       "impactFailed": "The impact could not be read. The projection may be unavailable.",
       "impactUnknown": "The projection holds no row for this target, so the row changes nothing.",
       "impactScopeMismatch": "This key names a contest other than the one this shard serves, so the ranker never applies it.",
-      "impactBoard": "The whole board this shard draws.",
       "orphanBadge": "orphan",
       "orphanHint": "The board does not show this contest, so the ranker never applies the row.",
-      "orphanSummary": "orphan rows",
       "listTitle": "Active overrides",
       "listHint": "Filter the rows, then select the ones to correct.",
       "listEmpty": "No overrides are active for this shard.",
@@ -905,8 +897,7 @@
       "task": "Task",
       "score": "Score",
       "scoresEmpty": "No scored submissions yet.",
-      "activeOverrides": "Active overrides",
-      "overridesEmpty": "No overrides are active on this user."
+      "activeOverrides": "Active overrides"
     },
     "members": {
       "selectionNoun": "selected"
@@ -1195,7 +1186,6 @@
       "testAlertTitle": "CMS Alert Test",
       "testAlertDescription": "Test alert sent from the admin panel. Delivery is working, monitor alerts (CPU, memory, disk and container events) will arrive here.",
       "configTomlMissing": "Could not update {configToml}, run './cms config sync' once so the value has a source of truth, then retry.",
-      "envWriteFailed": "{configToml} was updated, but writing {envFile} failed: {error}",
       "noWebhookUrl": "No webhook URL to test, enter one and save it, or set DISCORD_WEBHOOK_URL in config.toml [infra].",
       "deliveryFailed": "Delivery failed"
     },
@@ -1219,11 +1209,7 @@
       "logoUpdatedTitle": "Logo updated",
       "logoUpdatedDescription": "Ranking logo hot reloaded",
       "uploadFailedTitle": "Upload failed",
-      "uploadFailedFallback": "Failed to upload logo",
-      "snapshotFailed": "Failed to fetch ranking snapshot",
-      "sessionFailed": "Failed to load ranking session",
-      "connectFailed": "Failed to connect ranking",
-      "disconnectFailed": "Failed to disconnect ranking"
+      "uploadFailedFallback": "Failed to upload logo"
     },
     "deploySettings": {
       "saveFailedTitle": "Save Failed",
@@ -1317,9 +1303,7 @@
       "lockoutsTitle": "Login lockouts",
       "lockoutsEmpty": "No account is locked out. A lockout clears itself when the window passes or an admin lifts it.",
       "exemptionsTitle": "Login exemptions",
-      "exemptionsEmpty": "No exemption is in force for this installation.",
       "activityTitle": "Recent sign-in activity",
-      "activityEmpty": "No sign-in attempt has been recorded in this window.",
       "count": "{count} addresses",
       "agentSilent": "The host security agent has not reported state yet, so no live ban is listed. An unban queued here is applied when the agent next runs.",
       "unban": "Unban",
@@ -1397,7 +1381,6 @@
       },
       "waiversTitle": "Waivers",
       "waiversEmpty": "No waiver has been recorded.",
-      "waiverEnded": "ended {date}",
       "waive": "Waive",
       "endWaiver": "End waiver",
       "createTitle": "Waive a finding",

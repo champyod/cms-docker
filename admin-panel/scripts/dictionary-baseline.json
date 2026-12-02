@@ -1,21 +1,3 @@
 {
-  "unread": [
-    ".ranking.overrides.chooseContest",
-    ".ranking.overrides.chooseTargetKey",
-    ".ranking.overrides.impactBoard",
-    ".ranking.overrides.orphanSummary",
-    ".ranking.shown.emptyHint",
-    ".ranking.users.overridesEmpty",
-    ".security.blocks.activityEmpty",
-    ".security.blocks.exemptionsEmpty",
-    ".security.patching.waiverEnded",
-    ".tasks.statements.filters.filterByLanguage",
-    ".tasks.statements.languageLabel",
-    ".tasks.statements.uploadDialogTitle",
-    ".toasts.discord.envWriteFailed",
-    ".toasts.ranking.connectFailed",
-    ".toasts.ranking.disconnectFailed",
-    ".toasts.ranking.sessionFailed",
-    ".toasts.ranking.snapshotFailed"
-  ]
+  "unread": []
 }
