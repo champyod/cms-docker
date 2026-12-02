@@ -93,7 +93,7 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 | # | Topic | What he decides |
 |---|---|---|
 | 25 | The three dialogs left | Not yet decided: ContestModalShell (896), TaskModal (896) and ShortcutOverlay (576) each take editor 672, worktable 1024, or keep their width. The render shows every one at all three widths. | | | |
-| 26 | The two pre-existing ratchets | Whether the 243 raw controls and 202 status colours the newly wired gates counted migrate onto the primitives and the chip components, and in what order. Both are migrations without a visual decision of their own, but the order decides where the diff lands first, and a status colour replaced by a chip is a visible change. | | | |
+| 26 | The two pre-existing ratchets | Whether the 243 raw controls and 202 status colours the newly wired gates counted migrate, and in what order. The measured obstacle is size, not taste: the primitives are built to the decided 32px control height (and 44px for the touch target), while the ad-hoc controls these files carry use `py-3` and land near 48px, so the swap changes the height of every control it touches. For colours the gate demands a chip primitive that the decided renderer is not (DESIGN-GATES 2a records that conflict). | | | |
 | 27 | The first consumers of two decided shapes | Which surface should be the first to render a withheld block (DeniedSurface), and which read path should be the first to report a stale age (StaleStrip). Both shapes are decided, built, tested and gated; neither has a consumer, and choosing the surface is a judgement about what the product withholds, not a refactor. | | | |
 
 
