@@ -151,7 +151,7 @@ variants it listed were each answered, and the answer is the row itself.
 | Surfaces bypassing the shared Dialog | **2, both classified** | the command palette and its primitive; `design:dialog` refuses a third without a reason |
 | Raw controls outside the primitives | **243 across 101 files** | pre-existing, counted 2026-12-02 when the gate was wired into the chain; its migration order is queue row 26, and it may only fall |
 | Status colours outside the chip components | **202 in 106 files** | pre-existing, same ratchet and the same queue row 26, because replacing a colour with a chip is a visible change |
-| Dialogs still sizing themselves | **3** | topic 25, the only row in the queue: `ContestModalShell` (896), `TaskModal` (896), `ShortcutOverlay` (576) |
+| Dialogs still sizing themselves | **1** | the two tabbed dialogs were verified to be forms with no table in them, so the decided rule already made them editors at 672; only ShortcutOverlay is left, and it is queue row 25 |
 
 What is left is not a decision but a migration: each ratchet above may only fall, and the queue in
 `DESIGN.md` holds the one topic that is still the owner's to decide.

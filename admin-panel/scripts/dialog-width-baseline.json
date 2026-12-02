@@ -1,7 +1,5 @@
 {
   "dialogs": [
-    "src/components/contests/contest-modal/ContestModalShell.tsx",
-    "src/components/layout/ShortcutOverlay.tsx",
-    "src/components/tasks/TaskModal.tsx"
+    "src/components/layout/ShortcutOverlay.tsx"
   ]
 }

@@ -223,7 +223,8 @@ export function TaskModal({ isOpen, onClose, task, onSuccess, permissionKeys }: 
             confirmDisabled={loading}
           />
         }
-        className="flex w-full flex-col gap-0 p-0 sm:max-h-[70vh] sm:max-w-4xl"
+        width="editor"
+      className="flex w-full flex-col gap-0 p-0 sm:max-h-[70vh]"
       >
         <ResponsiveModalShell
           sidebar={
