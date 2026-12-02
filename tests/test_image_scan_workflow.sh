@@ -256,16 +256,39 @@ else
   ok "no second ignore file: the waiver table is the only suppression"
 fi
 
-if grep -qF -- '--ignore-unfixed' "$SCAN" 2>/dev/null; then
+# WHY a function: the two thresholds below are also run against mutants, so a green run here
+# means the assertion reads the committed script — not that it would pass on any script.
+ignores_unfixed() { grep -qF -- '--ignore-unfixed' "$1" 2>/dev/null; }
+severity_is_critical_high() {
+  grep -qF -- '--severity "$SEVERITY"' "$1" 2>/dev/null && grep -qF 'CRITICAL,HIGH' "$1"
+}
+
+if ignores_unfixed "$SCAN"; then
   ok "the policy run ignores unfixed findings (the same rule as ci.yml)"
 else
   no "the scan does not pass --ignore-unfixed — the unfixed tail would fail every night"
 fi
 
-if grep -qF -- '--severity "$SEVERITY"' "$SCAN" 2>/dev/null && grep -qF 'CRITICAL,HIGH' "$SCAN"; then
+if severity_is_critical_high "$SCAN"; then
   ok "severity is CRITICAL,HIGH"
 else
   no "severity is not CRITICAL,HIGH"
+fi
+
+# Negative controls: each mutant loosens one threshold. A gate that passes on its own mutant
+# asserts the wrong thing, and the green run above would prove nothing.
+sed 's/--severity "\$SEVERITY"/--severity "HIGH,MEDIUM"/' "$SCAN" > "${tmp}/scan-severity-mutant.sh"
+if severity_is_critical_high "${tmp}/scan-severity-mutant.sh"; then
+  no "the severity assertion passes on a HIGH,MEDIUM mutant — it does not check the level"
+else
+  ok "the severity assertion is red on a HIGH,MEDIUM mutant"
+fi
+
+sed 's/--ignore-unfixed//' "$SCAN" > "${tmp}/scan-unfixed-mutant.sh"
+if ignores_unfixed "${tmp}/scan-unfixed-mutant.sh"; then
+  no "the --ignore-unfixed assertion passes on a mutant that drops the flag"
+else
+  ok "the --ignore-unfixed assertion is red on a mutant that drops the flag"
 fi
 
 if grep -qF -- '--ignorefile "/waivers/' "$SCAN" 2>/dev/null; then
