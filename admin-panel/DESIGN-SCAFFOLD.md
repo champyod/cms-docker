@@ -261,11 +261,12 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Twelve applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Thirteen applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed, including the one that showed a divergence:
 
 | Decision | What the render showed |
 |---|---|
+| Topics 14b-5 / 14b-5a, the dashboard strip | the strip states ten summaries under a small-caps section title; below the md breakpoint a row is label and value, and above it the row grows a trend sparkline, which renders |
 | Topics 12a / 13, the shell | the sidebar renders 190px wide with group bars as markers carrying their count, page links indented under them with a chevron, and the current page in a 2px accent outline rather than a fill; the main column keeps its 16px page padding |
 | Topics 17 / 3 / 7, the record row | identity first with its reference beneath, the range stated without icons, and one outline state chip with its dot per row (green Active, amber Upcoming, neutral Ended), in a 40px identity row |
 | Topics 19 / 19a, the tooltip | driven open through Radix: the popup is a card surface with the hard offset shadow, no arrow, below the control and aligned to its start, naming the control in one line |
