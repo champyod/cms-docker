@@ -48,6 +48,15 @@ whatever he decides, and no agent-written gate may fix it in place while his top
 | `design:placement` | Topic 16 is decided (2026-11-29): the query and count ride a page band, identity facts ride a band under the tabs, cards hold content only, the pager sits below the block at page level, and the list action is the page's. Falsified seven ways (query removed from the band, facts reverted to a frame, pager moved inside the card, create drawn in the list, action removed from the page, pager centred, a control in a card header), and the tab's save published into the record header rather than drawn in the body (ten mutations, each exit 1). |
 | `design:frame` | Topic 13 is decided (2026-11-27): full width, 16px content inset, one title, no subtitle, and the first block 20px below the header. It measures the three surfaces and the shell that carries the inset, and was falsified five ways (max-width, 24px gap, subtitle slot, inset removed, inset broken at a breakpoint). |
 
+### The chain the audit found incomplete (2026-12-02)
+
+Nine gates existed as scripts and were reachable from no `design:` alias, so they had been written and
+then dropped: page archetypes, page inventory, page modes, mode readiness, raw controls, status colour,
+style usage, token coverage and type rank. All nine are in `design:constraints` now. Three of them caught
+defects in the work of the very session that wired them — an off-ladder type size, a raw control in a
+boundary, and a heavy weight on a reading size — which is the argument for wiring a gate rather than
+trusting that its presence means it runs.
+
 ## 2. Gates over an open topic — must not fail the build while the topic is undecided
 
 These measure something the owner has not chosen yet. They stay runnable so a topic can be measured

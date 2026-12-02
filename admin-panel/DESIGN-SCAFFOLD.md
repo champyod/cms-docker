@@ -138,12 +138,18 @@ variants it listed were each answered, and the answer is the row itself.
 
 | Ratchet | Now | What closes it |
 |---|---|---|
-| Empty states explaining an emptiness | **0** | reached this round: every EmptyState states the absence |
-| Success strips drawn inside a block | **0** | reached this round: the bulk-edit dialog announces through the snackbar, and the failure list stays in the block because it is data, not a moment |
-| Dialogs still sizing themselves | 3 | the owner chose the third width (row 24) on 2026-12-02; the deploy dialog and the four wide data dialogs moved onto it |
-| Lists carrying row actions | **8, all classified** | four migrated onto their record (contests, users, tasks, submissions); the eight left are six sub-tables inside a record the reader already has open and two lists with no record route to move a verb to. `design:record-verbs` names each with its reason and refuses an unclassified carrier |
-| Dictionary keys with no static reader | **0** | reached this round: 33 pruned on the explicit-section test, then the last 17 after checking each of their sections for a computed index, an Object.entries walk, a spread or a whole-section hand-off, none of which exists |
+| Empty states explaining an emptiness | **0** | every EmptyState states the absence, and `design:empty-row` refuses an explanation line |
+| Empty table rows written per page | **0** | four tables moved onto the shared surface; `design:empty-slot` refuses a hand-written one |
+| Success strips drawn inside a block | **0** | the bulk-edit dialog announces through the snackbar; a rejected list stays because it is data, not a moment |
+| Dictionary keys with no static reader | **0** | 33 pruned on the explicit-section test, then the last 17 after excluding a computed index in their sections |
+| Lists carrying row actions | **8, all classified** | four migrated onto their record (contests, users, tasks, submissions); the eight left are six sub-tables inside an open record and two lists with no record route. `design:record-verbs` names each with its reason |
+| Surfaces bypassing the shared Dialog | **2, both classified** | the command palette and its primitive; `design:dialog` refuses a third without a reason |
+| Raw controls outside the primitives | **243 across 101 files** | pre-existing, counted 2026-12-02 when the gate was wired into the chain; it may only fall |
+| Status colours outside the chip components | **202 in 106 files** | pre-existing, same ratchet, same rule |
+| Dialogs still sizing themselves | **3** | topic 25, the only row in the queue: `ContestModalShell` (896), `TaskModal` (896), `ShortcutOverlay` (576) |
 
+What is left is not a decision but a migration: each ratchet above may only fall, and the queue in
+`DESIGN.md` holds the one topic that is still the owner's to decide.
 What is left is not a decision but a migration: the gate count above says how much of the panel
 still carries the old shape, and each ratchet may only fall.
 
