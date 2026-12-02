@@ -261,13 +261,14 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Three applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Four applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed:
 
 | Decision | What the render showed |
 |---|---|
 | Topic 8, a checked row's mark | the two checked rows carry the 2px accent outline inside their own bounds, the unchecked row carries none |
 | Topic 23f, compact density | the same cell is one line at comfortable density and two stacked lines inside `.density-compact`, with both facts still present |
+| Topic 23g, a narrow row | the real ResponsiveTable at a narrow viewport renders one card per row with the identity first ('Autumn Invitational') and the facts after it ('28 Nov to 29 Nov 2026  Active'), and no label anywhere in the card |
 | Topic 23d, the denied block | the phrase was stated **twice** (header and stamp) — a real defect the render caught and a test now holds; the header takes a separate aside |
 
 The lesson is recorded rather than implied: a compile check answers whether a rule exists, and a render answers
