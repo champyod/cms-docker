@@ -187,5 +187,10 @@ falsified on a dead input and the chain itself covered by `tests/design-gate-con
 enforcing its own two sections through `design:record-state`; 407 files / 5230 tests; tsc, eslint and the
 production build all green.
 
+The lane in numbers, taken from git and the tree on 2026-12-03:
+
+- 208 commits since `major/admin-panel`, 795 files touched, and the tree is clean.
+- 47 gate scripts under `admin-panel/scripts`, all reachable from `design:constraints`, each falsified.
+- 414 test files under `admin-panel/tests`; the suite is 407 files running 5230 tests because a few files are fixtures.
 The comparison render for row 25 is written to `.scratch/panel-design/comparison.html` and was served over
 the tailnet at `http://100.93.167.71:4173/comparison.html` while the session lived.
