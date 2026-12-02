@@ -104,6 +104,8 @@ Six branches verified fast-forward from `0c2f8f99` — **merge queue, one at a t
 
 | A7 | **upstream selective follow — the one open gap** (epic 023 §023.2) — cherry-pick of upstream `1914a5aa`: escape NUL bytes in the white-diff admin text so PostgreSQL can store it (the write otherwise fails and EvaluationService retries forever); the upstream unit test ported with it | lane `.worktrees/upstream-nul` | `fix/whitediff-nul` (cut from `major/admin-panel` @ `91c7947a`) | lead | `src/cms/grading/steps/whitediff.py`, `src/cmstestsuite/unit_tests/grading/steps/whitediff_test.py`, `coordination/BOARD.md` | landed `01433a87` (ff, pushed); unit test 8/8 in the core image with a throwaway config; upstream posture recorded as selective-not-merge | done |
 
+| A8 | **scan gate negative controls** (epic 025, goal A) — `tests/test_image_scan_workflow.sh` asserted the severity and `--ignore-unfixed` strings; two mutants (loosened severity, dropped flag) now prove the assertions read the script, not a literal | lane `.worktrees/scan-mutants` | `test/scan-gate-mutants` (cut from `major/admin-panel` @ `606a6f22`) | lead | `tests/test_image_scan_workflow.sh`, `coordination/BOARD.md` | landed `98bb914d` (ff, pushed); PASS 49 FAIL 0 (was 47), shellcheck rc0 | done |
+
 ## Pentest findings surfaced from the lanes (2026-11-29)
 
 `fix/pentest-ws01` and `fix/pentest-ws150` are another writer's lanes (read-only here). Their commits carried fixes for ten findings. Three were already on `major/admin-panel` through differently-shaped commits; the other seven were verified red on the branch and green with the lane code, then landed on the operator's standing authorisation on 2026-11-29 as P41-P47. The lanes themselves remain another writer's work and were not edited.
