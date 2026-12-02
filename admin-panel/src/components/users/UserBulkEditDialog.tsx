@@ -26,7 +26,7 @@ interface UserBulkEditDialogProps {
 
 export function UserBulkEditDialog({ isOpen, onClose, selectedUsers, unavailableCount = 0, contests, canReadContests, navigation, onSuccess }: UserBulkEditDialogProps) {
   const {
-    loading, statusMessage, errorMessage, failures, credentialChangeCount,
+    loading, errorMessage, failures, credentialChangeCount,
     selectedContestId, setSelectedContestId,
     teamContestId, setTeamContestId,
     teamCode, setTeamCode,
@@ -165,7 +165,6 @@ export function UserBulkEditDialog({ isOpen, onClose, selectedUsers, unavailable
           onRunEmailClear={runEmailClear}
         />
 
-        {statusMessage && <InlineAlert tone="success" density="compact" className="border-success/30">{statusMessage}</InlineAlert>}
         {errorMessage && <InlineAlert tone="destructive" density="compact" className="border-destructive/30">{errorMessage}</InlineAlert>}
 
         {failures.length > 0 && (

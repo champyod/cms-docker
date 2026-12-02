@@ -1,5 +1,3 @@
 {
-  "strips": [
-    "src/components/users/UserBulkEditDialog.tsx"
-  ]
+  "strips": []
 }

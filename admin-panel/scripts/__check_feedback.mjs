@@ -8,7 +8,7 @@
  *
  * Usage: bun scripts/__check_feedback.mjs
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dir, '..');
@@ -30,6 +30,11 @@ if (!/undo: \{/.test(admin)) problems.push('the admin toggle no longer offers it
 if (!/keepalive/.test(admin) && !/updateAdmin\(admin\.id, \{ enabled: admin\.enabled \}/.test(admin)) {
   problems.push('the admin toggle undo does not restore the previous state');
 }
+
+// The user bulk-edit dialog's outcome moved to the snackbar with topic 21; the call must stay, or the
+// action reports to nobody.
+const bulkEdit = read('src/components/users/useBulkEditActions.ts');
+if (!/toast\.success\(/.test(bulkEdit)) problems.push('the user bulk-edit outcome is no longer announced');
 
 // A success strip inside a block is the shape topic 21 replaced: the message belongs to the moment,
 // not to the surface. Every remaining one is debt, held in a ratchet that may only fall.

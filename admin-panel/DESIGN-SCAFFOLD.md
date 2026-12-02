@@ -139,7 +139,7 @@ variants it listed were each answered, and the answer is the row itself.
 | Ratchet | Now | What closes it |
 |---|---|---|
 | Empty states explaining an emptiness | **0** | reached this round: every EmptyState states the absence |
-| Success strips drawn inside a block | 1 | the bulk-edit dialog, whose message arrives as a prop |
+| Success strips drawn inside a block | **0** | reached this round: the bulk-edit dialog announces through the snackbar, and the failure list stays in the block because it is data, not a moment |
 | Dialogs still sizing themselves | 17 | each moves onto the shared width prop as its page comes up |
 | Dictionary keys with no static reader | 50 (ratcheted) | eight empty-row strings removed this round; the rest are checked, not deleted, because a dynamic key can still reach a name a grep cannot |
 

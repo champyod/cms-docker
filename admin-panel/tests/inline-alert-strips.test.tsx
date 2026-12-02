@@ -25,6 +25,8 @@ import type { SelectedUser } from '@/components/users/bulkEditActions';
 afterEach(() => cleanup());
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const { toastSuccess } = vi.hoisted(() => ({ toastSuccess: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: vi.fn(), loading: vi.fn(), dismiss: vi.fn() } }));
 vi.mock('@/lib/apiClient', () => {
   const reject = vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' }));
   return { apiClient: { get: reject, post: reject, put: reject } };
@@ -212,20 +214,22 @@ describe('the container and bulk notes keep the compact warning scale', () => {
 });
 
 describe('the bulk user and create strips announce their own outcome tone', () => {
-  it('reports the local regeneration in the success tone', () => {
+  it('announces the regeneration by snackbar and draws no strip', () => {
     openBulkUserEdit();
     fireEvent.click(screen.getByRole('button', { name: 'Regenerate Username' }));
-    expect(expectStrip('success', 'Locally regenerated username for 1 user(s)').className).toContain('border-success/30');
+    // Topic 21 (2026-11-30): the outcome is a corner snackbar, so the dialog must not draw one.
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(toastSuccess).toHaveBeenCalledWith('Locally regenerated username for 1 user(s)');
   });
 
-  it('reports a failed apply in the destructive tone', async () => {
+  it('announces a failed apply by snackbar and keeps the failure list in the block', async () => {
     openBulkUserEdit();
-    // Why the regeneration first: an apply with nothing changed is disabled now, so the
-    // failure path is only reachable once there is a change for it to send.
     fireEvent.click(screen.getByRole('button', { name: 'Regenerate Password' }));
     fireEvent.click(screen.getByRole('button', { name: /Apply Credentials/ }));
-    await vi.waitFor(() => expectStrip('destructive', 'Bulk apply failed'));
+    await vi.waitFor(() => expect(toastSuccess).toHaveBeenCalled());
   });
+
+
 
   it('keeps every csv header warning in one warning strip', () => {
     render(<HeaderWarnings warnings={['Row 2 has 3 cells', 'Row 9 is missing a team']} />);

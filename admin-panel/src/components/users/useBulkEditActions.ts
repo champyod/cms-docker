@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import { toast } from 'sonner';
+
 import { getTeams } from '@/app/actions/teams';
 import { PASSWORD_CONFIG, USERNAME_CONFIG, type GeneratorConfig } from '@/lib/credential-template';
 import { downloadCsvFile } from '@/lib/csv-download';
@@ -22,7 +24,6 @@ interface BulkEditActionsOptions {
 
 export function useBulkEditActions({ selectedUsers, contests, onSuccess, onClose }: BulkEditActionsOptions) {
   const [loading, setLoading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedContestId, setSelectedContestId] = useState<number>(contests[0]?.id ?? 0);
   const [teamContestId, setTeamContestId] = useState<number>(contests[0]?.id ?? 0);
@@ -103,7 +104,6 @@ export function useBulkEditActions({ selectedUsers, contests, onSuccess, onClose
     timezone,
     emailDomain,
     setLoading,
-    setStatusMessage,
     setErrorMessage,
     onSuccess,
   });
@@ -114,10 +114,10 @@ export function useBulkEditActions({ selectedUsers, contests, onSuccess, onClose
     if (selectedUserIds.length === 0) return;
     setLoading(true);
     setErrorMessage('');
-    setStatusMessage('');
     const templates = { username: usernameTemplate, password: passwordTemplate, usernameConfig, passwordConfig };
     setRows((previous) => regenerateCredentials(previous, mode, templates));
-    setStatusMessage(`Locally regenerated ${mode} for ${selectedUserIds.length} user(s)`);
+    // Topic 21 (2026-11-30): the outcome of an action is a corner snackbar, so it survives the close.
+    toast.success(`Locally regenerated ${mode} for ${selectedUserIds.length} user(s)`);
     setLoading(false);
   };
 
@@ -133,13 +133,12 @@ export function useBulkEditActions({ selectedUsers, contests, onSuccess, onClose
       closeAfter,
       onClose,
       onSuccess,
-      { setLoading, setErrorMessage, setStatusMessage, setFailures },
+      { setLoading, setErrorMessage, setFailures },
       passwordKind,
     );
 
   return {
     loading,
-    statusMessage,
     errorMessage,
     failures,
     credentialChangeCount,
@@ -180,7 +179,6 @@ export function useBulkEditActions({ selectedUsers, contests, onSuccess, onClose
     selectedUserIds,
     setRows,
     setLoading,
-    setStatusMessage,
     setErrorMessage,
     exportCurrentPasswords: batch.exportCurrentPasswords,
     runContestMutation: batch.runContestMutation,

@@ -1,3 +1,5 @@
+import { toast } from 'sonner';
+
 import { apiClient } from '@/lib/apiClient';
 import { generateRun, renderTemplate, USERNAME_CHARS, type GeneratorConfig } from '@/lib/credential-template';
 import { openServerDownload } from '@/lib/csv-download';
@@ -40,7 +42,6 @@ export interface BatchActionResult {
 export interface CredentialSetter {
   setLoading: (value: boolean) => void;
   setErrorMessage: (value: string) => void;
-  setStatusMessage: (value: string) => void;
   setFailures: (value: BatchFailure[]) => void;
 }
 
@@ -120,7 +121,7 @@ export async function submitCredentialUpdates(
   setters: CredentialSetter,
   passwordKind: PasswordKind
 ): Promise<void> {
-  const { setLoading, setErrorMessage, setStatusMessage, setFailures } = setters;
+  const { setLoading, setErrorMessage, setFailures } = setters;
   const updates = collectCredentialUpdates(rows, baseline);
 
   if (updates.length === 0) {
@@ -134,7 +135,6 @@ export async function submitCredentialUpdates(
 
   setLoading(true);
   setErrorMessage('');
-  setStatusMessage('');
   setFailures([]);
 
   await postCredentialUpdates(updates, passwordKind, closeAfter, onClose, onSuccess, setters);
@@ -148,7 +148,7 @@ async function postCredentialUpdates(
   onSuccess: () => void,
   setters: CredentialSetter
 ): Promise<void> {
-  const { setLoading, setErrorMessage, setStatusMessage, setFailures } = setters;
+  const { setLoading, setErrorMessage, setFailures } = setters;
 
   try {
     const result = await apiClient.post('/api/users/batch', { action: 'apply-credentials', updates, passwordKind }) as BatchActionResult;
@@ -171,11 +171,12 @@ async function postCredentialUpdates(
     }
 
     const summary = `Applied credentials for ${count} user(s)`;
-    if (failed.length > 0) {
-      setStatusMessage(`${summary}, ${failed.length} failed`);
-    } else {
-      setStatusMessage(passwordChanged ? `${summary} and exported the new passwords` : summary);
-    }
+    // Topic 21 (2026-11-30): the outcome is a corner snackbar, so it survives the dialog closing.
+    toast.success(
+      failed.length > 0
+        ? `${summary}, ${failed.length} failed`
+        : passwordChanged ? `${summary} and exported the new passwords` : summary,
+    );
     setLoading(false);
     onSuccess();
     if (closeAfter) onClose();

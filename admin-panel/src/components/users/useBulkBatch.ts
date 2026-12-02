@@ -1,5 +1,7 @@
 'use client';
 
+import { toast } from 'sonner';
+
 import { apiClient } from '@/lib/apiClient';
 import { openServerDownload } from '@/lib/csv-download';
 import type { BatchActionResult, ContestOption, SelectedUser } from './bulkEditActions';
@@ -17,7 +19,6 @@ interface BatchDeps {
   timezone: string;
   emailDomain: string;
   setLoading: (value: boolean) => void;
-  setStatusMessage: (value: string) => void;
   setErrorMessage: (value: string) => void;
   onSuccess: () => void;
 }
@@ -38,7 +39,6 @@ export function useBulkBatch(deps: BatchDeps) {
   ): Promise<void> => {
     deps.setLoading(true);
     deps.setErrorMessage('');
-    deps.setStatusMessage('');
     const result = (await apiClient.post('/api/users/batch', payload)) as BatchActionResult;
     if (!result.success) {
       deps.setErrorMessage(result.error || options.fallbackError || 'Failed to update users');
@@ -46,7 +46,8 @@ export function useBulkBatch(deps: BatchDeps) {
       return;
     }
     if (options.applyLocal) deps.setRows(options.applyLocal);
-    deps.setStatusMessage(buildStatus(result));
+    // Topic 21 (2026-11-30): a batch outcome is a corner snackbar, not a strip inside the dialog.
+    toast.success(buildStatus(result));
     deps.setLoading(false);
     deps.onSuccess();
   };
@@ -55,7 +56,6 @@ export function useBulkBatch(deps: BatchDeps) {
     if (deps.selectedUserIds.length === 0) return;
     deps.setLoading(true);
     deps.setErrorMessage('');
-    deps.setStatusMessage('');
     try {
       const result = (await apiClient.post('/api/users/batch', {
         action: 'export-current',
@@ -67,10 +67,10 @@ export function useBulkBatch(deps: BatchDeps) {
         return;
       }
       if (result.downloadUrl) openServerDownload(result.downloadUrl, `users-plaintext-${Date.now()}.csv`);
-      deps.setStatusMessage(
+      toast.success(
         typeof result.count === 'number' && result.count > 0
           ? `Exported ${result.count} plain-text password(s)`
-          : 'No plain-text stored passwords in selection'
+          : 'No plain-text stored passwords in selection',
       );
     } catch (error) {
       deps.setErrorMessage((error as Error)?.message || 'Network error');
