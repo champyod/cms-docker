@@ -178,7 +178,7 @@ is one step and is already planned.
 
 | Row | The question | What follows the answer |
 |---|---|---|
-| 25 | `ContestModalShell` (896) and `TaskModal` (896) and `ShortcutOverlay` (576): editor 672, worktable 1024, or keep? | one batch: each takes `width="editor"` or `width="worktable"` on the shared Dialog, `design:dialog` re-baselined to 0, the ratchet closes |
+| 25 | `ShortcutOverlay` (576), a key sheet: editor 672, worktable 1024, or keep? | one step: the shared Dialog takes `width="editor"` or `width="worktable"`, `design:dialog` re-baselines to 0, and the ratchet closes. The two tabbed forms that once sat here already moved, because the decided rule classified them |
 | 26 | 243 raw controls (32px primitive vs ~48px ad-hoc) and 202 status colours (the gate's chip vs the decided one): which first, or neither yet? | one file per step: the control swaps to `Button`/`Input`/`Select` and the status colour to the decided chip, with the baseline lowered after each; `design:controls` and `design:colour` keep refusing anything new |
 | 27 | which surface renders the first withheld block (`DeniedSurface`), and which read path reports the first stale age (`StaleStrip`)? | one wiring step each: the surface passes its own headers and words to the component, and the read path supplies the age |
 
