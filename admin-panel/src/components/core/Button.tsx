@@ -108,7 +108,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const { hasChildren, isIconOnly } = getIconOnlyState(children, icon, iconOnly);
     // States are CSS on the token layer, so prefers-reduced-motion reaches them; a spring could not be.
     if (!hasChildren && !icon && !loading) {
-      return <EmptyState title="No action available" description="Button content is empty" />;
+      return <EmptyState title="No action available" />;
     }
     const ariaLabel = getAriaLabel(isIconOnly, tooltip, children);
     const button = (

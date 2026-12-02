@@ -17,7 +17,9 @@ const problems = [];
 
 // Both languages: the Thai side addresses the reader with คุณ and claims the panel's own work with ของเรา.
 const SECOND_PERSON = /\b(you|your|yours|yourself|we|our|ours|us)\b|คุณ|ของเรา/i;
-const POLITE = /\bplease\b/i;
+// Thai politeness: กรุณา is the request form the dry voice does not use, and it survived the English pass
+// until the Thai falsification exposed it.
+const POLITE = /\bplease\b|กรุณา/i;
 
 function walkStrings(value, path, out) {
   if (typeof value === 'string') { out.push([path, value]); return; }

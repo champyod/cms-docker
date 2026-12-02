@@ -7,7 +7,7 @@ export const Skeleton = UISkeleton;
 export function SkeletonText({ lines = 3, className }: { lines?: number; className?: string }) {
   const safeLines = lines ?? 3;
   if (safeLines === null || safeLines <= 0) {
-    return <EmptyState title="No content available" description="Nothing to display" />;
+    return <EmptyState title="No content available" />;
   }
   return (
     <div role="status" aria-live="polite" aria-busy="true" className={cn('space-y-2', className)}>

@@ -122,7 +122,7 @@ export function Dialog({
             {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeader>
         )}
-        {isContentEmpty ? <EmptyState title="No content available" description="Dialog content is empty" /> : children}
+        {isContentEmpty ? <EmptyState title="No content available" /> : children}
         {footer && <UIDialogFooter>{footer}</UIDialogFooter>}
       </DialogContent>
     </UIDialog>

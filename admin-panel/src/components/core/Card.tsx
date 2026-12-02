@@ -20,7 +20,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, children, active, ...props }, ref) => {
     const isEmpty = children === null || children === undefined;
     if (isEmpty) {
-      return <EmptyState title="No content available" description="Card content is empty" />;
+      return <EmptyState title="No content available" />;
     }
     return (
       <AdapterCard

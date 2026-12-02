@@ -58,6 +58,7 @@ describe('surfaceLoadMessages', () => {
   it('reads the denied and failed copy from the dictionary', () => {
     const messages = surfaceLoadMessages(en);
     expect(messages.denied).toEqual({ title: en.errors.permissionDenied, description: en.errors.contactAdmin });
-    expect(messages.failed).toEqual({ title: en.states.error.generic, description: en.states.retry.description });
+    // 23c-copy: the failed surface is one line, so the builder produces no description for it.
+    expect(messages.failed).toEqual({ title: en.states.error.generic });
   });
 });

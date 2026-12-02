@@ -103,7 +103,7 @@ describe('People and Evaluation error boundaries', () => {
     const container = renderBoundary(<Component error={failure} reset={reset} />);
 
     expect(container.textContent).toContain(en.states.retry.label);
-    expect(container.textContent).toContain(en.states.retry.description);
+    // 23c-copy: the error surface states one line, so no description reaches it.
     expect(document.body.textContent).not.toContain(failure.message);
     // Why: a permission failure reaches this boundary as a 403-shaped error, so
     // the rendered copy must not name a permission or an authorization failure.

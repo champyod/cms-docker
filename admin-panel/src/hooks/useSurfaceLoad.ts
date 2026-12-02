@@ -20,7 +20,9 @@ export interface SurfaceLoadMessages {
 export function surfaceLoadMessages(dict: Dictionary): SurfaceLoadMessages {
   return {
     denied: { title: dict.errors.permissionDenied, description: dict.errors.contactAdmin },
-    failed: { title: dict.states.error.generic, description: dict.states.retry.description },
+    // Topic 23c-copy (2026-12-01): a failed surface states its title and its action, so it has no
+    // description to build here.
+    failed: { title: dict.states.error.generic },
   };
 }
 

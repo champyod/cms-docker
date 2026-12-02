@@ -1299,8 +1299,7 @@
   },
   "states": {
     "retry": {
-      "label": "Retry",
-      "description": "The data could not be loaded. Retry the request."
+      "label": "Retry"
     },
     "loading": {
       "deployments": "Loading contest deployment...",

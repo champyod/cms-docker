@@ -94,8 +94,8 @@ describe('dictionary parity', () => {
   });
 
   it('translates every added state string rather than reusing the English sentence', () => {
-    for (const key of ['retry.label', 'retry.description'] as const) {
-      const [section, field] = key.split('.') as ['retry', 'label' | 'description'];
+    for (const key of ['retry.label'] as const) {
+      const [section, field] = key.split('.') as ['retry', 'label'];
       expect(th.states[section][field]).not.toBe(en.states[section][field]);
     }
     expect(th.submissions.lanesDescription).not.toBe(en.submissions.lanesDescription);

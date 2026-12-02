@@ -22,7 +22,6 @@ export function RecordTabError({ title, reset }: {
   return (
     <EmptyState
       title={title}
-      description={retry.description}
       actionLabel={retry.label}
       onAction={reset}
     />

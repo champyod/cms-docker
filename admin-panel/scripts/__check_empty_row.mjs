@@ -26,6 +26,8 @@ if (/description="Table has no rows/.test(table)) problems.push('the table fallb
 for (const locale of ['en', 'th']) {
   const dict = JSON.parse(read('src/dictionaries/' + locale + '.json'));
   if (dict.contests?.list?.emptyDescription !== undefined) problems.push(locale + ' still carries the contests empty description');
+  // The tab error boundary's retired sentence: a failed surface is one line (23c-copy).
+  if (dict.states?.retry?.description !== undefined) problems.push(locale + ' carries the retired retry description');
 }
 
 // A ratchet over the empty states that still carry a description: it may only fall.

@@ -31,7 +31,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, children, outerClassName, mobileCards, caption, ...props }, ref) => {
     const isEmpty = children === null || children === undefined;
     if (isEmpty) {
-      return <EmptyState title="No data available" description="Table has no rows to display" />;
+      return <EmptyState title="No data available" />;
     }
     const table = (
       <TableElement ref={ref} className={className} {...props}>

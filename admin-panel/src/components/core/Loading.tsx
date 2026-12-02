@@ -12,7 +12,7 @@ interface LoadingProps {
 export function Loading({ text = "Loading...", className, fullScreen = false }: LoadingProps) {
     const safeText = text ?? "Loading...";
     if (safeText === null || safeText === undefined) {
-        return <EmptyState title="Loading" description="Content is loading" />;
+        return <EmptyState title="Loading" />;
     }
     if (fullScreen) {
         return (
