@@ -100,7 +100,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
       open={isOpen}
       onOpenChange={(open) => { if (!open) onClose(); }}
       title={`Edit window of ${count} contest${count === 1 ? '' : 's'}`}
-      className="sm:max-w-lg"
+      width="editor"
       pending={loading}
     >
       {error && <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert>}

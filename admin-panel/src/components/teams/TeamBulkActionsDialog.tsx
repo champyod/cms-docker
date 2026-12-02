@@ -154,7 +154,7 @@ export function TeamBulkActionsDialog({
       onOpenChange={(open) => { if (!open) close(); }}
       title={copy.bulkActions.title}
       description={copy.bulkActions.description}
-      className="sm:max-w-lg"
+      width="editor"
     >
       <form id="team-bulk-form" onSubmit={(event) => { void handleSubmit(event); }} className="space-y-4">
         {error && <InlineAlert tone="destructive" density="regular">{error}</InlineAlert>}

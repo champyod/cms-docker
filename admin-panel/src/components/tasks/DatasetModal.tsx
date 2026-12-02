@@ -209,7 +209,8 @@ export function DatasetModal({ isOpen, onClose, taskId, dataset, onSuccess, perm
           confirmDisabled={loading}
         />
       }
-      className="flex w-full flex-col gap-0 p-0 sm:max-h-[70vh] sm:max-w-3xl"
+      width="editor"
+      className="flex w-full flex-col gap-0 p-0 sm:max-h-[70vh]"
     >
       <ResponsiveModalShell
         sidebarWidthClass="sm:w-48"

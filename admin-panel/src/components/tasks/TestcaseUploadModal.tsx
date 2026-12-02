@@ -148,7 +148,8 @@ export function TestcaseUploadModal({ isOpen, onClose, datasetId, currentScoreTy
             cancelDisabled={loading || upload.processing}
           />
         }
-        className="flex w-full flex-col gap-0 p-0 sm:max-h-[70vh] sm:max-w-3xl"
+        width="editor"
+        className="flex w-full flex-col gap-0 p-0 sm:max-h-[70vh]"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {step === 1 ? (

@@ -37,7 +37,7 @@ export function GroupDeleteDialog({
       }}
       title="Delete Group"
       description={dict.deleteConfirm}
-      className="max-w-md"
+      width="confirm"
     >
       {error && <InlineAlert tone="destructive" density="regular">{error}</InlineAlert>}
       <div className="space-y-4">

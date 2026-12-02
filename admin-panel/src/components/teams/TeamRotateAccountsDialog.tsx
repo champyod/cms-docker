@@ -101,7 +101,7 @@ export function TeamRotateAccountsDialog({
       onOpenChange={(open) => { if (!open) close(); }}
       title={strings.title}
       description={strings.description}
-      className="sm:max-w-lg"
+      width="editor"
     >
       <div className="space-y-4">
         {error !== '' && <InlineAlert tone="destructive" density="regular">{error}</InlineAlert>}

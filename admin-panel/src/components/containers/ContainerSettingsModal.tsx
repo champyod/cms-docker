@@ -125,7 +125,7 @@ export function ContainerSettingsModal({
       onOpenChange={(open) => { if (!open) onClose(); }}
       title="Container Settings"
       description={containerName}
-      className="max-w-lg"
+      width="editor"
       footer={
         <ModalFooter
           className="flex-col gap-2 sm:flex-row"

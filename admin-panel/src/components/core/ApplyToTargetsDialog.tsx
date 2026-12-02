@@ -198,7 +198,7 @@ function ApplyTargetsBody({
         if (!open) onClose();
       }}
       title={copy.title}
-      className="sm:max-w-lg"
+      width="editor"
       pending={loading}
     >
       {error !== '' && <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert>}
