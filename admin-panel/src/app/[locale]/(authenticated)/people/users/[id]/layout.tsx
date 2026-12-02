@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { DetailSurface, type DetailSurfaceProps } from '@/components/core/DetailSurface';
 import { RecordTabRefreshRegistrar } from '@/hooks/useRecordTabRefresh';
 import { UserDetailFrame } from '@/components/users/UserDetailFrame';
+import { UserDangerZone } from '@/components/users/UserDangerZone';
 import { UserRecordHeader } from '@/components/users/UserRecordHeader';
 import type { Dictionary } from '@/lib/dictionary';
 import { getDictionary } from '@/i18n';
@@ -99,7 +100,17 @@ export default async function UserRecordLayout({
       </>
     ),
     tabs: buildUserTabs(locale, id, effective, dictionary),
-    children,
+    children: (
+      <>
+        {children}
+        {/* Topics 20 and 20a: the action that removes the record sits at its end, never on a list row. */}
+        <UserDangerZone
+          userId={id}
+          canDelete={effective.has('user:delete')}
+          locale={locale}
+        />
+      </>
+    ),
     className: 'space-y-6',
   } satisfies DetailSurfaceProps;
   // Why: the edit header refreshes through a registered router instead of

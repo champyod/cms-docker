@@ -137,8 +137,6 @@ describe('users list select-all', () => {
           permissionKeys={[]}
           selectAllLabel={en.users.selectAllFiltered}
           onOpen={vi.fn()}
-          onEdit={vi.fn()}
-          onDelete={vi.fn()}
         />,
       ),
     );

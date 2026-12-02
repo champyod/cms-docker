@@ -10,7 +10,7 @@ import { UserListPagination } from './UserListPagination';
 import { UserListTable } from './UserListTable';
 import { UserSearchToolbar } from './UserSearchToolbar';
 import type { UserListProps } from './userTableTypes';
-import { useUserCapabilities, useUserDelete, useUserDialogs } from './useUserListActions';
+import { useUserCapabilities, useUserDialogs } from './useUserListActions';
 import { useRegisterUserListRefresh } from './useUserListRefresh';
 import { useUserListRows } from './useUserListRows';
 import { useUserSelection } from './useUserSelection';
@@ -23,7 +23,7 @@ export function UserList({ initialUsers, totalPages, currentPage, perPage, initi
   const dialogs = useUserDialogs();
   const router = useAppRouter();
   const refresh = () => { void rows.fetchUsers(); };
-  const removeUser = useUserDelete(capabilities.canDelete, refresh);
+
   // Why the registration lives here: the create dialogs sit in the page header, in a
   // different client tree, so this is the only holder of the fetch that knows the
   // current page and search, and the only place a header-owned save can come back to.
@@ -44,8 +44,7 @@ export function UserList({ initialUsers, totalPages, currentPage, perPage, initi
         permissionKeys={permissionKeys}
         selectAllLabel={dict.users.selectAllFiltered}
         onOpen={(user: UsersPageRow) => router.push(buildRoute(locale, 'people.user-record', { id: user.id }))}
-        onEdit={dialogs.openEdit}
-        onDelete={(userId) => { void removeUser(userId); }}
+
       />
       <UserListPagination rows={rows} />
       {capabilities.canManage && (

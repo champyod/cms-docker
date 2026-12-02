@@ -125,8 +125,6 @@ describe('user list row navigation', () => {
           onToggleAll={vi.fn()}
           onToggleOne={vi.fn()}
           onOpen={onOpen}
-          onEdit={vi.fn()}
-          onDelete={vi.fn()}
         />
       </DictionaryProvider>,
     );
@@ -157,8 +155,6 @@ describe('user list row navigation', () => {
           onToggleAll={vi.fn()}
           onToggleOne={onToggleOne}
           onOpen={onOpen}
-          onEdit={vi.fn()}
-          onDelete={vi.fn()}
         />
       </DictionaryProvider>,
     );
@@ -200,15 +196,15 @@ describe('user list row navigation', () => {
   });
 });
 
-describe('user list row action cluster', () => {
-  function renderUserTable(onEdit: (user: UsersPageRow) => void, onDelete: (id: number) => void, permissionKeys: readonly string[] = ['user:update', 'user:delete']): void {
+describe('user list row states the record and carries no verbs (topics 20, 20a)', () => {
+  it('renders the row without edit or delete controls', () => {
     render(
       <DictionaryProvider dict={en}>
         <UserTable
           users={[USER_ROW]}
           loading={false}
           selectedIds={new Set()}
-          permissionKeys={permissionKeys}
+          permissionKeys={['user:update', 'user:delete']}
           pageNumber={1}
           perPage={20}
           allSelected={false}
@@ -217,57 +213,12 @@ describe('user list row action cluster', () => {
           onToggleAll={vi.fn()}
           onToggleOne={vi.fn()}
           onOpen={vi.fn()}
-          onEdit={onEdit}
-          onDelete={onDelete}
         />
       </DictionaryProvider>,
     );
-  }
-
-  it('keeps 44px targets and marks edit, not delete, as the shortcut primary', () => {
-    renderUserTable(vi.fn(), vi.fn());
-    // Why both: the table renders the mobile card and the desktop row, so one record owns two clusters.
-    const edits = screen.getAllByRole('button', { name: 'Edit user ada' });
-    const removes = screen.getAllByRole('button', { name: 'Delete user ada' });
-    expect(edits).toHaveLength(2);
-    for (const edit of edits) {
-      expectTouchTarget(edit);
-      expect(edit.getAttribute('data-shortcut-primary')).toBe('true');
-    }
-    for (const remove of removes) {
-      expectTouchTarget(remove);
-      expect(remove.hasAttribute('data-shortcut-primary')).toBe(false);
-    }
-  });
-
-  // Why: the cluster used to sit behind one user:update flag, so a delete-only reader saw
-  // no controls at all. Each action now carries the permission its own server route demands.
-  it('gates edit and delete on their own keys rather than one shared flag', () => {
-    renderUserTable(vi.fn(), vi.fn(), ['user:delete']);
-    expect(screen.queryByRole('button', { name: 'Edit user ada' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Delete user ada' })).toHaveLength(2);
-    cleanup();
-    renderUserTable(vi.fn(), vi.fn(), ['user:update']);
-    expect(screen.getAllByRole('button', { name: 'Edit user ada' })).toHaveLength(2);
-    expect(screen.queryByRole('button', { name: 'Delete user ada' })).toBeNull();
-  });
-
-  // Why the marker and the press are both asserted: the marker is what
-  // findPrimaryAction queries for, so losing it is what silently reroutes Enter.
-  it('activates the edit action when Enter reaches a selected row', () => {
-    mockPush.mockClear();
-    const onEdit = vi.fn();
-    const onDelete = vi.fn();
-    renderUserTable(onEdit, onDelete);
-    const preventDefault = vi.fn();
-    const row = document.querySelector<HTMLElement>('[data-shortcut-row="17"]');
-    if (!row) throw new Error('Missing shortcut row');
-
-    activateSelectedRow({ key: 'Enter', target: row, preventDefault }, { current: 0 });
-
-    expect(preventDefault).toHaveBeenCalledTimes(1);
-    expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onDelete).not.toHaveBeenCalled();
-    expect(mockPush).not.toHaveBeenCalled();
+    // A row opened with Enter, and a row that offered a second button beside that gesture, was one
+    // miss-click from deleting a person.
+    expect(screen.queryByRole('button', { name: /Edit user ada/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Delete user ada/ })).toBeNull();
   });
 });

@@ -9,7 +9,6 @@
     "src/components/settings/EnvSectionCard.tsx",
     "src/components/submissions/SubmissionList.tsx",
     "src/components/tasks/TaskList.tsx",
-    "src/components/tasks/task-detail-datasets.tsx",
-    "src/components/users/UserTable.tsx"
+    "src/components/tasks/task-detail-datasets.tsx"
   ]
 }

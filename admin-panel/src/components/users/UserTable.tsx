@@ -1,16 +1,14 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
-import { Pencil, Trash2, Users } from 'lucide-react';
+import { useMemo } from 'react';
+import { Users } from 'lucide-react';
 
 import { EmptyState } from '@/components/core/EmptyState';
 import { ResponsiveTable } from '@/components/core/ResponsiveTable';
-import { RowActions, rowActionGroupLabel } from '@/components/core/RowActions';
 import { Skeleton } from '@/components/core/Skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/core/Table';
-import { useDictionary } from '@/hooks/useDictionary';
-import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
+import { useDictionary } from '@/hooks/useDictionary';
 import { CHECKBOX_CLASS, buildUserColumns, getUserRowProps } from './userColumns';
 import type { UserRow, UserTableProps } from './userTableTypes';
 
@@ -27,8 +25,6 @@ export function UserTable({
   onToggleAll,
   onToggleOne,
   onOpen,
-  onEdit,
-  onDelete,
   sort = null,
   onSortChange,
 }: UserTableProps) {
@@ -46,26 +42,6 @@ export function UserTable({
 
   const getRowClassName = (row: UserRow): string | undefined =>
     selectedIds.has(row.user.id) ? ROW_CHECKED_CLASSES.join(' ') : undefined;
-
-  // Why: shared by desktop rows and mobile cards, with 44px targets kept
-  // in this fragment so both layouts stay touch-sized.
-  const renderRowActions = useCallback(
-    (row: UserRow) => {
-      const { user } = row;
-      return (
-        <RowActions
-          ariaLabel={rowActionGroupLabel(dict, 'users')}
-          primaryActionKey="edit"
-          permissionKeys={permissionKeys}
-          actions={[
-            { key: 'edit', label: `Edit user ${user.username}`, icon: Pencil, onClick: () => onEdit(user), permission: ACTION_PERMISSIONS.updateUser, className: 'min-h-11 min-w-11' },
-            { key: 'delete', label: `Delete user ${user.username}`, icon: Trash2, onClick: () => onDelete(user.id), permission: ACTION_PERMISSIONS.deleteUser, className: 'min-h-11 min-w-11' },
-          ]}
-        />
-      );
-    },
-    [permissionKeys, dict, onEdit, onDelete],
-  );
 
   if (loading && users.length === 0) {
     return (
@@ -116,7 +92,7 @@ export function UserTable({
       getRowKey={(row) => row.user.id}
       getRowProps={(row) => getUserRowProps(row, onOpen)}
       getRowClassName={getRowClassName}
-      renderRowActions={renderRowActions}
+
       sort={sort}
       onSortChange={onSortChange}
       emptyState={

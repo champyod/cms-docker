@@ -12,13 +12,12 @@ export interface UserListTableProps {
   readonly permissionKeys: readonly string[];
   readonly selectAllLabel: string;
   readonly onOpen: (user: UsersPageRow) => void;
-  readonly onEdit: (user: UsersPageRow) => void;
-  readonly onDelete: (userId: number) => void;
+
 }
 
 // Why the wiring lives here: the table contract has eleven props, and passing
 // them from the shell would bury the list's own composition.
-export function UserListTable({ rows, selection, permissionKeys, selectAllLabel, onOpen, onEdit, onDelete }: UserListTableProps) {
+export function UserListTable({ rows, selection, permissionKeys, selectAllLabel, onOpen }: UserListTableProps) {
   // Why the header cell walks `filteredIds` and not `users`: the list reads every id the applied
   // search matches, so one click covers the whole filter rather than the page on screen.
   const allSelected = rows.filteredIds.length > 0 && rows.filteredIds.every((id) => selection.selectedIds.has(id));
@@ -42,8 +41,7 @@ export function UserListTable({ rows, selection, permissionKeys, selectAllLabel,
       onToggleAll={toggleAll}
       onToggleOne={selection.toggleOne}
       onOpen={onOpen}
-      onEdit={onEdit}
-      onDelete={onDelete}
+
       sort={rows.sort}
       onSortChange={rows.setSort}
     />

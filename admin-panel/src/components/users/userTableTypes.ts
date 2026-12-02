@@ -31,8 +31,6 @@ export interface UserTableProps {
   onToggleAll: (checked: boolean) => void;
   onToggleOne: (userId: number, checked: boolean) => void;
   onOpen: (user: UsersPageRow) => void;
-  onEdit: (user: UsersPageRow) => void;
-  onDelete: (id: number) => void;
   sort?: ListSortInput;
   onSortChange?: (sort: ListSortInput) => void;
 }
