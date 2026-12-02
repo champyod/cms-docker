@@ -129,18 +129,12 @@
     "welcome": "ยินดีต้อนรับกลับ ผู้ดูแลระบบ",
     "description": "สถานะการแข่งขันวันนี้",
     "stats": {
-      "totalUsers": "ผู้ใช้งานทั้งหมด",
-      "totalContests": "การแข่งขันทั้งหมด",
-      "totalSubmissions": "การส่งคำตอบทั้งหมด",
       "activeContesters": "{count} คนลงทะเบียนในการแข่งขันที่กำลังดำเนินอยู่",
       "activeContests": "{count} กำลังแข่งขัน",
       "pendingSubmissions": "{count} รอตรวจ",
-      "services": "บริการ",
-      "servicesRunning": "ทำงาน {running} จาก {total}"
+      "services": "บริการ"
     },
     "recentActivity": "ความเคลื่อนไหวล่าสุด",
-    "activitySubmitted": "{user} ส่งคำตอบใน {task}",
-    "emptyActivity": "ยังไม่มีการส่งคำตอบ ความเคลื่อนไหวจะปรากฏที่นี่เมื่อมีการส่งเข้ามา",
     "submissionsPerDay": "จำนวนการส่งต่อวัน",
     "scoredPerDay": "จำนวนการตรวจต่อวัน",
     "today": "วันนี้",
@@ -153,12 +147,9 @@
     "answersToCheck": "คำตอบรอตรวจ",
     "oldestWaiting": "รอนานสุด {age}",
     "questionsWaiting": "คำถามรอตอบ",
-    "oldestAsked": "ถามนานสุด {age}",
     "contestEndsToday": "การแข่งขันที่จบวันนี้",
     "nextDeadline": "อีก {time}",
     "judgeQueue": "คิวตรวจ",
-    "queueShards": "ใน {count} ชาร์ด",
-    "servicesSummary": "บริการ",
     "backupSummary": "สำรองล่าสุด",
     "backupNever": "ยังไม่มี",
     "adminActions": "การกระทำผู้ดูแลวันนี้",
@@ -167,20 +158,13 @@
     "review": "ตรวจ",
     "open": "เปิด",
     "queue": "คิว",
-    "adminAccounts": "บัญชีผู้ดูแล",
-    "groupsCount": "กลุ่ม",
-    "monitorTargets": "ปลายทางที่ตรวจสอบ",
-    "bansCount": "ที่อยู่ที่ถูกแบน",
     "lockoutsCount": "บัญชีที่ถูกล็อก",
-    "participantsCount": "ผู้เข้าร่วม",
     "answersSent": "คำตอบที่ส่งแล้ว",
     "nextDeadlineLabel": "กำหนดปิดครั้งถัดไป"
   },
   "errors": {
     "permissionDenied": "ไม่มีสิทธิ์เข้าถึง",
-    "permissionRequired": "หน้านี้ต้องใช้สิทธิ์ {permission}",
-    "contactAdmin": "ผู้ดูแลระบบสามารถให้สิทธิ์ได้",
-    "returnToDashboard": "กลับไปหน้าแดชบอร์ด"
+    "contactAdmin": "ผู้ดูแลระบบสามารถให้สิทธิ์ได้"
   },
   "participation": {
     "ip": {
@@ -298,23 +282,17 @@
     "subtitle": "จัดการผู้ใช้งานและผู้เข้าร่วมการแข่งขัน",
     "participations": "{count} การเข้าร่วมการแข่งขัน",
     "allUsers": "ผู้ใช้งานทั้งหมด",
-    "bulkAddUsers": "เพิ่มผู้ใช้จำนวนมาก",
     "createUser": "สร้างผู้ใช้",
     "editUser": "แก้ไขผู้ใช้",
     "editSelected": "แก้ไขที่เลือก",
     "searchPlaceholder": "ค้นหาผู้ใช้...",
     "tableEmptyTitle": "ไม่พบผู้ใช้",
     "tableEmptyDescription": "ไม่พบผู้ใช้ที่ตรงกับการค้นหา",
-    "bulkCreateTitle": "เพิ่มผู้ใช้จำนวนมาก (CSV)",
-    "bulkEditTitle": "แก้ไขผู้ใช้ที่เลือก",
     "bulkEdit": {
       "ipTitle": "รายการ IP ที่อนุญาต",
       "ipContest": "การแข่งขัน",
       "ipApply": "ใช้รายการ IP ที่อนุญาต"
     },
-    "bulkCreateTemplate": "ดาวน์โหลดเทมเพลต CSV",
-    "bulkCreateParse": "แยกวิเคราะห์และแสดงตัวอย่าง",
-    "bulkOverwriteApply": "ใช้ข้อมูลรับรอง",
     "profile": {
       "username": "ชื่อผู้ใช้",
       "name": "ชื่อ-นามสกุล",
@@ -377,9 +355,6 @@
     "allTeams": "ทีมทั้งหมด",
     "addTeam": "เพิ่มทีม",
     "editTeam": "แก้ไขทีม",
-    "teamDetail": "รายละเอียดทีม",
-    "viewMembers": "ดูสมาชิกทีม",
-    "editTeamTooltip": "แก้ไขทีม",
     "deleteTeamTooltip": "ลบทีม",
     "tableEmptyTitle": "ไม่พบทีม",
     "tableEmptyDescription": "ทีมจะปรากฏที่นี่เมื่อสร้างแล้ว",
@@ -447,11 +422,8 @@
   "submissions": {
     "title": "การส่งคำตอบ",
     "subtitle": "ติดตามกิจกรรมการส่งคำตอบและผลลัพธ์แบบเรียลไทม์",
-    "allSubmissions": "การส่งคำตอบทั้งหมด",
-    "readOnlyBadge": "อ่านอย่างเดียว",
     "tableEmptyTitle": "ไม่พบการส่งคำตอบ",
     "tableEmptyDescription": "การส่งคำตอบจะปรากฏที่นี่เมื่อผู้เข้าแข่งขันเริ่มส่ง",
-    "viewSubmission": "ดูการส่งคำตอบ",
     "lanesDescription": "ลากการส่งคำตอบระหว่างแถว หรือย้ายแถวพร้อมระบุเหตุผล",
     "filters": {
       "search": "ค้นหา",
@@ -509,8 +481,6 @@
       "downloadPending": "กำลังเตรียมไฟล์ดาวน์โหลด...",
       "downloadSuccess": "เริ่มดาวน์โหลดแล้ว",
       "downloadFailure": "ดาวน์โหลดไม่สำเร็จ",
-      "batchPending": "กำลังส่งคำสั่งคำนวณใหม่เข้าคิว...",
-      "batchSuccess": "นำรายการส่ง {count} รายการเข้าคิวเพื่อคำนวณใหม่แล้ว",
       "batchFailure": "คำนวณใหม่แบบชุดไม่สำเร็จ"
     },
     "history": {
@@ -706,9 +676,6 @@
     "upAll": "เริ่มทั้งหมด",
     "selected": "เลือกแล้ว {count}",
     "clearSelection": "ล้างการเลือก",
-    "restartSelection": "รีสตาร์ตคอนเทนเนอร์ที่เลือก",
-    "stopSelection": "หยุดคอนเทนเนอร์ที่เลือก",
-    "logsSelection": "ดูบันทึกของรายการที่เลือก",
     "discordBadge": "ยังไม่ได้ตั้งค่า Discord",
     "discordWarning": "ยังไม่ได้ตั้งค่า Discord, ระบบจะข้ามการแจ้งเตือน",
     "stats": {

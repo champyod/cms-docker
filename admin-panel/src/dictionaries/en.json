@@ -129,18 +129,12 @@
     "welcome": "Welcome back, Admin",
     "description": "Today's state across contests.",
     "stats": {
-      "totalUsers": "Total Users",
-      "totalContests": "Total Contests",
-      "totalSubmissions": "Total Submissions",
       "activeContesters": "{count} enrolled in running contests",
       "activeContests": "{count} active now",
       "pendingSubmissions": "{count} pending",
-      "services": "Services",
-      "servicesRunning": "{running} of {total} running"
+      "services": "Services"
     },
     "recentActivity": "Recent activity",
-    "activitySubmitted": "{user} submitted to {task}",
-    "emptyActivity": "Nothing has been submitted yet. Activity appears here as submissions arrive.",
     "submissionsPerDay": "Submissions per day",
     "scoredPerDay": "Answers scored per day",
     "today": "today",
@@ -153,12 +147,9 @@
     "answersToCheck": "Answers to check",
     "oldestWaiting": "oldest waiting {age}",
     "questionsWaiting": "Questions waiting",
-    "oldestAsked": "oldest asked {age}",
     "contestEndsToday": "Contests end today",
     "nextDeadline": "next in {time}",
     "judgeQueue": "Judge queue",
-    "queueShards": "across {count} shards",
-    "servicesSummary": "Services",
     "backupSummary": "Last backup",
     "backupNever": "none yet",
     "adminActions": "Admin actions today",
@@ -167,20 +158,13 @@
     "review": "Review",
     "open": "Open",
     "queue": "Queue",
-    "adminAccounts": "Admin accounts",
-    "groupsCount": "Groups",
-    "monitorTargets": "Monitored targets",
-    "bansCount": "Banned addresses",
     "lockoutsCount": "Accounts locked out",
-    "participantsCount": "Participants",
     "answersSent": "Answers sent",
     "nextDeadlineLabel": "Next deadline"
   },
   "errors": {
     "permissionDenied": "Permission Denied",
-    "permissionRequired": "This page requires {permission}.",
-    "contactAdmin": "An administrator can grant access.",
-    "returnToDashboard": "Return to Dashboard"
+    "contactAdmin": "An administrator can grant access."
   },
   "participation": {
     "ip": {
@@ -298,23 +282,17 @@
     "subtitle": "Manage system users and participants.",
     "participations": "{count} participations",
     "allUsers": "All Users",
-    "bulkAddUsers": "Bulk Add Users",
     "createUser": "Create User",
     "editUser": "Edit User",
     "editSelected": "Edit Selected",
     "searchPlaceholder": "Search users...",
     "tableEmptyTitle": "No users found.",
     "tableEmptyDescription": "No user matches the search.",
-    "bulkCreateTitle": "Bulk Add Users (CSV)",
-    "bulkEditTitle": "Edit Selected Users",
     "bulkEdit": {
       "ipTitle": "IP allowlist",
       "ipContest": "Contest",
       "ipApply": "Apply IP allowlist"
     },
-    "bulkCreateTemplate": "Download CSV Template",
-    "bulkCreateParse": "Parse & Preview",
-    "bulkOverwriteApply": "Apply Credentials",
     "profile": {
       "username": "Username",
       "name": "Name",
@@ -377,9 +355,6 @@
     "allTeams": "All Teams",
     "addTeam": "Add Team",
     "editTeam": "Edit Team",
-    "teamDetail": "Team Details",
-    "viewMembers": "View team members",
-    "editTeamTooltip": "Edit team",
     "deleteTeamTooltip": "Delete team",
     "tableEmptyTitle": "No teams found",
     "tableEmptyDescription": "Teams will appear here once created.",
@@ -447,11 +422,8 @@
   "submissions": {
     "title": "Submissions",
     "subtitle": "Monitor real-time submission activity and results.",
-    "allSubmissions": "All Submissions",
-    "readOnlyBadge": "Read-only",
     "tableEmptyTitle": "No submissions found",
     "tableEmptyDescription": "Submissions will appear here once contestants start submitting.",
-    "viewSubmission": "View submission",
     "lanesDescription": "Drag submissions between lanes or move them with a reason.",
     "filters": {
       "search": "Search",
@@ -509,8 +481,6 @@
       "downloadPending": "Preparing download...",
       "downloadSuccess": "Download started",
       "downloadFailure": "Download failed",
-      "batchPending": "Queueing recalculation...",
-      "batchSuccess": "{count} submissions queued for recalculation",
       "batchFailure": "Batch recalculation failed"
     },
     "history": {
@@ -706,9 +676,6 @@
     "upAll": "Up All",
     "selected": "{count} selected",
     "clearSelection": "Clear selection",
-    "restartSelection": "Restart selected containers",
-    "stopSelection": "Stop selected containers",
-    "logsSelection": "View logs for selection",
     "discordBadge": "Discord not configured",
     "discordWarning": "Discord not configured, notifications will be skipped",
     "stats": {
