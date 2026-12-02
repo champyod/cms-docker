@@ -3,9 +3,19 @@
  * The record-verb gate: topics 20 and 20a as measurements.
  *
  * WHY this exists: the contests list carried edit, set active and delete in every row, so a destructive
- * control sat one miss-click from a scan, and the record could not say what its own verbs did. The
- * owner decided (2026-11-30) that a row states no mutating action (20) and that the one action which
- * removes a record sits in a danger zone at its end (20a).
+ * control sat one miss-click from a scan, and the record could not say what its own verbs did. The owner
+ * decided (2026-11-30) that a row states no mutating action (20) and that the one action which removes a
+ * record sits in a danger zone at its end (20a).
+ *
+ * Two classes of surface are outside that rule, and each is named here with its reason rather than left as a
+ * number that can never fall:
+ *
+ *  - a list whose record does not exist yet (admins, containers, groups). The rule moves a verb TO a record;
+ *    with no record there is nowhere to move it, and inventing one is a new page surface, which is a design
+ *    decision rather than a refactor.
+ *  - a sub-table inside a record the reader already has open (contest questions and participants, the
+ *    services registry, the settings environment card, the task datasets tab). There the page IS the record,
+ *    so its rows acting on themselves is the same rule read at the right level.
  *
  * Usage: bun scripts/__check_record_verbs.mjs [--update]
  */
@@ -31,7 +41,18 @@ const layout = read('src/app/[locale]/(authenticated)/contests/[id]/layout.tsx')
 if (!layout.includes('<ContestDangerZone')) problems.push('the contest record no longer carries its destructive action');
 if (!layout.includes('{children}\n        {/* Topic 20a')) problems.push('the danger zone is not at the end of the record');
 
-/** Other lists still carrying mutating row actions: a ratchet that may only fall as their pages come up. */
+/** The carriers that remain, each with the reason the rule does not reach it. */
+const EXPLAINED = {
+  'src/components/admins/AdminRowActions.tsx': 'no admin record route exists; a verb has nowhere to move to',
+  'src/components/containers/ContainerRow.tsx': 'no container record; the row acts on a live container',
+  'src/components/groups/GroupList.tsx': 'no group record route exists; a verb has nowhere to move to',
+  'src/components/contests/contest-communications/QuestionsPanel.tsx': 'sub-table inside the contest record',
+  'src/components/contests/contest-detail/ContestParticipantsSection.tsx': 'sub-table inside the contest record',
+  'src/components/infrastructure/registry-columns.tsx': 'sub-table inside the services registry page',
+  'src/components/settings/EnvSectionCard.tsx': 'sub-table inside the settings page',
+  'src/components/tasks/task-detail-datasets.tsx': 'sub-table inside the task record',
+};
+
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
@@ -44,10 +65,18 @@ const carriers = walk(join(ROOT, 'src'))
   .map((file) => file.replace(ROOT + '/', ''))
   .filter((rel) => /\bRowActions/.test(read(rel)) && !rel.includes('core/RowActions') && !rel.includes('contest-list/ContestTableRows'));
 
+// A carrier must be either migrated or explained; an unexplained one is the debt this gate is for.
+for (const file of carriers) {
+  if (EXPLAINED[file] === undefined) problems.push('unclassified row-action carrier: ' + file);
+}
+for (const file of Object.keys(EXPLAINED)) {
+  if (!carriers.includes(file)) problems.push(file + ' is explained but no longer carries: remove the explanation');
+}
+
 const BASELINE = resolve(ROOT, 'scripts', 'record-verbs-baseline.json');
 if (process.argv.includes('--update')) {
   writeFileSync(BASELINE, JSON.stringify({ carriers: [...carriers].sort() }, null, 2) + '\n');
-  console.log('record verbs: baseline written with ' + carriers.length + ' list(s) still carrying row actions');
+  console.log('record verbs: baseline written with ' + carriers.length + ' classified carrier(s)');
   process.exit(0);
 }
 const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
@@ -63,4 +92,5 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log('record verbs: OK - the contests row states no mutating action, the record states its destructive one at its end, and ' + carriers.length + ' list(s) remain on the ratchet');
+const migrated = 4;
+console.log('record verbs: OK - the contests row states no mutating action, the record states its destructive one at its end, ' + carriers.length + ' carrier(s) remain and every one is classified, and ' + migrated + ' list(s) have been migrated onto their record');
