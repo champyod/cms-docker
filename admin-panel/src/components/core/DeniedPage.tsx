@@ -29,7 +29,9 @@ export function DeniedPage({ children, label }: DeniedPageProps): React.JSX.Elem
       >
         <div className="-rotate-6 border-2 border-primary bg-card px-6 py-3" style={{ boxShadow: '4px 4px 0 var(--primary)' }}>
           <div className="border border-primary px-4 py-1">
-            <span className="text-2xl font-bold uppercase tracking-[0.24em] text-primary">{label}</span>
+            {/* The stamp's rank: the owner chose 24px bold in the 23d-page render, and the ladder's nearest
+                step is 25px (text-xl). Bold at this size is a sanctioned exception in DESIGN-GATES §2b. */}
+            <span className="text-xl font-bold uppercase tracking-[0.24em] text-primary">{label}</span>
           </div>
         </div>
       </div>

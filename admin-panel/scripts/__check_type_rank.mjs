@@ -50,9 +50,14 @@ function classStrings(source) {
   return out;
 }
 
+/** Files whose heavy reading-size use the owner approved in a render, with the reason. */
+const SANCTIONED = {
+  'src/components/core/DeniedPage.tsx': 'the rubber stamp: 24px bold was chosen in the 23d-page render',
+};
 const counts = {};
 for (const file of walk(SRC)) {
   const rel = relative(ROOT, file).replaceAll('\\', '/');
+  if (SANCTIONED[rel] !== undefined) continue;
   const source = readFileSync(file, 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');

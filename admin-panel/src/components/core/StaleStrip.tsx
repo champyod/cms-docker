@@ -22,7 +22,7 @@ export interface StaleStripProps {
 export function StaleStrip({ age, note, refreshLabel, onRefresh }: StaleStripProps): React.JSX.Element {
   return (
     <div data-stale-strip="" className="mb-2 flex items-stretch border border-border bg-secondary/30">
-      <span className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-foreground">{age}</span>
+      <span className="px-2 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-foreground">{age}</span>
       <span aria-hidden className="my-1 border-l border-dashed border-border" />
       <span className="flex-1 px-2 py-1.5 text-xs text-muted-foreground">{note}</span>
       <button type="button" onClick={onRefresh} className="border-l border-border px-2 py-1.5 text-xs font-medium text-foreground">

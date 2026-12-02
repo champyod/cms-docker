@@ -76,7 +76,7 @@ export function DeniedSurface({ title, headers, label, rows = 3 }: DeniedSurface
         </Table>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
           <KeyholeMark />
-          <span className="inline-flex items-center border-2 border-primary bg-card px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+          <span className="inline-flex items-center border-2 border-primary bg-card px-2 py-0.5 text-xs font-bold uppercase tracking-[0.18em] text-primary">
             {label}
           </span>
         </div>

@@ -66,6 +66,13 @@ match a rule nobody made".
 | `design:archetypes` | a fixed set of six page archetypes and a route registry | topics 13–17 (page frame, contents, layout, lists) |
 | `design:inventory` | that every page is documented against those archetypes | same |
 
+## 2b. Type rank and the rubber stamp (sanctioned, 2026-12-02)
+
+The type-rank gate forbids a heavy weight on a reading size, and the stamp the owner chose in the 23d-page
+render is 25px bold. The render wins: `DeniedPage` is listed in the gate's own sanctioned map with that
+reason, the same shape §2a uses for the colour conflict. The boundary title in the error page was mine, not
+his, so it takes the page step with no heavy weight instead of asking for an exception.
+
 ## 2a. Open conflict: the status-colour gate against topics 3 and 8 (needs the owner's word)
 
 Measured 2026-11-30, and the same run repeated against the session's start commit `60b040f4` to separate

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 
+import { Button } from '@/components/core/Button';
 import { DeniedPage } from '@/components/core/DeniedPage';
 import { Skeleton } from '@/components/core/Skeleton';
 import { useDeniedWords } from '@/components/core/useDeniedWords';
@@ -19,7 +20,7 @@ import { RouteDeniedError } from '@/lib/navigation/route-denied';
  * own title size instead, which is why this one file is exempt from the two trail rules by construction.
  */
 function BoundaryTitle({ children }: { readonly children: string }): React.JSX.Element {
-  return <p className="text-2xl font-semibold tracking-tight text-foreground">{children}</p>;
+  return <p className="text-2xl tracking-tight text-foreground">{children}</p>;
 }
 
 export default function AuthenticatedError({ error, reset }: { readonly error: Error & { digest?: string }; readonly reset: () => void }): React.JSX.Element {
@@ -37,9 +38,8 @@ export default function AuthenticatedError({ error, reset }: { readonly error: E
       <div className="space-y-3 p-4">
         <BoundaryTitle>Something went wrong</BoundaryTitle>
         <p className="text-sm text-muted-foreground">The page could not be read. Nothing was changed.</p>
-        <button type="button" onClick={reset} className="h-9 border border-border bg-secondary px-3 text-sm text-foreground">
-          Try again
-        </button>
+        {/* The panel's own control, not a raw button: the error boundary is still the panel. */}
+        <Button variant="secondary" onClick={reset}>Try again</Button>
       </div>
     );
   }
