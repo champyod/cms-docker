@@ -187,6 +187,28 @@ falsified on a dead input and the chain itself covered by `tests/design-gate-con
 enforcing its own two sections through `design:record-state`; 407 files / 5230 tests; tsc, eslint and the
 production build all green.
 
+### What I recommend, so the three answers take a minute (2026-12-03)
+
+Each recommendation is a proposal, not a decision: the row stays open until the owner's word is recorded.
+
+**Row 25 — `ShortcutOverlay`.** Recommend **editor 672**. Its body is a two-column key sheet; 576 crowds the
+longer route labels, and 1024 would leave the two columns adrift in empty space. 672 is the width the panel
+already uses for a form, and the sheet is at least a form of reference.
+
+**Row 26 — the two counted ratchets.** Recommend **the status colours first**, because they are blocked less by
+size than by a rule conflict: the gate demands `StatusBadge`/`StatusPill`/`Badge` while the decided renderer is
+`StateChip` (DESIGN-GATES 2a). Answering that single question unblocks the gate; the raw controls then follow
+in batches of about ten files, each batch lowering the baseline, and each control losing height from ~48px to
+the primitive's 44px — a change that is visible and therefore yours.
+
+**Row 27 — the first consumers.** Recommend **the security blocks panel** for the first withheld block (it is the
+surface where a reader most plausibly lacks a read permission, and its block is a table), and **the submissions
+list** for the first stale age (it is already polled, so the age it reports is real rather than invented).
+
+If those three answers are right, one line each closes them: "25: 672", "26: colours first", "27: blocks panel and
+submissions list". Nothing else in this lane waits on anybody.
+
+
 The lane in numbers, taken from git and the tree on 2026-12-03:
 
 - 208 commits since `major/admin-panel`, 795 files touched, and the tree is clean.
