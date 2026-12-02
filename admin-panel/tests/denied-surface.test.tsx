@@ -30,4 +30,15 @@ describe('the denied surface (topic 23d)', () => {
     expect(source).not.toMatch(/from 'lucide-react'/);
     expect(source).toContain('border-2 border-primary');
   });
+
+  it('states the stamp once, and the aside is the caller own state word', () => {
+    // Why: the first in-situ render (2026-12-03) showed the block writing the phrase twice, once in the
+    // header and once on the stamp, because one prop fed both. The words are the caller's, so the header
+    // takes a separate aside and the block states the phrase exactly once.
+    const { container } = render(<DeniedSurface title="Blocks" headers={['User']} label="Behind the rope" aside="restricted" />);
+    const surface = container.querySelector('[data-denied-surface]');
+    const occurrences = (surface?.textContent ?? '').split('Behind the rope').length - 1;
+    expect(occurrences).toBe(1);
+    expect(surface?.textContent).toContain('restricted');
+  });
 });

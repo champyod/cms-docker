@@ -23,6 +23,14 @@ export interface DeniedSurfaceProps {
    * from the drawing; the component never invents a sentence of its own.
    */
   readonly label: string;
+  /**
+   * The block's own state word, shown beside its title.
+   *
+   * WHY it is separate from `label`: the stamp already carries the decided phrase, and repeating the same
+   * words in the header made the block say "Behind the rope" twice — visible in the first in-situ render
+   * (2026-12-03). A caller that needs a state word passes one; a block that has none passes nothing.
+   */
+  readonly aside?: ReactNode;
   /** How many redacted rows to draw. Three is the decided default. */
   readonly rows?: number;
 }
@@ -45,13 +53,13 @@ function KeyholeMark(): React.JSX.Element {
   );
 }
 
-export function DeniedSurface({ title, headers, label, rows = 3 }: DeniedSurfaceProps): React.JSX.Element {
+export function DeniedSurface({ title, headers, label, aside, rows = 3 }: DeniedSurfaceProps): React.JSX.Element {
   const rowCount = Math.max(1, Math.min(rows, REDACTION_WIDTHS.length));
   return (
     <section data-denied-surface="" className="rounded-none border border-border bg-card p-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-medium text-foreground">{title}</h2>
-        <span className="text-xs text-muted-foreground">{label}</span>
+        {aside !== undefined && <span className="text-xs text-muted-foreground">{aside}</span>}
       </div>
       <div className="relative">
         <Table outerClassName="rounded-none border-0 bg-transparent shadow-none" className="text-sm">

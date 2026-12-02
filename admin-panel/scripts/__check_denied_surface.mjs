@@ -42,7 +42,14 @@ if (en.states?.behindTheRope !== 'Behind the rope') problems.push('the English p
 if (th.states?.behindTheRope !== 'หลังเชือกกั้น') problems.push('the Thai phrase is not the decided one');
 const hook = read('src/components/core/useDeniedWords.ts');
 if (!hook.includes('states.behindTheRope')) problems.push('the denial words no longer come from the dictionary');
-if (/Behind the rope/.test(read('src/components/core/DeniedSurface.tsx')) || /Behind the rope/.test(read('src/components/core/DeniedPage.tsx'))) {
+// Comments explain; they do not render. A comment naming the phrase it is explaining must not trip the
+// rule, the same way the style and colour gates strip prose before they scan.
+const withoutComments = (path) => read(path)
+  .replace(/\/\*[\s\S]*?\*\//g, ' ')
+  .split('\n')
+  .filter((line) => !/^\s*\//.test(line))
+  .join('\n');
+if (/Behind the rope/.test(withoutComments('src/components/core/DeniedSurface.tsx')) || /Behind the rope/.test(withoutComments('src/components/core/DeniedPage.tsx'))) {
   problems.push('a denial component spells the phrase instead of taking it');
 }
 
