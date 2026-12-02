@@ -27,7 +27,11 @@ RUN pnpm exec tsc -p src/scheduler/tsconfig.build.json
 # never baked in. `make` is not installed: the poller runs no compose targets.
 FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS release
 
+# WHY the upgrade: the base digest lags the point releases Debian already published, and the
+# image scan reads what ships — the panel's Dockerfile takes the same upgrade for the same
+# reason (admin-panel/Dockerfile).
 RUN apt-get update && \
+    apt-get -y dist-upgrade && \
     apt-get install -y curl && \
     rm -rf /var/lib/apt/lists/*
 
@@ -37,7 +41,7 @@ RUN apt-get update && \
 # tomorrow, and an advisory fix is neither reliably present nor reliably absent. The
 # poller needs the client only — it hands argv to the monitor over a mounted socket —
 # so the engine the script would also install has no caller here.
-ARG DOCKER_CLI_VERSION=5:29.9.3-1~debian.12~bookworm
+ARG DOCKER_CLI_VERSION=5:29.10.1-1~debian.12~bookworm
 ARG DOCKER_GPG_DIGEST=1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
 RUN install -m 0755 -d /etc/apt/keyrings && \
     curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc && \
@@ -48,6 +52,12 @@ RUN install -m 0755 -d /etc/apt/keyrings && \
     apt-get update && \
     apt-get install -y --no-install-recommends "docker-ce-cli=${DOCKER_CLI_VERSION}" && \
     rm -rf /var/lib/apt/lists/*
+
+# WHY npm goes: the image starts `node bootstrap.mjs` and never runs npm; the base image's
+# bundled npm tree is a large dependency surface whose advisories (tar, undici, glob, npm's own
+# minimatch/brace-expansion) are not ours to patch. The panel's Dockerfile removes it for the
+# same reason.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 WORKDIR /app
 ENV NODE_ENV=production

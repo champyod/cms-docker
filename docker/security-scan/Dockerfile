@@ -10,10 +10,10 @@
 # Not in this image on purpose: the Diun container itself. It stays upstream
 # (crazymax/diun) and posts to the translator this image serves in `diun-bridge` mode.
 
-FROM ghcr.io/aquasecurity/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c AS trivy
-FROM ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0 AS osv
+FROM ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 AS trivy
+FROM ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde AS osv
 
-FROM alpine:3.22@sha256:2e0b81d60597f449baa56dc25d355367869d2dca4cd57e866f1e2b52af3eb55f
+FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
 
 COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 COPY --from=osv /osv-scanner /usr/local/bin/osv-scanner
@@ -23,6 +23,10 @@ COPY --from=osv /osv-scanner /usr/local/bin/osv-scanner
 # busybox applet set does not include it. ca-certificates is what lets trivy reach ghcr.io
 # for the vulnerability database and osv-scanner reach api.osv.dev.
 RUN apk add --no-cache busybox-extras ca-certificates curl jq tzdata
+
+# WHY: the digest pins the base bits, not the repo's patch releases; apk upgrade takes the
+# busybox/openssl/zlib fixes the v3.22 repository publishes.
+RUN apk upgrade --no-cache
 
 COPY scan.sh /usr/local/bin/security-scan
 COPY lib/feed.sh lib/scan-status.sh lib/dpkg-state.sh lib/host-modules.sh lib/dast-report.sh lib/osv.jq lib/trivy.jq lib/diun.jq lib/zap.jq /usr/local/lib/security-feed/
