@@ -115,8 +115,8 @@ A decision is not a change until the code carries it. This column is the honest 
 
 | Row or component | State | What is true |
 |---|---|---|
-| DeniedSurface (a withheld block) | built and gated | **not yet consumed**: no page renders a withheld block today. The component, its tests and its gate are in place, and the first surface that withholds a block uses it |
-| StaleStrip (the ticket stub) | built and gated | **not yet consumed**: no surface reports a stale read today, because the stale condition has to be produced by its read path first. The component, its tests and its gate are in place |
+| DeniedSurface (a withheld block) | built and gated, awaiting a consumer | queue row 27 decides which surface withholds the first block; **not yet consumed** today. The component, its tests and its gate are in place, and the first surface that withholds a block uses it |
+| StaleStrip (the ticket stub) | built and gated, awaiting a consumer | queue row 27 decides which read path reports the first stale age; **not yet consumed** today, because the stale condition has to be produced by its read path first. The component, its tests and its gate are in place |
 | Consumers of the new components | audited | an audit on 2026-12-02 found EmptyRow with no consumer anywhere and deleted it, and these two with no app consumer; the claim of "applied" was corrected rather than left standing |\n### The queue is empty (2026-12-01)
 
 Every topic in `DESIGN.md` carries a value and a date, and every one of them has been applied and measured — with three exceptions stated below, where a decided shape is built and gated but no surface calls it yet. The prepared-variant table that stood here is gone with the queue it served; the
