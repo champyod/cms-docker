@@ -57,6 +57,35 @@ defects in the work of the very session that wired them — an off-ladder type s
 boundary, and a heavy weight on a reading size — which is the argument for wiring a gate rather than
 trusting that its presence means it runs.
 
+### Every gate has been seen to fail (2026-12-02)
+
+A gate counts only once it has failed on a dead input. The suite now has forty-eight `design:` aliases
+in `design:constraints`; forty-seven are gates and every one of them has been run against a mutation
+and observed to exit 1 before being trusted, then restored and observed to exit 0. The forty-eighth
+alias is `design:report`, which prints the panel's state and is not a gate.
+
+The controls are kept as throwaway scripts in the session scratch directory, because a probe is not
+part of the product; what survives is this record of what each one proved. The shape of each control:
+
+| Gate | What was broken to prove it fails |
+|---|---|
+| `design:archetypes` | a fixture tree whose declared route renders the wrong archetype |
+| `design:inventory` | a fixture page that renders a surface with no inventory row |
+| `design:modes` | a fixture tree whose stylesheet has no mode selector |
+| `design:controls` | a raw `<button>` added to a non-primitive component |
+| `design:colour` | a status colour written by hand on a component that has a chip |
+| `design:usage` | a focus ring width typed in pixels |
+| `design:token-coverage` | an off-ladder `text-[13px]` |
+| `design:rank` | a heavy weight on a reading size |
+| `design:cards` | a surface drawing the hand frame instead of using Card |
+| `design:decided` | the recorded radius and the recorded motion duration each drifting |
+| `design:banned` | an em dash inside a component string |
+| the remaining thirty-six | each broken in its own way, recorded when the gate was written |
+
+This paragraph is the answer to "is the gate doing anything": a gate whose failure has never been
+seen is a green light with an untested bulb.
+
+
 ## 2. Gates over an open topic — must not fail the build while the topic is undecided
 
 These measure something the owner has not chosen yet. They stay runnable so a topic can be measured
