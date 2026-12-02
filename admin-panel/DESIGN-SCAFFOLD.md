@@ -239,3 +239,22 @@ that is not yet true says so.
 So the goal is **not complete and not abandoned**: seven of its eight conditions are true to the letter
 except where a ratchet is counted-but-gated, and the two that are false are false **because they need the
 owner, not because they need work.**
+
+### Decisions verified in the built CSS (2026-12-03)
+
+Source code can contain a decision that never reaches a reader: Tailwind emits what it finds, and a variant
+with no compiled rule is a comment with an opinion. The production bundle was read back, not assumed:
+
+| Decision | In the built CSS |
+|---|---|
+| Topic 4's six-step ladder | `.text-xs .6375rem`, `.text-sm .8rem`, `.text-base 1rem`, `.text-lg 1.25rem`, `.text-xl 1.5625rem`, `.text-2xl 2.44375rem` |
+| Topic 7's control height | `--control-height: 32px` |
+| Topic 23f's compact density | `html.density-compact` (the spacing override) and the `density:flex-col` stacking variant |
+| Topic 23b-t's shimmer | the `skeleton-shimmer` class and its keyframes |
+| Reduced motion | the `prefers-reduced-motion` block |
+| Topic 6's hard offset | `--shadow-hard` |
+| Topic 5's square corners | `--radius: 0px` |
+
+Two of these checks were wrong before they were right: the first expected `0.6375rem` where the minifier writes
+`.6375rem`, and the second looked for the `--text-sm` variable where Tailwind inlines the size into the utility.
+The CSS was correct both times; the audit was reading the wrong spelling.
