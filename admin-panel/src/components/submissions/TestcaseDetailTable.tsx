@@ -169,7 +169,6 @@ export function TestcaseDetailTable({ model, canReadTestcase }: TestcaseDetailTa
       <EmptyState
         icon={ClipboardList}
         title="No testcase evaluations"
-        description="Per-testcase outcomes appear once the submission has been evaluated."
       />
     );
   }

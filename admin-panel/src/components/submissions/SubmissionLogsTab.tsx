@@ -42,7 +42,6 @@ export function SubmissionLogsTab({ model, submissionId }: SubmissionLogsTabProp
         <EmptyState
           icon={Terminal}
           title={dictionary.submissions.record.logs.emptyTitle}
-          description={dictionary.submissions.record.logs.emptyDescription}
         />
       ) : (
         <div className="space-y-2">

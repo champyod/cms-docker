@@ -19,7 +19,6 @@ export interface WorkerNodeListProps {
   onRemove?: (key: string) => void;
   onEdit?: (key: string, field: 'host' | 'port', value: string) => void;
   emptyTitle?: string;
-  emptyDescription?: string;
   /**
    * How current these rows are, when the surface that owns them is fed by a stream that dates its
    * reads. One entry for the whole list: a worker list arrives from a single read, so every row's read
@@ -43,7 +42,6 @@ export function WorkerNodeList({
   onRemove,
   onEdit,
   emptyTitle = 'No worker nodes configured',
-  emptyDescription,
   freshness,
 }: WorkerNodeListProps): ReactElement {
   const showToolbar = canManage && (onAdd !== undefined || (dirty && onSave !== undefined));
@@ -66,7 +64,7 @@ export function WorkerNodeList({
       })}
 
       {rows.length === 0 && (
-        <EmptyState icon={Server} title={emptyTitle} description={emptyDescription} className="border-none" />
+        <EmptyState icon={Server} title={emptyTitle} className="border-none" />
       )}
 
       {showToolbar && (

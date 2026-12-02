@@ -231,7 +231,6 @@ export function TeamMembersTab({ teamId, members, permissionKeys, contests, navi
         <EmptyState
           icon={Users}
           title={copy.members.emptyTitle}
-          description={copy.members.emptyDescription}
         />
         {bulkButton && <div className="mt-4 flex justify-end">{bulkButton}</div>}
         {dialog}
@@ -256,7 +255,7 @@ export function TeamMembersTab({ teamId, members, permissionKeys, contests, navi
             onToggle={toggleOne}
           />
         ))}
-        {filtered.length === 0 && <EmptyState icon={Users} title={copy.members.emptyTitle} description={copy.members.emptyDescription} />}
+        {filtered.length === 0 && <EmptyState icon={Users} title={copy.members.emptyTitle} />}
       </div>
       {dialog}
       {rotateDialog}

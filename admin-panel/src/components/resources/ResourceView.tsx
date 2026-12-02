@@ -194,7 +194,7 @@ export function ResourceView(): React.JSX.Element {
               rows={rowsFromNodes(workers)}
               freshness={freshness('workers')}
               emptyTitle="No worker nodes found"
-              emptyDescription="Workers are globally shared and configured in Infrastructure → Deployments"
+
             />
           )}
         </div>

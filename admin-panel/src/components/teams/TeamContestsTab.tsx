@@ -49,7 +49,6 @@ export function TeamContestsTab({ contests, navigation, copy, locale }: TeamCont
       <EmptyState
         icon={Trophy}
         title={copy.contests.emptyTitle}
-        description={copy.contests.emptyDescription}
       />
     );
   }

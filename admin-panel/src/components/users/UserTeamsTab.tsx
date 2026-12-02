@@ -49,7 +49,6 @@ export function UserTeamsTab({ memberships, navigation, copy, locale }: UserTeam
       <EmptyState
         icon={Users}
         title={copy.teamsTab.emptyTitle}
-        description={copy.teamsTab.emptyDescription}
       />
     );
   }

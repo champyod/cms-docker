@@ -120,7 +120,7 @@ export function UserTable({
       sort={sort}
       onSortChange={onSortChange}
       emptyState={
-        <EmptyState icon={Users} title="No users found." description="Adjust your search or create a new user to get started." />
+        <EmptyState icon={Users} title="No users found." />
       }
     />
   );

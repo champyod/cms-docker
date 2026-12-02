@@ -42,7 +42,6 @@ export function BackupRestoreClient({
             <EmptyState
                 icon={ArchiveRestore}
                 title="No backup access"
-                description="This account holds none of the backup permissions the page needs."
             />
         );
     }

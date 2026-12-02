@@ -118,7 +118,6 @@ describe('User record tab copy', () => {
     const body = text(<UserTeamsTab memberships={[]} navigation={th.navigation} copy={th.users} locale="th" />);
 
     expect(body).toContain(th.users.teamsTab.emptyTitle);
-    expect(body).toContain(th.users.teamsTab.emptyDescription);
   });
 
   it('renders Thai section titles, the Account Access heading, and the last-login line', () => {
@@ -202,10 +201,8 @@ describe('Team record tab copy', () => {
 
     expect(members).toContain('Practice Round');
     expect(emptyMembers).toContain(th.teams.members.emptyTitle);
-    expect(emptyMembers).toContain(th.teams.members.emptyDescription);
     expect(contests).toContain('Practice Round');
     expect(emptyContests).toContain(th.teams.contests.emptyTitle);
-    expect(emptyContests).toContain(th.teams.contests.emptyDescription);
   });
 });
 

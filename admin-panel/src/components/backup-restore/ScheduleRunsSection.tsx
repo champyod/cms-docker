@@ -173,7 +173,6 @@ export function ScheduleRunsSection() {
                     <EmptyState
                         icon={History}
                         title="No backup runs yet"
-                        description="Runs appear here once a schedule fires or a backup is triggered."
                     />
                 ) : (
                     <ul className="divide-y divide-border rounded-none border border-border">

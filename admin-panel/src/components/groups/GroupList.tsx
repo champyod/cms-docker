@@ -108,7 +108,6 @@ export function GroupList({
         emptyState={
           <EmptyState
             title={dict.noGroups}
-            description={dict.noGroupsDescription}
           />
         }
       />

@@ -28,7 +28,7 @@ export function SkeletonTable({ rows = 5, cols = 4, className }: SkeletonTablePr
   const safeRows = rows ?? 5;
   const safeCols = cols ?? 4;
   if (safeRows <= 0 || safeCols <= 0) {
-    return <EmptyState title="No data available" description="Table has no rows to display" />;
+    return <EmptyState title="No data available" />;
   }
   return (
     <div role="status" aria-busy="true" className={cn('bg-card rounded-none border border-border p-4', className)}>

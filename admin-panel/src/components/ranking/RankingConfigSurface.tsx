@@ -144,7 +144,7 @@ interface ShownListProps {
 /** The live set, with a reasoned end on each row for an operator who may change it. */
 function ShownList({ copy, rows, onEnd }: ShownListProps): React.JSX.Element {
   if (rows.length === 0) {
-    return <EmptyState title={copy.empty} description={copy.emptyHint} />;
+    return <EmptyState title={copy.empty} />;
   }
   return (
     <ul className="divide-y divide-border">

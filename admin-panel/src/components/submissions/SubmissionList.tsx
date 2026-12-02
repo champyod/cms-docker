@@ -309,7 +309,7 @@ export function SubmissionList({ initialSubmissions, totalPages, currentPage, na
         getRecordHref={(submission) => recordHref(locale, submission)}
         renderRowActions={renderRowActions}
         emptyState={
-          <EmptyState icon={FileCode} title="No submissions found" description="Submissions will appear here once contestants start submitting." />
+          <EmptyState icon={FileCode} title="No submissions found" />
         }
         sort={initialSort}
         onSortChange={applySort}

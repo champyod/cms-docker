@@ -61,7 +61,6 @@ export function TeamListTable({
         <EmptyState
           icon={Users}
           title={copy.tableEmptyTitle}
-          description={copy.tableEmptyDescription}
           actionLabel={capabilities.canCreate ? copy.addTeam : undefined}
           onAction={capabilities.canCreate ? onCreate : undefined}
         />

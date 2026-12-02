@@ -107,7 +107,7 @@ export function SubmissionResultsTab({ model }: SubmissionResultsTabProps): Reac
   return (
     <div className="space-y-6">
       {model.results.length === 0 ? (
-        <EmptyState icon={FileCode} title={record.results.emptyTitle} description={record.results.emptyDescription} />
+        <EmptyState icon={FileCode} title={record.results.emptyTitle} />
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -91,7 +91,7 @@ export default async function RankingBoardPage({
           {copy.users.title}
         </Text>
         {contests.length === 0 ? (
-          <EmptyState title={copy.users.empty} description={copy.users.hint} />
+          <EmptyState title={copy.users.empty} />
         ) : (
           <>
             {/*

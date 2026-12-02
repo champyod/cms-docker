@@ -187,7 +187,6 @@ export function ArchiveBrowserSection({ refreshToken, locationId }: ArchiveBrows
                     <EmptyState
                         icon={Archive}
                         title="No backup archives yet"
-                        description="Run a selective backup or a scheduled full backup, then refresh to see the archive here."
                     />
                 ) : (
                     <ul className="divide-y divide-border rounded-none border border-border">

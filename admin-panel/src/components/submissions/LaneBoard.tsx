@@ -82,7 +82,7 @@ export function LaneBoard({ board, permissionKeys }: LaneBoardProps) {
       </div>
 
       {board.lanes.length === 0 ? (
-        <EmptyState title="No lanes yet" description="Assign a submission to a lane to start the board." />
+        <EmptyState title="No lanes yet" />
       ) : (
         <DndContext sensors={[sensor]} onDragEnd={handleDragEnd}>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

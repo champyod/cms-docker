@@ -153,7 +153,7 @@ export function StatementsSection({ statements, expanded, onToggle, onUpload, on
       <div className="p-4 pt-0 space-y-4">
         <Button variant="positiveOutline" size="sm" icon={Upload} onClick={onUpload}>Upload Statement</Button>
         {statements.length === 0 ? (
-          <EmptyState title="No statements" description="No statements uploaded yet." />
+          <EmptyState title="No statements" />
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">

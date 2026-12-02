@@ -121,7 +121,7 @@ variants it listed were each answered, and the answer is the row itself.
 
 | Decision closed | What it became | Where it is measured |
 |---|---|---|
-| 23a-copy empty row words | the absence and the control, no explanation line | `design:empty-row` (a ratchet over the 23 empty states still to migrate) |
+| 23a-copy empty row words | the absence and the control, no explanation line | `design:empty-row` (ratchet at zero: no empty state explains an emptiness) |
 | 23b loading | header kept, skeleton rows stand in for the body | `design:loading` |
 | 23b-t the skeleton | a shimmer sweep that collapses under reduced motion | `design:loading` |
 | 23c error | the shared centred surface, title and one action | `design:error-surface` |

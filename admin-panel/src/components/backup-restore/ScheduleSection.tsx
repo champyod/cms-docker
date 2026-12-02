@@ -80,7 +80,6 @@ export function ScheduleSection() {
                     <EmptyState
                         icon={CalendarClock}
                         title="No backup schedules yet"
-                        description="Create a schedule to dump a fixed table selection on an interval."
                         actionLabel="New schedule"
                         onAction={() => form.open({ kind: 'create' })}
                     />

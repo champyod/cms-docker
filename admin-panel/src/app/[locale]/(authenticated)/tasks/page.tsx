@@ -50,7 +50,6 @@ export default async function TasksPage({
         <EmptyState
           icon={FileText}
           title={isFiltered ? copy.emptyFiltered : copy.emptyTitle}
-          description={isFiltered ? undefined : copy.emptyDescription}
         />
       }
     >
