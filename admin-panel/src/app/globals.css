@@ -214,6 +214,10 @@
      white text on the page ground — invisible in light mode. */
   --color-destructive-surface: var(--destructive-surface);
   --color-destructive-surface-foreground: var(--destructive-surface-foreground);
+  /* The same pair for the primary button: --primary-surface existed as a value without a colour, so
+     bg-primary-surface emitted nothing and the default button drew white on the page ground. */
+  --color-primary-surface: var(--primary-surface);
+  --color-primary-surface-foreground: var(--primary-surface-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);

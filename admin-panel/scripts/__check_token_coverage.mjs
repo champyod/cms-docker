@@ -15,7 +15,11 @@ import { join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(process.env.COVERAGE_ROOT ?? process.cwd());
 const CSS = readFileSync(join(ROOT, 'src/app/globals.css'), 'utf8');
+// Both halves of the primitive layer: core re-exports and wraps the adapters in ui/, and a colour utility
+// can live in either. Scanning only core left bg-destructive-surface in ui/button.tsx outside the gate's
+// view, which is why an invisible destructive button shipped.
 const CORE = join(ROOT, 'src/components/core');
+const ADAPTERS = join(ROOT, 'src/components/ui');
 
 /** Colour utilities Tailwind generates from a token: bg-<token>, text-<token>, border-<token>, ... */
 // A bracket after the prefix is a value the component computes (`outline-[length:var(..)]`), not a
@@ -29,7 +33,7 @@ const NOT_A_TOKEN = new Set([
   'hidden', 'solid', 'dashed', 'dotted', 'double', 'collapse', 'separate', 'spacing', 'offset',
   'shadow', 'opacity', 'blur', 'b', 't', 'l', 'r', 'x', 'y', 's', 'e', '0', '1', '2', '4', '8',
   'open', 'closed', 'first', 'last', 'odd', 'even', 'in', 'out', 'placeholder', 'selection',
-  'offset', 'reveal', 'inherit-colour',
+  'offset', 'reveal', 'inherit-colour', 'color',
 ]);
 const PALETTE = /^(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}$/;
 
@@ -56,7 +60,7 @@ let checked = 0;
 const OFF_LADDER = /text-(?:\[[0-9.]+(?:px|rem)\]|(?:3xl|4xl|5xl|6xl|7xl|8xl|9xl))/g;
 const LADDER_BASELINE = 0;
 
-for (const file of files(CORE)) {
+for (const file of [...files(CORE), ...files(ADAPTERS)]) {
   const source = readFileSync(file, 'utf8');
   for (const [, token] of source.matchAll(COLOUR_UTILITY)) {
     if (NOT_A_TOKEN.has(token) || /^[a-z]?-?\d/.test(token)) continue;
@@ -68,9 +72,12 @@ for (const file of files(CORE)) {
       problems.push(`${relative(ROOT, file)}: "${token}" is a palette colour; a primitive must use a token`);
       continue;
     }
-    // bg-background maps to --background; bg-muted-foreground to --muted-foreground.
-    if (!DEFINED.has(token) && !DEFINED.has(`color-${token}`)) {
-      problems.push(`${relative(ROOT, file)}: "${token}" is not a token the stylesheet defines`);
+    // A utility is emitted only when the theme map registers `--color-<name>`; a palette token of the same
+    // name (`--destructive-surface`) is a VALUE, not a colour, and using it alone emits no CSS at all. The
+    // gate asked for "a token the stylesheet defines" until 2026-12-03, which is why bg-destructive-surface
+    // passed here while the destructive button drew white on the page ground.
+    if (!DEFINED.has(`color-${token}`)) {
+      problems.push(`${relative(ROOT, file)}: "${token}" has no --color-${token} registration, so the class emits nothing`);
     }
   }
 }
