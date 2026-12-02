@@ -209,6 +209,11 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  /* Why these two: the destructive SURFACE is the pale fill a destructive button sits on, and it existed as a
+     palette token without a Tailwind colour, so bg-destructive-surface emitted nothing and the button drew
+     white text on the page ground — invisible in light mode. */
+  --color-destructive-surface: var(--destructive-surface);
+  --color-destructive-surface-foreground: var(--destructive-surface-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);

@@ -153,9 +153,11 @@ export function DialogFooterBar({ consequence, children }: { readonly consequenc
       {consequence === undefined ? (
         <span />
       ) : (
-        <span className="text-xs text-muted-foreground">{consequence}</span>
+        <span className="min-w-0 flex-1 text-xs text-muted-foreground">{consequence}</span>
       )}
-      <span className="flex items-center gap-2">{children}</span>
+      {/* Why ml-auto: on a 448px confirmation a long consequence wraps the bar, and without this the actions
+          fell under the text at the left edge instead of staying on the right, which is what topic 18 says. */}
+      <span className="ml-auto flex items-center gap-2">{children}</span>
     </div>
   );
 }

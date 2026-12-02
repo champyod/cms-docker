@@ -261,11 +261,12 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Eight applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Nine applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed, including the one that showed a divergence:
 
 | Decision | What the render showed |
 |---|---|
+| destructive button surface | **defect found and fixed** | `bg-destructive-surface` emitted no CSS because the theme map never registered the pair, so the destructive variant drew white text on the page ground and was invisible in light mode. Both colours are registered now and the variant uses the surface pair; a test holds it |
 | Topic 23c / 23c-copy, the error surface | one line renders as decided: the title and the retry, and the description passed to it is not drawn, so the surface states what failed and stops |\n| Topic 23b / 23b-t, the reading block | the header stays and four placeholder rows stand in for the body, with the shimmer gradient sweeping across them |\n| **observation**, the placeholder colour | the shimmer is drawn in `--accent`, which is the brand maroon (#7a2439) in light and pink (#f8acb7) in dark. That is unchanged from the `bg-accent` the shared Skeleton already carried, and the approved K3 render used the same token, but neither the decision nor the artefact ever said a word about it: if placeholders should be neutral rather than branded, that has to be said out loud |\n| Topic 23a-copy, the empty row typography | **divergence found**: the approved E1 artefact prints the sentence at body size regular weight, while the shared surface the panel uses prints it at 16px semibold inside a taller block. Queue row 28 carries the decision |
 | Topic 22a, the selection bar | the real BulkActionBar renders 44px tall with the count as a square accent chip, the noun beside it, the rule, the two actions and `Clear selection` at the far end |
 | Topic 8, a checked row's mark | the two checked rows carry the 2px accent outline inside their own bounds, the unchecked row carries none |

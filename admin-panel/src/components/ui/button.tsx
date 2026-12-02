@@ -12,7 +12,7 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-primary-surface text-primary-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
         primaryOutline: 'bg-transparent text-primary border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
-        destructive: 'bg-destructive-surface text-destructive-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
+        destructive: 'bg-destructive-surface text-destructive-surface-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
         destructiveOutline: 'bg-transparent text-destructive border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
         secondary: 'bg-secondary text-secondary-foreground border border-border shadow-[var(--stroke-shadow)_var(--ink)] hover:bg-background hover:text-primary active:bg-foreground active:text-background',
         ghost: 'bg-transparent text-foreground border border-transparent hover:border-border hover:bg-background hover:text-primary active:bg-foreground active:text-background',
