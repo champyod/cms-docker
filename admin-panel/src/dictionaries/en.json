@@ -289,7 +289,6 @@
       "searchLabel": "Search tasks",
       "searchPlaceholder": "Search by name or title",
       "emptyTitle": "No tasks yet",
-      "emptyDescription": "Create a task to get started. It appears here as soon as it exists.",
       "emptyFiltered": "No task matches this search. Clear the search to see every task.",
       "count": "{shown} of {total} tasks"
     }
@@ -331,7 +330,6 @@
     },
     "teamsTab": {
       "emptyTitle": "No teams found.",
-      "emptyDescription": "This user is not assigned to any team yet.",
       "noTeam": "No team",
       "contestLabel": "Contest #{id}"
     },
@@ -370,7 +368,6 @@
     "list": {
       "count": "{shown} of {total} users",
       "emptyTitle": "No users yet",
-      "emptyDescription": "Users appear here once they register or an admin creates them.",
       "emptyFiltered": "No user matches this search. Clear the search to see every user."
     }
   },
@@ -396,7 +393,6 @@
     },
     "members": {
       "emptyTitle": "No members in this team yet.",
-      "emptyDescription": "Add members by assigning this team to a participation in a contest.",
       "moreCount": "+{count} more",
       "filterPlaceholder": "Filter members…",
       "selectAll": "Select every filtered member",
@@ -406,8 +402,7 @@
       "selectionNoun": "selected"
     },
     "contests": {
-      "emptyTitle": "No contests found.",
-      "emptyDescription": "This team is not participating in any contests yet."
+      "emptyTitle": "No contests found."
     },
     "bulkActions": {
       "button": "Bulk actions",
@@ -656,7 +651,6 @@
       },
       "results": {
         "emptyTitle": "No results yet",
-        "emptyDescription": "Results appear once the submission has been judged.",
         "dataset": "Dataset #{id}",
         "pending": "Pending...",
         "compilationSkipped": "Skipped (Compilation Failed)",
@@ -670,7 +664,6 @@
       },
       "logs": {
         "emptyTitle": "No compilation logs",
-        "emptyDescription": "Compiler output appears once the submission has been compiled.",
         "title": "Compilation Logs, {record} #{id}"
       },
       "recompute": {
@@ -693,8 +686,7 @@
       "edit": "Edit",
       "delete": "Delete"
     },
-    "emptyTitle": "No administrators yet",
-    "emptyDescription": "An administrator appears here once one is created."
+    "emptyTitle": "No administrators yet"
   },
   "resources": {
     "title": "Resource Control",

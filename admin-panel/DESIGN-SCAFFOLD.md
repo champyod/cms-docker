@@ -141,7 +141,7 @@ variants it listed were each answered, and the answer is the row itself.
 | Empty states explaining an emptiness | **0** | reached this round: every EmptyState states the absence |
 | Success strips drawn inside a block | 1 | the bulk-edit dialog, whose message arrives as a prop |
 | Dialogs still sizing themselves | 17 | each moves onto the shared width prop as its page comes up |
-| Dictionary keys with no reader | 16 | the explanation copy the empty states stopped rendering |
+| Dictionary keys with no static reader | 50 (ratcheted) | eight empty-row strings removed this round; the rest are checked, not deleted, because a dynamic key can still reach a name a grep cannot |
 
 What is left is not a decision but a migration: the gate count above says how much of the panel
 still carries the old shape, and each ratchet may only fall.
