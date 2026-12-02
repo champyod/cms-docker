@@ -168,3 +168,24 @@ still carries the old shape, and each ratchet may only fall.
    D2 wide editor) and applied through `Dialog`'s two widths and one footer bar.
 3. **Per-page exceptions**, one page at a time, against its archetype. A page may only be rebuilt
    after the pieces it waits on are decided and applied.
+
+
+## 6. How to continue from here (written 2026-12-02, for whoever picks this up)
+
+The lane is green and every internal ratchet is closed or classified. Three decisions remain, all of them
+the owner's, and none of them can be taken by an agent. Answer them in any wording; the work behind each
+is one step and is already planned.
+
+| Row | The question | What follows the answer |
+|---|---|---|
+| 25 | `ContestModalShell` (896) and `TaskModal` (896) and `ShortcutOverlay` (576): editor 672, worktable 1024, or keep? | one batch: each takes `width="editor"` or `width="worktable"` on the shared Dialog, `design:dialog` re-baselined to 0, the ratchet closes |
+| 26 | 243 raw controls (32px primitive vs ~48px ad-hoc) and 202 status colours (the gate's chip vs the decided one): which first, or neither yet? | one file per step: the control swaps to `Button`/`Input`/`Select` and the status colour to the decided chip, with the baseline lowered after each; `design:controls` and `design:colour` keep refusing anything new |
+| 27 | which surface renders the first withheld block (`DeniedSurface`), and which read path reports the first stale age (`StaleStrip`)? | one wiring step each: the surface passes its own headers and words to the component, and the read path supplies the age |
+
+What is already in place, so no answer lands on a broken base: 47 gates in `design:constraints`, every one
+falsified on a dead input and the chain itself covered by `tests/design-gate-controls.test.ts`; `DESIGN.md`
+enforcing its own two sections through `design:record-state`; 407 files / 5230 tests; tsc, eslint and the
+production build all green.
+
+The comparison render for row 25 is written to `.scratch/panel-design/comparison.html` and was served over
+the tailnet at `http://100.93.167.71:4173/comparison.html` while the session lived.
