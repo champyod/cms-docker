@@ -261,11 +261,12 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Seventeen applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Eighteen applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed, including the one that showed a divergence:
 
 | Decision | What the render showed |
 |---|---|
+| Topic 20a, the record end | the header carries the daily verbs (Edit, Archive), the record body follows, and the destructive action sits after it in its own framed strip on the failure colour, stating what it removes and that it cannot be undone |
 | Topic 14c-1, the list page's five layers | header with the page name and its one creating verb, the query row, the selection bar while rows are checked, the rows table, and the pager below the block at its far end — and in the same frame the fixed primary and destructive buttons read as pale fill with ink, which is the bug from `124f7590` visible in context |
 | Topic 21, the snackbar | the outcome rises at the bottom-right corner of the page rather than inside the block that changed: a green success surface with its check, its line and a dismiss, and a reversible change carries `Undo` on the same surface |\n| note, the snackbar in the comparison harness | the toast came out in its light surface in the harness dark mode, because the adapter reads the applied theme through a store that the harness never sets. That is the preview again, not the panel: the app mounts the preference and the adapter asks for it |\n| Topics 15 / 16 / 16a, the titled block | one card carrying its hard offset shadow, a header bar with the title left and what the block is on the right, the block secondary action inside the body, and a totals table whose rows keep their own padding and state chips |
 | Topic 23d-page, the whole denied page | the page keeps its breadcrumb, title, tabs, band and row skeleton under the veil, and the rubber stamp reads BEHIND THE ROPE turned six degrees, double ruled, sitting on its hard offset |\n| note, the comparison harness | a component that reads the dictionary through a hook renders BLANK in the comparison shell, because that shell mounts no dictionary provider. The denied page had to take its phrase as a literal to be rendered, which is a limitation of the preview and not of the panel |\n| Topics 14b-5 / 14b-5a, the dashboard strip | the strip states ten summaries under a small-caps section title; below the md breakpoint a row is label and value, and above it the row grows a trend sparkline, which renders |
