@@ -136,6 +136,13 @@ variants it listed were each answered, and the answer is the row itself.
 | 22a selection bar | 44px, the count as an accent chip with its noun | `design:bulk-bar-size` |
 | C1 the panel voice | dry and factual, in both languages | `design:voice` |
 
+| Ratchet | Now | What closes it |
+|---|---|---|
+| Empty states explaining an emptiness | **0** | reached this round: every EmptyState states the absence |
+| Success strips drawn inside a block | 1 | the bulk-edit dialog, whose message arrives as a prop |
+| Dialogs still sizing themselves | 17 | each moves onto the shared width prop as its page comes up |
+| Dictionary keys with no reader | 16 | the explanation copy the empty states stopped rendering |
+
 What is left is not a decision but a migration: the gate count above says how much of the panel
 still carries the old shape, and each ratchet may only fall.
 
