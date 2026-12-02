@@ -202,11 +202,14 @@ in batches of about ten files, each batch lowering the baseline, and each contro
 the primitive's 44px — a change that is visible and therefore yours.
 
 **Row 27 — the first consumers.** Recommend **the security blocks panel** for the first withheld block (it is the
-surface where a reader most plausibly lacks a read permission, and its block is a table), and **the submissions
-list** for the first stale age (it is already polled, so the age it reports is real rather than invented).
+surface where a reader most plausibly lacks a read permission, and its block is a table), and **the backup runs
+section** for the first stale age. That premise is a correction: the earlier version of this note named the
+submissions list because it was believed to poll, and a check of the code found no timer there at all. The
+backup runs section reads once on mount through `useSurfaceLoad`, which already exposes a `reload`, so an age
+reported there would be the true age of data that has not been read again, rather than an invented one.
 
 If those three answers are right, one line each closes them: "25: 672", "26: colours first", "27: blocks panel and
-submissions list". Nothing else in this lane waits on anybody.
+backup runs". Nothing else in this lane waits on anybody.
 
 
 The lane in numbers, taken from git and the tree on 2026-12-03:
