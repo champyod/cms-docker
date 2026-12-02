@@ -15,12 +15,11 @@ FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34
 # Pinned version verified against the Alpine v3.22 community index for both x86_64
 # and aarch64 (docker-cli 28.3.3-r5, built from docker 28.3.3). To re-resolve after
 # a base-image bump: curl -s https://dl-cdn.alpinelinux.org/alpine/v3.22/community/x86_64/APKINDEX.tar.gz | tar -xzO APKINDEX | awk -v RS='' '/\nP:docker-cli\n/'
-RUN apk add --no-cache bash curl docker-cli=28.3.3-r5 procps postgresql-client bc jq python3
-
-# WHY: the digest pins the base bits, not the repo's patch releases; apk upgrade takes the
-# busybox/openssl/zlib fixes the v3.22 repository publishes. docker-cli is already pinned to
-# the repository's newest (28.3.3-r5), so this cannot move it.
-RUN apk upgrade --no-cache
+# WHY the upgrade: the digest pins the base bits, not the repo's patch releases; the same RUN
+# takes the busybox/openssl/zlib fixes the v3.22 repository publishes (docker-cli is already
+# pinned to the repository's newest, so it cannot move).
+RUN apk add --no-cache bash curl docker-cli=28.3.3-r5 procps postgresql-client bc jq python3 \
+ && apk upgrade --no-cache
 
 # We copy the script from the context (repo root)
 COPY scripts/__monitor.sh /usr/local/bin/monitor.sh

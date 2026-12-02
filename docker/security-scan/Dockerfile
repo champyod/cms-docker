@@ -22,11 +22,10 @@ COPY --from=osv /osv-scanner /usr/local/bin/osv-scanner
 # curl). busybox-extras supplies httpd, which serves the Diun translator as a CGI; the base
 # busybox applet set does not include it. ca-certificates is what lets trivy reach ghcr.io
 # for the vulnerability database and osv-scanner reach api.osv.dev.
-RUN apk add --no-cache busybox-extras ca-certificates curl jq tzdata
-
-# WHY: the digest pins the base bits, not the repo's patch releases; apk upgrade takes the
-# busybox/openssl/zlib fixes the v3.22 repository publishes.
-RUN apk upgrade --no-cache
+# WHY the upgrade: the digest pins the base bits, not the repo's patch releases; the same RUN
+# takes the busybox/openssl/zlib fixes the v3.22 repository publishes.
+RUN apk add --no-cache busybox-extras ca-certificates curl jq tzdata \
+ && apk upgrade --no-cache
 
 COPY scan.sh /usr/local/bin/security-scan
 COPY lib/feed.sh lib/scan-status.sh lib/dpkg-state.sh lib/host-modules.sh lib/dast-report.sh lib/osv.jq lib/trivy.jq lib/diun.jq lib/zap.jq /usr/local/lib/security-feed/
