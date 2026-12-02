@@ -144,8 +144,8 @@ variants it listed were each answered, and the answer is the row itself.
 | Dictionary keys with no static reader | **0** | 33 pruned on the explicit-section test, then the last 17 after excluding a computed index in their sections |
 | Lists carrying row actions | **8, all classified** | four migrated onto their record (contests, users, tasks, submissions); the eight left are six sub-tables inside an open record and two lists with no record route. `design:record-verbs` names each with its reason |
 | Surfaces bypassing the shared Dialog | **2, both classified** | the command palette and its primitive; `design:dialog` refuses a third without a reason |
-| Raw controls outside the primitives | **243 across 101 files** | pre-existing, counted 2026-12-02 when the gate was wired into the chain; it may only fall |
-| Status colours outside the chip components | **202 in 106 files** | pre-existing, same ratchet, same rule |
+| Raw controls outside the primitives | **243 across 101 files** | pre-existing, counted 2026-12-02 when the gate was wired into the chain; its migration order is queue row 26, and it may only fall |
+| Status colours outside the chip components | **202 in 106 files** | pre-existing, same ratchet and the same queue row 26, because replacing a colour with a chip is a visible change |
 | Dialogs still sizing themselves | **3** | topic 25, the only row in the queue: `ContestModalShell` (896), `TaskModal` (896), `ShortcutOverlay` (576) |
 
 What is left is not a decision but a migration: each ratchet above may only fall, and the queue in

@@ -93,6 +93,7 @@ allowed to use. A topic moves out of this table only when a row appears in §1.
 | # | Topic | What he decides |
 |---|---|---|
 | 25 | The three dialogs left | Not yet decided: ContestModalShell (896), TaskModal (896) and ShortcutOverlay (576) each take editor 672, worktable 1024, or keep their width. The render shows every one at all three widths. | | | |
+| 26 | The two pre-existing ratchets | Whether the 243 raw controls and 202 status colours the newly wired gates counted migrate onto the primitives and the chip components, and in what order. Both are migrations without a visual decision of their own, but the order decides where the diff lands first, and a status colour replaced by a chip is a visible change. | | | |
 
 
 ## 3. How a topic is decided
