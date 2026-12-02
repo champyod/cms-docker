@@ -24,6 +24,32 @@ for (const [job, width] of [['confirm', 'sm:max-w-md'], ['editor', 'sm:max-w-2xl
 }
 if (!/export function DialogFooterBar/.test(dialog)) problems.push('DialogFooterBar is gone');
 
+/**
+ * Surfaces allowed to reach past the shared Dialog, each with its reason.
+ *
+ * WHY the list exists: the shared Dialog owns a header, a padding and a footer, and a surface that owns
+ * none of those — the command palette is a searching surface with its own scroll container — would have to
+ * override all three to use it. A second bypass must be argued for here rather than added quietly.
+ */
+const BYPASS = {
+  'src/components/palette/CommandPalette.tsx': 'a palette, not a dialog: no header, no padding, its own scroll container',
+};
+
+const bypassing = [];
+for (const file of readdirSync(join(ROOT, 'src/components/palette'))) {
+  const rel = 'src/components/palette/' + file;
+  if (read(rel).includes('<DialogContent')) bypassing.push(rel);
+}
+for (const file of walk(join(ROOT, 'src'))) {
+  const rel = file.replace(ROOT + '/', '');
+  if (rel === 'src/components/core/Dialog.tsx' || rel === 'src/components/ui/dialog.tsx' || rel === 'src/components/ui/command.tsx') continue;
+  if (rel.startsWith('src/components/palette/')) continue;
+  if (read(rel).includes('<DialogContent') || read(rel).includes('<DialogRoot')) bypassing.push(rel);
+}
+for (const rel of bypassing) {
+  if (BYPASS[rel] === undefined) problems.push(rel + ' reaches past the shared Dialog without a reason recorded here');
+}
+
 const group = read('src/components/groups/GroupFormDialog.tsx');
 if (!/width="editor"/.test(group)) problems.push('the group editor is not the editor width');
 if (!/<DialogFooterBar/.test(group)) problems.push('the group editor footer is not the decided footer');
