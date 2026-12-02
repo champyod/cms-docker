@@ -7,7 +7,6 @@
     "src/components/groups/GroupList.tsx",
     "src/components/infrastructure/registry-columns.tsx",
     "src/components/settings/EnvSectionCard.tsx",
-    "src/components/submissions/SubmissionList.tsx",
     "src/components/tasks/task-detail-datasets.tsx"
   ]
 }

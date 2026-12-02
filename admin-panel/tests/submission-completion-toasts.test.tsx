@@ -91,7 +91,6 @@ function renderRows(rows: readonly SubmissionListItem[], canRecalculate = false)
         initialSubmissions={rows}
         totalPages={1}
         currentPage={1}
-        navigation={en.navigation}
         canRecalculate={canRecalculate}
       />
     </DictionaryProvider>,
@@ -156,18 +155,10 @@ describe('requeue completion toasts', () => {
     expect(toasts.warning).not.toHaveBeenCalled();
   });
 
-  it('watches the submission a row rejudge requeued', async () => {
+  // Topics 20 and 20a removed the row copy of recompute: the record owns it, and the completion
+  // watcher is asserted where that path lives (tests/submission-action-bar.test.tsx).
+  it('offers no row rejudge, because the record owns that path', () => {
     renderRows([row(12, RUNNING)], true);
-
-    const [rejudge] = screen.getAllByLabelText('Rejudge submission 12');
-    if (!rejudge) throw new Error('Missing rejudge action');
-    fireEvent.click(rejudge);
-    const dialog = await screen.findByRole('dialog');
-    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'checker was fixed' } });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Recalculate' }));
-
-    await waitFor(() => expect(readWatch()).toContain(12));
-    expect(mocks.recalculateSubmission).toHaveBeenCalledWith(12, 'score', { reason: 'checker was fixed' });
-    expect(toastLines(toasts.success).some((line) => line.includes('finished'))).toBe(false);
+    expect(screen.queryAllByLabelText("Rejudge submission 12")).toHaveLength(0);
   });
 });

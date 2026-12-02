@@ -67,9 +67,9 @@ function renderTeamList(): HTMLElement {
   const { container } = render(
     <DictionaryProvider dict={en}>
       <TeamList
-        initialTeams={[TEAM_ROW]}
-        permissionKeys={['team:list']}
         navigation={en.navigation}
+      initialTeams={[TEAM_ROW]}
+        permissionKeys={['team:list']}
         copy={en.teams}
         docsLinkLabel={en.docs.viewDocumentation}
       />
@@ -101,7 +101,6 @@ describe('row Enter navigation on a canonical Evaluation list', () => {
           initialSubmissions={[SUBMISSION_ROW]}
           totalPages={1}
           currentPage={1}
-          navigation={en.navigation}
         />
       </DictionaryProvider>,
     );

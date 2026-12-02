@@ -47,7 +47,6 @@ function renderList(filters?: SubmissionFilters): HTMLElement {
         initialSubmissions={[SUBMISSION_ROW]}
         totalPages={1}
         currentPage={1}
-        navigation={en.navigation}
         filters={filters}
       />
     </DictionaryProvider>,

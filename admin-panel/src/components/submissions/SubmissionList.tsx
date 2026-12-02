@@ -1,24 +1,19 @@
 'use client';
 
-import { BadgeCheck, Eye, FileCode, HelpCircle, RefreshCw } from 'lucide-react';
+import { FileCode, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { useState } from 'react';
 
-import { recalculateSubmission, toggleSubmissionOfficial } from '@/app/actions/submissions';
 import { BulkActionBar } from '@/components/core/BulkActionBar';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ReasonDialog } from '@/components/core/ReasonDialog';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
-import { RowActions } from '@/components/core/RowActions';
 import { buildSelectionColumn } from '@/components/core/SelectionColumn';
 import { RecordList } from '@/components/list/RecordList';
 import { RecordListPager } from '@/components/list/RecordListPager';
-import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useAppRouter } from '@/hooks/useAppRouter';
-import { useConfirm } from '@/hooks/useConfirm';
-import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
 import { useDictionary } from '@/hooks/useDictionary';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useReasonPrompt } from '@/hooks/useReasonPrompt';
@@ -31,7 +26,7 @@ import type { SubmissionListItem } from '@/types';
 import { buildSubmissionColumns } from './submissionColumns';
 import { BatchRecalcBar, SubmissionBulkActions } from './BatchRecalcBar';
 import { SubmissionFiltersCard, type SubmissionFilters } from './SubmissionFiltersCard';
-import { SubmissionRequeueToasts, watchSubmissionsForCompletion } from './SubmissionRequeueToasts';
+import { SubmissionRequeueToasts } from './SubmissionRequeueToasts';
 
 export type { SubmissionFilters };
 
@@ -39,7 +34,6 @@ export interface SubmissionListProps {
   readonly initialSubmissions: readonly SubmissionListItem[];
   readonly totalPages: number;
   readonly currentPage: number;
-  readonly navigation: Dictionary['navigation'];
   readonly initialSort?: ListSortInput;
   /**
    * The active narrowing. Optional because the list is also rendered without one, and
@@ -88,7 +82,6 @@ function SubmissionListHeader({ locale, currentPage, totalPages }: {
 
 // Why one fragment for the size: the desktop row and the mobile card render the same
 // cluster, so a per-layout target would drift the two apart.
-const ROW_ACTION_TARGET = 'min-h-11 min-w-11';
 
 /**
  * The checkbox cell of a selectable column, with the shift-range wiring around it:
@@ -113,68 +106,20 @@ function withShiftSelection(
   };
 }
 
-export function SubmissionList({ initialSubmissions, totalPages, currentPage, navigation, initialSort, filters = {}, canRecalculate = false, canOfficial = false, canComment = false }: SubmissionListProps): React.JSX.Element {
+export function SubmissionList({ initialSubmissions, totalPages, currentPage, initialSort, filters = {}, canRecalculate = false, canOfficial = false, canComment = false }: SubmissionListProps): React.JSX.Element {
   const [submissions] = useSyncedState(initialSubmissions);
   const pathname = usePathname();
   const locale = pathname.split('/')[1] || 'en';
   const router = useAppRouter();
-  const confirm = useConfirm();
-  const runAction = useActionFeedback();
   const dict = useDictionary();
-  const toasts = dict.submissions.toasts;
-  const { recalculateSubmissionConfirm, toggleOfficialConfirm } = useConfirmationCopy();
   const reasonPrompt = useReasonPrompt();
-  const [pendingRejudge, setPendingRejudge] = useState<number | null>(null);
-  // Why the generated record label: the row action opens the submission record,
-  // so its accessible name comes from the same bilingual key the record uses.
-  const recordLabel = navigation.evaluation['submission-record'].label;
-
   const submissionIds = submissions.map((submission) => submission.id);
   const selection = useListSelection('submissions.list', submissionIds);
   const [shiftRangeApplied, setShiftRangeApplied] = useState(false);
 
-  const openRecord = (submission: SubmissionListItem): void => {
-    router.push(recordHref(locale, submission));
-  };
-
   // Why the reason dialog instead of a bare confirm: the server requires the
   // justification on every requeue, and the dialog that collects it carries the
   // same confirmation copy the single-submission control has always shown.
-  const rejudge = (submissionId: number): void => {
-    const base = recalculateSubmissionConfirm('score');
-    reasonPrompt.ask({
-      title: base.title,
-      description: base.description,
-      submitLabel: base.confirmLabel,
-      run: async (reason) => {
-        setPendingRejudge(submissionId);
-        try {
-          const outcome = await runAction(
-            { pending: toasts.recomputePending, success: toasts.recomputeSuccess, failure: toasts.recomputeFailure },
-            () => recalculateSubmission(submissionId, 'score', { reason }),
-          );
-          if (outcome === null) return { success: false };
-          if (outcome.success) {
-            watchSubmissionsForCompletion([submissionId]);
-            router.refresh();
-          }
-          return outcome;
-        } finally {
-          setPendingRejudge(null);
-        }
-      },
-    });
-  };
-
-  const toggleOfficial = async (submissionId: number): Promise<void> => {
-    if (!(await confirm(toggleOfficialConfirm()))) return;
-    const outcome = await runAction(
-      { pending: toasts.officialPending, success: toasts.officialSuccess, failure: toasts.officialFailure },
-      () => toggleSubmissionOfficial(submissionId),
-    );
-    if (outcome?.success) router.refresh();
-  };
-
   const handleSelectorPointerDown = (
     event: React.PointerEvent<HTMLSpanElement>,
     submission: SubmissionListItem,
@@ -250,36 +195,6 @@ export function SubmissionList({ initialSubmissions, totalPages, currentPage, na
     router.push(url.toString());
   };
 
-  const renderRowActions = (submission: SubmissionListItem): React.JSX.Element => (
-    <RowActions
-      ariaLabel="Submission actions"
-      primaryActionKey="view"
-      actions={[
-        { key: 'view', label: 'View', ariaLabel: `${recordLabel} ${submission.id}`, icon: Eye, onClick: () => openRecord(submission), className: ROW_ACTION_TARGET },
-        {
-          key: 'rejudge',
-          label: 'Rejudge',
-          ariaLabel: `Rejudge submission ${submission.id}`,
-          icon: RefreshCw,
-          onClick: () => rejudge(submission.id),
-          showWhen: canRecalculate,
-          loading: pendingRejudge === submission.id,
-          disabled: pendingRejudge !== null,
-          className: ROW_ACTION_TARGET,
-        },
-        {
-          key: 'official',
-          label: submission.official ? 'Clear official' : 'Mark official',
-          ariaLabel: `${submission.official ? 'Clear' : 'Mark'} submission ${submission.id} official`,
-          icon: BadgeCheck,
-          onClick: () => { void toggleOfficial(submission.id); },
-          showWhen: canOfficial,
-          className: ROW_ACTION_TARGET,
-        },
-      ]}
-    />
-  );
-
   return (
     <div className="space-y-6">
       <SubmissionListHeader locale={locale} currentPage={currentPage} totalPages={totalPages} />
@@ -307,7 +222,6 @@ export function SubmissionList({ initialSubmissions, totalPages, currentPage, na
         columns={columns}
         getRowKey={(submission) => submission.id}
         getRecordHref={(submission) => recordHref(locale, submission)}
-        renderRowActions={renderRowActions}
         emptyState={
           <EmptyState icon={FileCode} title="No submissions found" />
         }

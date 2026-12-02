@@ -128,7 +128,6 @@ export default async function EvaluationSubmissionsPage({
         initialSubmissions={result.submissions}
         totalPages={result.totalPages}
         currentPage={currentPage}
-        navigation={dict.navigation}
         initialSort={sort}
         filters={filters}
         canRecalculate={canRecalculate}

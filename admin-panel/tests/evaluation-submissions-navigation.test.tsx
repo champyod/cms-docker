@@ -56,7 +56,6 @@ function renderList(totalPages = 1): HTMLElement {
         initialSubmissions={[SUBMISSION_ROW]}
         totalPages={totalPages}
         currentPage={1}
-        navigation={en.navigation}
       />
     </DictionaryProvider>,
   );
@@ -94,44 +93,15 @@ describe('submission list canonical navigation', () => {
     expect(mockPush.mock.calls[0][0]).toBe(RECORD_HREF);
   });
 
-  it('renders the view action in both the desktop and mobile layouts', () => {
+  // Topics 20 and 20a: the row states the record and its own gesture opens it; the record carries
+  // recompute, official and comment. The row copy of those controls is gone.
+  it('offers no action cluster in either layout', () => {
     const container = renderList();
-
-    expect(viewActionButtons(container)).toHaveLength(2);
-    expect(
-      container.querySelector('.space-y-3.md\\:hidden button[aria-label="Submission 19"]'),
-    ).not.toBeNull();
+    expect(viewActionButtons(container)).toHaveLength(0);
+    expect(container.querySelector("[role=\"group\"]")).toBeNull();
+    expect(container.querySelector("button[aria-label=\"Rejudge submission 19\"]")).toBeNull();
+    expect(container.querySelector("button[aria-label=\"Mark submission 19 official\"]")).toBeNull();
   });
-
-  it('marks the view action as the row shortcut and labels the cluster', () => {
-    const container = renderList();
-
-    const [desktopAction] = viewActionButtons(container);
-    if (!desktopAction) throw new Error('Missing desktop view action');
-    expect(desktopAction.getAttribute('data-shortcut-primary')).toBe('true');
-    expect(container.querySelector('[role="group"][aria-label="Submission actions"]')).not.toBeNull();
-  });
-
-  it('navigates once when the view action is clicked, not twice through the row handler', () => {
-    mockPush.mockClear();
-    const container = renderList();
-
-    const [desktopAction] = viewActionButtons(container);
-    if (!desktopAction) throw new Error('Missing desktop view action');
-    fireEvent.click(desktopAction);
-
-    expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush.mock.calls[0][0]).toBe(RECORD_HREF);
-  });
-
-  it('hides the rejudge and official actions from a reader holding neither gate', () => {
-    const container = renderList();
-
-    expect(container.querySelector('button[aria-label="Rejudge submission 19"]')).toBeNull();
-    expect(container.querySelector('button[aria-label="Mark submission 19 official"]')).toBeNull();
-    expect(container.querySelector('button[aria-label="Clear submission 19 official"]')).toBeNull();
-  });
-
   it('opens no submission dialog and keeps list pagination on the canonical route', () => {
     mockPush.mockClear();
     const container = renderList(2);
