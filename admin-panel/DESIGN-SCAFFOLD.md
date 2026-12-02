@@ -117,9 +117,11 @@ A decision is not a change until the code carries it. This column is the honest 
 |---|---|---|
 | DeniedSurface (a withheld block) | built and gated, awaiting a consumer | queue row 27 decides which surface withholds the first block; **not yet consumed** today. The component, its tests and its gate are in place, and the first surface that withholds a block uses it |
 | StaleStrip (the ticket stub) | built and gated, awaiting a consumer | queue row 27 decides which read path reports the first stale age; **not yet consumed** today, because the stale condition has to be produced by its read path first. The component, its tests and its gate are in place |
-| Consumers of the new components | audited | an audit on 2026-12-02 found EmptyRow with no consumer anywhere and deleted it, and these two with no app consumer; the claim of "applied" was corrected rather than left standing |\n### The queue is empty (2026-12-01)
+| Consumers of the new components | audited | an audit on 2026-12-02 found EmptyRow with no consumer anywhere and deleted it, and these two with no app consumer; the claim of "applied" was corrected rather than left standing |
 
-Every topic in `DESIGN.md` carries a value and a date, and every one of them has been applied and measured — with three exceptions stated below, where a decided shape is built and gated but no surface calls it yet. The prepared-variant table that stood here is gone with the queue it served; the
+### The queue now holds three decisions (2026-12-02)
+
+Fifty-six topics in `DESIGN.md` carry a value and a date; three rows in its queue are still open. Every decided topic has its row below. Every topic in `DESIGN.md` carries a value and a date, and every one of them has been applied and measured — with three exceptions stated below, where a decided shape is built and gated but no surface calls it yet. The prepared-variant table that stood here is gone with the queue it served; the
 variants it listed were each answered, and the answer is the row itself.
 
 | Decision closed | What it became | Where it is measured |
