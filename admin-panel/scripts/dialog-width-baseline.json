@@ -3,7 +3,6 @@
     "src/components/admins/AdminModal.tsx",
     "src/components/containers/ContainerSettingsModal.tsx",
     "src/components/containers/LogViewerModal.tsx",
-    "src/components/contests/DeployConfirmModal.tsx",
     "src/components/contests/contest-list/ContestBulkEditDialog.tsx",
     "src/components/contests/contest-modal/ContestModalShell.tsx",
     "src/components/core/ApplyToTargetsDialog.tsx",

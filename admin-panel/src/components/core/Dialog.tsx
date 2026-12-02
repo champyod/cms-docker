@@ -47,6 +47,11 @@ interface DialogProps {
   /** The job the dialog does: a confirmation is compact, an editor is wide. Defaults to confirm. */
   width?: DialogWidth;
   /**
+   * Whether the corner close control renders. A dialog that locks its dismissal while an action runs
+   * passes `false`, so the control the reader can see is a control that works.
+   */
+  showCloseButton?: boolean;
+  /**
    * A press or focus move outside the content, for a caller that owns a control the
    * dialog belongs to: preventing the event keeps that control's own toggle
    * authoritative instead of letting the dismissal and the toggle fight over one
@@ -66,6 +71,7 @@ export function Dialog({
   pending = false,
   modal = true,
   width = 'confirm',
+  showCloseButton,
   onInteractOutside,
 }: DialogProps) {
   const invokeRef = useRef<HTMLElement | null>(null);
@@ -107,6 +113,7 @@ export function Dialog({
   return (
     <UIDialog modal={modal} open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        showCloseButton={showCloseButton}
         className={[WIDTH_CLASS[width], className].filter(Boolean).join(' ')}
         onOpenAutoFocus={rememberInvoker}
         onCloseAutoFocus={restoreInvoker}
