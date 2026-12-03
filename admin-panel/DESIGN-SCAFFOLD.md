@@ -501,3 +501,15 @@ phrase "Behind the rope", and **never naming a permission**. Those are mutually 
 and the earlier one is already on two live surfaces. **Row 27 was corrected to say so**, because recommending the
 blocks panel as the first consumer would put two concealments on one page — in the file that already conflicts.
 **A seventh decision joined the queue today (2026-12-03).** Reading the landing branch for the merge survey showed that another lane had already decided block concealment, differently, two days earlier: `LockedSection` names the missing key and is live on two security pages, while this lane's 23d says the mark states "Behind the rope" and never names a permission. Row 31 carries the conflict with both dates and draws both shapes on one page frame (topic 31), and the restore script now refuses to report the board restored unless seven topics are present. Layer order in this record is by date, so the later decision does not silently win: it is on an unmerged branch and the earlier one is serving readers today.
+**What landing this lane would actually impose (measured 2026-12-03).** The landing branch's panel has **no design
+gates at all**: `admin-panel/scripts` there contains **zero** `__check_*.mjs` and `package.json` has **no**
+`design:*` alias. Those 49 gates exist only on this lane.
+
+And the panel on the landing branch still carries the old design: **181 files contain a non-square radius utility**
+(`rounded-md|lg|xl|2xl|3xl|full`), **407 occurrences**, every one of which fails this lane's `design:shape` gate;
+**8 files carry `disabled:opacity-50`** where topic 8 decided `.45`, and **none** carry `.45`.
+
+So the merge is not five conflicts and a green chain. It is five conflicts, and then **181 files of landed code
+that this lane's gates would refuse** — the design system arriving on a mainline that has been written against the
+old one. That is the real reason the queue matters: the gates cannot be green on a merged tree until that migration
+happens, and the migration direction is exactly what rows 29, 30 and 31 are about.
