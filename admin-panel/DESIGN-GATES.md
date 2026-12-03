@@ -203,3 +203,19 @@ faded with its label grey, distinct from both the live and the invalid one.
 
 That page is worth rebuilding rather than remembering: a variant can be legible in its pair and still lie about
 its state, which is what no colour gate measures.
+### Three kinds of mock error, all found by looking (2026-12-03)
+
+The comparison instrument has produced three false alarms, and each is worth naming so the next renderer does not
+repeat it:
+
+1. **A pinned width.** A variant that sets its own width imitates an overflow the panel does not have; the mock
+   must be fluid unless the width is the question.
+2. **A missing provider.** A component that reads the dictionary draws blank without the provider, which looks
+   exactly like a component that renders nothing; the shell now publishes it.
+3. **An invalid prop.** A chip asked for a tone outside its union (`danger` where the union says `destructive`)
+   renders with no tone classes at all, so it looks like a broken colour rather than a broken variant. The
+   kitchen sink now uses the real union, and the five chips render green, amber, grey, peach and blue.
+
+The dark invalid border was measured the same way rather than judged by eye: it is #f5b9a4, the dark
+`--destructive`, so the impression of an olive border in a scaled screenshot was the screenshot's, not the
+field's.
