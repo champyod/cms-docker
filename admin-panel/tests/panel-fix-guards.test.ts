@@ -1,0 +1,48 @@
+// @vitest-environment node
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Guards for three fixes of 2026-12-03 that have no test of their shape.
+ *
+ * WHY these sit beside the pairing tests: each fix corrected something a gate could not see, and a comment alone
+ * does not stop the shape from coming back. Each assertion names the defect it refuses.
+ */
+const ROOT = resolve(process.cwd());
+const read = (path: string): string => readFileSync(resolve(ROOT, path), 'utf8');
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) walk(full, out);
+    else if (/.tsx?$/.test(entry)) out.push(full);
+  }
+  return out;
+}
+
+describe('the fixes that a gate cannot see', () => {
+  it('the selection bar can grow when a phone wraps it, so it cannot paint over the rows', () => {
+    const bar = read('src/components/core/BulkActionBar.tsx');
+    // A fixed 44px box with wrapping content spilled its second line over the table (seen at 400px).
+    expect(bar).toContain('min-h-11');
+    expect(bar).toMatch(/flex-wrap/);
+  });
+
+  it('the shared field surface carries the decided disabled state and the invalid border', () => {
+    const styles = read('src/components/core/fieldStyles.tsx');
+    expect(styles).toContain('disabled:opacity-45');
+    expect(styles).toContain('aria-invalid:border-destructive');
+    // The duplicate copy inside FormField is what let a rule reach inputs and miss textareas.
+    const formField = read('src/components/core/FormField.tsx');
+    expect(formField).toContain('const FIELD_CLASSES = FIELD_BASE;');
+  });
+
+  it('the selection checkbox has one definition', () => {
+    const literal = 'size-4 accent-primary cursor-pointer';
+    const sources = walk(resolve(ROOT, 'src')).map((path) => ({ path, text: readFileSync(path, 'utf8') }));
+    const owners = sources.filter(({ text }) => text.includes(`'${literal}'`)).map(({ path }) => path);
+    expect(owners).toHaveLength(1);
+    expect(owners[0]).toContain('SelectionColumn');
+  });
+});
