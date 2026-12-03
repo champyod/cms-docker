@@ -262,7 +262,7 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Twenty-three applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Twenty-four applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed, including the one that showed a divergence:
 
 | Decision | What the render showed |
@@ -272,6 +272,7 @@ and inspected in this session, and each is listed with what the screenshot showe
 | Topic 12b, the full-screen nav overlay | brand mark and wordmark with one close control at the top, then the page links and their group bars (PEOPLE, EVALUATION, INFRASTRUCTURE, SYSTEM) with a count on each, the current page in an accent outline, and Sign Out last |
 | the feedback family | four alert tones render as the same strip with their icons and words, and the five connection states render as one pill each with its word and dot, legible in both modes |
 | the chart family | the trend line draws in the accent under its own title, and the daily bars carry the day, the week beside it and the axis names at the edges |
+| the phone sheet | at 400px the dialog is a full-screen sheet: title and close at the top, body under them, and the footer bar pinned at the bottom edge |
 | Topic 20a, the record end | the header carries the daily verbs (Edit, Archive), the record body follows, and the destructive action sits after it in its own framed strip on the failure colour, stating what it removes and that it cannot be undone |
 | Topic 14c-1, the list page's five layers | header with the page name and its one creating verb, the query row, the selection bar while rows are checked, the rows table, and the pager below the block at its far end — and in the same frame the fixed primary and destructive buttons read as pale fill with ink, which is the bug from `124f7590` visible in context |
 | Topic 21, the snackbar | the outcome rises at the bottom-right corner of the page rather than inside the block that changed: a green success surface with its check, its line and a dismiss, and a reversible change carries `Undo` on the same surface |\n| note, the snackbar in the comparison harness | the toast came out in its light surface in the harness dark mode, because the adapter reads the applied theme through a store that the harness never sets. That is the preview again, not the panel: the app mounts the preference and the adapter asks for it |\n| Topics 15 / 16 / 16a, the titled block | one card carrying its hard offset shadow, a header bar with the title left and what the block is on the right, the block secondary action inside the body, and a totals table whose rows keep their own padding and state chips |
@@ -292,3 +293,10 @@ A gate of the whole app found no other unregistered colour utility after the two
 
 The lesson is recorded rather than implied: a compile check answers whether a rule exists, and a render answers
 whether it does what it says.
+### A caution learned twice in this session (2026-12-03)
+
+A comparison variant that pins its own width (w-[760px], w-[880px]) imitates an overflow the panel does not
+have: the 400px render then shows content clipped at the right edge, and the eye reads a layout bug the mock
+created. Two variants were corrected to be fluid for this reason, and both surfaces were re-rendered at the same
+width. The list page still showed its bar painting over the rows, which is why that defect is real; the record
+end showed nothing, which is why it was not reported.
