@@ -24,6 +24,7 @@ import {
 } from '@/components/backup-restore/archive-browser-helpers';
 // Type-only: the runtime module pulls in node:fs and must stay out of the client bundle.
 import type { BackupArchive } from '@/lib/backup-archives';
+import { LIST_FRAME } from '@/components/core/surfaces';
 
 export interface ArchiveBrowserSectionProps {
     readonly refreshToken: number;
@@ -189,7 +190,7 @@ export function ArchiveBrowserSection({ refreshToken, locationId }: ArchiveBrows
                         title="No backup archives yet"
                     />
                 ) : (
-                    <ul className="divide-y divide-border rounded-none border border-border">
+                    <ul className={LIST_FRAME}>
                         {archives.map((archive) => (
                             <li key={archive.name} className="flex items-center gap-3 px-3 py-2">
                                 <div className="min-w-0 mr-auto">

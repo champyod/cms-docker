@@ -20,6 +20,7 @@ import { RUN_STATUS_FAILED, RUN_STATUS_SETTLED, RUN_STATUS_STARTED } from '@/sch
 import { summarizeTables } from '@/components/backup-restore/ScheduleSection';
 import { useSettleRun } from '@/components/backup-restore/useSchedules';
 import type { Notice } from '@/components/backup-restore/useSchedules';
+import { LIST_FRAME } from '@/components/core/surfaces';
 
 /** The action clamps any larger value to its own maximum, so this only bounds the row count. */
 const RUN_HISTORY_LIMIT = 50;
@@ -175,7 +176,7 @@ export function ScheduleRunsSection() {
                         title="No backup runs yet"
                     />
                 ) : (
-                    <ul className="divide-y divide-border rounded-none border border-border">
+                    <ul className={LIST_FRAME}>
                         {runs.map((run) => (
                             <RunRow
                                 key={run.id}

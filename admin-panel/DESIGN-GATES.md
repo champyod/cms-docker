@@ -600,3 +600,12 @@ The same pass found something a constant cannot fix: **two label styles rule the
 (uppercase, bold, muted) governs `FormField` and `LimitField`, and a sentence-case medium label is retyped nine times
 — the two are different rules, not variants. That is a visual choice, so it is **row 34**, drawn as topic 34 with the
 shared field's label in the same frame as the reference.
+### The list frame is one constant too (2026-12-03)
+
+Five `<ul>` wrappers across four backup files wrote `divide-y divide-border rounded-none border border-border` by hand;
+they now take `LIST_FRAME` from the surfaces module, unchanged in the DOM, and the copy-literal ratchet fell **85 → 84**.
+
+Two attempts at a scripted fold corrupted a file each and were reverted before anything was committed — the second
+one because the import insertion point was computed as the last line starting with `import`, which sits in the middle
+of a multi-line import. The fix was to recognise the closing `} from '…';` line instead; the lesson is the same as
+the audit's: a detector that reads the start of a construct will place its edit in the middle of it.

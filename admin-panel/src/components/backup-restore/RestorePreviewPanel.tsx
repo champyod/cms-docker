@@ -12,7 +12,7 @@ import { PROMOTE_PROGRESS_WINDOW_MS } from '@/components/backup-restore/useResto
 // Type-only: the runtime module reaches node:os through restore-preview-store and must stay out of the client bundle.
 import type { PromoteReport, TableApplyRecord, TableApplyStatus, ValidateReport } from '@/lib/restore-apply';
 import type { PromotePhase, PromoteProgressView } from '@/lib/restore-apply-progress';
-import { PANEL_FRAME } from '@/components/core/surfaces';
+import { PANEL_FRAME, LIST_FRAME } from '@/components/core/surfaces';
 
 const NO_BACKUP_ENTRY = 'none recorded';
 const NOT_APPLIED = 'not applied';
@@ -65,7 +65,7 @@ export function PromoteProgressList({ progress, onRecheck }: { readonly progress
             <Text variant="small" color="text-muted-foreground">
                 {`${phase} ${progress.doneTables.length} of ${progress.totalTables} table(s) committed.`}
             </Text>
-            <ul className="divide-y divide-border rounded-none border border-border">
+            <ul className={LIST_FRAME}>
                 {progress.doneTables.map((table) => (
                     <li key={table} className="flex items-center gap-2 px-3 py-1.5">
                         <span className="text-sm text-foreground">{table}</span>
@@ -99,7 +99,7 @@ export function PromoteRecords({ report }: { readonly report: PromoteReport }) {
                     : `The run stopped after ${report.appliedTables.length} committed table(s). Nothing that committed was rolled back, and no table after the failing one was attempted.`}
             </Text>
             <Text variant="small" color="text-muted-foreground">{`Backup manifest entry: ${report.backupEntry ?? NO_BACKUP_ENTRY}`}</Text>
-            <ul className="divide-y divide-border rounded-none border border-border">
+            <ul className={LIST_FRAME}>
                 {report.tableRecords.map((record) => (
                     <li key={record.table} className="px-3 py-2">
                         <Stack gap={1}>

@@ -1,5 +1,5 @@
 {
-  "total": 85,
+  "total": 84,
   "literals": {
     "flex flex-wrap items-center gap-2": [
       "src/components/contests/contest-detail/ContestParticipantsSection.tsx",
@@ -221,12 +221,6 @@
     "text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-none font-mono": [
       "src/app/[locale]/(authenticated)/evaluation/submissions/[id]/header-links.tsx",
       "src/components/users/UserTeamsTab.tsx"
-    ],
-    "divide-y divide-border rounded-none border border-border": [
-      "src/components/backup-restore/ArchiveBrowserSection.tsx",
-      "src/components/backup-restore/RestorePreviewPanel.tsx",
-      "src/components/backup-restore/ScheduleRunsSection.tsx",
-      "src/components/backup-restore/ScheduleSection.tsx"
     ],
     "text-sm font-medium text-foreground truncate": [
       "src/components/backup-restore/ScheduleRow.tsx",

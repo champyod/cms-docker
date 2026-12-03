@@ -20,6 +20,7 @@ import {
     useScheduleMutations,
     type Notice,
 } from '@/components/backup-restore/useSchedules';
+import { LIST_FRAME } from '@/components/core/surfaces';
 
 // ScheduleRunsSection imports summarizeTables from here; the re-export keeps that import path stable.
 export { formatInterval, summarizeTables } from '@/components/backup-restore/ScheduleRow';
@@ -104,7 +105,7 @@ export function ScheduleSection() {
                 )}
 
                 {schedules.length > 0 && (
-                    <ul className="divide-y divide-border rounded-none border border-border">
+                    <ul className={LIST_FRAME}>
                         {schedules.map((schedule) => (
                             <li key={schedule.id} className="px-3 py-3">
                                 {editingId === schedule.id ? (
