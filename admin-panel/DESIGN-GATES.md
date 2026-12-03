@@ -221,3 +221,19 @@ repeat it:
 The dark invalid border was measured the same way rather than judged by eye: it is #f5b9a4, the dark
 `--destructive`, so the impression of an olive border in a scaled screenshot was the screenshot's, not the
 field's.
+### The gate list, the chain and the disk agree (2026-12-03)
+
+Three things claim the same forty-nine gates: this document, the `design:constraints` chain, and the scripts
+directory. They were reconciled rather than assumed, through the alias, because the three spell a gate differently
+(`design:banned` in prose and in the chain, `__check_banned_characters.mjs` on disk):
+
+- **49 aliases, 49 scripts, 49 names in this document.**
+- **No script is unreached by the chain** (the reachability test in `tests/design-gate-controls.test.ts` says the
+  same thing from the other side).
+- **No chain alias runs a script that does not exist**, except `design:report`, which is the reporter and names no
+  check.
+- **No gate named in this document is missing from the chain.**
+
+A first attempt at this audit compared file names with alias names and reported fourteen mismatches that were
+spellings, not gaps; the reconciliation through the alias removed all of them. That is the fourth instrument error
+of the session, and the same lesson: a comparison has to resolve what it compares.
