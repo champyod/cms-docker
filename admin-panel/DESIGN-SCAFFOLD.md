@@ -513,3 +513,20 @@ So the merge is not five conflicts and a green chain. It is five conflicts, and 
 that this lane's gates would refuse** — the design system arriving on a mainline that has been written against the
 old one. That is the real reason the queue matters: the gates cannot be green on a merged tree until that migration
 happens, and the migration direction is exactly what rows 29, 30 and 31 are about.
+**A landing sequence, each step measured (2026-12-03).** Not proposed as done — proposed as the shape of the work,
+because the lane that lands has to bring 181 files with it:
+
+1. **Merge the landing branch** (five conflicts; `BlocksPanel` is two rewrites and needs the concealment question in
+   row 31 answered first, or the merge will pick one shape by accident).
+2. **Square the corners** — **407 radius utilities across 181 files** (`rounded-lg` 177, `rounded-full` 82,
+   `rounded-xl` 80, `rounded-md` 65, `rounded-sm` 4). This is the same sweep this lane already performed (418
+   utilities across 174 files, recorded in the applied table), so the procedure is proven and its gate is
+   `design:shape`; what is new is that the files now belong to other lanes' landed work.
+3. **Take the disabled state to .45** — **8 files** carry `disabled:opacity-50`; topic 8 decided .45 and this lane
+   has none at .50.
+4. **Run the chain and let it report the rest.** Nobody knows what else the landed code would fail; the chain is
+   the instrument for finding out, and step 4 is where the unknown count becomes a list.
+5. **Only then apply the seven decisions**, each as its own gated step with its value and date.
+
+Steps 2 and 3 are application, not design: square corners and the disabled opacity are decided. Step 1 is where
+the owner's call is needed, and step 4 is where the size of the rest stops being guesswork.
