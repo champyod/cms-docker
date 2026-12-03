@@ -60,6 +60,21 @@ describe('the fixes that a gate cannot see', () => {
     expect(offenders).toHaveLength(0);
   });
 
+
+  it('direct fetch from a component stays limited to the two justified callers', () => {
+    // CLAUDE.md says a client call goes through apiClient. Two components call fetch directly: one downloads a zip
+    // blob, which apiClient's JSON parse cannot carry, and one reads a JSON API route with its own error shape. The
+    // list is pinned so a third has to be argued for rather than discovered.
+    const components = walk(resolve(ROOT, 'src/components'));
+    const callers = components
+      .filter((path) => readFileSync(path, 'utf8').includes('fetch('))
+      .map((path) => path.replace(resolve(ROOT) + '/', ''));
+    expect(callers.sort()).toEqual([
+      'src/components/submissions/SubmissionActionBar.tsx',
+      'src/components/submissions/TestcaseDetailTable.tsx',
+    ]);
+  });
+
   it('the selection checkbox has one definition', () => {
     const literal = 'size-4 accent-primary cursor-pointer';
     const sources = walk(resolve(ROOT, 'src')).map((path) => ({ path, text: readFileSync(path, 'utf8') }));

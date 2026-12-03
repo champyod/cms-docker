@@ -346,3 +346,6 @@ panel; together they are why a claim in this record can be checked.
 ### The kitchen sink after the day's edits (2026-12-03)
 
 Re-rendered after the field consolidation, the five select fixes, the settings-page fix, the bar growth and the dialog sheet change: every button variant, the five chips, five pills, badges, four alert tones, five field states, the skeleton and the tooltip render as before, and the two disabled states fade as they should. A page that is rebuilt after every change is how a fix stops being a risk to its neighbours.
+### Direct `fetch` from a component: measured, classified, pinned (2026-12-03)
+
+CLAUDE.md says a client call goes through `apiClient`. Measured: exactly **two** components call `fetch` directly. `SubmissionActionBar` downloads a zip **blob**, which `apiClient`'s JSON parse cannot carry, so raw fetch is the only route; `TestcaseDetailTable` reads a JSON API route and relies on its own error shape rather than the `{success, error}` contract. Both are recorded as classifications, not as debt, and a guard pins the list at two so a third direct call has to be argued for rather than discovered.
