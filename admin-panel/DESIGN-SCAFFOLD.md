@@ -261,12 +261,13 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Nineteen applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Twenty applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed, including the one that showed a divergence:
 
 | Decision | What the render showed |
 |---|---|
 | Topic 4 / 23d-where, the field family | labels read in the label step in small caps after the fix, the control sits at the decided height, the hint under it, the error on the failure colour; a field the reader may not write keeps its place behind a lock with its own hint, and nothing is omitted |
+| the chart family | the trend line draws in the accent under its own title, and the daily bars carry the day, the week beside it and the axis names at the edges |
 | Topic 20a, the record end | the header carries the daily verbs (Edit, Archive), the record body follows, and the destructive action sits after it in its own framed strip on the failure colour, stating what it removes and that it cannot be undone |
 | Topic 14c-1, the list page's five layers | header with the page name and its one creating verb, the query row, the selection bar while rows are checked, the rows table, and the pager below the block at its far end — and in the same frame the fixed primary and destructive buttons read as pale fill with ink, which is the bug from `124f7590` visible in context |
 | Topic 21, the snackbar | the outcome rises at the bottom-right corner of the page rather than inside the block that changed: a green success surface with its check, its line and a dismiss, and a reversible change carries `Undo` on the same surface |\n| note, the snackbar in the comparison harness | the toast came out in its light surface in the harness dark mode, because the adapter reads the applied theme through a store that the harness never sets. That is the preview again, not the panel: the app mounts the preference and the adapter asks for it |\n| Topics 15 / 16 / 16a, the titled block | one card carrying its hard offset shadow, a header bar with the title left and what the block is on the right, the block secondary action inside the body, and a totals table whose rows keep their own padding and state chips |
