@@ -634,3 +634,32 @@ So landing this lane crosses **three of seven gates** by taking its own core and
 migration (348), and the raw-control migration (244). The status count going **up** rather than down is worth
 reading twice: the overlay brings this lane's chips in, and every place the base's features still write a status
 colour by hand now stands next to one — the gate is counting the overlap, not a regression.
+### The independent audit: what it confirmed, what it corrected (2026-12-03)
+
+A subagent was briefed to catch a false claim rather than to agree, given the commands, and told to flag any check
+whose output would look identical with its rule broken. It ran every command itself and returned **seven measured
+confirmations and three disagreements**.
+
+**Confirmed, with its own numbers:** the chain (exit 0, 59 `OK -` lines, 0 `problem`), the suite (411 files /
+5,246 tests), tsc (silent), the record (56 decided / 7 open, ids 25–31), the dialog ratchet (1), the empty-row
+ratchet (0), status colours (**178 in 97 files**), raw controls (**242 in 100 files**), the pair sweep (**16 hover,
+0 resting**, untruncated), the board (**7 topics, zero external resource loads**, fonts inline), and the integration
+numbers (**168 / 74 / 5 / 181**).
+
+**Corrected:**
+
+1. **`design:feedback` was a false zero** — the detector saw only `tone="success"` and missed four ternaries. Fixed
+   in the gate; the ratchet now counts **4**, and the verdict prints the number.
+2. **eslint under `--max-warnings=0` is red** — 24 warnings, of which **nine were left by this lane's own refactors**
+   (usage removed, import kept). Those nine are cleaned; the remaining **ten are inherited lines** in files this
+   lane did not author, and are recorded as pre-existing rather than repaired.
+3. **The scaffold still said six.** It said "With six decisions waiting" and listed six `?t=` values while the queue
+   held seven. Corrected to seven, with `31` in the list and in the ledger's own count.
+
+Two more stale numbers fell out of the same reading: `DESIGN.md` row 26 and the scaffold said **243 / 202** where
+the gates say **242 / 178**, and one line still said "three rows in its queue are still open" beside a queue of
+**seven**. Both corrected.
+
+The audit's closing note is worth keeping: the checks that pass by accident are not the ones that shout — they are
+the ones whose verdict text never changes and whose number lives only in a baseline. That is why the feedback
+verdict now prints its count.
