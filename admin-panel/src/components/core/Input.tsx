@@ -3,6 +3,7 @@
 import React from 'react';
 import { Input as AdapterInput } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { SENTENCE_LABEL } from '@/components/core/fieldStyles';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -19,7 +20,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="space-y-1.5 w-full">
         {label && (
-          <label className="text-sm font-medium text-foreground ml-1">
+          <label className={SENTENCE_LABEL}>
             {label}
             {required && <span className="text-destructive ml-0.5" aria-hidden="true">*</span>}
           </label>

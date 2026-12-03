@@ -7,7 +7,7 @@ import { moveEvaluationLane } from '@/app/actions/evaluationLanes';
 import { Button } from '@/components/core/Button';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { cn } from '@/lib/utils';
-import { fieldClasses } from '@/components/core/fieldStyles';
+import { fieldClasses, SENTENCE_LABEL } from '@/components/core/fieldStyles';
 
 interface MoveLaneSelectorProps {
   submissionId: number;
@@ -59,7 +59,7 @@ export function MoveLaneSelector({ submissionId, lanes, onMoved, allowCreate = f
     <div className="rounded-none border border-border bg-muted/40 p-4 space-y-3">
       <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Move lane</h3>
       <div className="space-y-1.5">
-        <label htmlFor="move-lane-name" className="text-sm font-medium text-foreground ml-1">Lane</label>
+        <label htmlFor="move-lane-name" className={SENTENCE_LABEL}>Lane</label>
         {allowCreate ? (
           <>
             <input
@@ -95,7 +95,7 @@ export function MoveLaneSelector({ submissionId, lanes, onMoved, allowCreate = f
         )}
       </div>
       <div className="space-y-1.5">
-        <label htmlFor="move-lane-reason" className="text-sm font-medium text-foreground ml-1">
+        <label htmlFor="move-lane-reason" className={SENTENCE_LABEL}>
           Reason <span aria-hidden="true">*</span>
         </label>
         <textarea

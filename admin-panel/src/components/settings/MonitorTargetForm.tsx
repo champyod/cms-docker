@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/core/Button';
 import { Input } from '@/components/core/Input';
+import { SENTENCE_LABEL } from '@/components/core/fieldStyles';
 
 interface MonitorTargetFormProps {
   url: string;
@@ -41,7 +42,7 @@ export function MonitorTargetForm({
           className="col-span-1 md:col-span-2 lg:col-span-4"
         />
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-foreground ml-1">Interval (s)</label>
+          <label className={SENTENCE_LABEL}>Interval (s)</label>
           <select
             value={interval}
             onChange={(e) => onIntervalChange(Number(e.target.value))}
@@ -54,7 +55,7 @@ export function MonitorTargetForm({
           </select>
         </div>
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-foreground ml-1">Timeout (s)</label>
+          <label className={SENTENCE_LABEL}>Timeout (s)</label>
           <select
             value={timeout}
             onChange={(e) => onTimeoutChange(Number(e.target.value))}
@@ -67,7 +68,7 @@ export function MonitorTargetForm({
           </select>
         </div>
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-foreground ml-1">Expected Status</label>
+          <label className={SENTENCE_LABEL}>Expected Status</label>
           <select
             value={expectedStatus}
             onChange={(e) => onExpectedStatusChange(Number(e.target.value))}

@@ -5,7 +5,7 @@ import { useId } from 'react';
 import { Button } from '@/components/core/Button';
 import { useDictionary } from '@/hooks/useDictionary';
 import { appendCommentSnippet, MAX_SUBMISSION_COMMENT_LENGTH } from '@/lib/submission-comment';
-import { fieldClasses } from '@/components/core/fieldStyles';
+import { fieldClasses, SENTENCE_LABEL } from '@/components/core/fieldStyles';
 
 const FIELD_CLASSES = fieldClasses(false);
 
@@ -40,7 +40,7 @@ export function CommentEditor({ value, disabled = false, onChange }: CommentEdit
           </div>
         </div>
       ) : null}
-      <label htmlFor={fieldId} className="text-sm font-medium text-foreground ml-1">{copy.label}</label>
+      <label htmlFor={fieldId} className={SENTENCE_LABEL}>{copy.label}</label>
       <textarea
         id={fieldId}
         value={value}

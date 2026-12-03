@@ -13,7 +13,7 @@ import { useDictionary } from '@/hooks/useDictionary';
 import { interpolate } from '@/lib/interpolate';
 
 import { queueForWorker, setSubmissionQueue } from './submission-queue-store';
-import { fieldClasses } from '@/components/core/fieldStyles';
+import { fieldClasses, SENTENCE_LABEL } from '@/components/core/fieldStyles';
 import { cn } from '@/lib/utils';
 
 export type RecomputeKind = 'score' | 'evaluation' | 'full';
@@ -179,7 +179,7 @@ export function useRecomputeDialog({ submissionId, taskId }: {
       <div className="space-y-3">
         {datasets.loaded && datasets.options.length > 0 && (
           <div className="space-y-1.5">
-            <label htmlFor="submission-recompute-dataset" className="text-sm font-medium text-foreground ml-1">
+            <label htmlFor="submission-recompute-dataset" className={SENTENCE_LABEL}>
               {record.recompute.datasetLabel}
             </label>
             <select
@@ -210,7 +210,7 @@ export function useRecomputeDialog({ submissionId, taskId }: {
           />
         )}
         <div className="space-y-1.5">
-          <label htmlFor="submission-recompute-reason" className="text-sm font-medium text-foreground ml-1">
+          <label htmlFor="submission-recompute-reason" className={SENTENCE_LABEL}>
             {dictionary.groups.reasonPlaceholder}
           </label>
           <input

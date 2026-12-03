@@ -609,3 +609,11 @@ Two attempts at a scripted fold corrupted a file each and were reverted before a
 one because the import insertion point was computed as the last line starting with `import`, which sits in the middle
 of a multi-line import. The fix was to recognise the closing `} from '…';` line instead; the lesson is the same as
 the audit's: a detector that reads the start of a construct will place its edit in the middle of it.
+### The sentence-case label is folded, not decided (2026-12-03)
+
+The nine sentence-case labels (`text-sm font-medium text-foreground ml-1`) now take `SENTENCE_LABEL` from the field
+styles module. **No pixel moved** — the string is identical — but the style row 34 is about now has **one place to
+change** instead of nine, which is what makes a later answer cheap to apply. The copy-literal ratchet fell **84 → 83**.
+
+The fold is deliberately not a decision: whether a form's label is an uppercase caption or a sentence case stays
+open as row 34, drawn as topic 34.

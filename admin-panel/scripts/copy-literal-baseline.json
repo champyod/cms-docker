@@ -1,5 +1,5 @@
 {
-  "total": 84,
+  "total": 83,
   "literals": {
     "flex flex-wrap items-center gap-2": [
       "src/components/contests/contest-detail/ContestParticipantsSection.tsx",
@@ -281,13 +281,6 @@
     "block text-sm font-medium text-foreground": [
       "src/components/contests/TaskSelectionModal.tsx",
       "src/components/settings/EnvSectionCard.tsx"
-    ],
-    "text-sm font-medium text-foreground ml-1": [
-      "src/components/core/Input.tsx",
-      "src/components/settings/MonitorTargetForm.tsx",
-      "src/components/submissions/CommentEditor.tsx",
-      "src/components/submissions/MoveLaneSelector.tsx",
-      "src/components/submissions/SubmissionRecomputeDialog.tsx"
     ],
     "text-xs font-bold text-muted-foreground uppercase tracking-wider": [
       "src/components/docs/sections/UsersSection.tsx",

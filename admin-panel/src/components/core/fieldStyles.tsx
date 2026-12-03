@@ -4,6 +4,15 @@ import { cn } from '@/lib/utils';
 
 export const LABEL_CLASSES = 'text-xs font-bold uppercase tracking-widest text-muted-foreground';
 
+/**
+ * The sentence-case label a form also uses, written here once so queue row 34 has a single place to change.
+ *
+ * WHY it is folded rather than migrated: whether a form's label is an uppercase caption or a sentence case is a
+ * visual choice the owner has not made (row 34, drawn as comparison.html topic 34). Folding keeps the nine copies
+ * from drifting further without deciding between the two rules.
+ */
+export const SENTENCE_LABEL = 'text-sm font-medium text-foreground ml-1';
+
 // Why the disabled pair is here: topic 8 decided a disabled control sits at 45 per cent, and this shared field
 // surface was the one place that did not carry it, so a field a reader could not edit looked editable (a render on
 // 2026-12-03 showed the disabled input identical to the live one).
