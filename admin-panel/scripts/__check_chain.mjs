@@ -35,6 +35,11 @@ for (const gate of gates) {
   const file = /scripts\/__check_[a-z_]+?\.mjs/.exec(gate.command)?.[0];
   if (file !== undefined && !existsSync(resolve(ROOT, file))) problems.push('design:' + gate.name + ' runs ' + file + ' which is missing');
 }
+// 4b. Every chained gate is named in the gate document, so a rule cannot enter the chain undocumented.
+const doc = readFileSync(resolve(ROOT, 'DESIGN-GATES.md'), 'utf8');
+for (const gate of gates) {
+  if (!doc.includes('`design:' + gate.name + '`')) problems.push('design:' + gate.name + ' runs in the chain but DESIGN-GATES.md does not name it');
+}
 // 4. Every gate file is reachable from an alias, so no script sits on disk unrunnable.
 const targeted = new Set(gates.map((gate) => (/scripts\/__check_[a-z_]+?\.mjs/.exec(gate.command)?.[0] ?? '')));
 for (const file of files) {
@@ -46,4 +51,5 @@ if (problems.length > 0) {
   for (const problem of problems) console.error('  - ' + problem);
   process.exit(1);
 }
-console.log('chain: OK - ' + gates.length + ' gate(s) are all in the chain, every alias resolves, and ' + files.length + ' gate file(s) are all reachable');
+console.log('chain: OK - ' + gates.length + ' gate(s) are all in the chain, every alias resolves, ' + files.length +
+  ' gate file(s) are all reachable, and every one is named in DESIGN-GATES.md');
