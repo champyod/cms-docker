@@ -343,3 +343,6 @@ a reason worth writing down so the next renderer does not mistake a red banner f
 So the honest statement of coverage is this: the comparison proves the design system's components and their states,
 and the pages built from them are covered by the gates that read their source. Neither instrument alone is the
 panel; together they are why a claim in this record can be checked.
+### The kitchen sink after the day's edits (2026-12-03)
+
+Re-rendered after the field consolidation, the five select fixes, the settings-page fix, the bar growth and the dialog sheet change: every button variant, the five chips, five pills, badges, four alert tones, five field states, the skeleton and the tooltip render as before, and the two disabled states fade as they should. A page that is rebuilt after every change is how a fix stops being a risk to its neighbours.
