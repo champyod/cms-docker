@@ -494,3 +494,9 @@ make unilaterally, and a conflict resolution that guesses at someone else's inte
 The last row is the deciding one: both sides rewrote `BlocksPanel` almost entirely, so a resolution there would be a
 judgement about two intents rather than a merge. That is why nothing was merged and why the survey exists: the next
 reader should know the size before beginning, not discover it at conflict four.
+**And a decision conflict found on the landing branch (2026-12-03).** `6e33a509` (2026-11-29) landed `LockedSection`
+— "the heading stays, no data mounts, and the missing key is named" — and wired it into the security overview and
+blocks pages. This lane's `23d` (2026-12-01) decided the **other** shape: redacted rows under a keyhole mark, the
+phrase "Behind the rope", and **never naming a permission**. Those are mutually exclusive, the later one is here,
+and the earlier one is already on two live surfaces. **Row 27 was corrected to say so**, because recommending the
+blocks panel as the first consumer would put two concealments on one page — in the file that already conflicts.
