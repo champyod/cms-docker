@@ -357,3 +357,6 @@ Following each route's own imports one level gives the true number: **52 routes,
 ### The board in dark mode, topic by topic (2026-12-03)
 
 All six topics were opened in dark and read: the pressed topic and mode take the dark accent with dark ink, the question and its answer format stay legible, and each candidate's own surface renders in its dark palette — the key sheet's chords, the empty row's two typographies, the hover bands, the withheld table and the stale stub, and the three height frames. Two slides of this sweep are worth naming: the dialog is drawn on the page ground in both modes, so it reads by its overlay and its shadow rather than by a fill difference, and that is how the panel's own dialogs read too.
+### Every dialog has a name (2026-12-03)
+
+Measured: **48 `<Dialog>` uses in feature code, all 48 pass a `title`**, so each has an accessible name. Pinned by a guard so a fifty-ninth cannot arrive nameless. The measurement is a clean result rather than a defect, and it is recorded because a clean result that was never checked looks exactly like one that was.

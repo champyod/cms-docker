@@ -75,6 +75,23 @@ describe('the fixes that a gate cannot see', () => {
     ]);
   });
 
+
+  it('every dialog in feature code passes a title, so it has an accessible name', () => {
+    // Measured on 2026-12-03: 48 dialog uses outside core and ui, all with a title. Pinned here so a new one
+    // cannot arrive nameless.
+    const files = walk(resolve(ROOT, 'src/components'))
+      .filter((path) => !path.includes('/components/core/') && !path.includes('/components/ui/'));
+    const untitled: string[] = [];
+    for (const path of files) {
+      const source = readFileSync(path, 'utf8');
+      for (const match of source.matchAll(/<Dialog\b/g)) {
+        const tail = source.slice(match.index, match.index + 600);
+        if (!/title=/.test(tail)) untitled.push(path.replace(resolve(ROOT) + '/', ''));
+      }
+    }
+    expect(untitled).toEqual([]);
+  });
+
   it('the selection checkbox has one definition', () => {
     const literal = 'size-4 accent-primary cursor-pointer';
     const sources = walk(resolve(ROOT, 'src')).map((path) => ({ path, text: readFileSync(path, 'utf8') }));
