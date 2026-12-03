@@ -154,3 +154,10 @@ utility. Neither has been done, and nothing was suppressed or baselined upward.
 - Never let a measurement gate fail a build while its topic is undecided. A red build for an
   undecided topic teaches agents to weaken the gate, which is how the invented rules survived the
   first time.
+### The pair rule, applied beyond the gates scope (2026-12-03)
+
+`design:pair` measures the primitive layer, where a variant assembles its background and text. The same rule
+was run over every component in the app, reading every class string that names both a background and a text:
+zero pairs fall below 4.5:1, in light and dark. The gate stays scoped to the primitives because that is where a
+pairing is a decision; the wider run is the evidence that the rest of the panel does not carry the defect the
+primitives had.
