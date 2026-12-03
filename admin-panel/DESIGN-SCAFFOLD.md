@@ -567,3 +567,19 @@ residuals are the part a utility sweep cannot reach, and they are now named:
 So the migration is four mechanical batches with measured sizes — 412 utilities, 26 plain ones, 3 CSS declarations,
 5 state classes — and not a mystery. The dry run's value is that the last three batches are exactly the ones a
 first sweep would have been reported as *done* without.
+**The dry run reached green on both gates (2026-12-03).** On a fresh copy of the landing branch, with this lane's
+adapter layer dropped in, a sweep that touches **class strings only** — comments are skipped, because a sweep must
+not rewrite prose — replaced **436 radius utilities across 176 files**, squared **6 CSS radius tokens**,
+moved **8 files** from `disabled:opacity-50` to `.45`, and replaced the adapter layer. Then:
+
+```
+shape: OK - 6 radius token(s) at 0, every corner square, no rounded utility outside rounded-none
+state: OK - hover inverts to ground with accent ink, press to ink, 3px accent focus ring, disabled .45
+```
+
+So the two gates that would block the merge first are **provably closable**, with the batch sizes measured and the
+procedure exercised. Two earlier attempts of this same dry run also taught how it fails: a suffixed-only pattern
+left **26 plain `rounded` utilities** behind and produced **`rounded-none-none`** on files that were already square,
+and a re-written script silently dropped the disabled batch — both recorded here rather than only in the final
+number. The remaining gates (status colour 338, raw controls 244, rank 42, token coverage 29, style usage 37) are
+still unmeasured as migrations and are step 4 of the sequence.
