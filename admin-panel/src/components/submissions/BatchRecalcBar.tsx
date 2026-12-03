@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 import {
   previewBatchRecalculation,
@@ -16,7 +17,6 @@ import {
   type RecalcType,
 } from '@/app/actions/submissions';
 import { Button } from '@/components/core/Button';
-import { InlineAlert } from '@/components/core/InlineAlert';
 import { ReasonDialog } from '@/components/core/ReasonDialog';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useAppRouter } from '@/hooks/useAppRouter';
@@ -57,10 +57,18 @@ function selectionDescription(base: string, preview: BatchRecalcPreview): string
   return `${base} This runs on the ${preview.willProcess} selected submission(s).`;
 }
 
-function reportAlert(report: BatchRecalcReport): React.JSX.Element {
-  if (report.error !== undefined) return <InlineAlert tone="destructive">{report.error}</InlineAlert>;
+/**
+ * Topic 21 (2026-11-30, F3): the batch's outcome is a snackbar at the corner of the page, not a strip
+ * inside the bar that changed. The summary is the same sentence the strip used to carry.
+ */
+function reportSnackbar(report: BatchRecalcReport): void {
+  if (report.error !== undefined) {
+    toast.error(report.error);
+    return;
+  }
   const summary = `Requeued ${report.succeeded} of ${report.processed}.${report.failed > 0 ? ` ${report.failed} failed.` : ''}${report.capped ? ' More submissions matched than the batch limit.' : ''}`;
-  return <InlineAlert tone={report.failed > 0 ? 'warning' : 'success'}>{summary}</InlineAlert>;
+  if (report.failed > 0) toast.warning(summary);
+  else toast.success(summary);
 }
 
 interface RecalculationFlowArgs {
@@ -73,8 +81,6 @@ interface RecalculationFlowArgs {
 
 interface RecalculationFlow {
   readonly pending: RecalcType | null;
-  readonly error: string | null;
-  readonly report: BatchRecalcReport | null;
   readonly request: (kind: RecalcType) => void;
   readonly reasonDialog: React.JSX.Element;
 }
@@ -91,13 +97,11 @@ function useRecalculationFlow(args: RecalculationFlowArgs): RecalculationFlow {
   const { recalculateSubmissionConfirm } = useConfirmationCopy();
   const prompt = useReasonPrompt();
   const [pending, setPending] = useState<RecalcType | null>(null);
-  const [report, setReport] = useState<BatchRecalcReport | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const execute = async (kind: RecalcType, reason: string): Promise<ReasonActionResult> => {
     try {
       const result = await args.execute(kind, reason);
-      setReport(result);
+      reportSnackbar(result);
       if (result.error !== undefined) return { success: false, error: result.error };
       watchSubmissionsForCompletion(result.outcomes.filter((outcome) => outcome.ok).map((outcome) => outcome.submissionId));
       args.onSucceeded();
@@ -105,14 +109,12 @@ function useRecalculationFlow(args: RecalculationFlowArgs): RecalculationFlow {
     } catch (failure) {
       const message = failure instanceof Error ? failure.message : '';
       const shown = message === '' ? dict.submissions.toasts.batchFailure : message;
-      setError(shown);
+      toast.error(shown);
       return { success: false, error: shown };
     }
   };
 
   const request = async (kind: RecalcType): Promise<void> => {
-    setError(null);
-    setReport(null);
     setPending(kind);
     try {
       const preview = await args.preview();
@@ -125,7 +127,7 @@ function useRecalculationFlow(args: RecalculationFlowArgs): RecalculationFlow {
       });
     } catch (failure) {
       const message = failure instanceof Error ? failure.message : '';
-      setError(message === '' ? dict.submissions.toasts.batchFailure : message);
+      toast.error(message === '' ? dict.submissions.toasts.batchFailure : message);
     } finally {
       setPending(null);
     }
@@ -133,8 +135,6 @@ function useRecalculationFlow(args: RecalculationFlowArgs): RecalculationFlow {
 
   return {
     pending,
-    error,
-    report,
     request,
     reasonDialog: <ReasonDialog request={prompt.request} onClose={prompt.close} onSubmit={prompt.submit} />,
   };
@@ -242,8 +242,6 @@ export function BatchRecalcBar({ scope, canRecompute, canComment }: BatchRecalcB
           <CommentApplyControl target={{ kind: 'scope', scope }} canComment={canComment} onSucceeded={() => router.refresh()} />
         </div>
       ) : null}
-      {flow.error !== null ? <InlineAlert tone="destructive">{flow.error}</InlineAlert> : null}
-      {flow.report !== null ? reportAlert(flow.report) : null}
       {flow.reasonDialog}
     </div>
   );
@@ -330,12 +328,6 @@ export function SubmissionBulkActions({
         canComment={canComment}
         onSucceeded={onSucceeded}
       />
-      {flow.error !== null ? (
-        <div className="w-full">
-          <InlineAlert tone="destructive">{flow.error}</InlineAlert>
-        </div>
-      ) : null}
-      {flow.report !== null ? <div className="w-full">{reportAlert(flow.report)}</div> : null}
       {flow.reasonDialog}
     </>
   );

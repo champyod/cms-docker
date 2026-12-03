@@ -15,6 +15,7 @@ import { Button } from '@/components/core/Button';
 import { Dialog, DialogFooter } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { useDictionary } from '@/hooks/useDictionary';
+import { toast } from 'sonner';
 
 import { CommentEditor } from './CommentEditor';
 
@@ -36,10 +37,15 @@ function blastRadius(preview: BatchRecalcPreview): string {
   return `This updates ${preview.willProcess} submission(s).`;
 }
 
-function reportAlert(report: BatchCommentReport): React.JSX.Element {
-  if (report.error !== undefined) return <InlineAlert tone="destructive">{report.error}</InlineAlert>;
+/**
+ * Topic 21 (2026-11-30, F3): the comment's outcome is a snackbar at the corner, not a strip under the
+ * rows it changed. A validation failure stays inside the dialog, which is still open and has to say
+ * why the button did nothing.
+ */
+function reportSnackbar(report: BatchCommentReport): void {
   const summary = `Updated ${report.updated} of ${report.processed}.${report.failed > 0 ? ` ${report.failed} failed.` : ''}${report.capped ? ' More submissions matched than the batch limit.' : ''}`;
-  return <InlineAlert tone={report.failed > 0 ? 'warning' : 'success'}>{summary}</InlineAlert>;
+  if (report.failed > 0) toast.warning(summary);
+  else toast.success(summary);
 }
 
 /**
@@ -58,7 +64,6 @@ export function CommentApplyControl({ target, canComment, onSucceeded }: Comment
   const [previewing, setPreviewing] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [report, setReport] = useState<BatchCommentReport | null>(null);
 
   if (!canComment) return null;
 
@@ -66,7 +71,6 @@ export function CommentApplyControl({ target, canComment, onSucceeded }: Comment
     setOpen(true);
     setValue('');
     setError(null);
-    setReport(null);
     setPreview(null);
     setPreviewing(true);
     const load = target.kind === 'ids'
@@ -93,7 +97,7 @@ export function CommentApplyControl({ target, canComment, onSucceeded }: Comment
         setError(result.error);
         return;
       }
-      setReport(result);
+      reportSnackbar(result);
       setOpen(false);
       onSucceeded();
     } catch (failure) {
@@ -132,7 +136,6 @@ export function CommentApplyControl({ target, canComment, onSucceeded }: Comment
           </Button>
         </DialogFooter>
       </Dialog>
-      {report !== null ? <div className="w-full">{reportAlert(report)}</div> : null}
     </>
   );
 }
