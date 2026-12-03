@@ -357,3 +357,22 @@ Every path the plan names was checked to exist on 2026-12-03 (eight of eight), s
 will not chase a stale file name: `src/components/layout/ShortcutOverlay.tsx`, `scripts/__check_dialog.mjs`,
 `scripts/status-colour-baseline.json`, `scripts/__check_status_colour.mjs`, `scripts/raw-controls-baseline.json`,
 `tests/surface-pairings.test.tsx` and `scripts/__check_pair_contrast.mjs`.
+### Clause 4 audit: what this lane touched outside the panel (2026-12-03)
+
+The goal says never touch the Rust backend, the S-8 lane, a landing branch or another writer's lane. That was
+checked with git rather than asserted:
+
+- **Today** (56 commits on 2026-12-03): **0** files outside `admin-panel/`.
+- **The lane since its base** (`major/admin-panel`, merge-base `0e4543a2`): **12** files outside `admin-panel/`,
+  every one from an earlier step of this same lane and none from today: `brand/icon*.svg`,
+  `brand/logo-horizontal.svg`, `ranking-web/static/img/{favicon.ico,logo.png}`,
+  `src/cms/server/static/favicon.ico`, `src/cmsranking/images/logo.svg`,
+  `src/cmsranking/static/img/{favicon.ico,logo.png}` (all from `ba886f90`, the logo step of 2026-11-27), plus
+  `AGENTS.md`, `coordination/BOARD.md` and `dev/design/epic-frontend-system.md` from documentation steps.
+- **No Rust source, no Python source, no landing branch and no other writer's lane was edited.** The outside
+  paths are static brand assets, which decision 11 requires to match the served logo, and two records of the
+  work itself.
+
+The earlier phrasing in this file said "every commit inside the worktree", which was true and read as stronger
+than it was: the accurate statement is that this lane writes only `admin-panel/` today, and that its earlier
+logo step wrote static assets into the trees that serve that logo, which is recorded rather than hidden.
