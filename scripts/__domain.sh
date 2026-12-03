@@ -513,6 +513,28 @@ _configured_domains() {
   return 0
 }
 
+# Builds the port-80 redirect map from the configured name set: every configured name to its
+# own https name, every other Host to the fallback. WHY configuration and not $host: $host is the
+# caller's Host header, so a Location built from it answers an arbitrary name with that name
+# (F-S01-01) — an open redirect the template cannot validate on its own. One rule for every name:
+# the set is whatever _configured_domains holds, so a name added to config joins the map with no
+# second edit, and a Host outside it can only reach the fallback.
+_https_redirect_map_build() {
+  local fallback="${1:-}" name out seen
+  if [[ -z "$fallback" ]]; then
+    log_die "reason=no-redirect-target — no domain is configured, so the port-80 redirect has no configured name to fall back to; refusing to emit a map that would answer with an empty Location" 1
+  fi
+  out="map \$host \$cms_https_redirect_host {"$'\n'"    default \"${fallback}\";"
+  seen="|"
+  while read -r name; do
+    [[ -n "$name" ]] || continue
+    case "$seen" in *"|${name}|"*) continue ;; esac
+    seen="${seen}${name}|"
+    out="${out}"$'\n'"    \"${name}\" \"${name}\";"
+  done < <(_configured_domains)
+  printf '%s\n}\n' "$out"
+}
+
 # Prints "label=domain" for every configured domain, one per line.
 # WHY the label travels with the name: status and preflight label their rows, and an
 # empty label would print `DNS [] example.com` — which reads as a bug in the script
@@ -548,6 +570,16 @@ _resolve_domain_targets() {
   [[ -z "$CERT_LINEAGE_DOMAIN" ]] && CERT_LINEAGE_DOMAIN="$first"
   ACME_HOST_NAMES="$(_configured_domains | paste -sd' ' -)"
   [[ -n "$ACME_HOST_NAMES" ]] || ACME_HOST_NAMES="_"
+
+  # The :80 redirect target comes from this same set, never from the request. The fallback is the
+  # primary domain, or the first configured name when a deployment has no primary — the name the
+  # certificate lineage falls back to as well. Empty when nothing is configured, which the renderer
+  # refuses rather than emitting a front that redirects to nowhere.
+  if [[ -n "${PRIMARY_DOMAIN:-}" || -n "$first" ]]; then
+    HTTPS_REDIRECT_MAP="$(_https_redirect_map_build "${PRIMARY_DOMAIN:-$first}")"
+  else
+    HTTPS_REDIRECT_MAP=""
+  fi
 }
 
 # Fails when no domain is configured at all.
@@ -1228,6 +1260,11 @@ _render_nginx_config() {
 
   export DOMAIN_NAME ADMIN_DOMAIN OJ_DOMAIN RANKING_DOMAIN HSTS_MAX_AGE HSTS_PRELOADED PROXY_IDENTITY_DIRECTIVES
   export CERT_LINEAGE_DOMAIN ACME_HOST_NAMES
+  # Fail closed: a render without the map would leave $cms_https_redirect_host undefined, and nginx
+  # answers an unknown variable with an empty string — a Location of "https:///path" (F-S01-01's
+  # mirror image). The map is built before this point from the configured set.
+  [[ -n "${HTTPS_REDIRECT_MAP:-}" ]] || log_die "reason=no-redirect-map — the port-80 redirect has no configured target, so this render would answer with an empty Location; nothing was written" 1
+  export HTTPS_REDIRECT_MAP
   export CONTEST_LISTEN_PORT ADMIN_LISTEN_PORT RANKING_LISTEN_PORT OJ_BACKEND_PORT
   export RANKING_AUTH_DIRECTIVES="${RANKING_AUTH_DIRECTIVES:-}"
   # The shared SSE definition (scripts/__nginx_sse.sh) the funnel-mirror template consumes.
@@ -1328,7 +1365,7 @@ EOF
   _security_headers_build
   [[ -z "${OCSP_STAPLING_NOTE:-}" ]] || log_warn "${OCSP_STAPLING_NOTE}"
 
-  envsubst '${DOMAIN_NAME} ${ADMIN_DOMAIN} ${OJ_DOMAIN} ${RANKING_DOMAIN} ${CERT_LINEAGE_DOMAIN} ${ACME_HOST_NAMES} ${HSTS_MAX_AGE} ${PROXY_MAX_BODY_SIZE} ${CONTEST_LISTEN_PORT} ${ADMIN_LISTEN_PORT} ${RANKING_LISTEN_PORT} ${OJ_BACKEND_PORT} ${RANKING_AUTH_DIRECTIVES} ${REDIS_UPSTREAM_BLOCK} ${REDIS_LUA_PLACEHOLDER} ${PER_USER_LOGIN_DIRECTIVES} ${PER_USER_RANKING_DIRECTIVES} ${NGINX_METRICS_LOCATION} ${ACME_HTTP01_CHALLENGE_ON_80} ${ACME_HTTP01_CHALLENGE_ON_443} ${ROUTE_RESOLVER} ${PRIMARY_ROUTE_BLOCKS} ${ADMIN_ROUTE_BLOCKS} ${OJ_ROUTE_BLOCKS} ${RANKING_ROUTE_BLOCKS} ${PRIMARY_UPSTREAM} ${PRIMARY_UPSTREAM_SET} ${SERVER_TOKENS_DIRECTIVE} ${OCSP_STAPLING_DIRECTIVES} ${OCSP_STAPLING_ANCHOR} ${CSP_HEADER} ${HSTS_HEADER} ${PROXY_IDENTITY_DIRECTIVES} ${LOCATION_SECURITY_HEADERS} ${SSE_ENDPOINT_PATTERN} ${SSE_PROXY_DIRECTIVES}' < "$template" \
+  envsubst '${DOMAIN_NAME} ${ADMIN_DOMAIN} ${OJ_DOMAIN} ${RANKING_DOMAIN} ${CERT_LINEAGE_DOMAIN} ${ACME_HOST_NAMES} ${HTTPS_REDIRECT_MAP} ${HSTS_MAX_AGE} ${PROXY_MAX_BODY_SIZE} ${CONTEST_LISTEN_PORT} ${ADMIN_LISTEN_PORT} ${RANKING_LISTEN_PORT} ${OJ_BACKEND_PORT} ${RANKING_AUTH_DIRECTIVES} ${REDIS_UPSTREAM_BLOCK} ${REDIS_LUA_PLACEHOLDER} ${PER_USER_LOGIN_DIRECTIVES} ${PER_USER_RANKING_DIRECTIVES} ${NGINX_METRICS_LOCATION} ${ACME_HTTP01_CHALLENGE_ON_80} ${ACME_HTTP01_CHALLENGE_ON_443} ${ROUTE_RESOLVER} ${PRIMARY_ROUTE_BLOCKS} ${ADMIN_ROUTE_BLOCKS} ${OJ_ROUTE_BLOCKS} ${RANKING_ROUTE_BLOCKS} ${PRIMARY_UPSTREAM} ${PRIMARY_UPSTREAM_SET} ${SERVER_TOKENS_DIRECTIVE} ${OCSP_STAPLING_DIRECTIVES} ${OCSP_STAPLING_ANCHOR} ${CSP_HEADER} ${HSTS_HEADER} ${PROXY_IDENTITY_DIRECTIVES} ${LOCATION_SECURITY_HEADERS} ${SSE_ENDPOINT_PATTERN} ${SSE_PROXY_DIRECTIVES}' < "$template" \
     | _filter_optional_blocks > "$output"
   log_info "nginx config rendered: $output (domains: $(_domain_list) | lineage: $CERT_LINEAGE_DOMAIN | REDIS_RATE_LIMIT=${REDIS_RATE_LIMIT} PER_USER_LIMIT=${PER_USER_LIMIT} MONITORING_ENABLED=${MONITORING_ENABLED} WAF_ENABLED=${WAF_ENABLED:-0})"
   if [[ "${WAF_ENABLED:-0}" == "1" ]]; then

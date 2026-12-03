@@ -80,7 +80,7 @@ if [[ "$(count_in "$before" "location /.well-known/acme-challenge/")" -eq 0 ]]; 
 else
   no "port 80 no longer answers the challenge itself"
 fi
-if [[ "$(count_in "$before" "return 301 https://\$host\$request_uri")" -ge 1 ]]; then
+if [[ "$(count_in "$before" "return 301 https://\$cms_https_redirect_host\$request_uri")" -ge 1 ]]; then
   ok "port 80 still redirects, which is what carries the redirect"
 else
   no "port 80 still redirects, which is what carries the redirect"
