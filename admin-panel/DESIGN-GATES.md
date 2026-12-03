@@ -361,8 +361,8 @@ count by 24 without a single edit to a component:
   decided on purpose (hover flips the fill to the ground with accent ink). Twenty of the twenty-four were exactly
   that: the decision itself looked like debt.
 
-The ratchet now reads **178 in 97 files**, its baseline is lowered to that, and the gate was falsified in the new
-shape: a plain `text-warning` outside an allowed file exits 1 with `baseline allows 0`. The remaining 178 are the
+The ratchet then read **178 in 97 files** and its baseline was lowered to that (the widened rule later re-based it to **158 in 81**, see the note below), and the gate was falsified in the new
+shape: a plain `text-warning` outside an allowed file exits 1 with `baseline allows 0`. The remaining 178 (at that time) are the
 real question queue row 26 asks, because every one of them is a status colour written by hand where a chip exists.
 ### The record-verb floor was checked against the routes (2026-12-03)
 
@@ -504,7 +504,7 @@ alias must be in the chain**, every alias must point at a file that exists, and 
 be reachable from an alias. Falsified the moment it was written: removing `design:pair` from the chain made it fail
 with `design:pair exists but the chain does not run it`, and restoring the chain made it pass.
 
-The chain is now **53 gates** and reports **63 `OK -` verdicts**. A gate can no longer disappear quietly, which means
+The chain is now **54 gates** and reports **64 `OK -` verdicts**. A gate can no longer disappear quietly, which means
 the count in the record is now a fact about the chain rather than a habit of counting lines.
 ### The selection checkbox is one definition again (2026-12-03)
 
@@ -528,7 +528,7 @@ task editors). Every copy is legible, so no contrast or token gate could see the
 degrading one letter-space at a time.
 
 `design:label-class` counts them as a ratchet that may only fall. Falsified by adding one more retyped caption, which
-raises the count and fails. The chain is now **53 gates**.
+raises the count and fails. The chain is now **54 gates**.
 ### Six retyped field surfaces now use the shared one (2026-12-03)
 
 Six files defined their own `FIELD_CLASSES` from a copy of the field surface, and every copy was **behind the
@@ -544,7 +544,7 @@ seventh copy cannot arrive unnoticed.
 
 `design:field-copy` counts a retyped field surface outside `fieldClasses()`: **16 remain in 16 files**. Each is the
 same defect the six migrated copies had — a surface missing the decided disabled and invalid states — and the count
-may only fall. Falsified by adding one more copy, which raises the count and fails. The chain is now **53 gates**.
+may only fall. Falsified by adding one more copy, which raises the count and fails. The chain is now **54 gates**.
 ### Five more field copies migrated, the ratchet lowered to 12 (2026-12-03)
 
 The five files that stated the field surface as a local constant now take `fieldClasses(false)`, keeping only the
@@ -585,7 +585,7 @@ counted rather than silently rewritten.
 The field surface and the caption each had one home and dozens of retyped copies, and each was found only by
 inspection. The general form is measurable: a **class literal of four or more utilities appearing verbatim in two or
 more files** is a copy. `design:copy-literal` counts them — **87 remain** — and may only fall. Falsified by adding a
-duplicate literal, which fails. The chain is now **53 gates**.
+duplicate literal, which fails. The chain is now **54 gates**.
 
 That number also explains why the rest of the caption and panel duplication is not migrated: 87 copies include
 families whose difference **is** a decision (the caption's spacing, row 33; the panel padding, which the card's own
@@ -617,3 +617,17 @@ change** instead of nine, which is what makes a later answer cheap to apply. The
 
 The fold is deliberately not a decision: whether a form's label is an uppercase caption or a sentence case stays
 open as row 34, drawn as topic 34.
+### The ledger: numbers in prose now have a gate under them (2026-12-03)
+
+The record's prose drifted three times — the status ratchet re-based from 178 to 158, the control heights changed when
+their rule widened, and older figures stood beside newer ones until an audit read them. A number in prose has no
+gate under it unless one is written, so there is now one:
+
+`DESIGN-SCAFFOLD.md` carries a **ratchet ledger** between `<!-- ratchet-ledger:begin -->` markers — one row per
+ratchet gate with its count — and `design:record-numbers` compares **every row against that gate's own baseline file**.
+Falsified by editing a ledger number: the gate fails naming the row and both numbers. The chain is now **54 gates**.
+
+It also caught two real things while being wired: the ledger's control-height row was one re-baseline stale, and the
+height gate had **stopped seeing the files its own migration created** — a control that takes `fieldClasses()` no
+longer carries the `border-input` literal, so the detector recognised only the pre-migration spelling. Fixed by
+matching `fieldClasses(` as well, which restored **11 controls at 44px**.

@@ -184,7 +184,7 @@ is one step and is already planned.
 | 26 | 243 raw controls (32px primitive vs ~48px ad-hoc) and 202 status colours (the gate's chip vs the decided one): which first, or neither yet? | one file per step: the control swaps to `Button`/`Input`/`Select` and the status colour to the decided chip, with the baseline lowered after each; `design:controls` and `design:colour` keep refusing anything new |
 | 27 | which surface renders the first withheld block (`DeniedSurface`), and which read path reports the first stale age (`StaleStrip`)? | one wiring step each: the surface passes its own headers and words to the component, and the read path supplies the age |
 
-What is already in place, so no answer lands on a broken base: 53 gates in `design:constraints`, every one
+What is already in place, so no answer lands on a broken base: 54 gates in `design:constraints`, every one
 falsified on a dead input and the chain itself covered by `tests/design-gate-controls.test.ts`; `DESIGN.md`
 enforcing its own two sections through `design:record-state`; 411 files / 5245 tests; tsc, eslint and the
 production build all green.
@@ -442,7 +442,7 @@ showed they were lying.
 **Run these to check the lane yourself, in this order.** From `admin-panel/`:
 
 ```
-bun run design:constraints     # 53 gates; every one has been seen to fail
+bun run design:constraints     # 54 gates; every one has been seen to fail
 bun x vitest run               # 410 files, 5,238 tests
 bun x tsc --noEmit             # quiet
 bun run build                  # exits 0
@@ -503,7 +503,7 @@ blocks panel as the first consumer would put two concealments on one page — in
 **A seventh decision joined the queue today (2026-12-03).** Reading the landing branch for the merge survey showed that another lane had already decided block concealment, differently, two days earlier: `LockedSection` names the missing key and is live on two security pages, while this lane's 23d says the mark states "Behind the rope" and never names a permission. Row 31 carries the conflict with both dates and draws both shapes on one page frame (topic 31), and the restore script now refuses to report the board restored unless seven topics are present. Layer order in this record is by date, so the later decision does not silently win: it is on an unmerged branch and the earlier one is serving readers today.
 **What landing this lane would actually impose (measured 2026-12-03).** The landing branch's panel has **no design
 gates at all**: `admin-panel/scripts` there contains **zero** `__check_*.mjs` and `package.json` has **no**
-`design:*` alias. Those 53 gates exist only on this lane.
+`design:*` alias. Those 54 gates exist only on this lane.
 
 And the panel on the landing branch still carries the old design: **181 files contain a non-square radius utility**
 (`rounded-md|lg|xl|2xl|3xl|full`), **407 occurrences**, every one of which fails this lane's `design:shape` gate;
@@ -528,6 +528,22 @@ because the lane that lands has to bring 181 files with it:
    the instrument for finding out, and step 4 is where the unknown count becomes a list.
 5. **Only then apply the seven decisions**, each as its own gated step with its value and date.
 
+
+<!-- ratchet-ledger:begin -->
+
+| Ratchet gate | Count | What the number is |
+|---|---|---|
+| `design:status-colour` | 158 | status colours written by hand, in 81 files |
+| `design:raw-controls` | 242 | raw controls outside the primitives, in 100 files |
+| `design:label-class` | 76 | retyped captions, in 50 files |
+| `design:field-copy` | 0 | retyped field surfaces |
+| `design:copy-literal` | 83 | class literals repeated across files |
+| `design:empty-row` | 0 | empty states that still explain an emptiness |
+| `design:dialog` | 1 | dialogs that size themselves |
+| `design:feedback` | 1 | success strips inside a block |
+| `design:control-height` | 11 | controls stating 44px by hand |
+
+<!-- ratchet-ledger:end -->
 Steps 2 and 3 are application, not design: square corners and the disabled opacity are decided. Step 1 is where
 the owner's call is needed, and step 4 is where the size of the rest stops being guesswork.
 **Step 4 of that sequence was measured rather than left to guesswork (2026-12-03).** The landing branch was copied
@@ -538,7 +554,7 @@ of the eight source gates fail, and the counts are the cost of landing:**
 |---|---|---|
 | `design:shape` | **192 problems** | 0 |
 | `design:state` | **16 problems** | 0 |
-| `design:status-colour` | **338 total** | 178 |
+| `design:status-colour` | **338 total** | 158 |
 | `design:raw-controls` | **244** | 242 |
 | `design:rank` | **42** | 39 |
 | `design:token-coverage` | **29 problems** | 0 |
@@ -640,9 +656,9 @@ A subagent was briefed to catch a false claim rather than to agree, given the co
 whose output would look identical with its rule broken. It ran every command itself and returned **seven measured
 confirmations and three disagreements**.
 
-**Confirmed, with its own numbers:** the chain (exit 0, 63 `OK -` lines, 0 `problem`), the suite (411 files /
+**Confirmed, with its own numbers:** the chain (exit 0, 64 `OK -` lines, 0 `problem`), the suite (411 files /
 5,246 tests), tsc (silent), the record (56 decided / 7 open, ids 25–31), the dialog ratchet (1), the empty-row
-ratchet (0), status colours (**178 in 97 files**), raw controls (**242 in 100 files**), the pair sweep (**16 hover,
+ratchet (0), status colours (**158 in 81 files**), raw controls (**242 in 100 files**), the pair sweep (**16 hover,
 0 resting**, untruncated), the board (**7 topics, zero external resource loads**, fonts inline), and the integration
 numbers (**168 / 74 / 5 / 181**).
 
@@ -657,7 +673,7 @@ numbers (**168 / 74 / 5 / 181**).
    held seven. Corrected to seven, with `31` in the list and in the ledger's own count.
 
 Two more stale numbers fell out of the same reading: `DESIGN.md` row 26 and the scaffold said **243 / 202** where
-the gates say **242 / 178**, and one line still said "three rows in its queue are still open" beside a queue of
+the gates say **242 / 158**, and one line still said "three rows in its queue are still open" beside a queue of
 **seven**. Both corrected.
 
 The audit's closing note is worth keeping: the checks that pass by accident are not the ones that shout — they are

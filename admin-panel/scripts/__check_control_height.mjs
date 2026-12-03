@@ -27,7 +27,9 @@ function files(dir, out = []) {
 /** A hand-rolled control that states its own height instead of taking it from the shared surface. */
 const FORTY = /\bh-11\b/;
 const NOT_FORTY = /\bh-(?:5|6|7|8|9|10|12|13|14|16|20)\b/;
-const FIELD_SHAPE = /border border-input|border-input/;
+// A control that takes the shared surface states it through fieldClasses() and no longer carries the literal;
+// the first version matched only the literal and so stopped seeing the very files the migration created (2026-12-03).
+const FIELD_SHAPE = /border border-input|border-input|fieldClasses\(/;
 const fourties = [];
 const notForties = [];
 const thirtyTwos = [];
