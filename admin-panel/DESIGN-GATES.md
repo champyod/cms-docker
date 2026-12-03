@@ -172,3 +172,9 @@ with the corrected gate it reads:
 Two questions follow from that, and both are the owner's: whether a hover should fill a row with the brand
 maroon at all, since topic 2 reserves it for the primary action, links and the focus ring; and whether the
 remaining 19 should be finished as a counted ratchet. Neither is decided here.
+### The repaired instrument was falsified again (2026-12-03)
+
+After the gate was repaired for its three blind spots, the repair itself was given a control: a chip put back into
+the exact shape it used to miss, a double-quoted className naming its size (text-xs) before its colour
+(text-muted-foreground) and filling with bg-accent. The gate exits 1 and names 1.42:1. An instrument is only
+worth what its last failure says about it.
