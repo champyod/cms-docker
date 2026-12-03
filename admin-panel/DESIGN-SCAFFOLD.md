@@ -542,6 +542,9 @@ because the lane that lands has to bring 181 files with it:
 | `design:dialog` | 1 | dialogs that size themselves |
 | `design:feedback` | 1 | success strips inside a block |
 | `design:control-height` | 11 | controls stating 44px by hand |
+| `record:decisions` | 56 | decided rows in DESIGN.md section 1 |
+| `record:queue` | 10 | open rows in DESIGN.md section 2 |
+| `chain:gates` | 54 | gates the constraint chain runs |
 
 <!-- ratchet-ledger:end -->
 Steps 2 and 3 are application, not design: square corners and the disabled opacity are decided. Step 1 is where
