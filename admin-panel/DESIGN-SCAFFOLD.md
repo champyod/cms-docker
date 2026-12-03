@@ -615,3 +615,22 @@ So of the five gates the merge must clear, **three are now proved closable by ba
 tokens), state (8 files plus the adapter layer), and style usage (45 ring widths). The two that remain need a
 decision rather than a sweep: **rank's 3 extra heavy reading sizes** and **token coverage's 29 palette colours**
 need a colour mapping, while **status colour 338** and **raw controls 244** wait on rows 26 and 30.
+**The combined dry-run: what landing means, gate by gate (2026-12-03).** On a fresh copy of the landing branch,
+this lane's `core/` and `ui/` layers were dropped in and the three batches were run (**396 radius utilities,
+9 files to `.45`, 6 CSS tokens, 35 ring widths**). Then every source gate was run against the result:
+
+| Gate | Before | After the overlay and the batches |
+|---|---|---|
+| `design:shape` | 192 problems | **OK** |
+| `design:state` | 16 problems | **OK** |
+| `design:usage` | 37 problems | **OK** |
+| `design:rank` | 42 (baseline 39) | **40 — one file over: the landed `LockedSection`** |
+| `design:token-coverage` | 29 problems | **15 — palette colours left outside the layers replaced** |
+| `design:status-colour` | 338 | **348 — the overlay adds chips whose colours the base's features still write by hand** |
+| `design:raw-controls` | 244 | **244 — unchanged until row 30 decides what a control's height is** |
+
+So landing this lane crosses **three of seven gates** by taking its own core and running three sweeps, and leaves
+**four measured remainders**: one heavy heading in `LockedSection`, fifteen palette colours, the status-colour
+migration (348), and the raw-control migration (244). The status count going **up** rather than down is worth
+reading twice: the overlay brings this lane's chips in, and every place the base's features still write a status
+colour by hand now stands next to one — the gate is counting the overlap, not a regression.
