@@ -455,3 +455,29 @@ bash .scratch/panel-design/tools/restore-board.sh
 **What a reader can trust, and how it was earned.** Eight instrument faults were found and fixed, six false alarms
 were caught before they reached this record, and four claims of mine were withdrawn or narrowed. The rule the lane
 keeps is in DESIGN-GATES: a number is evidence only when the thing that produced it has been checked too.
+## 11. Integration state: this lane's base has moved (2026-12-03)
+
+The lane was cut from `major/admin-panel` at `0e4543a2`. The landing branch is now at `45d8ae96`: **168 commits**
+ahead, of which **173 files lie outside the panel and 74 inside it**. The panel on the landing branch is still the
+old design (rounded corners, `disabled:opacity-50`, no height tokens that anything reads), so none of this lane's
+design work is on it yet — which is expected, because this lane has not landed.
+
+**A dry merge (`git merge-tree`) reports five conflicts:**
+
+- `AGENTS.md`;
+- `admin-panel/src/app/[locale]/(authenticated)/security/blocks/page.tsx`;
+- `admin-panel/src/app/[locale]/(authenticated)/security/overview/page.tsx`;
+- `admin-panel/src/components/backup-restore/ArchiveBrowserSection.tsx`;
+- `admin-panel/src/components/security/BlocksPanel.tsx`.
+
+Two of those are the very surfaces queue row 27 proposes as the first consumers of `DeniedSurface` and
+`StaleStrip`, so the merge and that wiring step are not independent: whoever wires them should merge first and
+re-measure, or the wiring will be written against a file that lands differently.
+
+**What this does and does not change.** Every measurement in this record is a measurement of THIS lane's tree and
+remains true of it; it is not a claim about the landing branch, whose panel differs. The lane's green state is its
+own. But landing it requires the merge above, and the first thing to re-run afterwards is the four commanded
+checks plus the DOM measurements of the heights, because those are the numbers most likely to move.
+
+**Nothing was merged.** Resolving conflicts in files other writers have already landed is not this lane's call to
+make unilaterally, and a conflict resolution that guesses at someone else's intent is worse than a lane that waits.
