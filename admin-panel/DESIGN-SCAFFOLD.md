@@ -583,3 +583,22 @@ left **26 plain `rounded` utilities** behind and produced **`rounded-none-none`*
 and a re-written script silently dropped the disabled batch — both recorded here rather than only in the final
 number. The remaining gates (status colour 338, raw controls 244, rank 42, token coverage 29, style usage 37) are
 still unmeasured as migrations and are step 4 of the sequence.
+**The remaining gates, sorted by what they need (2026-12-03).** Step 4 is not one migration but five, and they are
+not the same kind of work:
+
+| Gate on the landing branch | What it needs |
+|---|---|
+| `design:usage` **37** | **mechanical**: a hard-coded focus-ring width replaced by the outlined token class, so one
+  theme value reaches every control. This lane already carries zero. |
+| `design:rank` **3 extra** | **mechanical**: a heavy weight on a reading size (two in the landed `LockedSection`, two
+  in `Typography`), and topic 4's rank map already says which weight belongs where. |
+| `design:token-coverage` **29** | **a colour mapping**: palette colours (`amber-400`, `indigo-500`, `amber-300`)
+  inside primitives; replacing them with tokens requires saying which token each stands for. |
+| `design:status-colour` **338** | **row 26's decision**: a status colour written by hand where a chip exists, led by
+  `task-detail-datasets` 17, `ContainerRow` 16, `DeployStatusPanel` 13, `TestcasePairsList` 12. The scope and order
+  of the chip migration is exactly what row 26 asks. |
+| `design:raw-controls` **244** | **row 30's decision**: a raw control becoming a primitive **changes its height**, so
+  this batch cannot start before the height direction is settled. |
+
+Two of the five need no decision, one needs a colour mapping, and two wait on rows 26 and 30 — which is why those
+two rows are the ones whose answers unblock the most: **582 of the ~690 remaining violations sit behind them.**
