@@ -349,3 +349,8 @@ Re-rendered after the field consolidation, the five select fixes, the settings-p
 ### Direct `fetch` from a component: measured, classified, pinned (2026-12-03)
 
 CLAUDE.md says a client call goes through `apiClient`. Measured: exactly **two** components call `fetch` directly. `SubmissionActionBar` downloads a zip **blob**, which `apiClient`'s JSON parse cannot carry, so raw fetch is the only route; `TestcaseDetailTable` reads a JSON API route and relies on its own error shape rather than the `{success, error}` contract. Both are recorded as classifications, not as debt, and a guard pins the list at two so a third direct call has to be argued for rather than discovered.
+### The API layer is guarded one level deeper than it looks (2026-12-03)
+
+Every API route was audited against the project's second law. A first pass grepped each `route.ts` for a permission or session check and reported **19 of 52 unguarded** — which was wrong, and wrong in the worst direction. The guards live where the work does: the stream routes declare `permissions: [...]` inside `createLiveStreamRoute`, and the list routes delegate to `lib/services/*`, which call `ensurePermission`.
+
+Following each route's own imports one level gives the true number: **52 routes, 0 unguarded.** The lesson is now the plainest in the file: an audit that reads only the first file it lands on will report absence where the thing lives one import away. Nothing in the panel was changed for this.
