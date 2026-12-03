@@ -321,3 +321,35 @@ Every counted ratchet the gates carry, with its number read from the gate itself
 Three of the five ratchets the goal names are at zero, one is at a classified floor of eight, and one is a
 single dialog. The two largest numbers are the two the owner has not scoped, and the hover pairs wait on the
 same colour question that row 29 asks.
+## 9. The application plan: each answer, and the step it becomes (2026-12-03)
+
+Written so that applying an answer is mechanical rather than interpretive. Every line names the file, the change,
+the gate that keeps it and the command that verifies it.
+
+**Row 25, `ShortcutOverlay`.** File `src/components/layout/ShortcutOverlay.tsx`, the `className="sm:max-w-xl"`
+on its `Dialog`: replace with `width="editor"` (672) or `width="worktable"` (1024), or leave it for 576. Then
+`bun scripts/__check_dialog.mjs --update` re-baselines the ratchet to 0, and `bun run design:constraints` proves
+the width still comes from the job. Record the value and the date in `DESIGN.md` row 25 and move it into §1.
+
+**Row 26, the counted two.** If colours come first: resolve the conflict in `DESIGN.md` §2a by accepting the
+decided chip as the renderer, then migrate `src/components/**` in batches of about ten files, highest count first
+(`scripts/status-colour-baseline.json` lists them), running `bun scripts/__check_status_colour.mjs --update` after
+each batch so the ratchet falls in steps. The raw controls follow the same batch shape with
+`scripts/raw-controls-baseline.json`, remembering that the primitive is 44px and the ad-hoc control is often 48.
+
+**Row 27, the first consumers.** For the withheld block: the page that mounts `BlocksPanel` passes the data it
+already gated; where the read permission is absent it renders `<DeniedSurface>` with that block's headers,
+`useDeniedWords()` as the label and a state word as the aside. For the stale age: `useSurfaceLoad` gains the
+read's timestamp, and `ScheduleRunsSection` renders `<StaleStrip age={...} onRefresh={reload}>` above its rows,
+which is a real age because the section reads once on mount.
+
+**Row 28, the empty row.** If B: give `EmptyState` a dense variant used by the table slot (16px semibold becomes
+body size regular in a tighter block), or render the sentence at `text-sm` inside `ResponsiveTable`'s empty
+branch. Either way an assertion joins `tests/surface-pairings.test.tsx` so the type step is stated, not implied.
+
+**Row 29, the hover fill.** If B: sweep `hover:bg-accent` to `hover:bg-muted` across the files the app-wide
+reading names, dropping the `hover:text-accent-foreground` that the maroon fill needed, and keep
+`hover:text-foreground` where the ink must stay. `PAIR_SCOPE=all bun scripts/__check_pair_contrast.mjs` then
+reaches zero, and only then may that command join the chain.
+
+Nothing above is applied now: the lane applies a decision after it is recorded, never before.
