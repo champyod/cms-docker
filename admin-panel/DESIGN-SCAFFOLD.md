@@ -184,9 +184,9 @@ is one step and is already planned.
 | 26 | 243 raw controls (32px primitive vs ~48px ad-hoc) and 202 status colours (the gate's chip vs the decided one): which first, or neither yet? | one file per step: the control swaps to `Button`/`Input`/`Select` and the status colour to the decided chip, with the baseline lowered after each; `design:controls` and `design:colour` keep refusing anything new |
 | 27 | which surface renders the first withheld block (`DeniedSurface`), and which read path reports the first stale age (`StaleStrip`)? | one wiring step each: the surface passes its own headers and words to the component, and the read path supplies the age |
 
-What is already in place, so no answer lands on a broken base: 47 gates in `design:constraints`, every one
+What is already in place, so no answer lands on a broken base: 50 gates in `design:constraints`, every one
 falsified on a dead input and the chain itself covered by `tests/design-gate-controls.test.ts`; `DESIGN.md`
-enforcing its own two sections through `design:record-state`; 407 files / 5230 tests; tsc, eslint and the
+enforcing its own two sections through `design:record-state`; 411 files / 5245 tests; tsc, eslint and the
 production build all green.
 
 ### What I recommend, so the three answers take a minute (2026-12-03)
@@ -218,8 +218,8 @@ backup runs". Nothing else in this lane waits on anybody.
 The lane in numbers, taken from git and the tree on 2026-12-03:
 
 - 208 commits since `major/admin-panel`, 795 files touched, and the tree is clean.
-- 47 gate scripts under `admin-panel/scripts`, all reachable from `design:constraints`, each falsified.
-- 414 test files under `admin-panel/tests`; the suite is 407 files running 5230 tests because a few files are fixtures.
+- 50 gate scripts under `admin-panel/scripts`, all reachable from `design:constraints`, each falsified.
+- 411 test files under `admin-panel/tests`, and the suite runs all 411 of them: 5245 tests.
 The comparison render for row 25 is written to `.scratch/panel-design/comparison.html` and was served over
 the tailnet at `http://100.93.167.71:4173/comparison.html` while the session lived.
 
@@ -236,8 +236,8 @@ that is not yet true says so.
 | One topic per turn, decided only from a rendered light-and-dark comparison | **yes, for the 56 decided rows** | each row cites the comparison file and the option chosen against the alternatives |
 | Recorded with exact value and date | **yes** | 55 rows carry a value and a date; the 56th is the copy *track* header, which is labelled as a track rather than a decision |
 | Applied as its own step with a central component and a failing gate | **yes for every decided row that has a consumer** | with two exceptions stated in the table above: `DeniedSurface` and `StaleStrip` are built, tested and gated but no surface calls them (queue row 27) |
-| Queue empty | **no** | three rows, all needing the owner's word |
-| Lane green | **yes** | tsc 0, eslint 0 errors, `design:constraints` 0, 407 files / 5230 tests, production build exit 0 |
+| Queue empty | **no** | eight rows, all needing the owner's word |
+| Lane green | **yes** | tsc 0, eslint 0 errors, `design:constraints` 0, 411 files / 5245 tests, production build exit 0 |
 
 So the goal is **not complete and not abandoned**: seven of its eight conditions are true to the letter
 except where a ratchet is counted-but-gated, and the two that are false are false **because they need the
