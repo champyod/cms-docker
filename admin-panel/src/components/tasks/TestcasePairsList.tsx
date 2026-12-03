@@ -66,7 +66,7 @@ export function TestcasePairsList({ pairs, onPreview }: PairsListProps): React.J
           <div className="flex shrink-0 items-center gap-2">
             <button
               onClick={() => onPreview(pair.id)}
-              className="flex min-h-11 items-center gap-1.5 rounded-none border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-accent"
+              className="flex min-h-11 items-center gap-1.5 rounded-none border border-border bg-card px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               <Eye className="h-3.5 w-3.5" aria-hidden />
               Preview

@@ -65,7 +65,7 @@ export function LanguagesTab({ formData, onToggleLanguage, onToggleFormat }: Lan
           {SUBMISSION_FORMATS.map((fmt) => {
             const active = (formData.submission_format ?? []).includes(fmt);
             return (
-              <button key={fmt} type="button" onClick={() => onToggleFormat(fmt)} className={cn('flex items-center gap-3 rounded-none border p-3 text-left transition-all', active ? 'border-foreground bg-secondary text-secondary-foreground' : 'border-border bg-muted/30 text-muted-foreground hover:bg-accent')}>
+              <button key={fmt} type="button" onClick={() => onToggleFormat(fmt)} className={cn('flex items-center gap-3 rounded-none border p-3 text-left transition-all', active ? 'border-foreground bg-secondary text-secondary-foreground' : 'border-border bg-muted/30 text-muted-foreground hover:bg-accent hover:text-accent-foreground')}>
                 <div className={cn('flex h-4 w-4 items-center justify-center rounded-none border', active ? 'border-primary bg-primary' : 'border-muted-foreground/40')}>{active && <div className="h-2 w-2 rounded-none bg-card" />}</div>
                 <span>{fmt}</span>
               </button>
@@ -79,7 +79,7 @@ export function LanguagesTab({ formData, onToggleLanguage, onToggleFormat }: Lan
           {PROGRAMMING_LANGUAGES.map((lang) => {
             const active = (formData.allowed_languages ?? []).includes(lang);
             return (
-              <button key={lang} type="button" onClick={() => onToggleLanguage(lang)} className={cn('truncate rounded-none px-3 py-2 text-left text-xs font-medium transition-all', active ? 'border border-foreground bg-secondary font-semibold text-secondary-foreground' : 'bg-muted/30 text-muted-foreground hover:bg-accent')}>
+              <button key={lang} type="button" onClick={() => onToggleLanguage(lang)} className={cn('truncate rounded-none px-3 py-2 text-left text-xs font-medium transition-all', active ? 'border border-foreground bg-secondary font-semibold text-secondary-foreground' : 'bg-muted/30 text-muted-foreground hover:bg-accent hover:text-accent-foreground')}>
                 {lang}
               </button>
             );

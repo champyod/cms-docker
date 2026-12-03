@@ -11,7 +11,7 @@ interface SearchResultCardProps {
 
 export function SearchResultCard({ title, subtitle, className }: SearchResultCardProps) {
   return (
-    <Card className={cn("p-4 hover:bg-accent/50 transition-colors cursor-pointer", className)}>
+    <Card className={cn("p-4 hover:bg-accent hover:text-accent-foreground/50 transition-colors cursor-pointer", className)}>
       <div className="font-bold text-foreground">{title}</div>
       {subtitle && <div className="text-sm text-muted-foreground">{subtitle}</div>}
     </Card>

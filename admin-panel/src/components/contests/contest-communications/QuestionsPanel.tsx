@@ -55,7 +55,7 @@ function buildQuestionActions(
 ): RowAction[] {
   const ignorePermission = question.ignored ? ACTION_PERMISSIONS.unignoreQuestion : ACTION_PERMISSIONS.ignoreQuestion;
   return [
-    { key: 'reply', label: 'Reply', ariaLabel: `Reply to ${question.subject}`, icon: Reply, onClick: () => onReplyingTo(replyingTo === question.id ? null : question.id), permission: ACTION_PERMISSIONS.replyToQuestion, showWhen: gates.showReply, className: 'shrink-0 rounded-none hover:bg-accent' },
+    { key: 'reply', label: 'Reply', ariaLabel: `Reply to ${question.subject}`, icon: Reply, onClick: () => onReplyingTo(replyingTo === question.id ? null : question.id), permission: ACTION_PERMISSIONS.replyToQuestion, showWhen: gates.showReply, className: 'shrink-0 rounded-none hover:bg-accent hover:text-accent-foreground' },
     { key: 'ignore', label: question.ignored ? 'Unignore' : 'Ignore', ariaLabel: question.ignored ? 'Unignore question' : 'Ignore question', icon: question.ignored ? Eye : EyeOff, onClick: () => onIgnore(question.id, question.ignored), permission: ignorePermission, className: 'shrink-0 rounded-none' },
   ];
 }

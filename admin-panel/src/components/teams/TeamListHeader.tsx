@@ -22,7 +22,7 @@ export function TeamListHeader({ locale, canCreate, onCreate, copy, docsLinkLabe
     <div className="flex flex-wrap items-center justify-end gap-2">
       <Link
         href={`/${locale}/docs#users`}
-        className="flex h-11 w-11 items-center justify-center p-1 hover:bg-accent rounded-none transition-colors text-muted-foreground hover:text-primary"
+        className="flex h-11 w-11 items-center justify-center p-1 hover:bg-accent hover:text-accent-foreground rounded-none transition-colors text-muted-foreground hover:text-primary"
         title={docsLinkLabel}
       >
         <HelpCircle className="w-4 h-4" />

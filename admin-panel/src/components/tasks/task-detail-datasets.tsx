@@ -102,14 +102,14 @@ export function DatasetsSection({
       expanded={expanded}
       onToggle={onToggle}
       actions={
-        <Link href={`${buildRoute(locale, 'system.docs')}#datasets`} className="p-1 hover:bg-accent rounded-none transition-colors text-muted-foreground hover:text-foreground" title={docsLinkLabel}>
+        <Link href={`${buildRoute(locale, 'system.docs')}#datasets`} className="p-1 hover:bg-accent hover:text-accent-foreground rounded-none transition-colors text-muted-foreground hover:text-foreground" title={docsLinkLabel}>
           <HelpCircle className="w-4 h-4" />
         </Link>
       }
     >
       <div className="p-4 pt-0">
         <div className="mb-4">
-          <button onClick={onCreate} className="flex items-center gap-2 rounded-none bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent">
+          <button onClick={onCreate} className="flex items-center gap-2 rounded-none bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent hover:text-accent-foreground">
             <Plus className="w-4 h-4" />
             {datasets.length === 0 ? 'Create Dataset' : 'New Dataset'}
           </button>
@@ -198,7 +198,7 @@ export function AttachmentsSection({ attachments, onUpload, onDeleteAttachment }
     <Card className="border-border p-4">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3"><Paperclip className="h-5 w-5 text-muted-foreground" /><span className="font-bold text-foreground">Attachments</span><span className="text-xs bg-accent px-2 py-0.5 rounded-none text-muted-foreground">{attachments.length}</span></div>
-        <button onClick={onUpload} className="flex items-center gap-2 rounded-none bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent"><Upload className="h-4 w-4" />Upload</button>
+        <button onClick={onUpload} className="flex items-center gap-2 rounded-none bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent hover:text-accent-foreground"><Upload className="h-4 w-4" />Upload</button>
       </div>
       {attachments.length === 0 ? <p className="text-muted-foreground text-sm">No attachments.</p> : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">

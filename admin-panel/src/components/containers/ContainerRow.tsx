@@ -135,7 +135,7 @@ function RestartToggle({ containerId, enabled, onToggle }: { containerId: string
 
 function DiscordToggle({ containerId, enabled, onToggle }: { containerId: string; enabled: boolean; onToggle: (id: string, value: boolean) => void }): React.JSX.Element {
   return (
-    <button type="button" onClick={() => onToggle(containerId, enabled)} className={cn('flex items-center gap-1 px-2 min-h-11 rounded-none transition-colors', enabled ? 'bg-secondary text-secondary-foreground hover:bg-accent' : 'bg-muted text-muted-foreground hover:bg-accent')} title={`Discord notifications: ${enabled ? 'Enabled' : 'Disabled'}`}>
+    <button type="button" onClick={() => onToggle(containerId, enabled)} className={cn('flex items-center gap-1 px-2 min-h-11 rounded-none transition-colors', enabled ? 'bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground' : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground')} title={`Discord notifications: ${enabled ? 'Enabled' : 'Disabled'}`}>
       {enabled ? <Bell className="w-3 h-3" /> : <BellOff className="w-3 h-3" />}
       <span className="text-xs font-bold">Discord</span>
     </button>

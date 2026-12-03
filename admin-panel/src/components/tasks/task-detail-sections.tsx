@@ -29,7 +29,7 @@ interface TaskDetailConfigProps {
 
 function DocsLink({ href, label }: { href: string; label: string }): React.JSX.Element {
   return (
-    <Link href={href} className="p-1 hover:bg-accent rounded-none transition-colors text-muted-foreground hover:text-foreground" title={label}>
+    <Link href={href} className="p-1 hover:bg-accent hover:text-accent-foreground rounded-none transition-colors text-muted-foreground hover:text-foreground" title={label}>
       <HelpCircle className="w-4 h-4" />
     </Link>
   );

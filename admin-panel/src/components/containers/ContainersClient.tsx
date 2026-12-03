@@ -59,7 +59,7 @@ export function ContainersClient(): React.JSX.Element {
       </Button>
       <Link
         href={`${docsPath}#services`}
-        className="flex h-11 w-11 items-center justify-center p-1 hover:bg-accent rounded-none transition-colors text-muted-foreground hover:text-foreground"
+        className="flex h-11 w-11 items-center justify-center p-1 hover:bg-accent hover:text-accent-foreground rounded-none transition-colors text-muted-foreground hover:text-foreground"
         title={dict.docs.viewDocumentation}
       >
         <HelpCircle className="w-5 h-5" />

@@ -154,19 +154,21 @@ utility. Neither has been done, and nothing was suppressed or baselined upward.
 - Never let a measurement gate fail a build while its topic is undecided. A red build for an
   undecided topic teaches agents to weaken the gate, which is how the invented rules survived the
   first time.
-### The pair rule, applied beyond the gates scope (2026-12-03)
+### The whole-app claim was withdrawn and re-measured (2026-12-03)
 
-`design:pair` measures the primitive layer, where a variant assembles its background and text. The same rule
-was run over every component in the app, reading every class string that names both a background and a text:
-zero pairs fall below 4.5:1, in light and dark. The gate stays scoped to the primitives because that is where a
-pairing is a decision; the wider run is the evidence that the rest of the panel does not carry the defect the
-primitives had.
+An earlier note said the pair rule, run over every component, found zero pairs below 4.5:1. That measurement
+was taken with the gate before its three blind spots were fixed, so the claim was not evidence. Re-measured
+with the corrected gate it reads:
 
-### Three blind spots this gate had, found by its own failures (2026-12-03)
+- **0** pairs below 4.5:1 in the primitive layer, where the chain measures it.
+- **37** pairs below it across the rest of the app, almost every one a hover that fills a row or menu with
+  `--accent` (the brand maroon) while the label keeps its resting colour: 1.92:1 for ink, 1.42:1 for muted,
+  1.09:1 for the warning colour.
+- **23** of those were repaired by giving the hover state the accent's own foreground, which is legibility and
+  not a new look: the fill stays exactly where its author put it. **19 remain**, all inside class strings that
+  are composed conditionally (`cn(base, active && ...)`), where a scripted edit would guess and a visual state
+  is not something to guess.
 
-1. It read the first text utility in a string. A variant that named its size before its colour
-   (text-xs then text-muted-foreground) was skipped whole, which is most of them.
-2. It read only single-quoted strings, so a className written with double quotes was invisible: the
-   section card count chip lived there.
-3. It let a hovered utility count as the resting one, because it searched the string rather than the
-   class. The fix reads classes token by token and resolves each state from the one before it.
+Two questions follow from that, and both are the owner's: whether a hover should fill a row with the brand
+maroon at all, since topic 2 reserves it for the primary action, links and the focus ring; and whether the
+remaining 19 should be finished as a counted ratchet. Neither is decided here.

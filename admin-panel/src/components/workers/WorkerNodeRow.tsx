@@ -73,7 +73,7 @@ export function WorkerNodeRow(props: WorkerNodeRowProps): ReactElement {
           <button
             onClick={() => onRemove(row.key)}
             aria-label={`Remove worker ${row.host}`}
-            className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-none text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground hover:text-foreground"
           >
             <Trash2 className="w-4 h-4" />
           </button>

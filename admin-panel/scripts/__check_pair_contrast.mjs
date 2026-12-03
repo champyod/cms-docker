@@ -102,8 +102,11 @@ function changedIn(classes, kind, stateName) {
 
 const problems = [];
 let pairs = 0;
-for (const root of ['core', 'ui']) {
-  for (const file of files(join(ROOT, 'src/components', root))) {
+// The gate's own scope is the primitive layer, where a pairing is a decision. PAIR_SCOPE=all widens it to
+// every component, which is how the wider claim is measured rather than assumed.
+const SCOPE = process.env.PAIR_SCOPE === 'all' ? ['components'] : ['components/core', 'components/ui'];
+for (const root of SCOPE) {
+  for (const file of files(join(ROOT, 'src', root))) {
     const source = readFileSync(file, 'utf8');
     const strings = [...source.matchAll(/'([^']*)'/g), ...source.matchAll(/"([^"]*)"/g)];
     for (const [, quoted] of strings) {
