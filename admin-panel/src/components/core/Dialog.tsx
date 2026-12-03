@@ -132,7 +132,13 @@ export function Dialog({
             {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeader>
         )}
-        {isContentEmpty ? <EmptyState title="No content available" /> : children}
+        {/* Only the body scrolls: on a phone the dialog is a full-screen sheet, and the footer has to stay at its
+            bottom rather than drift under the body with the rest of the sheet empty. */}
+        {isContentEmpty ? (
+          <EmptyState title="No content available" />
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+        )}
         {footer && <UIDialogFooter>{footer}</UIDialogFooter>}
       </DialogContent>
     </UIDialog>

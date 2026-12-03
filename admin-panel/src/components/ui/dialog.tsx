@@ -58,9 +58,11 @@ function DialogContent({
         )}
         {...props}
       >
-        <div className="min-h-0 flex-1 overflow-y-auto flex flex-col">
-          {isEmpty ? <div className="text-sm text-muted-foreground text-center py-6">No content available</div> : children}
-        </div>
+        {/* Why the children are not wrapped here: this adapter also serves the phone, where the content is a
+            full-screen sheet. Wrapping every child in one scroll box put the footer inside the scroll area, so
+            the sheet's actions floated just under the body with the rest of the screen empty. The core Dialog
+            wraps only the body, which leaves the header and the footer pinned in the sheet's column. */}
+        {isEmpty ? <div className="text-sm text-muted-foreground text-center py-6">No content available</div> : children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
