@@ -352,13 +352,12 @@ reading names, dropping the `hover:text-accent-foreground` that the maroon fill 
 `hover:text-foreground` where the ink must stay. `PAIR_SCOPE=all bun scripts/__check_pair_contrast.mjs` then
 reaches zero, and only then may that command join the chain.
 
-**Row 30, the control height.** If 32 stands (the recorded decision): `src/components/ui/input.tsx` drops `h-11`
-from its `INPUT_SURFACE`, and the ten hand-rolled select surfaces that state `h-11` follow, one file each; the
-shared field surface already carries the height through its padding. `bun scripts/__check_control_height.mjs
---update` then records a world with no 44px control, and `--control-height` loses its last excuse: either the
-token becomes the definition every field uses, or it is deleted. If 44 stands instead: `DESIGN.md` row 7 is
-amended with the owner's wording and date, `--control-height` becomes 44, and the shared field surface gains the
-height so the two paths agree. Either way the height gate stays and stops the third height returning.
+**Row 30, the control height.** Measured, so the plan is not guesswork: the shared field surface renders
+36px, the adapter and the ten native selects render 44px, and 32 exists nowhere. If 32 stands (the recorded
+decision), dropping `h-11` is not enough: the shared surface's `py-2` comes down to about `py-1.5` to reach
+32, `src/components/ui/input.tsx` drops `h-11` from its `INPUT_SURFACE`, and the ten hand-rolled select
+surfaces follow one file each; then `bun scripts/__check_control_height.mjs --update` records a world with
+no 44px control and `--control-height` becomes the definition every field uses instead of an unused token.
 
 Nothing above is applied now: the lane applies a decision after it is recorded, never before.
 Every path the plan names was checked to exist on 2026-12-03 (thirteen of thirteen, after row 30 joined the plan), so a reader applying an answer will not chase a stale file name. The audit resolves each path against the panel and against the repository root, because the clause-4 note names repository paths and the rest name panel ones.
