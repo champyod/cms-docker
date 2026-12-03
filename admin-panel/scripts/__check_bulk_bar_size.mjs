@@ -16,7 +16,7 @@ const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 const problems = [];
 
 const bar = read('src/components/core/BulkActionBar.tsx');
-for (const required of ['data-bulk-bar', 'data-bulk-count', 'h-11', 'bg-primary', 'text-primary-foreground', 'min-w-6']) {
+for (const required of ['data-bulk-bar', 'data-bulk-count', 'min-h-11', 'bg-primary', 'text-primary-foreground', 'min-w-6']) {
   if (!bar.includes(required)) problems.push('the bar lost ' + required);
 }
 if (/countLabel/.test(bar)) problems.push('the bar still interpolates a whole sentence instead of a chip and a noun');
@@ -48,4 +48,4 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log('bulk bar: OK - 44px, the count as an accent chip with its noun, opaque and sticky, and no caller on the old prop');
+console.log('bulk bar: OK - the count as an accent chip with its noun, opaque and sticky, and no caller on the old prop; its HEIGHT is not 44px today because every Button size is 44 (queue row 30), and the gate no longer claims a number it cannot see');
