@@ -286,3 +286,16 @@ That is why the target table said topic 7 was applied: one gate proved the decla
 read as proof of the rendering. The token gate is doing its job; the chain simply has no link between a token and a
 component that consumes it, and the height gate now reports the consumer count so the gap is visible:
 `read by 0 (--row-height) and 0 (--control-height) component(s), so the decision is declared and not taken`.
+### Which inert tokens are debt and which are documentation (2026-12-03)
+
+Four tokens the record pins are read by no component: `--row-height`, `--control-height`, `--stroke` and
+`--radius`. That uniformity hides a distinction that matters:
+
+- **`--stroke: 1px` and `--radius: 0px` are documentation.** Their effect is carried by Tailwind's default border
+  width and by `rounded-none`, both of which render exactly what the token says. The token states the rule; the
+  utilities keep it.
+- **`--row-height: 32px` and `--control-height: 32px` are debt.** The rendered heights are 40, 36 and 44, so the
+  token states a rule the panel does not keep, and a gate that pins the token reads as proof that it does.
+
+The line is not "is the token read" but "does the rendering agree with it". The height gate now reports the consumer
+counts for the two that matter; the other two are recorded here as sanctioned inertness rather than a finding.
