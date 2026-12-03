@@ -43,13 +43,30 @@ const withDescription = walk(join(ROOT, 'src'))
   .map((file) => file.replace(ROOT + '/', ''))
   .filter((rel) => /<EmptyState[^>]*description=/.test(read(rel).replace(/\n/g, ' ')));
 
+// A sentence beside the surface explains the emptiness just as well as a description prop does: an independent
+// audit put <p>Create an item to get started.</p> next to the EmptyState and the prop-only detector stayed green
+// (2026-12-03). The rule is about the explanation, not where it is passed.
+const SIBLING_VERB = /<(p|Text)[^>]*>[^<]*(?:create|add|choose|select|pick|start|press|use the)[^<]*<\/\1>/i;
+const withSiblingSentence = walk(join(ROOT, 'src'))
+  .map((file) => file.replace(ROOT + '/', ''))
+  .filter((rel) => {
+    const source = read(rel);
+    for (const match of source.matchAll(/<EmptyState\b/g)) {
+      const after = source.slice(match.index, match.index + 400);
+      if (SIBLING_VERB.test(after)) return true;
+    }
+    return false;
+  });
+
 const BASELINE = resolve(ROOT, 'scripts', 'empty-row-baseline.json');
 if (process.argv.includes('--update')) {
-  writeFileSync(BASELINE, JSON.stringify({ files: withDescription.sort() }, null, 2) + '\n');
+  writeFileSync(BASELINE, JSON.stringify({ files: withDescription.sort(), siblingFiles: withSiblingSentence.sort() }, null, 2) + '\n');
   console.log('empty row: baseline written with ' + withDescription.length + ' file(s) still explaining an emptiness');
   process.exit(0);
 }
 const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
+const siblingNewcomers = withSiblingSentence.filter((rel) => !(baseline.siblingFiles ?? []).includes(rel));
+for (const rel of siblingNewcomers) problems.push(rel + ' states the explanation beside the empty surface instead of leaving it to the control');
 const newcomers = withDescription.filter((rel) => !baseline.files.includes(rel));
 const leavers = baseline.files.filter((rel) => !withDescription.includes(rel));
 for (const rel of newcomers) problems.push(rel + ' explains an emptiness that 23a-copy leaves to the control');
@@ -62,4 +79,4 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log('empty row: OK - the absence and the control, no explanation line, and ' + withDescription.length + ' empty state(s) still to migrate (a ratchet that may only fall)');
+console.log('empty row: OK - the absence and the control, no explanation line, ' + withSiblingSentence.length + ' sibling sentence(s) beside an empty surface, and ' + withDescription.length + ' empty state(s) still to migrate (a ratchet that may only fall)');

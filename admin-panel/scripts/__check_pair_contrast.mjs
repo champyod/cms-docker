@@ -108,8 +108,24 @@ const SCOPE = process.env.PAIR_SCOPE === 'all' ? ['components'] : ['components/c
 for (const root of SCOPE) {
   for (const file of files(join(ROOT, 'src', root))) {
     const source = readFileSync(file, 'utf8');
-    const strings = [...source.matchAll(/'([^']*)'/g), ...source.matchAll(/"([^"]*)"/g)];
-    for (const [, quoted] of strings) {
+    // Backtick literals are the same class string in a different spelling; the first version read only the two
+    // quote styles and an independent audit put a 1.42:1 pair in a template literal (2026-12-03).
+    const strings = [...source.matchAll(/'([^']*)'/g), ...source.matchAll(/"([^"]*)"/g), ...source.matchAll(/`([^`$]*)`/g)];
+    // A pair assembled through cn(NAME_A, active && NAME_B) never appears in one literal. The constants are read
+    // for simple declarations and the call's arguments are joined, so the assembled element is measured too.
+    const constants = new Map();
+    for (const [, name, value] of source.matchAll(/const\s+([A-Za-z0-9_]+)\s*=\s*'([^']*)'/g)) constants.set(name, value);
+    for (const [, name, value] of source.matchAll(/const\s+([A-Za-z0-9_]+)\s*=\s*"([^"]*)"/g)) constants.set(name, value);
+    const assembled = [];
+    for (const match of source.matchAll(/\b(?:cn|cx|clsx)\s*\(([^)]*)\)/g)) {
+      const args = match[1] ?? '';
+      const text = [...args.matchAll(/([A-Za-z0-9_]+)|'([^']*)'|"([^"]*)"/g)]
+        .map((arg) => arg[2] ?? arg[3] ?? constants.get(arg[1] ?? '') ?? '')
+        .join(' ');
+      if (text.trim() !== '') assembled.push(text);
+    }
+    const all = [...strings.map((entry) => entry[1]), ...assembled];
+    for (const quoted of all) {
       const classes = quoted.split(/\s+/).filter((token) => token.length > 0);
       const palettes = MODES.map(([, palette]) => palette);
       for (const stateName of ['resting', 'hover', 'active']) {

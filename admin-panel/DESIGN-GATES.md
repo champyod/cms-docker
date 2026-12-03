@@ -238,6 +238,18 @@ recorded here as a centralisation finding for the next pass rather than silently
 - **`design:denied-surface`** refuses an early `return null` above the surface's own return. Falsified with
   `if (rows === 3) return null;` above the render: **fails, saying the block can hide itself**.
 
+### The last two blind gates are closed (2026-12-03)
+
+- **`design:pair-contrast`** reads backtick literals as well as the two quote styles, and assembles the classes of a
+  `cn(NAME_A, active && NAME_B)` call from its simple string constants, so a pair split across two literals is
+  measured. Falsified with the auditor's own split: two constants joined by `cn(...)` report **1.42:1 in light and
+  1.44:1 in dark**. The core scope now measures **79 assembled pairs** (up from 65) and clears them all.
+- **`design:empty-row`** counts a sentence stated **beside** the empty surface, not only a `description` prop.
+  Falsified with an `EmptyState` followed by a paragraph saying to create an item: **fails, naming the file**.
+
+With these two, **all eighteen mutations the second auditor used are now seen by their gates.** The three
+centralisation findings are recorded separately for the next pass.
+
 The other fifteen are the backlog this section exists to track: each needs its detector widened to the rule rather
 than to the spelling the code happens to use today, and each gets falsified with the bypass above before it counts.
 
