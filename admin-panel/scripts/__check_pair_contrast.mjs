@@ -5,9 +5,9 @@
  * The token gate measures the pairs the palette declares. It cannot see a pair a COMPONENT assembles:
  * bg-primary-surface with text-primary-foreground is two tokens that each passed their own measurement and
  * drew white on a pale pink fill at 1.75:1, which was the default and destructive button invisible in light
- * mode. This gate reads the class strings in the primitive layer, resolves the resting background and the text
- * a string puts together (blending a tint such as bg-primary/10 over the ground), and measures the pair in
- * BOTH modes: a pair that clears the bar in light mode is no evidence for the dark one.
+ * mode. This gate reads the class strings in the primitive layer and measures the pairs a string puts together
+ * in both modes: the resting pair, and the hover and active pairs that replace it while the pointer is on the
+ * control. A tint such as bg-primary/10 is blended over the ground before it is measured.
  *
  * Usage: bun scripts/__check_pair_contrast.mjs
  * Exit 0 when every assembled pair clears 4.5:1 in every mode, 1 when it does not.
@@ -56,7 +56,6 @@ function contrast(a, b) {
   const [hi, lo] = x >= y ? [x, y] : [y, x];
   return (hi + 0.05) / (lo + 0.05);
 }
-/** bg-background resolves to the ground itself; a name the palette does not carry is not a colour. */
 function valueOf(name, palette) {
   if (name === 'background' || name === 'transparent') return palette.background;
   return palette[name] ?? null;
@@ -70,35 +69,49 @@ function files(dir, out = []) {
   return out;
 }
 
+/** One class of one state: the utility, its token and its optional opacity. */
+const utility = (state, kind) => new RegExp('\\b' + (state ? state + ':' : '') + kind + '-([a-z][a-z0-9-]*)(?:\\/(\\d+))?\\b');
+const NAME = { bg: [utility('', 'bg'), utility('hover', 'bg'), utility('active', 'bg')], fg: [utility('', 'text'), utility('hover', 'text'), utility('active', 'text')] };
+const STATES = [['resting', 0], ['hover', 1], ['active', 2]];
+
+function matchOf(quoted, kind, stateIndex) {
+  return quoted.match(NAME[kind][stateIndex]);
+}
+/** The running cascade: each state inherits the previous one, which is what replaces what on screen. */
+function inherited(quoted, kind, stateIndex) {
+  let found = null;
+  for (let index = 0; index <= stateIndex; index += 1) {
+    const match = matchOf(quoted, kind, index);
+    if (match !== null) found = match;
+  }
+  return found;
+}
+
 const problems = [];
 let pairs = 0;
-// One pattern for both collectors: the token name may carry hyphens (text-muted-foreground), because a
-// word-character class stops at the first hyphen and measures the wrong colour.
-const BG = /\bbg-([a-z][a-z0-9-]*)(?:\/(\d+))?\b/;
-const FG = /\btext-([a-z][a-z0-9-]*)(?:\/(\d+))?\b/;
-
 for (const root of ['core', 'ui']) {
   for (const file of files(join(ROOT, 'src/components', root))) {
     const source = readFileSync(file, 'utf8');
     for (const [, quoted] of source.matchAll(/'([^']*)'/g)) {
-      // The resting state only: a hover, focus or active run carries its own pair and its own measurement.
-      const rest = quoted.split(/hover:|active:|focus/)[0];
-      const bgMatch = rest.match(BG);
-      const fgMatch = rest.match(FG);
-      if (!bgMatch || !fgMatch) continue;
-      const bgName = bgMatch[1]; const fgName = fgMatch[1];
-      pairs += 1;
-      for (const [mode, palette] of MODES) {
-        const bgRaw = valueOf(bgName, palette); const fgRaw = valueOf(fgName, palette);
-        if (bgRaw === null || fgRaw === null) continue;
-        const bgAlpha = bgMatch[2] === undefined ? 1 : Number(bgMatch[2]) / 100;
-        const fgAlpha = fgMatch[2] === undefined ? 1 : Number(fgMatch[2]) / 100;
-        const bgValue = bgAlpha === 1 ? bgRaw : blend(bgRaw, bgAlpha, palette.background);
-        const fgValue = fgAlpha === 1 ? fgRaw : blend(fgRaw, fgAlpha, bgValue);
-        if (bgValue === null || fgValue === null) continue;
-        const ratio = contrast(bgValue, fgValue);
-        if (ratio !== null && ratio < TEXT_MIN) {
-          problems.push(relative(ROOT, file) + ': bg-' + bgName + (bgMatch[2] ? '/' + bgMatch[2] : '') + ' with text-' + fgName + (fgMatch[2] ? '/' + fgMatch[2] : '') + ' measures ' + ratio.toFixed(2) + ':1 in ' + mode);
+      for (const [stateName, stateIndex] of STATES) {
+        const bgMatch = inherited(quoted, 'bg', stateIndex);
+        const fgMatch = inherited(quoted, 'fg', stateIndex);
+        if (bgMatch === null || fgMatch === null) continue;
+        // A state only counts when it changes one of the two; otherwise it is the resting pair again.
+        if (stateIndex > 0 && !matchOf(quoted, 'bg', stateIndex) && !matchOf(quoted, 'fg', stateIndex)) continue;
+        pairs += 1;
+        for (const [mode, palette] of MODES) {
+          const bgRaw = valueOf(bgMatch[1], palette); const fgRaw = valueOf(fgMatch[1], palette);
+          if (bgRaw === null || fgRaw === null) continue;
+          const bgAlpha = bgMatch[2] === undefined ? 1 : Number(bgMatch[2]) / 100;
+          const fgAlpha = fgMatch[2] === undefined ? 1 : Number(fgMatch[2]) / 100;
+          const bgValue = bgAlpha === 1 ? bgRaw : blend(bgRaw, bgAlpha, palette.background);
+          const fgValue = fgAlpha === 1 ? fgRaw : blend(fgRaw, fgAlpha, bgValue);
+          if (bgValue === null || fgValue === null) continue;
+          const ratio = contrast(bgValue, fgValue);
+          if (ratio !== null && ratio < TEXT_MIN) {
+            problems.push(relative(ROOT, file) + ': bg-' + bgMatch[1] + (bgMatch[2] ? '/' + bgMatch[2] : '') + ' with text-' + fgMatch[1] + (fgMatch[2] ? '/' + fgMatch[2] : '') + ' measures ' + ratio.toFixed(2) + ':1 in ' + mode + ' (' + stateName + ')');
+          }
         }
       }
     }
@@ -110,4 +123,4 @@ if (problems.length) {
   for (const problem of [...new Set(problems)].slice(0, 20)) console.error('  - ' + problem);
   process.exit(1);
 }
-console.log('pair contrast: OK - ' + pairs + ' assembled pair(s) clear ' + TEXT_MIN + ':1 in both modes');
+console.log('pair contrast: OK - ' + pairs + ' assembled pair(s) clear ' + TEXT_MIN + ':1 in both modes, resting and while hovered or pressed');

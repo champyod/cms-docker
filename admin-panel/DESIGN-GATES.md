@@ -99,7 +99,7 @@ match a rule nobody made".
 | `design:usage` | a 3px focus ring from `--focus-ring-width`, an agent's state vocabulary | topic 8 (state and focus) |
 | `design:token-coverage` | "a primitive must use a token", plus the same ladder | topics 1–5 settled into tokens |
 | `design:rank` | weight ≙ rank: 800 page, 700 block, 500 read | topic 4 (type scale and weights) |
-| `design:pair` | `bg-primary-surface` with `text-primary-foreground` at 1.75:1 in light, and a dark `--secondary` forced near white to show the dark arm measures too | topics 3 and 8, through the surface pairs |
+| `design:pair` | `bg-primary-surface` with `text-primary-foreground` at 1.75:1 in light (resting), a dark `--secondary` forced near white (dark arm), and `hover:bg-background` with `hover:text-background` at 1.00:1 (hover arm) | topics 3 and 8, through the surface pairs |
 | `design:modes`, `design:modes-per-page` | that four visual modes exist at all, and both densities | topic 10 (dark mode) and topic 7 (density) |
 | `design:colour` | "colour means state, nothing else" — sourced from a gate's own docstring, never from him | topic 3 (status colours) |
 | `design:controls` | that every raw control must use a primitive | topic 15/17 once the primitive set is his |
