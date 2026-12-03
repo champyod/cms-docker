@@ -303,3 +303,21 @@ have: the 400px render then shows content clipped at the right edge, and the eye
 created. Several variants have since been corrected to be fluid, and every corrected surface was re-rendered at the same
 width. The rule that follows from it: a comparison renders fluid unless the width IS the question, and a dialog
 drawn at 672 keeps its width because that width is what is being judged.
+## 8. The ratchet ledger, measured (2026-12-03)
+
+Every counted ratchet the gates carry, with its number read from the gate itself rather than remembered.
+
+| Ratchet | Now | What the number is | What would move it |
+|---|---|---|---|
+| `design:empty-row` | **0** | empty states still explaining an emptiness | closed; the gate refuses a new one |
+| `design:feedback` | **0 strips** | action outcomes drawn inside the block that changed | closed; the snackbar is the only channel and the admin toggle is its first consumer |
+| `design:block-action` | **0** | an action inside a card bar | closed; one action row above the card, right aligned, outside the container |
+| `design:record-verbs` | **8 carriers**, each classified | row actions that survive inside open records | each needs a record route that does not exist yet (admins, groups, containers have none); the classification is in the gate's own output |
+| `design:dialog` | **1** | a dialog that still sizes itself | queue row 25: `ShortcutOverlay`'s width, which is the owner's call |
+| `design:raw-controls` | **243 across 101 files** | hand-built controls where a primitive exists | queue row 26: the order and scope, because the swap changes control heights (see that row) |
+| `design:status-colour` | **202 across 106 files** | a status colour written by hand | queue row 26: the chip conflict recorded in DESIGN-GATES 2a has to be answered first |
+| the hover pairs | **19 open** | fill without a foreground, inside conditional class strings | queue row 29: whether a hover fills with the accent at all |
+
+Three of the five ratchets the goal names are at zero, one is at a classified floor of eight, and one is a
+single dialog. The two largest numbers are the two the owner has not scoped, and the hover pairs wait on the
+same colour question that row 29 asks.
