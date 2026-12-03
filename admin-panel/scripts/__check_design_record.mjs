@@ -34,7 +34,20 @@ const queue = lines.slice(sectionTwoAt, sectionThreeAt).filter(isRow);
 for (const row of queue.filter(isDated)) {
   problems.push('a decided row sits in the open queue: ' + row.split('|')[1].trim());
 }
-// A row in section 1 is a decision: it needs the value and the date, so a half-written row is caught.
+// A row in section 1 is a decision: it needs the topic, the VALUE and the date, so a half-written row is caught.
+// WHY the value cell and not only the date: an independent audit inserted a row with a date and an empty value
+// and the first version of this gate accepted it as decided (2026-12-03).
+const valueCell = (row) => row.split('|')[4]?.trim() ?? '';
+const dateCell = (row) => row.split('|')[5]?.trim() ?? '';
+for (const row of decided) {
+  if (valueCell(row) === '' && !row.startsWith('| C |')) {
+    problems.push('a decided row carries no value: ' + (row.split('|')[1] ?? '').trim());
+  }
+  if (!/^20\d\d-\d\d-\d\d/.test(dateCell(row)) && !row.startsWith('| C |')) {
+    problems.push('a decided row carries no date in its date column: ' + (row.split('|')[1] ?? '').trim());
+  }
+}
+// The original rule stays: a row in section 1 must carry a date somewhere.
 for (const row of decided) {
   if (!isDated(row) && !row.startsWith('| C |')) problems.push('a decided row carries no date: ' + row.split('|')[1].trim());
 }

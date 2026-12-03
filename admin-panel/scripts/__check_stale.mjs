@@ -22,6 +22,11 @@ for (const required of ['data-stale-strip', 'border-dashed', 'tracking-[0.18em]'
 if (/role="alert"/.test(strip)) problems.push('staleness claims an alert; it is not a failure');
 if (!/refreshLabel/.test(strip)) problems.push('the refresh label is no longer the caller\'s');
 if (!/<button[^>]*onClick=\{onRefresh\}/.test(strip)) problems.push('the refresh is not a control any more');
+// A disabled control carries the same onClick text and cannot be used: the first version read the text, not
+// the element. An independent audit put disabled on it and the gate stayed green (2026-12-03).
+if (/<button[^>]*disabled[^>]*onClick=\{onRefresh\}/.test(strip) || /<button[^>]*onClick=\{onRefresh\}[^>]*disabled/.test(strip)) {
+  problems.push('the refresh control is disabled, so the tear-off does nothing');
+}
 
 const test = read('tests/stale-strip.test.tsx');
 if (!/border-dashed/.test(test)) problems.push('no test holds the perforation');

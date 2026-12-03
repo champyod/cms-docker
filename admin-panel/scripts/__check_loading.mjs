@@ -23,6 +23,9 @@ const css = read('src/app/globals.css');
 if (!/@keyframes skeleton-shimmer/.test(css)) problems.push('the shimmer keyframes are gone');
 if (!/\.skeleton-shimmer/.test(css)) problems.push('the shimmer class is gone');
 if (!/prefers-reduced-motion: reduce/.test(css)) problems.push('the panel has no reduced-motion rule for the sweep');
+// The class can keep its name and stop moving; an independent audit set the animation to none and the string
+// checks above stayed green (2026-12-03).
+if (!/animation:\s+skeleton-shimmer/.test(css)) problems.push('the shimmer class does not run the sweep any more');
 
 const table = read('src/components/core/ResponsiveTable.tsx');
 const emptyBranch = table.slice(table.indexOf('if (rows.length === 0)'), table.indexOf('// Why: delegate to Table'));

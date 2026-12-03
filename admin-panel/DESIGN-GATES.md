@@ -216,6 +216,17 @@ One thing the widening surfaced and did not settle: `ContainerRow` draws its own
 the shared `SELECTION_CHECKBOX_CLASS`; the refined rule now scopes itself to rows, so it does not count that. It is
 recorded here as a centralisation finding for the next pass rather than silently exempted.
 
+### Three more detectors widened: stale, loading, record (2026-12-03)
+
+- **`design:stale`** reads the refresh control's element, not its text: a `disabled` button carrying
+  `onClick={onRefresh}` no longer passes. Falsified by putting `disabled` on the strip's button — **fails**, naming
+  the disabled tear-off.
+- **`design:loading`** requires the shimmer class to actually run the sweep, not merely keep its name: a CSS
+  `animation: none` fails even though every string the first version checked is still present. Falsified with exactly
+  that mutation.
+- **`design:record-state`** requires a decided row's **value cell** and a real date in its date cell, not merely a
+  date somewhere in the line. Falsified by inserting a row with a date and an empty value: **fails, naming row 99**.
+
 The other fifteen are the backlog this section exists to track: each needs its detector widened to the rule rather
 than to the spelling the code happens to use today, and each gets falsified with the bypass above before it counts.
 
