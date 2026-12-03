@@ -439,6 +439,19 @@ action has never existed because every Button size is 44. That is queue row 30, 
 it opens from its own path with no server. Its dark mode and its pressed states were both fixed after screenshots
 showed they were lying.
 
+**Run these to check the lane yourself, in this order.** From `admin-panel/`:
+
+```
+bun run design:constraints     # 49 gates; every one has been seen to fail
+bun x vitest run               # 410 files, 5,238 tests
+bun x tsc --noEmit             # quiet
+bun run build                  # exits 0
+```
+And from the worktree root, to leave the preview as the owner should find it:
+
+```
+bash .scratch/panel-design/tools/restore-board.sh
+```
 **What a reader can trust, and how it was earned.** Eight instrument faults were found and fixed, six false alarms
 were caught before they reached this record, and four claims of mine were withdrawn or narrowed. The rule the lane
 keeps is in DESIGN-GATES: a number is evidence only when the thing that produced it has been checked too.
