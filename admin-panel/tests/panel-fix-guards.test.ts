@@ -50,6 +50,16 @@ describe('the fixes that a gate cannot see', () => {
     }
   });
 
+
+  it('the adapters are reached only through core, never from a feature', () => {
+    // The core boundary is what keeps a page from styling itself: only core and the adapter layer may import ui/.
+    const files = walk(resolve(ROOT, 'src'));
+    const offenders = files
+      .filter((path) => !path.includes('/components/core/') && !path.includes('/components/ui/'))
+      .filter((path) => readFileSync(path, 'utf8').includes("from '@/components/ui/"));
+    expect(offenders).toHaveLength(0);
+  });
+
   it('the selection checkbox has one definition', () => {
     const literal = 'size-4 accent-primary cursor-pointer';
     const sources = walk(resolve(ROOT, 'src')).map((path) => ({ path, text: readFileSync(path, 'utf8') }));
