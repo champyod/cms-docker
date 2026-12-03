@@ -376,3 +376,11 @@ checked with git rather than asserted:
 The earlier phrasing in this file said "every commit inside the worktree", which was true and read as stronger
 than it was: the accurate statement is that this lane writes only `admin-panel/` today, and that its earlier
 logo step wrote static assets into the trees that serve that logo, which is recorded rather than hidden.
+### The comparison file now holds the whole board (2026-12-03)
+
+With five decisions waiting, `comparison.html` carries all of them on one page rather than one topic: a row of
+topic buttons across the top, and for each topic its question, the answer format the owner would use, and the
+candidates side by side. `?t=29` opens the hover question, `?t=28` the empty row, `?t=25` the key sheet, `?t=27`
+the two consumers, `?t=26` the two counted ratchets; `&mode=dark` opens a dark one. It is one file, overwritten
+as before, so the rule that the file always shows what is being asked still holds, now for every open question at
+once instead of one at a time.
