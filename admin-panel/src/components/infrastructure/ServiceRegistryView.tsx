@@ -11,6 +11,7 @@ import { collectWiringProblems } from '@/lib/service-wiring-problems';
 import { exposureOwnerships, type ExposureOwnership } from '@/lib/service-wiring-ownership';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 import { interpolate } from '@/lib/interpolate';
+import type { ExposureApplyOutcome } from '@/app/actions/exposureApply';
 import {
   removeExposureAction,
   removeServiceAction,
@@ -24,7 +25,7 @@ import {
 } from '@/lib/service-wiring-contract';
 import { RegistryEntryDialog } from './RegistryEntryDialog';
 import { RegistrySection } from './RegistrySection';
-import { ExposureApplyNotice, type ExposureApplyReport } from './ExposureApplyNotice';
+
 import { RegistryProblems } from './RegistryProblems';
 import { PreviewPanel } from './PreviewPanel';
 import { exposureColumns, registryRowActions, serviceColumns, wiringColumns } from './registry-columns';
@@ -56,6 +57,27 @@ type TabId = Kind | 'preview';
 
 const TAB_IDS: readonly TabId[] = ['service', 'wiring', 'exposure', 'preview'];
 
+type ApplyCopy = ReturnType<typeof useDictionary>['infrastructure']['services']['apply'];
+
+const APPLY_TITLE_KEY: Readonly<Record<ExposureApplyOutcome, keyof ApplyCopy>> = {
+  applied: 'applied',
+  'refused-validation': 'refusedValidation',
+  'refused-nginx': 'refusedNginx',
+  refused: 'refused',
+};
+
+/** The snackbar an exposure save raises: the front's answer, and the row it was about. */
+export function exposureAnswerToast(
+  copy: { apply: ApplyCopy; toast: { errorTitle: string; errorFallback: string } },
+  report: { readonly label: string; readonly outcome: ExposureApplyOutcome; readonly error?: string },
+): { readonly type: 'success' | 'error'; readonly title: string; readonly message: string } {
+  const applied = report.outcome === 'applied';
+  const message = applied
+    ? interpolate(copy.apply.appliedMessage, { label: report.label })
+    : interpolate(copy.apply.refusedMessage, { label: report.label, message: report.error ?? '' });
+  return { type: applied ? 'success' : 'error', title: copy.apply[APPLY_TITLE_KEY[report.outcome]] as string, message };
+}
+
 export function ServiceRegistryView({
   services,
   wirings,
@@ -72,7 +94,6 @@ export function ServiceRegistryView({
   const [kind, setKind] = useState<Kind | null>(null);
   const [draft, setDraft] = useState<Draft>({});
   const [pending, setPending] = useState(false);
-  const [applyReport, setApplyReport] = useState<ExposureApplyReport | null>(null);
   const confirm = useConfirm();
   const problems = collectWiringProblems(services, wirings, exposures, frontVhosts);
   // The ownership comes from the renderer's own refusal rule, so the screen and the sync cannot
@@ -88,13 +109,24 @@ export function ServiceRegistryView({
     setKind(next);
   };
 
-  /** Keeps the front's verdict on the screen, not only in a toast the operator may miss. */
+  /**
+   * The front's verdict arrives as a snackbar that names the row it was about.
+   *
+   * WHY the row's label in the snackbar: several exposures share one table, and an answer that said only
+   * "refused by nginx" would leave the operator guessing which save it answered. Topic 21: the outcome
+   * belongs to the moment, not to a strip the surface grows.
+   */
   const finish = (result: RegistryWriteResult, done: string, rowLabel?: string): void => {
     if (result.outcome !== undefined) {
-      setApplyReport({ label: rowLabel ?? done, outcome: result.outcome, error: result.error });
+      addToast(exposureAnswerToast(copy, { label: rowLabel ?? done, outcome: result.outcome, error: result.error }));
+      if (result.success) {
+        setKind(null);
+        router.refresh();
+      }
+      return;
     }
     if (result.success) {
-      addToast({ type: 'success', title: result.outcome === 'applied' ? copy.apply.applied : done });
+      addToast({ type: 'success', title: done });
       setKind(null);
       router.refresh();
       return;
@@ -199,7 +231,6 @@ export function ServiceRegistryView({
 
       {activeTab === 'exposure' && (
         <div className="space-y-4">
-          <ExposureApplyNotice report={applyReport} />
           <RegistrySection
             caption={dictionary.tables.registryExposures}
             title={copy.kinds.exposure}

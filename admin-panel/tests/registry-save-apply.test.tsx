@@ -4,8 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 import en from '@/dictionaries/en.json';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
-import { ExposureApplyNotice } from '@/components/infrastructure/ExposureApplyNotice';
-import { ServiceRegistryView } from '@/components/infrastructure/ServiceRegistryView';
+import { ServiceRegistryView, exposureAnswerToast } from '@/components/infrastructure/ServiceRegistryView';
 import type { ServiceRecord } from '@/lib/service-wiring-contract';
 
 vi.mock('next/navigation', () => ({
@@ -82,24 +81,14 @@ describe('the front\'s three answers', () => {
   ];
 
   for (const item of cases) {
-    it(`shows "${item.title}" for ${item.outcome}, naming the row it was about`, () => {
-      render(
-        <DictionaryProvider dict={en}>
-          <ExposureApplyNotice report={{ label: 'routes.example.com/1', outcome: item.outcome, error: item.message }} />
-        </DictionaryProvider>,
-      );
-      expect(screen.getByText(item.title)).not.toBeNull();
-      expect(screen.getByText(/routes\.example\.com\/1/)).not.toBeNull();
-      if (item.outcome !== 'applied') expect(screen.getByText(new RegExp(item.message.replace(/[[\]]/g, '\\$&')))).not.toBeNull();
+    it(`answers "${item.title}" for ${item.outcome}, naming the row it was about`, () => {
+      // Topic 21 (2026-12-03): the answer is a snackbar, so the copy is built here and the strip that used to
+      // render it is gone. The assertion is the same: the title names the answer and the message names the row.
+      const toast = exposureAnswerToast(copy, { label: 'routes.example.com/1', outcome: item.outcome, error: item.message });
+      expect(toast.title).toBe(item.title);
+      expect(toast.message).toContain('routes.example.com/1');
+      if (item.outcome !== 'applied') expect(toast.message).toContain(item.message);
+      expect(toast.type).toBe(item.outcome === 'applied' ? 'success' : 'error');
     });
   }
-
-  it('renders nothing before a save has answered', () => {
-    render(
-      <DictionaryProvider dict={en}>
-        <ExposureApplyNotice report={null} />
-      </DictionaryProvider>,
-    );
-    expect(screen.queryByText(copy.apply.applied)).toBeNull();
-  });
 });

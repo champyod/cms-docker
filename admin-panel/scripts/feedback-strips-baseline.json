@@ -1,6 +1,5 @@
 {
   "strips": [
-    "src/components/infrastructure/ExposureApplyNotice.tsx",
     "src/components/users/bulkCreateSections.tsx"
   ]
 }
