@@ -530,3 +530,25 @@ because the lane that lands has to bring 181 files with it:
 
 Steps 2 and 3 are application, not design: square corners and the disabled opacity are decided. Step 1 is where
 the owner's call is needed, and step 4 is where the size of the rest stops being guesswork.
+**Step 4 of that sequence was measured rather than left to guesswork (2026-12-03).** The landing branch was copied
+to a read-only directory, this lane's gate scripts were dropped in, and each source gate was run against it. **Six
+of the eight source gates fail, and the counts are the cost of landing:**
+
+| Gate | On the landing branch | This lane's baseline |
+|---|---|---|
+| `design:shape` | **192 problems** | 0 |
+| `design:state` | **16 problems** | 0 |
+| `design:status-colour` | **338 total** | 178 |
+| `design:raw-controls` | **244** | 242 |
+| `design:rank` | **42** | 39 |
+| `design:token-coverage` | **29 problems** | 0 |
+| `design:usage` | **37 problems** | 0 |
+
+About **650 violations across seven gates**, not 181 files of radius. Named offenders include the landed
+`LockedSection` (a heavy reading size, `type rank`), `GaugeCard` (an off-ladder `text-4xl`), and `AdminAccessEditor`
+(a hard-coded focus ring width) — all of them in code another lane has already landed.
+
+The measurement comes from a read-only copy with this lane's scripts overlaid, so two caveats belong with it: the
+gates that read `DESIGN.md` would see this lane's document there rather than the landing branch's absence of one,
+and the baselines are this lane's. The counts are therefore **a lower bound on the migration** and not a promise
+about the final merged number.
