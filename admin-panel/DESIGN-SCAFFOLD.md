@@ -384,6 +384,11 @@ candidates side by side. `?t=29` opens the hover question, `?t=28` the empty row
 the two consumers, `?t=26` the two counted ratchets, `?t=30` the control height; `&mode=dark` opens a dark one, which it did not at first: the mode was applied on a click and never on load, so a board opened in dark came back light. A screenshot of the dark board looked identical to the light one, which is how it was caught. The pressed style is a whole class set rather than a suffix on the resting one: appending bg-primary and text-primary-foreground to a string that already carried bg-secondary and text-foreground left two classes of each kind in the DOM, and the pressed button came out white on the sand fill. The same lesson as the panel buttons, in the tool that asks about them. It is one file, overwritten
 as before, so the rule that the file always shows what is being asked still holds, now for every open question at
 once instead of one at a time.
+The board is one self-contained file, so it opens without a server at
+`file:///mnt/Datas/Champ/Coding/Repos/CMS-Hub/.scratch/panel-design/comparison.html`; the tailnet copy at
+`http://100.93.167.71:4173/comparison.html` exists only while the preview job runs, and both show the same bytes
+because the build inlines the CSS and the bundle into the one file.
+
 ### Chain receipt (2026-12-03, taken from the runner)
 
 The whole constraint chain was run and every verdict captured rather than summarised:
