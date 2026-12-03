@@ -545,3 +545,12 @@ seventh copy cannot arrive unnoticed.
 `design:field-copy` counts a retyped field surface outside `fieldClasses()`: **16 remain in 16 files**. Each is the
 same defect the six migrated copies had — a surface missing the decided disabled and invalid states — and the count
 may only fall. Falsified by adding one more copy, which raises the count and fails. The chain is now **52 gates**.
+### Five more field copies migrated, the ratchet lowered to 12 (2026-12-03)
+
+The five files that stated the field surface as a local constant now take `fieldClasses(false)`, keeping only the
+extras they genuinely need (`flex h-11` on the select surfaces). Their copies were behind the decided surface in the
+same two ways as the first batch — no disabled state and no `aria-invalid` — so a field the reader cannot edit
+looked editable in each of them.
+
+The ratchet fell **16 → 12**, and the twelve that remain are inline `className` strings in nine files, including
+two `h-11` selects, a `font-mono` textarea and the ranking combobox; they are the next batch.

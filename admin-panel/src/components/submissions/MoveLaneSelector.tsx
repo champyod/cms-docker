@@ -7,6 +7,7 @@ import { moveEvaluationLane } from '@/app/actions/evaluationLanes';
 import { Button } from '@/components/core/Button';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { cn } from '@/lib/utils';
+import { fieldClasses } from '@/components/core/fieldStyles';
 
 interface MoveLaneSelectorProps {
   submissionId: number;
@@ -16,7 +17,7 @@ interface MoveLaneSelectorProps {
   canMove: boolean;
 }
 
-const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20';
+const FIELD_CLASSES = fieldClasses(false);
 const MAX_REASON_LENGTH = 500;
 const MAX_LANE_LENGTH = 64;
 

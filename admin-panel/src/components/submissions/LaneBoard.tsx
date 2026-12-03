@@ -15,6 +15,7 @@ import { MoveLaneSelector } from './MoveLaneSelector';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 import { cn } from '@/lib/utils';
+import { fieldClasses } from '@/components/core/fieldStyles';
 
 interface LaneBoardProps {
   board: LaneBoardData;
@@ -26,7 +27,7 @@ interface PendingDrop {
   lane: string;
 }
 
-const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring';
+const FIELD_CLASSES = fieldClasses(false);
 
 // Why module scope: every card formats its own timestamp, so a per-card formatter
 // would be rebuilt for each row on every render.
