@@ -262,7 +262,7 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Twenty-four applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Twenty-five applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed, including the one that showed a divergence:
 
 | Decision | What the render showed |
@@ -272,6 +272,7 @@ and inspected in this session, and each is listed with what the screenshot showe
 | Topic 12b, the full-screen nav overlay | brand mark and wordmark with one close control at the top, then the page links and their group bars (PEOPLE, EVALUATION, INFRASTRUCTURE, SYSTEM) with a count on each, the current page in an accent outline, and Sign Out last |
 | the feedback family | four alert tones render as the same strip with their icons and words, and the five connection states render as one pill each with its word and dot, legible in both modes |
 | the chart family | the trend line draws in the accent under its own title, and the daily bars carry the day, the week beside it and the axis names at the edges |
+| the dashboard strip at 400px | labels on the left and values on the right, the trend column correctly absent below the breakpoint, nothing clipped |
 | the phone sheet | at 400px the dialog is a full-screen sheet: title and close at the top, body under them, and the footer bar pinned at the bottom edge |
 | Topic 20a, the record end | the header carries the daily verbs (Edit, Archive), the record body follows, and the destructive action sits after it in its own framed strip on the failure colour, stating what it removes and that it cannot be undone |
 | Topic 14c-1, the list page's five layers | header with the page name and its one creating verb, the query row, the selection bar while rows are checked, the rows table, and the pager below the block at its far end — and in the same frame the fixed primary and destructive buttons read as pale fill with ink, which is the bug from `124f7590` visible in context |
@@ -297,6 +298,6 @@ whether it does what it says.
 
 A comparison variant that pins its own width (w-[760px], w-[880px]) imitates an overflow the panel does not
 have: the 400px render then shows content clipped at the right edge, and the eye reads a layout bug the mock
-created. Two variants were corrected to be fluid for this reason, and both surfaces were re-rendered at the same
-width. The list page still showed its bar painting over the rows, which is why that defect is real; the record
-end showed nothing, which is why it was not reported.
+created. Several variants have since been corrected to be fluid, and every corrected surface was re-rendered at the same
+width. The rule that follows from it: a comparison renders fluid unless the width IS the question, and a dialog
+drawn at 672 keeps its width because that width is what is being judged.
