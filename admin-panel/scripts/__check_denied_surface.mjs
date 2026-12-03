@@ -20,6 +20,13 @@ const surface = read('src/components/core/DeniedSurface.tsx');
 for (const required of ['data-denied-surface', 'border-2 border-primary', 'bg-foreground', 'TableHeader', '<KeyholeMark />']) {
   if (!surface.includes(required)) problems.push('the denied surface lost ' + required);
 }
+// An early return null above the surface hides the block entirely while every required string is still in the
+// unreachable body; an independent audit planted exactly that and the presence list stayed green (2026-12-03).
+const firstNull = surface.indexOf('return null');
+const firstJsx = surface.indexOf('return (');
+if (firstNull !== -1 && firstJsx !== -1 && firstNull < firstJsx) {
+  problems.push('the surface returns null before it renders, so the block can hide itself');
+}
 if (/from 'lucide-react'/.test(surface)) problems.push('the mark is an icon again; topic 23d draws it as geometry');
 if (/permission/i.test(surface.replace(/\/\*[\s\S]*?\*\//g, ''))) problems.push('the surface explains a permission again');
 if (!/readonly label: string/.test(surface)) problems.push('the words are no longer the caller\'s to pass');

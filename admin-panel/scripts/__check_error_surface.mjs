@@ -20,6 +20,16 @@ const surface = read('src/components/core/SurfaceState.tsx');
 if (!/status\.kind !== 'error'/.test(surface)) {
   problems.push('the error surface renders its description again; 23c-copy chose one line');
 }
+// The description may render once, and only for a non-error state: an independent audit added an error-only
+// second sentence and every string check above stayed green (2026-12-03).
+// Rendered is not the same as named: the prop type says description too. Only a value inside JSX braces renders.
+// The condition and the value are one render, so count only the value inside braces used as a JSX child.
+const renderSites = [...surface.matchAll(/>\{\s*status\.description\s*\}/g)];
+if (renderSites.length !== 1) problems.push('the error surface renders its description ' + renderSites.length + ' times; 23c-copy chose one line');
+const firstRender = renderSites[0]?.index ?? -1;
+if (firstRender !== -1 && !/status\.kind !== 'error'/.test(surface.slice(Math.max(0, firstRender - 600), firstRender))) {
+  problems.push('the description renders outside the non-error guard');
+}
 if (!/status\.action &&/.test(surface)) problems.push('the error surface no longer offers its action');
 if (!/status\.title/.test(surface)) problems.push('the error surface no longer states its title');
 

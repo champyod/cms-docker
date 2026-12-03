@@ -227,6 +227,17 @@ recorded here as a centralisation finding for the next pass rather than silently
 - **`design:record-state`** requires a decided row's **value cell** and a real date in its date cell, not merely a
   date somewhere in the line. Falsified by inserting a row with a date and an empty value: **fails, naming row 99**.
 
+### Three more detectors widened: rank, error surface, denied surface (2026-12-03)
+
+- **`design:type-rank`** counts the pair written as arbitrary values — `text-[17px] font-[700]` — not only the
+  named steps and weights. Falsified by appending exactly that pair to `core/Card.tsx`: **fails, naming the file**.
+- **`design:error-surface`** counts the **rendered** description (a value inside JSX braces), requires exactly one,
+  and requires it inside the non-error guard. Falsified by adding an error-only second sentence: **fails, naming
+  the two renders**. The rule distinguishes *rendered* from *named in the prop type*, which the first version could
+  not.
+- **`design:denied-surface`** refuses an early `return null` above the surface's own return. Falsified with
+  `if (rows === 3) return null;` above the render: **fails, saying the block can hide itself**.
+
 The other fifteen are the backlog this section exists to track: each needs its detector widened to the rule rather
 than to the spelling the code happens to use today, and each gets falsified with the bypass above before it counts.
 

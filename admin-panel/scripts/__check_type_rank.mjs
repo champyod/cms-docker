@@ -22,6 +22,9 @@ const BASELINE = resolve(process.env.TYPE_RANK_BASELINE ?? join(ROOT, 'scripts',
 
 /** Sizes at which weight stops being a label cue and starts being decoration. */
 const READING_SIZE = /\btext-(?:base|lg|xl|2xl|3xl|4xl|5xl)\b/;
+/** Arbitrary values are the same rule in a different spelling: text-[17px] is a reading size, font-[700] is a heavy weight. */
+const ARBITRARY_READING = /\btext-\[[0-9.]+(?:px|rem|em)\]/;
+const ARBITRARY_HEAVY = /\bfont-\[(?:6|7|8|9)[0-9]{2}\]/;
 /** The weights that must not sit on a reading size. */
 const HEAVY = /\bfont-(?:bold|semibold|extrabold|black)\b/;
 
@@ -63,7 +66,9 @@ for (const file of walk(SRC)) {
     .replace(/^\s*\/\/.*$/gm, '');
   let hits = 0;
   for (const text of classStrings(source)) {
-    if (READING_SIZE.test(text) && HEAVY.test(text)) hits += 1;
+    // A named pair, or the same pair written as arbitrary values: text-[17px] font-[700] is a heavy reading
+    // size and the first version only knew the named steps and weights (2026-12-03).
+    if ((READING_SIZE.test(text) || ARBITRARY_READING.test(text)) && (HEAVY.test(text) || ARBITRARY_HEAVY.test(text))) hits += 1;
   }
   if (hits > 0) counts[rel] = hits;
 }
