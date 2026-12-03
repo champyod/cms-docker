@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 
+import { LABEL_CLASSES } from '@/components/core/fieldStyles';
 import { cn } from '@/lib/utils';
 
 export interface FormFieldRenderProps {
@@ -37,7 +38,10 @@ export function FormField({ id, label, hint, error, required, children }: FormFi
   return (
     <div className="w-full space-y-1.5">
       {label.length > 0 && (
-        <label htmlFor={id} className="ml-1 text-sm font-medium text-foreground">
+        /* Why the canonical class and not a local one: topic 4 gives each step one job, and a field label is
+           the label step (10.2px, uppercase). FormField drew it at the meta step in sentence case, so the panel
+           carried three label styles: this one, RestrictedField's, and fieldStyles'. They are one now. */
+        <label htmlFor={id} className={cn('ml-1', LABEL_CLASSES)}>
           {label}
           {required === true && (
             <span aria-hidden="true" className="text-destructive">
