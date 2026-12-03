@@ -77,4 +77,5 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log('feedback: OK - an action reports through a corner snackbar, a reversible action carries its reversal on it, and the first consumer is the admin toggle');
+console.log('feedback: OK - the snackbar system and its reversal hold, the first consumer is the admin toggle, and ' +
+  strips.length + ' success strip(s) that report an action outcome remain, each held in the ratchet');
