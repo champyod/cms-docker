@@ -93,11 +93,16 @@ function dialogElementSizesItself(source) {
     }
     if (end !== -1) {
       const tag = source.slice(match.index, end + 1);
-      if (/className="[^"]*(sm:)?max-w-/.test(tag)) return true;
+      // Any max-w- on the opening tag means the dialog states its own width: single quotes and backticks are
+      // the same rule in a different spelling, and an independent audit showed single quotes passing the first
+      // version untouched (2026-12-03). A width token is returned so a baselined dialog cannot change its width
+      // quietly either.
+      const width = /max-w-[a-z0-9\[\]-]+/.exec(tag)?.[0];
+      if (width !== undefined) return width;
     }
     match = pattern.exec(source);
   }
-  return false;
+  return null;
 }
 const inline = [];
 for (const file of walk(join(ROOT, 'src'))) {
@@ -105,26 +110,34 @@ for (const file of walk(join(ROOT, 'src'))) {
   if (rel === 'src/components/core/Dialog.tsx' || rel === 'src/components/ui/dialog.tsx') continue;
   const source = read(rel);
   if (!/<Dialog[\s/>]/.test(source) && !/<DialogContent[\s/>]/.test(source)) continue;
-  if (dialogElementSizesItself(source)) inline.push(rel);
+  const width = dialogElementSizesItself(source);
+  if (width !== null) inline.push({ file: rel, width });
 }
 
 const BASELINE = resolve(ROOT, 'scripts', 'dialog-width-baseline.json');
+// The baseline records a file AND the width it stated, so a baselined dialog that changes its width is a
+// rise rather than silence. WHY: an independent audit widened a baselined dialog's max-w and the first version
+// of this ratchet could not see it (2026-12-03).
 if (process.argv.includes('--update')) {
-  writeFileSync(BASELINE, JSON.stringify({ dialogs: [...inline].sort() }, null, 2) + '\n');
+  writeFileSync(BASELINE, JSON.stringify({ dialogs: [...inline].sort((a, b) => a.file.localeCompare(b.file)) }, null, 2) + '\n');
   console.log('dialog: baseline written with ' + inline.length + ' dialog(s) still sizing themselves');
   process.exit(0);
 }
 
-const baseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
-const risen = inline.filter((file) => !baseline.dialogs.includes(file));
-const fell = baseline.dialogs.filter((file) => !inline.includes(file));
+const raw = JSON.parse(readFileSync(BASELINE, 'utf8'));
+const baseline = raw.dialogs.map((entry) => (typeof entry === 'string' ? { file: entry, width: '' } : entry));
+const risen = inline.filter((entry) => {
+  const known = baseline.find((base) => base.file === entry.file);
+  return known === undefined || (known.width !== '' && known.width !== entry.width);
+});
+const fell = baseline.filter((entry) => !inline.some((current) => current.file === entry.file));
 if (risen.length > 0) {
-  console.error('dialog: ' + risen.length + ' new dialog(s) set their own width: ' + risen.join(', '));
+  console.error('dialog: ' + risen.length + ' dialog(s) set their own width or changed it: ' + risen.map((entry) => entry.file + ' (' + entry.width + ')').join(', '));
   console.error('Use width="confirm", width="editor" or width="worktable" on the shared Dialog.');
   process.exit(1);
 }
 if (fell.length > 0) {
-  console.error('dialog: ' + fell.length + ' dialog(s) left the baseline; lower it: ' + fell.join(', '));
+  console.error('dialog: ' + fell.length + ' dialog(s) left the baseline; lower it: ' + fell.map((entry) => entry.file).join(', '));
   process.exit(1);
 }
 if (problems.length) {

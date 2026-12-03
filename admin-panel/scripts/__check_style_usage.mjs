@@ -25,7 +25,9 @@ const RULES = [
   {
     id: 'focus-ring',
     // One ring width comes from a token; a component typing its own pixel value is the defect.
-    test: (source) => /ring-\[[0-9]+(?:px|rem)\]/.test(source),
+    // A 3px focus ring is the defect whatever utility draws it: an independent audit wrote it as
+    // outline-[3px] and the ring-only pattern never saw it (2026-12-03).
+    test: (source) => /(?:ring|outline)-\[[0-9.]+(?:px|rem)\]/.test(source),
     message: 'hard-codes a focus ring width; use focus-visible:outline with --focus-ring-width so one theme value reaches every control',
   },
 ];

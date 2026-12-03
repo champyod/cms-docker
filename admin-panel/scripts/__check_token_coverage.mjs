@@ -62,7 +62,13 @@ const LADDER_BASELINE = 0;
 
 for (const file of [...files(CORE), ...files(ADAPTERS)]) {
   const source = readFileSync(file, 'utf8');
-  for (const [, token] of source.matchAll(COLOUR_UTILITY)) {
+  // An arbitrary value is still a colour: bg-[#7a2439] reaches the same pixels a token would, and the first
+  // version of this gate excluded every bracketed value, which an independent audit used to slip past it.
+  const ARBITRARY_COLOUR = /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline)-\[(?:#[0-9a-f]{3,8}|rgba?\([^\]]*\)|hsla?\([^\]]*\))\]/gi;
+  for (const match of source.matchAll(ARBITRARY_COLOUR)) {
+    problems.push(relative(ROOT, file) + ': "' + match[0] + '" is a hard-coded colour; a primitive must use a token');
+  }
+for (const [, token] of source.matchAll(COLOUR_UTILITY)) {
     if (NOT_A_TOKEN.has(token) || /^[a-z]?-?\d/.test(token)) continue;
     if (/^(?:offset|opacity|shadow|blur)-?\d/.test(token)) continue;
     // `text-page` is a type step, not a colour: the scale lives in --text-<name>.

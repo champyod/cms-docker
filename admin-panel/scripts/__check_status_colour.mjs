@@ -37,6 +37,9 @@ const notState = STATE.map((prefix) => '(?<!' + prefix + ')').join('');
 const PATTERNS = [
   new RegExp(notState + '\\btext-(warning|info|primary|success|destructive)\\b', 'g'),
   new RegExp(notState + '\\bbg-(warning|info|primary|success|destructive)\\/\\d+\\b', 'g'),
+  // A solid status fill is the same state colour as a tinted one; the first version counted only the /alpha
+  // form, and an independent audit painted a solid bg-warning past it (2026-12-03).
+  new RegExp(notState + '\\bbg-(warning|info|success|destructive)\\b(?!\\/|\\d)', 'g'),
 ];
 
 function walk(dir, out = []) {
@@ -59,6 +62,10 @@ for (const file of walk(SRC)) {
     .replace(/^\s*\/\/.*$/gm, '');
   let hits = 0;
   for (const pattern of PATTERNS) hits += [...source.matchAll(pattern)].length;
+  // A solid state fill in a primitive is sanctioned: the chip renderer and the button variants are exactly
+  // where topic 3 and topic 8 asked a status colour to live. The solid-fill rule is for the features that
+  // paint one by hand, which is the debt an independent audit showed going uncounted (2026-12-03).
+  if (rel.startsWith('src/components/core/') || rel.startsWith('src/components/ui/')) continue;
   if (hits === 0) continue;
   counts[rel] = hits;
   offenders.push([rel, hits]);

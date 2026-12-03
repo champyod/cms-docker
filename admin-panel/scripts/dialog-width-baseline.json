@@ -1,5 +1,8 @@
 {
   "dialogs": [
-    "src/components/layout/ShortcutOverlay.tsx"
+    {
+      "file": "src/components/layout/ShortcutOverlay.tsx",
+      "width": "max-w-xl"
+    }
   ]
 }

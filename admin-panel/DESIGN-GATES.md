@@ -177,6 +177,28 @@ alias to run **exactly** its script (no `||`, no `;`), so a gate cannot be silen
 `design:feedback` now parses the `tone` value as JSX reads it — a quoted string or a balanced brace expression — so
 `tone={"success"}` and `tone={'success'}` are both seen.
 
+### Four detectors widened, each falsified with the bypass that beat it (2026-12-03)
+
+The second audit's backlog is being worked from the top. Four gates now reach the rule rather than the spelling of
+it, and each was falsified with the auditor's own mutation rather than with a friendlier one:
+
+- **`design:dialog`** reads any `max-w-` on a dialog's opening tag (single quotes, backticks and `cn(...)` alike),
+  and its baseline now records **the width each file states**, so a baselined dialog that changes width is a rise
+  rather than silence. Falsified twice: `className='sm:max-w-xl'` on `UserModal` fails, and `ShortcutOverlay`
+  changed from `max-w-xl` to `max-w-5xl` fails naming both the file and the new width.
+- **`design:token-coverage`** counts arbitrary colour values — `bg-[#7a2439]` reaches the same pixels a token
+  would — inside the primitives. Falsified by appending exactly that to `core/Card.tsx`.
+- **`design:style-usage`** counts a 3px focus ring whatever utility draws it, so `outline-[3px]` is no longer
+  invisible beside `ring-[3px]`.
+- **`design:status-colour`** counts a **solid** state fill (`bg-warning`) as well as the tinted form, while
+  excluding the primitives, where topic 3 and topic 8 asked a status colour to live. Falsified with a solid
+  `bg-warning` planted in a feature (**caught**) and a solid `bg-primary` in the same file (**correctly ignored**, because
+  the accent is an action fill, not a status).
+
+The status-colour ratchet was **re-based** on the widened rule: **178 → 158 across 81 files**, lower in total
+because the primitives left the count, but nine feature files now carry hits the old rule could not see. A ratchet
+that rises must say why; this paragraph is the why.
+
 The other fifteen are the backlog this section exists to track: each needs its detector widened to the rule rather
 than to the spelling the code happens to use today, and each gets falsified with the bypass above before it counts.
 
