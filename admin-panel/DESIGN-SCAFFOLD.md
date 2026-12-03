@@ -261,12 +261,13 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Twenty applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Twenty-one applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed, including the one that showed a divergence:
 
 | Decision | What the render showed |
 |---|---|
 | Topic 4 / 23d-where, the field family | labels read in the label step in small caps after the fix, the control sits at the decided height, the hint under it, the error on the failure colour; a field the reader may not write keeps its place behind a lock with its own hint, and nothing is omitted |
+| the feedback family | four alert tones render as the same strip with their icons and words, and the five connection states render as one pill each with its word and dot, legible in both modes |
 | the chart family | the trend line draws in the accent under its own title, and the daily bars carry the day, the week beside it and the axis names at the edges |
 | Topic 20a, the record end | the header carries the daily verbs (Edit, Archive), the record body follows, and the destructive action sits after it in its own framed strip on the failure colour, stating what it removes and that it cannot be undone |
 | Topic 14c-1, the list page's five layers | header with the page name and its one creating verb, the query row, the selection bar while rows are checked, the rows table, and the pager below the block at its far end — and in the same frame the fixed primary and destructive buttons read as pale fill with ink, which is the bug from `124f7590` visible in context |
