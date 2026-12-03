@@ -420,3 +420,25 @@ The whole constraint chain was run and every verdict captured rather than summar
 - The suite beside it: **410 files / 5,238 tests**; tsc and eslint quiet; the production build exit 0.
 
 A receipt taken from the runner is worth more than a sentence in a report: it is the thing itself, on a date.
+## 10. Read this first: the lane in thirty seconds (2026-12-03)
+
+**What is done.** Fifty-six topics are decided, applied and gated; forty-nine gates are in the chain and every one
+has been seen to fail; 410 files of 5,238 tests pass, tsc and eslint are quiet, and the production build exits 0.
+Every number in the record that a browser can answer has been measured: states, identity cell, sidebar, page inset
+and dialog widths all hold.
+
+**What is not done.** Six decisions are open, and every one is the owner's: nothing in the remaining list can be
+finished without choosing a look, a scope or a surface. The record says so in `DESIGN.md` section 2, and each row
+there ends with a recommendation and the artefact behind it.
+
+**One finding matters more than the rest.** The heights are declared and not taken: `--row-height` and
+`--control-height` say 32px, no component reads either, the panel renders 40, 36 and 44, and topic 22a's 32px
+action has never existed because every Button size is 44. That is queue row 30, drawn three ways.
+
+**Where to look.** `comparison.html` holds every open question on one page (`?t=25|28|29|27|30|26`, `&mode=dark`);
+it opens from its own path with no server. Its dark mode and its pressed states were both fixed after screenshots
+showed they were lying.
+
+**What a reader can trust, and how it was earned.** Eight instrument faults were found and fixed, six false alarms
+were caught before they reached this record, and four claims of mine were withdrawn or narrowed. The rule the lane
+keeps is in DESIGN-GATES: a number is evidence only when the thing that produced it has been checked too.
