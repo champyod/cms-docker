@@ -47,7 +47,11 @@ const counts = {};
 for (const file of walk(SRC)) {
   const rel = relative(ROOT, file).replaceAll('\\', '/');
   if (EXEMPT.some((rx) => rx.test(rel))) continue;
-  const source = readFileSync(file, 'utf8');
+  // Comments explain; they do not render. A commented-out <button> is prose, and every other gate in this chain
+  // strips prose before it scans for the same reason.
+  const source = readFileSync(file, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/^\s*\/\/.*$/gm, '');
   const lines = source.split('\n');
   let fileTotal = 0;
   for (const rule of RULES) {
