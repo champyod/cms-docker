@@ -395,7 +395,7 @@ than it was: the accurate statement is that this lane writes only `admin-panel/`
 logo step wrote static assets into the trees that serve that logo, which is recorded rather than hidden.
 ### The comparison file now holds the whole board (2026-12-03)
 
-With seven decisions waiting, `comparison.html` carries all of them on one page rather than one topic: a row of
+With nine decisions waiting, `comparison.html` carries all of them on one page rather than one topic: a row of
 topic buttons across the top, and for each topic its question, the answer format the owner would use, and the
 candidates side by side. `?t=29` opens the hover question, `?t=28` the empty row, `?t=25` the key sheet, `?t=27`
 the two consumers, `?t=26` the two counted ratchets, `?t=30` the control height; `&mode=dark` opens a dark one, which it did not at first: the mode was applied on a click and never on load, so a board opened in dark came back light. A screenshot of the dark board looked identical to the light one, which is how it was caught. The pressed style is a whole class set rather than a suffix on the resting one: appending bg-primary and text-primary-foreground to a string that already carried bg-secondary and text-foreground left two classes of each kind in the DOM, and the pressed button came out white on the sand fill. The same lesson as the panel buttons, in the tool that asks about them. It is one file, overwritten
@@ -405,7 +405,7 @@ The board is one self-contained file, so it opens without a server at
 `file:///mnt/Datas/Champ/Coding/Repos/CMS-Hub/.scratch/panel-design/comparison.html`; the tailnet copy at
 `http://100.93.167.71:4173/comparison.html` exists only while the preview job runs, and both show the same bytes
 because the build inlines the CSS and the bundle into the one file.
-\nA turn that renders anything other than the board ends by running `bash .scratch/panel-design/tools/restore-board.sh`, which rebuilds it and refuses to report success unless all seven topics are present. The script exists because measurement pages overwrote the deliverable twice in one afternoon, and the failure was only visible in a byte count and a screenshot.\nVerified on 2026-12-03: the file opened from that `file://` path renders the whole board with **zero** external
+\nA turn that renders anything other than the board ends by running `bash .scratch/panel-design/tools/restore-board.sh`, which rebuilds it and refuses to report success unless all nine topics are present. The script exists because measurement pages overwrote the deliverable twice in one afternoon, and the failure was only visible in a byte count and a screenshot.\nVerified on 2026-12-03: the file opened from that `file://` path renders the whole board with **zero** external
 `src` or `href` references, and the nineteen `www.w3.org` strings inside it are SVG namespaces rather than
 fetches, so opening it needs nothing but a browser.
 
@@ -427,7 +427,7 @@ has been seen to fail; 410 files of 5,238 tests pass, tsc and eslint are quiet, 
 Every number in the record that a browser can answer has been measured: states, identity cell, sidebar, page inset
 and dialog widths all hold.
 
-**What is not done.** Seven decisions are open, and every one is the owner's: nothing in the remaining list can be
+**What is not done.** Nine decisions are open, and every one is the owner's: nothing in the remaining list can be
 finished without choosing a look, a scope or a surface. The record says so in `DESIGN.md` section 2, and each row
 there ends with a recommendation and the artefact behind it.
 
@@ -435,7 +435,7 @@ there ends with a recommendation and the artefact behind it.
 `--control-height` say 32px, no component reads either, the panel renders 40, 36 and 44, and topic 22a's 32px
 action has never existed because every Button size is 44. That is queue row 30, drawn three ways.
 
-**Where to look.** `comparison.html` holds every open question on one page (`?t=25|28|29|27|30|31|32|26`, `&mode=dark`);
+**Where to look.** `comparison.html` holds every open question on one page (`?t=25|28|29|27|30|31|32|33|26`, `&mode=dark`);
 it opens from its own path with no server. Its dark mode and its pressed states were both fixed after screenshots
 showed they were lying.
 
