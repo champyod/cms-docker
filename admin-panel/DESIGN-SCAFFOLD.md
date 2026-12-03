@@ -191,8 +191,9 @@ production build all green.
 
 Each recommendation is a proposal, not a decision: the row stays open until the owner's word is recorded.
 
-**Row 25 — `ShortcutOverlay`.** Recommend **editor 672**. Its body is a two-column key sheet; 576 crowds the
-longer route labels, and 1024 would leave the two columns adrift in empty space. 672 is the width the panel
+**Row 25 — `ShortcutOverlay`.** Recommend **editor 672**. Its body is a two-column key sheet. Rendering the shipped component showed its route labels fit 576
+without crowding, so the earlier "576 crowds the labels" claim is withdrawn: 672 buys room, 576 already works,
+and 1024 would leave two short columns adrift. 672 is the width the panel
 already uses for a form, and the sheet is at least a form of reference.
 
 **Row 26 — the two counted ratchets.** Recommend **the status colours first**, because they are blocked less by
