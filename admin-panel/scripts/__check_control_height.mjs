@@ -25,14 +25,18 @@ function files(dir, out = []) {
 }
 
 /** A hand-rolled control that states its own height instead of taking it from the shared surface. */
-const OWN_HEIGHT = /\bh-11\b/;
+const OWN_HEIGHT = /\bh-(?:5|6|7|8|9|10|11|12|13|14|16|20)\b/;
+const FORTY = /\bh-11\b/;
+const NOT_FORTY = /\bh-(?:5|6|7|8|9|10|12|13|14|16|20)\b/;
 const FIELD_SHAPE = /border border-input|border-input/;
 const fourties = [];
+const notForties = [];
 const thirtyTwos = [];
 for (const file of files(join(ROOT, 'src/components'))) {
   const source = readFileSync(file, 'utf8');
   const rel = relative(ROOT, file);
-  if (FIELD_SHAPE.test(source) && OWN_HEIGHT.test(source)) fourties.push(rel);
+  if (FIELD_SHAPE.test(source) && FORTY.test(source)) fourties.push(rel);
+  if (FIELD_SHAPE.test(source) && NOT_FORTY.test(source) && !FORTY.test(source)) notForties.push(rel);
   if (/FIELD_BASE/.test(source) || /fieldClasses\(/.test(source)) thirtyTwos.push(rel);
 }
 
@@ -46,7 +50,7 @@ const controlHeight = consumers('--control-height');
 const unusedToken = !CSS_SOURCE.includes('var(--control-height')
   && !files(join(ROOT, 'src')).some((file) => readFileSync(file, 'utf8').includes('var(--control-height'));
 
-const measured = { forty: [...new Set(fourties)].sort(), thirtyTwo: [...new Set(thirtyTwos)].sort(), tokenUnused: unusedToken, rowHeightConsumers: rowHeight, controlHeightConsumers: controlHeight };
+const measured = { forty: [...new Set(fourties)].sort(), notForty: [...new Set(notForties)].sort(), thirtyTwo: [...new Set(thirtyTwos)].sort(), tokenUnused: unusedToken, rowHeightConsumers: rowHeight, controlHeightConsumers: controlHeight };
 const problems = [];
 
 if (process.argv.includes('--update')) {
@@ -62,8 +66,14 @@ if (baseline === null) {
   process.exit(1);
 }
 const grown = measured.forty.filter((file) => !baseline.forty.includes(file));
+const grownOff = measured.notForty.filter((file) => !(baseline.notForty ?? []).includes(file));
 if (grown.length > 0) {
   problems.push('a control at 44px that the baseline does not carry: ' + grown.slice(0, 5).join(', '));
+}
+// A control that states 32, 40 or 48 is the same defect in a different size, and the first version only knew
+// h-11 — which an independent audit used to add an h-8 control that the gate never saw (2026-12-03).
+if (grownOff.length > 0) {
+  problems.push('a control that states its own height other than 44px, which the baseline does not carry: ' + grownOff.slice(0, 5).join(', '));
 }
 if (problems.length) {
   console.error('control height: ' + problems.length + ' problem(s)');

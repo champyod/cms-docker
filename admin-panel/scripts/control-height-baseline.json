@@ -12,6 +12,13 @@
     "src/components/settings/EnvSectionCard.tsx",
     "src/components/submissions/SubmissionRecomputeDialog.tsx"
   ],
+  "notForty": [
+    "src/components/admins/AdminAccessEditor.tsx",
+    "src/components/contests/contest-detail/ContestSettingsSection.tsx",
+    "src/components/contests/contest-detail/ContestStatusCard.tsx",
+    "src/components/core/LimitField.tsx",
+    "src/components/submissions/MoveLaneSelector.tsx"
+  ],
   "thirtyTwo": [
     "src/components/contests/contest-modal/tabs/AnalysisTab.tsx",
     "src/components/contests/contest-modal/tabs/GeneralTab.tsx",

@@ -199,6 +199,23 @@ The status-colour ratchet was **re-based** on the widened rule: **178 → 158 ac
 because the primitives left the count, but nine feature files now carry hits the old rule could not see. A ratchet
 that rises must say why; this paragraph is the why.
 
+### Three more detectors widened, each falsified with the bypass that beat it (2026-12-03)
+
+- **`design:tooltip`** reads `<Button>` tags with braces and strings balanced, so a prop after `onClick={() => …}`
+  is no longer behind the first `>`; and `iconOnly={false}` is read as false rather than as the word. Falsified
+  twice: a tooltip after an arrow function on a labelled button **fails**, and `iconOnly={false}` beside a tooltip
+  **fails** as a labelled button carrying one.
+- **`design:selection`** now catches the constant plus a tint in one expression — the exact bypass — while no longer
+  flagging a control whose own mark is a checkbox (`role="checkbox"` / `aria-checked`). Falsified by appending
+  `+ ' bg-primary/10'` to `ROW_CHECKED_CLASSES.join(…)` in `UserTable`: **fails, naming the file**.
+- **`design:control-height`** counts a control that states **any** own height (32, 40 or 48), not only `h-11`. The
+  baseline now carries `notForty` — five files whose controls are not 44px — and falsified by adding an
+  `h-8` input to a user table: **fails, naming the file**.
+
+One thing the widening surfaced and did not settle: `ContainerRow` draws its own selection checkbox instead of
+the shared `SELECTION_CHECKBOX_CLASS`; the refined rule now scopes itself to rows, so it does not count that. It is
+recorded here as a centralisation finding for the next pass rather than silently exempted.
+
 The other fifteen are the backlog this section exists to track: each needs its detector widened to the rule rather
 than to the spelling the code happens to use today, and each gets falsified with the bypass above before it counts.
 

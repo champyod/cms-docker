@@ -42,10 +42,26 @@ for (const file of walk(join(ROOT, 'src'))) {
   if (rel === 'src/hooks/shortcut-rows.ts') continue;
   const source = read(rel);
   if (!TABLE_SURFACES.test(source) && !CARD_SURFACES.test(source)) continue;
-  if (source.includes('ROW_CHECKED_CLASSES')) continue;
-  // Any list that marks a selected row with a fill, a ring or a border of its own is the defect.
-  const marksOwnSelection = /selected(Id|Ids|Row|Rows|Indices)?[^;]{0,80}\?[^;]{0,80}(bg-|ring-|border-)/i.test(source)
-    || /isSelected[^;]{0,80}\?[^;]{0,80}(bg-|ring-|border-)/i.test(source);
+  // WHY no early skip: the first version skipped every file that used the constant, so a tint appended
+  // beside it — the exact bypass an independent audit used — was in a file the gate never examined (2026-12-03).
+  // A row tint beside the constant is the bypass an independent audit used: the constant and the tint in one
+  // expression, in a file the first version skipped whole (2026-03-12).
+  if (/ROW_CHECKED_CLASSES[^\n]{0,160}(?:bg-|ring-|border-)/.test(source)) {
+    problems.push(rel + ' paints a tint beside ROW_CHECKED_CLASSES instead of using the constant alone');
+  }
+  // Any list that marks a selected row with a fill, a ring or a border of its own is the defect. A control whose
+  // own mark is a checkbox (role="checkbox" / aria-checked) is that control's state, not the row's, and is
+  // skipped: the rule is about rows.
+  // The identifier must be the conditional itself: 'selected={onToggleSelection ? ...}' is a prop, not a
+  // `selected ? ... expression`, and an earlier pattern matched it and read the next className as a tint.
+  const conditional = /\b(?:is)?selected(?:Id|Ids|Row|Rows|Indices)?\s*\?[^;]{0,80}(bg-|ring-|border-)/i;
+  const matches = [...source.matchAll(new RegExp(conditional.source, 'gi'))];
+  const rowLevel = matches.filter((match) => {
+    const before = source.slice(Math.max(0, (match.index ?? 0) - 400), match.index ?? 0);
+    return !/role="checkbox"|aria-checked/.test(before);
+  });
+  const marksOwnSelection = rowLevel.length > 0 || /\bisSelected\s*\?[^;]{0,80}(bg-|ring-|border-)/i.test(source)
+    && !/role="checkbox"|aria-checked/.test(source);
   if (marksOwnSelection) problems.push(rel + ' marks a checked row itself instead of using ROW_CHECKED_CLASSES');
 }
 

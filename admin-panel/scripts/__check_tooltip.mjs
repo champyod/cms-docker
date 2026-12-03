@@ -35,6 +35,33 @@ function walk(dir, out = []) {
   }
   return out;
 }
+/**
+ * Every <Button> opening tag, read with its braces and strings balanced.
+ *
+ * WHY not a regex: /<Button([^>]*?)>/ stops at the '>' inside onClick={() => ...}, so any prop after an
+ * arrow function is invisible to the gate. An independent audit put a tooltip there and this detector
+ * stayed green (2026-12-03).
+ */
+function buttonTags(source) {
+  const tags = [];
+  for (const match of source.matchAll(/<Button\b/g)) {
+    let end = -1;
+    let quote = '';
+    let depth = 0;
+    for (let i = match.index; i < source.length; i += 1) {
+      const char = source[i];
+      if (quote !== '') { if (char === quote) quote = ''; continue; }
+      if (char === '"' || char === "'") { quote = char; continue; }
+      if (char === '{') depth += 1;
+      else if (char === '}') depth -= 1;
+      else if (char === '>' && depth === 0) { end = i; break; }
+    }
+    if (end === -1) continue;
+    const body = source.slice(match.index + '<Button'.length, end);
+    tags.push({ props: body, selfClosing: body.trimEnd().endsWith('/') });
+  }
+  return tags;
+}
 for (const file of walk(join(ROOT, 'src'))) {
   const rel = file.replace(ROOT + '/', '');
   if (rel.startsWith('src/components/ui/') || rel === 'src/components/core/Tooltip.tsx') continue;
@@ -44,11 +71,15 @@ for (const file of walk(join(ROOT, 'src'))) {
   // The Button infers an icon-only control from"icon and no children", so a tooltip is legitimate
   // when the tag says iconOnly, or when it is self-closing with an icon prop. Visible text beside a
   // tooltip repeats what the reader can already read.
-  for (const match of source.matchAll(/<Button([^>]*?)(\/?)>/g)) {
-    const props = match[1] ?? '';
-    const selfClosing = (match[2] ?? '') === '/';
+  // WHY a scanner rather than a regex: the first version matched to the first '>' and so stopped at the
+  // '>' inside onClick={() => ...}, leaving every prop after an arrow function unseen. An independent audit
+  // put the tooltip there and the gate stayed green (2026-12-03).
+  for (const tag of buttonTags(source)) {
+    const props = tag.props;
     if (!props.includes('tooltip=')) continue;
-    const iconOnly = props.includes('iconOnly');
+    // iconOnly={false} is not an icon-only control; the first version treated the word as truthy.
+    const iconOnly = /iconOnly(?!=\{?false)/.test(props) && !/iconOnly=\{?false/.test(props);
+    const selfClosing = tag.selfClosing;
     const inferredIconOnly = selfClosing && props.includes('icon=');
     if (!iconOnly && !inferredIconOnly) {
       problems.push(rel + ' gives a labelled button a tooltip; topic 19 says a visible label needs none');
