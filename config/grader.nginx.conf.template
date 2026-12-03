@@ -262,6 +262,17 @@ server {
 }
 # @end block
 
+# ── Server 6: the 443 default — answers names no vhost owns ────────────
+# WHY a vhost of its own rather than default_server on one of the four above: every one of them is
+# an optional block stripped per configured domain, so whichever block carried the directive would
+# vanish with a subset that omits that domain, and a vhost that carries it answers an unmapped name
+# with its application body and Set-Cookie — exactly the defect (F-S02-01). nginx serves the first
+# 443 block to a Host no server_name matches, so without this block the contest app answers any
+# hand-typed name that clears the certificate. The block is rendered for every subset the renderer
+# can emit; the renderer builds it and refuses a render that carries more or fewer than one
+# default_server on 443.
+${TLS_DEFAULT_SERVER}
+
 # Whole server blocks for hostnames the registry introduces (names this template does
 # not declare), rendered by ./cms config sync. WHY the contest- prefix: the same
 # directory also holds locations-<vhost>.conf fragments, which are valid only inside a
