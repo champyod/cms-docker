@@ -554,3 +554,11 @@ looked editable in each of them.
 
 The ratchet fell **16 → 12**, and the twelve that remain are inline `className` strings in nine files, including
 two `h-11` selects, a `font-mono` textarea and the ranking combobox; they are the next batch.
+### The primitives take the shared field surface, ratchet 12 → 8 (2026-12-03)
+
+Four primitive surfaces now take `fieldClasses(false)` with only their own geometry kept (`flex h-11`): the language
+picker's input, the multi-select's search field, and the two security panels' native selects. Their copies carried
+the ring and the disabled state but **not `aria-invalid:`**, so a rejected value looked like an accepted one.
+
+The ratchet fell **12 → 8**: the eight remaining are feature-level inline strings (two `h-11` selects, three bulk-edit
+fields, a countdown menu, a combobox, a bulk-add modal) and are the next batch.

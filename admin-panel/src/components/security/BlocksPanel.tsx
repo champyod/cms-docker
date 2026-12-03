@@ -11,6 +11,8 @@ import {
 } from '@/app/actions/securityBlocks';
 import { Button } from '@/components/core/Button';
 import { Input } from '@/components/core/Input';
+import { fieldClasses } from '@/components/core/fieldStyles';
+import { cn } from '@/lib/utils';
 import { ReasonDialog } from '@/components/core/ReasonDialog';
 import { CaptchaStatusCard } from '@/components/security/CaptchaStatusCard';
 import { ExemptionsPanel } from '@/components/security/ExemptionsPanel';
@@ -37,8 +39,7 @@ interface BlocksPanelProps {
 
 // The native select is the one control with no core wrapper, so it carries the
 // same field surface the Input adapter uses rather than a bare browser default.
-const SELECT_SURFACE =
-  'flex h-11 w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-45';
+const SELECT_SURFACE = cn('flex h-11', fieldClasses(false));
 
 export function BlocksPanel({ section, banned, lockouts, exemptions, activity, captcha, captchaCopy, labels }: BlocksPanelProps): React.JSX.Element {
   const copy = captchaCopy;

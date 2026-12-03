@@ -6,6 +6,8 @@ import { grantLoginExemption, revokeLoginExemption } from '@/app/actions/securit
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
+import { fieldClasses } from '@/components/core/fieldStyles';
+import { cn } from '@/lib/utils';
 import { ReasonDialog } from '@/components/core/ReasonDialog';
 import { useReasonPrompt } from '@/hooks/useReasonPrompt';
 import type { SecurityBlock } from '@/lib/security/block-ledger';
@@ -13,8 +15,7 @@ import { EXEMPTION_SCOPES, type ExemptionScope } from '@/lib/security/exemption-
 
 // The native select is the one control with no core wrapper, so it carries the
 // same field surface the Input adapter uses rather than a bare browser default.
-const SELECT_SURFACE =
-  'flex h-11 w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-45';
+const SELECT_SURFACE = cn('flex h-11', fieldClasses(false));
 
 const SCOPE_LABELS: Record<ExemptionScope, string> = {
   account_address: 'Account + address',

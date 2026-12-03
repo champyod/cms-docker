@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/core/Button';
 import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
+import { fieldClasses } from '@/components/core/fieldStyles';
 import { cn } from '@/lib/utils';
 
 /** One row the picker can offer: an id it stores and the label the operator reads. */
@@ -65,7 +66,7 @@ export function TargetMultiSelect({
         onChange={(event) => setSearch(event.target.value)}
         placeholder={copy.searchPlaceholder}
         aria-label={label}
-        className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] focus-visible:ring-ring/50"
+        className={fieldClasses(false)}
       />
 
       <div className="flex items-center justify-between gap-2">
