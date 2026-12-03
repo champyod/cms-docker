@@ -78,6 +78,7 @@ part of the product; what survives is this record of what each one proved. The s
 | `design:token-coverage` | an off-ladder `text-[13px]` |
 | `design:rank` | a heavy weight on a reading size |
 | `design:pair` | a background and the text a variant puts on it, measured as a pair |
+| `design:control-height` | the panel now carries two control heights; this gate refuses a third |
 | `design:cards` | a surface drawing the hand frame instead of using Card |
 | `design:decided` | the recorded radius and the recorded motion duration each drifting |
 | `design:banned` | an em dash inside a component string |
@@ -99,7 +100,8 @@ match a rule nobody made".
 | `design:usage` | a 3px focus ring from `--focus-ring-width`, an agent's state vocabulary | topic 8 (state and focus) |
 | `design:token-coverage` | "a primitive must use a token", plus the same ladder | topics 1–5 settled into tokens |
 | `design:rank` | weight ≙ rank: 800 page, 700 block, 500 read | topic 4 (type scale and weights) |
-| `design:pair` | `bg-primary-surface` with `text-primary-foreground` at 1.75:1 in light (resting); a dark `--secondary` forced near white (dark arm); `hover:bg-background` with `hover:text-background` at 1.00:1 (hover arm); and the section card chip put back on `text-muted-foreground` over `bg-accent`, 1.42:1 | topics 3 and 8, through the surface pairs |
+| `design:pair` | `bg-primary-surface` with `text-primary-foreground` at 1.75:1 in light (resting); a dark `--secondary` forced near white (dark arm); `hover:bg-background` with `hover:text-background` at 1.00:1 (hover arm); and the section card chip put back on `text-muted-foreground` over `bg-accent`, 1.42:1 |
+| `design:control-height` | a fresh file carrying an 44px field shape, which the baseline does not name | topics 7, while queue row 30 is open | topics 3 and 8, through the surface pairs |
 | `design:modes`, `design:modes-per-page` | that four visual modes exist at all, and both densities | topic 10 (dark mode) and topic 7 (density) |
 | `design:colour` | "colour means state, nothing else" — sourced from a gate's own docstring, never from him | topic 3 (status colours) |
 | `design:controls` | that every raw control must use a primitive | topic 15/17 once the primitive set is his |

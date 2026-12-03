@@ -1,0 +1,26 @@
+{
+  "forty": [
+    "src/components/appearance/AppearanceClient.tsx",
+    "src/components/audit/AuditFilters.tsx",
+    "src/components/contests/contest-detail/CountdownIconButton.tsx",
+    "src/components/core/LanguagePicker.tsx",
+    "src/components/core/TablePaginationControls.tsx",
+    "src/components/core/TableToolbar.tsx",
+    "src/components/layout/Header.tsx",
+    "src/components/security/BlocksPanel.tsx",
+    "src/components/security/ExemptionsPanel.tsx",
+    "src/components/settings/EnvSectionCard.tsx",
+    "src/components/submissions/SubmissionRecomputeDialog.tsx"
+  ],
+  "thirtyTwo": [
+    "src/components/contests/contest-modal/tabs/AnalysisTab.tsx",
+    "src/components/contests/contest-modal/tabs/GeneralTab.tsx",
+    "src/components/contests/contest-modal/tabs/LimitsTab.tsx",
+    "src/components/contests/contest-modal/tabs/TokensTab.tsx",
+    "src/components/contests/contest-modal/tabs/fieldStyles.tsx",
+    "src/components/core/FormField.tsx",
+    "src/components/core/LimitField.tsx",
+    "src/components/core/fieldStyles.tsx"
+  ],
+  "tokenUnused": true
+}
