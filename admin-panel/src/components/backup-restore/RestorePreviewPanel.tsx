@@ -12,6 +12,7 @@ import { PROMOTE_PROGRESS_WINDOW_MS } from '@/components/backup-restore/useResto
 // Type-only: the runtime module reaches node:os through restore-preview-store and must stay out of the client bundle.
 import type { PromoteReport, TableApplyRecord, TableApplyStatus, ValidateReport } from '@/lib/restore-apply';
 import type { PromotePhase, PromoteProgressView } from '@/lib/restore-apply-progress';
+import { PANEL_FRAME } from '@/components/core/surfaces';
 
 const NO_BACKUP_ENTRY = 'none recorded';
 const NOT_APPLIED = 'not applied';
@@ -45,7 +46,7 @@ function recordCounts(record: TableApplyRecord): string {
 export function PromoteProgressList({ progress, onRecheck }: { readonly progress: PromoteProgressView; readonly onRecheck: () => void }) {
     if (progress.state === 'timeout') {
         return (
-            <Stack gap={2} className="rounded-none border border-border p-3">
+            <Stack gap={2} className={PANEL_FRAME}>
                 <Text variant="small" className="text-warning">
                     Stopped updating after {Math.round(PROMOTE_PROGRESS_WINDOW_MS / 60_000)} minutes. The promote was not touched and is still running on the server.
                 </Text>
@@ -60,7 +61,7 @@ export function PromoteProgressList({ progress, onRecheck }: { readonly progress
     const committed = progress.doneTables.length === progress.totalTables;
     const phase = progress.phase === 'cleanup' ? CLEANUP_TEXT[committed ? 'every' : 'partial'] : PHASE_TEXT[progress.phase];
     return (
-        <Stack gap={2} className="rounded-none border border-border p-3">
+        <Stack gap={2} className={PANEL_FRAME}>
             <Text variant="small" color="text-muted-foreground">
                 {`${phase} ${progress.doneTables.length} of ${progress.totalTables} table(s) committed.`}
             </Text>
@@ -91,7 +92,7 @@ export function PromoteProgressList({ progress, onRecheck }: { readonly progress
 export function PromoteRecords({ report }: { readonly report: PromoteReport }) {
     const pending = report.pendingTables;
     return (
-        <Stack gap={3} className="rounded-none border border-border p-3">
+        <Stack gap={3} className={PANEL_FRAME}>
             <Text variant="small" className={report.ok ? 'text-success' : 'text-destructive'}>
                 {report.ok
                     ? 'Every selected table applied and committed.'

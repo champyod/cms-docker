@@ -1,5 +1,5 @@
 {
-  "total": 87,
+  "total": 85,
   "literals": {
     "flex flex-wrap items-center gap-2": [
       "src/components/contests/contest-detail/ContestParticipantsSection.tsx",
@@ -19,10 +19,6 @@
       "src/components/contests/contest-detail/ContestTasksSection.tsx",
       "src/components/ranking/RankingOverrideList.tsx",
       "src/components/teams/TeamMembersTab.tsx"
-    ],
-    "bg-muted/30 p-3 rounded-none border border-border": [
-      "src/components/tasks/task-detail-sections.tsx",
-      "src/components/workers/WorkerNodeRow.tsx"
     ],
     "flex items-center gap-2 flex-wrap": [
       "src/components/backup-restore/RestorePreviewPanel.tsx",
@@ -225,12 +221,6 @@
     "text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-none font-mono": [
       "src/app/[locale]/(authenticated)/evaluation/submissions/[id]/header-links.tsx",
       "src/components/users/UserTeamsTab.tsx"
-    ],
-    "rounded-none border border-border p-3": [
-      "src/components/backup-restore/RestorePreviewPanel.tsx",
-      "src/components/backup-restore/RestoreSection.tsx",
-      "src/components/security/TlsPanel.tsx",
-      "src/components/security/WafPanel.tsx"
     ],
     "divide-y divide-border rounded-none border border-border": [
       "src/components/backup-restore/ArchiveBrowserSection.tsx",

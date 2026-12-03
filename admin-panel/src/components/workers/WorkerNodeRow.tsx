@@ -6,6 +6,7 @@ import { StateChip } from '@/components/core/StateChip';
 import { Badge } from '@/components/core/Badge';
 import { StatusPill } from '@/components/core/StatusPill';
 import type { WorkerNodeListRow } from '@/lib/worker-nodes';
+import { MUTED_PANEL } from '@/components/core/surfaces';
 
 interface WorkerNodeRowProps {
   index: number;
@@ -56,7 +57,7 @@ export function WorkerNodeRow(props: WorkerNodeRowProps): ReactElement {
   const editable = canManage && row.configured;
 
   return (
-    <div data-shortcut-row className="bg-muted/30 p-3 rounded-none border border-border">
+    <div data-shortcut-row className={MUTED_PANEL}>
       <div className="flex items-center gap-2 flex-wrap">
         <span className="w-6 h-6 shrink-0 rounded-none bg-background/60 flex items-center justify-center text-xs font-bold text-muted-foreground">
           {index + 1}

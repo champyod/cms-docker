@@ -9,6 +9,7 @@ import { requestCertificateRenewal, type TlsState } from '@/app/actions/security
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
+import { PANEL_FRAME } from '@/components/core/surfaces';
 
 interface TlsPanelProps {
   readonly state: TlsState;
@@ -51,7 +52,7 @@ export function TlsPanel({ state, copy }: TlsPanelProps): React.JSX.Element {
         ) : (
           <ul className="space-y-2">
             {state.lineages.map((lineage) => (
-              <li key={lineage.lineage} className="rounded-none border border-border p-3">
+              <li key={lineage.lineage} className={PANEL_FRAME}>
                 <p className="font-mono text-sm">{lineage.lineage}</p>
                 <p className="text-xs text-muted-foreground">{lineage.subject}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

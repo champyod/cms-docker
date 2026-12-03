@@ -13,6 +13,7 @@ import { RestoreModeDialog } from '@/components/backup-restore/RestoreModeDialog
 import { RestorePreviewTable } from '@/components/backup-restore/RestorePreviewTable';
 import { RestorePromoteGate } from '@/components/backup-restore/RestorePreviewPanel';
 import { DUMP_SUFFIX, type PreviewPhase, useRestorePreview } from '@/components/backup-restore/useRestorePreview';
+import { PANEL_FRAME } from '@/components/core/surfaces';
 
 const STAGE_TEXT: Readonly<Record<Exclude<PreviewPhase, 'idle'>, string>> = {
     uploading: 'Uploading the dump to quarantine...',
@@ -27,7 +28,7 @@ const STAGE_TEXT: Readonly<Record<Exclude<PreviewPhase, 'idle'>, string>> = {
 function NoticeList({ tone, items }: { readonly tone: 'error' | 'warning'; readonly items: readonly string[] }) {
     if (items.length === 0) return null;
     return (
-        <div role={tone === 'error' ? 'alert' : 'status'} className="rounded-none border border-border p-3">
+        <div role={tone === 'error' ? 'alert' : 'status'} className={PANEL_FRAME}>
             <Text variant="small" className={tone === 'error' ? 'text-destructive' : 'text-warning'}>{tone === 'error' ? 'Problems' : 'Warnings'}</Text>
             <ul className="list-disc pl-5 mt-1 space-y-1">
                 {items.map((item) => <li key={item}><Text variant="small" color="text-muted-foreground">{item}</Text></li>)}

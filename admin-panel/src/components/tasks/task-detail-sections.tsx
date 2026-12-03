@@ -17,6 +17,7 @@ import { buildRoute } from '@/lib/navigation/routes';
 import { withBasePath } from '@/lib/base-path';
 import type { Dictionary } from '@/lib/dictionary';
 import { cn } from '@/lib/utils';
+import { MUTED_PANEL } from '@/components/core/surfaces';
 
 interface TaskDetailConfigProps {
   task: { score_precision: number; score_mode: string; feedback_level: string; _count: { submissions: number } };
@@ -46,10 +47,10 @@ export function ConfigSection({ task, expanded, onToggle, locale, docsLinkLabel 
       actions={<DocsLink href={`${buildRoute(locale, 'system.docs')}#task-types`} label={docsLinkLabel} />}
     >
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-muted/30 p-3 rounded-none border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Score Precision</label><div className="text-foreground text-sm">{task.score_precision}</div></div>
-        <div className="bg-muted/30 p-3 rounded-none border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Score Mode</label><div className="text-foreground text-sm capitalize">{task.score_mode.replace(/_/g, ' ')}</div></div>
-        <div className="bg-muted/30 p-3 rounded-none border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Feedback</label><div className="text-foreground text-sm capitalize">{task.feedback_level.replace(/_/g, ' ')}</div></div>
-        <div className="bg-muted/30 p-3 rounded-none border border-border"><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Submissions</label><div className="text-foreground text-sm">{task._count.submissions}</div></div>
+        <div className={MUTED_PANEL}><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Score Precision</label><div className="text-foreground text-sm">{task.score_precision}</div></div>
+        <div className={MUTED_PANEL}><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Score Mode</label><div className="text-foreground text-sm capitalize">{task.score_mode.replace(/_/g, ' ')}</div></div>
+        <div className={MUTED_PANEL}><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Feedback</label><div className="text-foreground text-sm capitalize">{task.feedback_level.replace(/_/g, ' ')}</div></div>
+        <div className={MUTED_PANEL}><label className="block text-xs font-bold text-muted-foreground uppercase mb-1">Submissions</label><div className="text-foreground text-sm">{task._count.submissions}</div></div>
       </div>
     </SectionCard>
   );

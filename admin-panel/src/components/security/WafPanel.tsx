@@ -6,6 +6,7 @@ import { applyWafSettings, restartWaf, saveWafSettings, type WafState } from '@/
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
+import { PANEL_FRAME } from '@/components/core/surfaces';
 
 interface WafPanelProps {
   readonly state: WafState;
@@ -147,7 +148,7 @@ export function WafPanel({ state }: WafPanelProps): React.JSX.Element {
         ) : (
           <ul className="space-y-2 text-sm">
             {state.alerts.map((alert) => (
-              <li key={alert.id} className="rounded-none border border-border p-3">
+              <li key={alert.id} className={PANEL_FRAME}>
                 <p className="font-mono text-xs text-muted-foreground">
                   {alert.clientIp ?? 'unknown ip'} → {alert.uri ?? 'unknown uri'}
                 </p>

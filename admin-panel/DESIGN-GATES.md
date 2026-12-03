@@ -590,3 +590,13 @@ duplicate literal, which fails. The chain is now **53 gates**.
 That number also explains why the rest of the caption and panel duplication is not migrated: 87 copies include
 families whose difference **is** a decision (the caption's spacing, row 33; the panel padding, which the card's own
 `p-6` policy sets), and rewriting them would take the decision by default.
+### Panel frames folded into constants, and a second label style found (2026-12-03)
+
+Eleven identical panel-frame literals in six files — the plain `rounded-none border border-border p-3` and its muted
+twin — are now `PANEL_FRAME` and `MUTED_PANEL` from one module. The strings are unchanged, so **no pixel moved**; the
+copy-literal ratchet fell **87 → 85**.
+
+The same pass found something a constant cannot fix: **two label styles rule the forms.** The shared caption
+(uppercase, bold, muted) governs `FormField` and `LimitField`, and a sentence-case medium label is retyped nine times
+— the two are different rules, not variants. That is a visual choice, so it is **row 34**, drawn as topic 34 with the
+shared field's label in the same frame as the reference.
