@@ -194,3 +194,12 @@ rather than a summary: `PAIR_SCOPE=all bun scripts/__check_pair_contrast.mjs`. I
 pairs are below the bar, and that exit is the honest state: the resting surface is clean and the hover states
 wait on queue row 29. Nothing in the chain depends on that command, which is why the lane stays green while the
 question is open.
+### The kitchen sink found a control that looked editable (2026-12-03)
+
+A page with every variant of every primitive side by side showed a disabled field identical to a live one: the
+shared field surface in `fieldStyles.tsx` was the one place that never carried topic 8's disabled rule, while the
+Input adapter and the select did. The pair is now on the shared surface, and the render shows the disabled input
+faded with its label grey, distinct from both the live and the invalid one.
+
+That page is worth rebuilding rather than remembering: a variant can be legible in its pair and still lie about
+its state, which is what no colour gate measures.
