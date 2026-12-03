@@ -310,3 +310,12 @@ trap the control height fell into. Measured from `getComputedStyle` on real elem
 
 So the state vocabulary is taken, not merely declared, which matters because topic 8 is the vocabulary every
 control in the panel leans on.
+### The three dialog widths, measured (2026-12-03)
+
+The decision says 448 for a confirmation, 672 for an editor and 1024 for a worktable, and the class map says the
+same. A measurement of the rendered dialog at a 1400px viewport returns exactly **448.0, 672.0 and 1024.0**, with all
+three the same height because their bodies are the same. So the width rule is taken, not merely declared.
+
+The measurement itself needed a frame delay: the effect runs when the body mounts, before the portal content is
+committed, so the first query found no dialog and printed "no dialog found". That is the seventh instrument
+detail of the session, and the same lesson: ask the thing that exists.
