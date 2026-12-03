@@ -33,7 +33,10 @@ export function BulkActionBar({ selectedCount, countNoun, clearLabel, onClear, c
   return (
     <div
       data-bulk-bar=""
-      className="sticky top-0 z-20 flex h-11 flex-wrap items-center gap-3 rounded-none border border-border bg-background px-3"
+      /* WHY min-h-11 and not h-11: the bar wraps its content, and a fixed 44px box let the wrapped line paint
+         over the rows below (seen at 400px on 2026-12-03). The decided 44px is the resting height, which min-height
+         keeps; when the bar has to wrap on a phone, it grows instead of spilling. */
+      className="sticky top-0 z-20 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-none border border-border bg-background px-3 py-1.5"
     >
       <span data-bulk-count="" className="inline-flex h-6 min-w-6 items-center justify-center bg-primary px-1.5 text-xs font-bold text-primary-foreground">
         {selectedCount}
