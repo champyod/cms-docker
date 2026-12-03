@@ -552,3 +552,18 @@ The measurement comes from a read-only copy with this lane's scripts overlaid, s
 gates that read `DESIGN.md` would see this lane's document there rather than the landing branch's absence of one,
 and the baselines are this lane's. The counts are therefore **a lower bound on the migration** and not a promise
 about the final merged number.
+**The migration was dry-run on the copy, and it decomposed the work (2026-12-03).** Applying the two decided rules
+to the read-only copy: **412 radius utilities replaced across 181 files**, and **8 files moved from
+`disabled:opacity-50` to `.45`**. Re-running the gates afterwards: **shape 192 → 31**, **state 16 → 6**. The
+residuals are the part a utility sweep cannot reach, and they are now named:
+
+- **shape, 31 left:** the **CSS radius token block** in `globals.css` (`--radius` at `0.75rem` and three
+  `calc(var(--radius) ± Npx)` values) plus a literal `border-radius: 12px`, and **26 plain `rounded` utilities
+  across 14 files** that carry no suffix and so escaped a suffixed-token sweep.
+- **state, 6 left:** the landing branch's **`ui/button` lacks five of topic 8's state classes**
+  (`hover:bg-background`, `hover:text-primary`, `active:bg-foreground`, `active:text-background`,
+  `focus-visible:outline-[var(--ring)]`), which this lane's adapter carries.
+
+So the migration is four mechanical batches with measured sizes — 412 utilities, 26 plain ones, 3 CSS declarations,
+5 state classes — and not a mystery. The dry run's value is that the last three batches are exactly the ones a
+first sweep would have been reported as *done* without.
