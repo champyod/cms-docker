@@ -602,3 +602,16 @@ not the same kind of work:
 
 Two of the five need no decision, one needs a colour mapping, and two wait on rows 26 and 30 — which is why those
 two rows are the ones whose answers unblock the most: **582 of the ~690 remaining violations sit behind them.**
+**The mechanical migration was proved too (2026-12-03).** The landing branch hard-codes a focus-ring width in
+**45 places across 37 files** — every one `ring-[3px]`. Replacing each with the decided trio
+(`focus-visible:outline-[length:var(--focus-ring-width)]`, `focus-visible:outline-offset-2`,
+`focus-visible:outline-[var(--ring)]`) on a copy, and re-running the gate:
+
+```
+style usage: OK - 1 rules hold across 1028 files
+```
+
+So of the five gates the merge must clear, **three are now proved closable by batch**: shape (436 utilities, 6
+tokens), state (8 files plus the adapter layer), and style usage (45 ring widths). The two that remain need a
+decision rather than a sweep: **rank's 3 extra heavy reading sizes** and **token coverage's 29 palette colours**
+need a colour mapping, while **status colour 338** and **raw controls 244** wait on rows 26 and 30.
