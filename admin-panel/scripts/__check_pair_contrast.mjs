@@ -5,12 +5,15 @@
  * The token gate measures the pairs the palette declares. It cannot see a pair a COMPONENT assembles:
  * bg-primary-surface with text-primary-foreground is two tokens that each passed their own measurement and
  * drew white on a pale pink fill at 1.75:1, which was the default and destructive button invisible in light
- * mode. This gate reads the class strings in the primitive layer and measures the pairs a string puts together
- * in both modes: the resting pair, and the hover and active pairs that replace it while the pointer is on the
- * control. A tint such as bg-primary/10 is blended over the ground before it is measured.
+ * mode. This gate reads the class strings in the primitive layer, resolves the background and the text a
+ * string puts together in its resting, hover and active states, and measures each pair in both modes.
+ *
+ * Tokens are read per class, not per string: a string carries a size (text-xs) beside a colour
+ * (text-muted-foreground), and a hovered utility (hover:bg-accent) beside the resting one. Both quote styles
+ * count, because a JSX className written with double quotes is where the section card's count chip lived.
  *
  * Usage: bun scripts/__check_pair_contrast.mjs
- * Exit 0 when every assembled pair clears 4.5:1 in every mode, 1 when it does not.
+ * Exit 0 when every assembled pair clears 4.5:1 in every mode and state, 1 when it does not.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -69,22 +72,32 @@ function files(dir, out = []) {
   return out;
 }
 
-/** One class of one state: the utility, its token and its optional opacity. */
-const utility = (state, kind) => new RegExp('\\b' + (state ? state + ':' : '') + kind + '-([a-z][a-z0-9-]*)(?:\\/(\\d+))?\\b');
-const NAME = { bg: [utility('', 'bg'), utility('hover', 'bg'), utility('active', 'bg')], fg: [utility('', 'text'), utility('hover', 'text'), utility('active', 'text')] };
-const STATES = [['resting', 0], ['hover', 1], ['active', 2]];
+/** One class, split into its state prefix and the utility it applies. */
+const CLASS = /^(?:(hover|focus|active|disabled|group-hover|focus-visible|data-\\[.*?\\]):)?(bg|text)-([a-z][a-z0-9-]*)(?:\/(\d+))?$/;
+const STATE_OF = { '': 'resting', hover: 'hover', active: 'active' };
 
-function matchOf(quoted, kind, stateIndex) {
-  return quoted.match(NAME[kind][stateIndex]);
-}
-/** The running cascade: each state inherits the previous one, which is what replaces what on screen. */
-function inherited(quoted, kind, stateIndex) {
+/** The colour a state resolves to: its own class if it has one, otherwise the state before it. */
+function resolveState(classes, kind, stateName, palettes) {
+  const order = ['resting', 'hover', 'active'];
+  const limit = order.indexOf(stateName);
   let found = null;
-  for (let index = 0; index <= stateIndex; index += 1) {
-    const match = matchOf(quoted, kind, index);
-    if (match !== null) found = match;
+  for (let index = 0; index <= limit; index += 1) {
+    for (const token of classes) {
+      const match = CLASS.exec(token);
+      if (match === null || match[2] !== kind) continue;
+      if (STATE_OF[match[1] ?? ''] !== order[index]) continue;
+      const name = match[3];
+      const resolved = palettes.some((palette) => valueOf(name, palette) !== null);
+      if (resolved) found = match;
+    }
   }
   return found;
+}
+function changedIn(classes, kind, stateName) {
+  return classes.some((token) => {
+    const match = CLASS.exec(token);
+    return match !== null && match[2] === kind && STATE_OF[match[1] ?? ''] === stateName;
+  });
 }
 
 const problems = [];
@@ -92,25 +105,27 @@ let pairs = 0;
 for (const root of ['core', 'ui']) {
   for (const file of files(join(ROOT, 'src/components', root))) {
     const source = readFileSync(file, 'utf8');
-    for (const [, quoted] of source.matchAll(/'([^']*)'/g)) {
-      for (const [stateName, stateIndex] of STATES) {
-        const bgMatch = inherited(quoted, 'bg', stateIndex);
-        const fgMatch = inherited(quoted, 'fg', stateIndex);
+    const strings = [...source.matchAll(/'([^']*)'/g), ...source.matchAll(/"([^"]*)"/g)];
+    for (const [, quoted] of strings) {
+      const classes = quoted.split(/\s+/).filter((token) => token.length > 0);
+      const palettes = MODES.map(([, palette]) => palette);
+      for (const stateName of ['resting', 'hover', 'active']) {
+        const bgMatch = resolveState(classes, 'bg', stateName, palettes);
+        const fgMatch = resolveState(classes, 'text', stateName, palettes);
         if (bgMatch === null || fgMatch === null) continue;
-        // A state only counts when it changes one of the two; otherwise it is the resting pair again.
-        if (stateIndex > 0 && !matchOf(quoted, 'bg', stateIndex) && !matchOf(quoted, 'fg', stateIndex)) continue;
+        if (stateName !== 'resting' && !changedIn(classes, 'bg', stateName) && !changedIn(classes, 'text', stateName)) continue;
         pairs += 1;
         for (const [mode, palette] of MODES) {
-          const bgRaw = valueOf(bgMatch[1], palette); const fgRaw = valueOf(fgMatch[1], palette);
+          const bgRaw = valueOf(bgMatch[3], palette); const fgRaw = valueOf(fgMatch[3], palette);
           if (bgRaw === null || fgRaw === null) continue;
-          const bgAlpha = bgMatch[2] === undefined ? 1 : Number(bgMatch[2]) / 100;
-          const fgAlpha = fgMatch[2] === undefined ? 1 : Number(fgMatch[2]) / 100;
+          const bgAlpha = bgMatch[4] === undefined ? 1 : Number(bgMatch[4]) / 100;
+          const fgAlpha = fgMatch[4] === undefined ? 1 : Number(fgMatch[4]) / 100;
           const bgValue = bgAlpha === 1 ? bgRaw : blend(bgRaw, bgAlpha, palette.background);
           const fgValue = fgAlpha === 1 ? fgRaw : blend(fgRaw, fgAlpha, bgValue);
           if (bgValue === null || fgValue === null) continue;
           const ratio = contrast(bgValue, fgValue);
           if (ratio !== null && ratio < TEXT_MIN) {
-            problems.push(relative(ROOT, file) + ': bg-' + bgMatch[1] + (bgMatch[2] ? '/' + bgMatch[2] : '') + ' with text-' + fgMatch[1] + (fgMatch[2] ? '/' + fgMatch[2] : '') + ' measures ' + ratio.toFixed(2) + ':1 in ' + mode + ' (' + stateName + ')');
+            problems.push(relative(ROOT, file) + ': bg-' + bgMatch[3] + ' with text-' + fgMatch[3] + ' measures ' + ratio.toFixed(2) + ':1 in ' + mode + ' (' + stateName + ')');
           }
         }
       }

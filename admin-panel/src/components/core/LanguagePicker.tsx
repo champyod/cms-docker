@@ -147,7 +147,7 @@ export function LanguagePicker({
                 e.preventDefault();
                 handleSelect(draft);
               }}
-              className="w-full border-t border-border px-3 py-2 text-left text-sm text-muted-foreground hover:bg-accent"
+              className="w-full border-t border-border px-3 py-2 text-left text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
             >
               Use custom value “{normalized}”
             </button>

@@ -99,7 +99,7 @@ match a rule nobody made".
 | `design:usage` | a 3px focus ring from `--focus-ring-width`, an agent's state vocabulary | topic 8 (state and focus) |
 | `design:token-coverage` | "a primitive must use a token", plus the same ladder | topics 1–5 settled into tokens |
 | `design:rank` | weight ≙ rank: 800 page, 700 block, 500 read | topic 4 (type scale and weights) |
-| `design:pair` | `bg-primary-surface` with `text-primary-foreground` at 1.75:1 in light (resting), a dark `--secondary` forced near white (dark arm), and `hover:bg-background` with `hover:text-background` at 1.00:1 (hover arm) | topics 3 and 8, through the surface pairs |
+| `design:pair` | `bg-primary-surface` with `text-primary-foreground` at 1.75:1 in light (resting); a dark `--secondary` forced near white (dark arm); `hover:bg-background` with `hover:text-background` at 1.00:1 (hover arm); and the section card chip put back on `text-muted-foreground` over `bg-accent`, 1.42:1 | topics 3 and 8, through the surface pairs |
 | `design:modes`, `design:modes-per-page` | that four visual modes exist at all, and both densities | topic 10 (dark mode) and topic 7 (density) |
 | `design:colour` | "colour means state, nothing else" — sourced from a gate's own docstring, never from him | topic 3 (status colours) |
 | `design:controls` | that every raw control must use a primitive | topic 15/17 once the primitive set is his |
@@ -161,3 +161,12 @@ was run over every component in the app, reading every class string that names b
 zero pairs fall below 4.5:1, in light and dark. The gate stays scoped to the primitives because that is where a
 pairing is a decision; the wider run is the evidence that the rest of the panel does not carry the defect the
 primitives had.
+
+### Three blind spots this gate had, found by its own failures (2026-12-03)
+
+1. It read the first text utility in a string. A variant that named its size before its colour
+   (text-xs then text-muted-foreground) was skipped whole, which is most of them.
+2. It read only single-quoted strings, so a className written with double quotes was invisible: the
+   section card count chip lived there.
+3. It let a hovered utility count as the resting one, because it searched the string rather than the
+   class. The fix reads classes token by token and resolves each state from the one before it.
