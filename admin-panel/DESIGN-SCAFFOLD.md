@@ -435,7 +435,7 @@ there ends with a recommendation and the artefact behind it.
 `--control-height` say 32px, no component reads either, the panel renders 40, 36 and 44, and topic 22a's 32px
 action has never existed because every Button size is 44. That is queue row 30, drawn three ways.
 
-**Where to look.** `comparison.html` holds every open question on one page (`?t=25|28|29|27|30|31|26`, `&mode=dark`);
+**Where to look.** `comparison.html` holds every open question on one page (`?t=25|28|29|27|30|31|32|26`, `&mode=dark`);
 it opens from its own path with no server. Its dark mode and its pressed states were both fixed after screenshots
 showed they were lying.
 
