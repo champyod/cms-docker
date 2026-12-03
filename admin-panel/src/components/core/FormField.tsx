@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 
-import { LABEL_CLASSES } from '@/components/core/fieldStyles';
+import { FIELD_BASE, LABEL_CLASSES } from '@/components/core/fieldStyles';
 import { cn } from '@/lib/utils';
 
 export interface FormFieldRenderProps {
@@ -65,8 +65,9 @@ export function FormField({ id, label, hint, error, required, children }: FormFi
   );
 }
 
-const FIELD_CLASSES =
-  'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-invalid:border-destructive aria-invalid:ring-destructive/20';
+// Why this is the shared constant and not a copy: this file carried its own duplicate of the field surface, so a
+// rule added to one (the disabled state, or the invalid border) could reach the inputs and miss every textarea.
+const FIELD_CLASSES = FIELD_BASE;
 
 export interface SelectFieldProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
   readonly id: string;
