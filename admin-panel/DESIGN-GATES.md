@@ -265,3 +265,14 @@ repeated:
   a new public surface, which is the owner's.
 
 So the eight are a floor with a reason each, and the number cannot fall without a decision about new routes.
+### The identity-row number was withdrawn (2026-12-03)
+
+An earlier note said an identity row measures 48.5px against the decided 40. Two attempts to measure it did not
+agree with each other: the first composed the cell by hand inside a table, which is not how a list renders it, and
+the second read the wrong elements through the shared table (both densities reported the same height, which is the
+signature of a selector catching something other than the rows). The number is withdrawn from queue row 30, which
+now says the 40 is unchecked rather than contradicted.
+
+What survives measurement is what a page rendered and printed itself: the shared field surface at 36px, the Input
+adapter at 44px, the native selects at 44px, the selection bar at 58px, and every Button size at 44px — the last of
+which is code, not a measurement, and is why topic 22a's 32px action has never existed.
