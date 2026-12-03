@@ -276,3 +276,13 @@ now says the 40 is unchecked rather than contradicted.
 What survives measurement is what a page rendered and printed itself: the shared field surface at 36px, the Input
 adapter at 44px, the native selects at 44px, the selection bar at 58px, and every Button size at 44px — the last of
 which is code, not a measurement, and is why topic 22a's 32px action has never existed.
+### The height tokens are declared and never read (2026-12-03)
+
+`design:decided` pins `--row-height: 32px` and `--control-height: 32px`, and both values are correct. A grep for
+their consumers returns nothing: **no component reads either token**. The rendered heights are 40 (the list row
+constant), 36 (the shared field surface) and 44 (the adapter, the selects and every Button).
+
+That is why the target table said topic 7 was applied: one gate proved the declaration, and the declaration was
+read as proof of the rendering. The token gate is doing its job; the chain simply has no link between a token and a
+component that consumes it, and the height gate now reports the consumer count so the gap is visible:
+`read by 0 (--row-height) and 0 (--control-height) component(s), so the decision is declared and not taken`.

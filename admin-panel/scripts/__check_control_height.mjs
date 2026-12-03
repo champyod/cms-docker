@@ -36,10 +36,17 @@ for (const file of files(join(ROOT, 'src/components'))) {
   if (/FIELD_BASE/.test(source) || /fieldClasses\(/.test(source)) thirtyTwos.push(rel);
 }
 
-const unusedToken = !readFileSync(join(ROOT, 'src/app/globals.css'), 'utf8').includes('var(--control-height')
+// The tokens are the thing design:decided pins, and nothing reads them: their values say 32 while every rendered
+// height is 40, 36 or 44. Counting the consumers is the difference between a declared height and a taken one.
+const CSS_SOURCE = readFileSync(join(ROOT, 'src/app/globals.css'), 'utf8');
+const allSources = files(join(ROOT, 'src')).map((path) => readFileSync(path, 'utf8')).join('\n');
+const consumers = (token) => [...allSources.matchAll(new RegExp('var\\(' + token + '\\)', 'g'))].length;
+const rowHeight = consumers('--row-height');
+const controlHeight = consumers('--control-height');
+const unusedToken = !CSS_SOURCE.includes('var(--control-height')
   && !files(join(ROOT, 'src')).some((file) => readFileSync(file, 'utf8').includes('var(--control-height'));
 
-const measured = { forty: [...new Set(fourties)].sort(), thirtyTwo: [...new Set(thirtyTwos)].sort(), tokenUnused: unusedToken };
+const measured = { forty: [...new Set(fourties)].sort(), thirtyTwo: [...new Set(thirtyTwos)].sort(), tokenUnused: unusedToken, rowHeightConsumers: rowHeight, controlHeightConsumers: controlHeight };
 const problems = [];
 
 if (process.argv.includes('--update')) {
@@ -64,4 +71,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log('control height: OK - ' + measured.forty.length + ' control(s) at 44px and ' + measured.thirtyTwo.length +
-  ' file(s) on the 32px shared surface, which is the inconsistency queue row 30 asks about; the --control-height token is still unused (' + measured.tokenUnused + ')');
+  ' file(s) on the shared surface, which is the inconsistency queue row 30 asks about; the tokens that state 32 are read by ' +
+  measured.rowHeightConsumers + ' (--row-height) and ' + measured.controlHeightConsumers + ' (--control-height) component(s), so the decision is declared and not taken');

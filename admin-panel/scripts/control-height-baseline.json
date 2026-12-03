@@ -22,5 +22,7 @@
     "src/components/core/LimitField.tsx",
     "src/components/core/fieldStyles.tsx"
   ],
-  "tokenUnused": true
+  "tokenUnused": true,
+  "rowHeightConsumers": 0,
+  "controlHeightConsumers": 0
 }
