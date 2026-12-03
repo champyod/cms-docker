@@ -38,6 +38,18 @@ describe('the fixes that a gate cannot see', () => {
     expect(formField).toContain('const FIELD_CLASSES = FIELD_BASE;');
   });
 
+
+  it('every hand-rolled select surface carries the decided disabled state', () => {
+    // The five selects that state their own shape had a disabled state that looked editable (2026-12-03).
+    const sources = walk(resolve(ROOT, 'src'))
+      .map((path) => ({ path, text: readFileSync(path, 'utf8') }))
+      .filter(({ text }) => text.includes('h-11 w-full'));
+    expect(sources.length).toBeGreaterThan(0);
+    for (const { path, text } of sources) {
+      expect(text, path).toContain('disabled:opacity-45');
+    }
+  });
+
   it('the selection checkbox has one definition', () => {
     const literal = 'size-4 accent-primary cursor-pointer';
     const sources = walk(resolve(ROOT, 'src')).map((path) => ({ path, text: readFileSync(path, 'utf8') }));

@@ -66,7 +66,9 @@ function profileOptions(
 }
 
 /** The shared shape of the text input and the profile select, so the two controls look identical. */
-const FIELD_CLASS = 'h-11 w-full px-4 py-2 bg-card/50 border border-input rounded-none text-foreground text-sm focus:outline-none focus:border-ring/60 focus-visible:ring-2 focus-visible:ring-ring/50';
+// The disabled pair is topic 8's, and it was missing here: the settings page's inputs and profile select looked
+// editable while locked (found by the guard that reads every h-11 w-full surface, 2026-12-03).
+const FIELD_CLASS = 'h-11 w-full px-4 py-2 bg-card/50 border border-input rounded-none text-foreground text-sm focus:outline-none focus:border-ring/60 focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-45';
 
 function ConfigFieldRow({ field, value, profiles, onChange }: FieldRowProps): ReactElement {
   const options = profileOptions(field, value, profiles);
