@@ -202,7 +202,7 @@ size than by a rule conflict: the gate demands `StatusBadge`/`StatusPill`/`Badge
 in batches of about ten files, each batch lowering the baseline, and each control losing height from ~48px to
 the primitive's 44px — a change that is visible and therefore yours.
 
-**Row 27 — the first consumers.** Recommend **the security blocks panel** for the first withheld block (it is the
+**Row 29 — the hover fill.** Recommend **B, the neutral muted tint**. A hover that paints a row\nin the brand maroon makes a table row and the primary action share one colour, and any muted cell inside\nthat row disappears into the fill (the render shows it at 1.42:1). B keeps the surface change small and the\nink where it is, and leaves maroon meaning what topic 2 gave it.\n\n**Row 27 — the first consumers.** Recommend **the security blocks panel** for the first withheld block (it is the
 surface where a reader most plausibly lacks a read permission, and its block is a table), and **the backup runs
 section** for the first stale age. That premise is a correction: the earlier version of this note named the
 submissions list because it was believed to poll, and a check of the code found no timer there at all. The
