@@ -262,12 +262,13 @@ The CSS was correct both times; the audit was reading the wrong spelling.
 
 ### Decisions verified by looking, not by asserting (2026-12-03)
 
-A gate can assert a className and still ship an effect nobody has seen. Twenty-two applied decisions were rendered
+A gate can assert a className and still ship an effect nobody has seen. Twenty-three applied decisions were rendered
 and inspected in this session, and each is listed with what the screenshot showed, including the one that showed a divergence:
 
 | Decision | What the render showed |
 |---|---|
 | Topic 4 / 23d-where, the field family | labels read in the label step in small caps after the fix, the control sits at the decided height, the hint under it, the error on the failure colour; a field the reader may not write keeps its place behind a lock with its own hint, and nothing is omitted |
+| the mobile bottom bar | four slots with their labels under their icons and the More control at the far end, the current page in the accent, the row tall enough to hit |
 | Topic 12b, the full-screen nav overlay | brand mark and wordmark with one close control at the top, then the page links and their group bars (PEOPLE, EVALUATION, INFRASTRUCTURE, SYSTEM) with a count on each, the current page in an accent outline, and Sign Out last |
 | the feedback family | four alert tones render as the same strip with their icons and words, and the five connection states render as one pill each with its word and dot, legible in both modes |
 | the chart family | the trend line draws in the accent under its own title, and the daily bars carry the day, the week beside it and the axis names at the edges |
