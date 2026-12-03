@@ -22,10 +22,16 @@ COPY --from=osv /osv-scanner /usr/local/bin/osv-scanner
 # curl). busybox-extras supplies httpd, which serves the Diun translator as a CGI; the base
 # busybox applet set does not include it. ca-certificates is what lets trivy reach ghcr.io
 # for the vulnerability database and osv-scanner reach api.osv.dev.
-# WHY the upgrade: the digest pins the base bits, not the repo's patch releases; the same RUN
-# takes the busybox/openssl/zlib fixes the v3.22 repository publishes.
-RUN apk add --no-cache busybox-extras ca-certificates curl jq tzdata \
- && apk upgrade --no-cache
+# WHY every package names =<version> and nothing upgrades the base in-build: the repository is a live
+# index, so an unpinned add resolves to whatever it serves that day and an upgrade moves the base
+# forward — either way the same commit builds different bytes (F-9001). Each pin is the version
+# Alpine v3.22 serves for x86_64 and aarch64; one the repository no longer serves fails the add.
+RUN apk add --no-cache \
+      busybox-extras=1.37.0-r21 \
+      ca-certificates=20261020-r0 \
+      curl=8.14.1-r4 \
+      jq=1.8.2-r0 \
+      tzdata=2026f-r0
 
 COPY scan.sh /usr/local/bin/security-scan
 COPY lib/feed.sh lib/scan-status.sh lib/dpkg-state.sh lib/host-modules.sh lib/dast-report.sh lib/osv.jq lib/trivy.jq lib/diun.jq lib/zap.jq /usr/local/lib/security-feed/

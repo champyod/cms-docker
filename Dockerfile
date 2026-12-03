@@ -40,39 +40,44 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     fi
 
     apt-get update
-    # No `apt-get upgrade` on purpose: package drift is handled by bumping the
-    # pinned BASE_IMAGE digest instead (see base-image policy at top of file).
+    # No in-build upgrade on purpose: package drift is handled by bumping the pinned
+    # BASE_IMAGE digest instead (see base-image policy at top of file).
+    # WHY every name carries =<version>: the archive is a live index, so an unpinned name resolves
+    # to whatever it serves that day and the same commit builds different bytes (F-9001). With the
+    # version written down, a pin the archive can no longer serve fails this install instead of
+    # silently resolving another. Re-resolve after a BASE_IMAGE bump: apt-cache policy <name> from
+    # the pinned base, or the Packages index for noble/noble-updates/noble-security.
     ARCH=$(dpkg --print-architecture)
     PACKAGES=(
-        build-essential
+        build-essential=12.10ubuntu1
         # cppreference-doc-en-html removed: ~500MB of offline C/C++ docs,
         # documentation-only, never used at runtime or during grading;
         # grading languages are unaffected.
-        curl
-        default-jdk-headless
-        fp-compiler
-        ghc
-        git
-        libcap-dev
-        libffi-dev
-        libpq-dev
-        libyaml-dev
-        cgroup-tools
-        mono-mcs
-        php-cli
-        postgresql-client
-        python3
-        python3-dev
-        python3-pip
-        python3-venv
-        rustc
-        shared-mime-info
-        sudo
-        wait-for-it
-        zip
+        curl=8.5.0-2ubuntu10.16
+        default-jdk-headless=2:1.21-75+exp1
+        fp-compiler=3.2.2+dfsg-32
+        ghc=9.4.7-3
+        git=1:2.43.0-1ubuntu7.5
+        libcap-dev=1:2.66-5ubuntu2.4
+        libffi-dev=3.4.6-1build1
+        libpq-dev=16.15-0ubuntu0.24.04.1
+        libyaml-dev=0.2.5-1build1
+        cgroup-tools=2.0.2-2build1
+        mono-mcs=6.8.0.105+dfsg-3.6ubuntu2
+        php-cli=2:8.3+93ubuntu2
+        postgresql-client=16+257build1.1
+        python3=3.12.3-0ubuntu2.1
+        python3-dev=3.12.3-0ubuntu2.1
+        python3-pip=24.0+dfsg-1ubuntu1.3
+        python3-venv=3.12.3-0ubuntu2.1
+        rustc=1.75.0+dfsg0ubuntu1-0ubuntu7.4
+        shared-mime-info=2.4-4
+        sudo=1.9.15p5-3ubuntu5.24.04.4
+        wait-for-it=0.0~git20180723-1
+        zip=3.0-13ubuntu0.3
     )
     if [ "$ARCH" = "amd64" ]; then
-        PACKAGES+=(pypy3)
+        PACKAGES+=(pypy3=7.3.15+dfsg-1build3)
     fi
     apt-get install -y "${PACKAGES[@]}"
 EOF
@@ -101,12 +106,12 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         curl https://www.ucw.cz/isolate/debian/signing-key.asc \
             >/etc/apt/keyrings/isolate.asc
         apt-get update
-        apt-get install -y isolate
+        apt-get install -y isolate=2.7
     else
         echo "Building Isolate from Source (ARM64/Other)..."
         apt-get update
         # Install build dependencies (libcap-dev is already in list, need libsystemd-dev, libseccomp-dev for isolate)
-        apt-get install -y libsystemd-dev libseccomp-dev asciidoc
+        apt-get install -y libsystemd-dev=255.4-1ubuntu8.19 libseccomp-dev=2.5.5-1ubuntu3.1 asciidoc=10.2.0-2
         
         git clone https://github.com/ioi/isolate.git /tmp/isolate
         pushd /tmp/isolate

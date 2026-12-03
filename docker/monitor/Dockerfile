@@ -15,11 +15,21 @@ FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34
 # Pinned version verified against the Alpine v3.22 community index for both x86_64
 # and aarch64 (docker-cli 28.3.3-r5, built from docker 28.3.3). To re-resolve after
 # a base-image bump: curl -s https://dl-cdn.alpinelinux.org/alpine/v3.22/community/x86_64/APKINDEX.tar.gz | tar -xzO APKINDEX | awk -v RS='' '/\nP:docker-cli\n/'
-# WHY the upgrade: the digest pins the base bits, not the repo's patch releases; the same RUN
-# takes the busybox/openssl/zlib fixes the v3.22 repository publishes (docker-cli is already
-# pinned to the repository's newest, so it cannot move).
-RUN apk add --no-cache bash curl docker-cli=28.3.3-r5 procps postgresql-client bc jq python3 \
- && apk upgrade --no-cache
+# WHY every package names =<version> and nothing upgrades the base in-build: the repository is a live
+# index, so an unpinned add resolves to whatever it serves that day and an upgrade moves the base
+# forward — either way the same commit builds different bytes (F-9001). A version the v3.22
+# repository no longer serves fails the add instead. `procps` and `postgresql-client` are
+# virtual names that cannot carry a pin, so the providers apk resolves are named instead:
+# procps-ng (its only provider) and the newest client in main (postgresql17-client).
+RUN apk add --no-cache \
+      bash=5.2.37-r0 \
+      curl=8.14.1-r4 \
+      docker-cli=28.3.3-r5 \
+      procps-ng=4.0.4-r3 \
+      postgresql17-client=17.12-r0 \
+      bc=1.08.2-r0 \
+      jq=1.8.2-r0 \
+      python3=3.12.16-r0
 
 # We copy the script from the context (repo root)
 COPY scripts/__monitor.sh /usr/local/bin/monitor.sh
