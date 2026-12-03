@@ -299,3 +299,14 @@ Four tokens the record pins are read by no component: `--row-height`, `--control
 
 The line is not "is the token read" but "does the rendering agree with it". The height gate now reports the consumer
 counts for the two that matter; the other two are recorded here as sanctioned inertness rather than a finding.
+### Topic 8's states, measured from computed style (2026-12-03)
+
+The decision has five states, and a class string can name all of them while the browser applies none — the same
+trap the control height fell into. Measured from `getComputedStyle` on real elements:
+
+- **disabled opacity 0.45** on a button and on a field (the decision says .45).
+- **checked row: 2px outline at -2px offset**, in the accent (122, 36, 57), which is exactly the decided
+  "2px accent outline inset by 2px".
+
+So the state vocabulary is taken, not merely declared, which matters because topic 8 is the vocabulary every
+control in the panel leans on.
