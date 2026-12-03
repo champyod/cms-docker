@@ -580,3 +580,13 @@ ratchet fell **83 → 76 across 50 files**.
 The remaining spread is the decision this cannot touch: **49 carry no tracking, 21 `tracking-wider`, 6 `tracking-widest`
 with an extra size token**. Row 33 asks which one the panel keeps, and until it is answered those copies stay
 counted rather than silently rewritten.
+### A general form of the copy defect, measured (2026-12-03)
+
+The field surface and the caption each had one home and dozens of retyped copies, and each was found only by
+inspection. The general form is measurable: a **class literal of four or more utilities appearing verbatim in two or
+more files** is a copy. `design:copy-literal` counts them — **87 remain** — and may only fall. Falsified by adding a
+duplicate literal, which fails. The chain is now **53 gates**.
+
+That number also explains why the rest of the caption and panel duplication is not migrated: 87 copies include
+families whose difference **is** a decision (the caption's spacing, row 33; the panel padding, which the card's own
+`p-6` policy sets), and rewriting them would take the decision by default.

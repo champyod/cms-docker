@@ -1,0 +1,435 @@
+{
+  "total": 87,
+  "literals": {
+    "flex flex-wrap items-center gap-2": [
+      "src/components/contests/contest-detail/ContestParticipantsSection.tsx",
+      "src/components/core/BulkActionBar.tsx",
+      "src/components/ranking/RankingHidesList.tsx",
+      "src/components/ranking/RankingOverrideList.tsx",
+      "src/components/security/PatchingPanel.tsx",
+      "src/components/submissions/BatchRecalcBar.tsx",
+      "src/components/submissions/LaneBoard.tsx",
+      "src/components/tasks/TestcasePairsList.tsx",
+      "src/components/tasks/task-detail-sections.tsx",
+      "src/components/users/UserListHeader.tsx",
+      "src/components/users/bulkCreateSections.tsx",
+      "src/components/users/bulkEditSections.tsx"
+    ],
+    "flex items-center gap-2 pb-2 text-sm text-foreground": [
+      "src/components/contests/contest-detail/ContestTasksSection.tsx",
+      "src/components/ranking/RankingOverrideList.tsx",
+      "src/components/teams/TeamMembersTab.tsx"
+    ],
+    "bg-muted/30 p-3 rounded-none border border-border": [
+      "src/components/tasks/task-detail-sections.tsx",
+      "src/components/workers/WorkerNodeRow.tsx"
+    ],
+    "flex items-center gap-2 flex-wrap": [
+      "src/components/backup-restore/RestorePreviewPanel.tsx",
+      "src/components/containers/LogViewerModal.tsx",
+      "src/components/core/PasswordFieldWithKind.tsx",
+      "src/components/workers/WorkerNodeRow.tsx"
+    ],
+    "text-sm font-bold text-foreground flex items-center gap-2": [
+      "src/components/containers/ContainerAutoRestartSection.tsx",
+      "src/components/containers/ContainerDiscordSection.tsx",
+      "src/components/containers/ContainerSettingsModal.tsx"
+    ],
+    "grid grid-cols-1 md:grid-cols-2 gap-6": [
+      "src/components/containers/ContainerStackControls.tsx",
+      "src/components/docs/sections/ContestsSection.tsx"
+    ],
+    "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4": [
+      "src/components/containers/ContainersClient.tsx",
+      "src/components/settings/MonitorTargetForm.tsx"
+    ],
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1": [
+      "src/components/containers/ContainerAutoRestartSection.tsx",
+      "src/components/containers/ContainerDiscordSection.tsx",
+      "src/components/containers/ContainerRow.tsx"
+    ],
+    "pointer-events-none relative inline-flex h-6 w-11 items-center rounded-none transition-colors": [
+      "src/components/containers/ContainerAutoRestartSection.tsx",
+      "src/components/containers/ContainerDiscordSection.tsx"
+    ],
+    "inline-block h-4 w-4 transform rounded-none bg-card transition-transform": [
+      "src/components/containers/ContainerAutoRestartSection.tsx",
+      "src/components/containers/ContainerDiscordSection.tsx"
+    ],
+    "w-full px-3 py-2 bg-muted/40 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50": [
+      "src/components/tasks/DatasetScoreSubtaskRow.tsx",
+      "src/components/tasks/DatasetTaskTypeParamsEditor.tsx"
+    ],
+    "w-full px-4 py-2.5 bg-muted/40 border border-border rounded-none text-foreground font-mono text-sm focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50": [
+      "src/components/tasks/DatasetScoreParamsEditor.tsx",
+      "src/components/tasks/DatasetTaskTypeParamsEditor.tsx"
+    ],
+    "rounded-none border border-foreground bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground": [
+      "src/components/tasks/DatasetScoreParamsEditor.tsx",
+      "src/components/tasks/DatasetTaskTypeParamsEditor.tsx"
+    ],
+    "grid grid-cols-1 gap-4 md:grid-cols-2": [
+      "src/components/docs/sections/SubmissionsSection.tsx",
+      "src/components/tasks/DatasetGeneralForm.tsx",
+      "src/components/tasks/DatasetTaskTypeParamsEditor.tsx"
+    ],
+    "flex flex-wrap items-center gap-3": [
+      "src/components/contests/contest-detail/ContestRecordHeader.tsx",
+      "src/components/contests/contest-detail/ContestRosterSection.tsx",
+      "src/components/dashboard/ServiceStateCard.tsx",
+      "src/components/tasks/TaskRecordHeader.tsx",
+      "src/components/teams/TeamRecordHeader.tsx",
+      "src/components/users/UserRecordHeader.tsx",
+      "src/components/users/UserSearchToolbar.tsx"
+    ],
+    "block text-xs font-bold text-muted-foreground uppercase mb-1.5": [
+      "src/components/tasks/DatasetGeneralForm.tsx",
+      "src/components/tasks/DatasetScoreParamsEditor.tsx",
+      "src/components/tasks/DatasetScoreSubtaskRow.tsx",
+      "src/components/tasks/SubtaskBoard.tsx",
+      "src/components/tasks/TestcaseSubtaskSummary.tsx"
+    ],
+    "w-full px-4 py-2.5 bg-muted/40 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50": [
+      "src/components/tasks/DatasetGeneralForm.tsx",
+      "src/components/tasks/DatasetScoreParamsEditor.tsx"
+    ],
+    "flex items-center gap-2 px-3 py-1.5 bg-muted/40 text-muted-foreground rounded-none text-sm hover:bg-muted transition-colors": [
+      "src/components/tasks/DatasetScoreParamsEditor.tsx",
+      "src/components/tasks/SubtaskBoard.tsx"
+    ],
+    "flex w-full flex-col gap-0 p-0 sm:max-h-[70vh]": [
+      "src/components/tasks/DatasetModal.tsx",
+      "src/components/tasks/TaskModal.tsx",
+      "src/components/tasks/TestcasePreviewDialog.tsx",
+      "src/components/tasks/TestcaseUploadModal.tsx"
+    ],
+    "block text-xs font-bold text-muted-foreground uppercase mb-2": [
+      "src/components/admins/adminModalSections.tsx",
+      "src/components/core/CredentialTemplateField.tsx",
+      "src/components/core/PasswordFieldWithGenerator.tsx",
+      "src/components/tasks/task-modal-extra.tsx",
+      "src/components/tasks/task-modal-sections.tsx"
+    ],
+    "w-full px-4 py-3 bg-muted/50 border border-border rounded-none text-foreground focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50": [
+      "src/components/tasks/task-modal-extra.tsx",
+      "src/components/tasks/task-modal-sections.tsx"
+    ],
+    "grid grid-cols-1 gap-6 md:grid-cols-2": [
+      "src/components/contests/contest-modal/tabs/AnalysisTab.tsx",
+      "src/components/contests/contest-modal/tabs/GeneralTab.tsx",
+      "src/components/contests/contest-modal/tabs/LimitsTab.tsx",
+      "src/components/tasks/task-modal-sections.tsx"
+    ],
+    "mb-2 block text-xs font-bold uppercase text-muted-foreground": [
+      "src/components/core/GeneratorConfigDialog.tsx",
+      "src/components/tasks/AttachmentModal.tsx",
+      "src/components/tasks/StatementModal.tsx",
+      "src/components/tasks/StatementQueueField.tsx"
+    ],
+    "flex w-full cursor-pointer items-center justify-center gap-2 rounded-none border border-dashed border-border bg-muted/30 px-4 py-8 text-muted-foreground transition-colors hover:bg-muted/50 hover:border-ring/50": [
+      "src/components/tasks/AttachmentModal.tsx",
+      "src/components/tasks/StatementModal.tsx"
+    ],
+    "flex h-4 w-4 items-center justify-center rounded-none border": [
+      "src/components/core/TargetMultiSelect.tsx",
+      "src/components/tasks/task-modal-extra.tsx"
+    ],
+    "h-2 w-2 rounded-none bg-card": [
+      "src/components/core/TargetMultiSelect.tsx",
+      "src/components/tasks/task-modal-extra.tsx"
+    ],
+    "flex flex-wrap items-center justify-between gap-3": [
+      "src/components/contests/contest-detail/ContestCountdownControls.tsx",
+      "src/components/tasks/TaskList.tsx",
+      "src/components/tasks/task-detail-datasets.tsx",
+      "src/components/tasks/task-detail/TaskSettingsTab.tsx",
+      "src/components/users/bulkCreateSections.tsx"
+    ],
+    "p-1 hover:bg-accent hover:text-accent-foreground rounded-none transition-colors text-muted-foreground hover:text-foreground": [
+      "src/components/tasks/task-detail-datasets.tsx",
+      "src/components/tasks/task-detail-sections.tsx"
+    ],
+    "grid grid-cols-2 md:grid-cols-4 gap-4": [
+      "src/components/settings/RestartControls.tsx",
+      "src/components/tasks/task-detail-sections.tsx"
+    ],
+    "block text-xs font-bold text-muted-foreground uppercase mb-1": [
+      "src/components/tasks/SubtaskGroupCard.tsx",
+      "src/components/tasks/task-detail-sections.tsx"
+    ],
+    "flex flex-wrap items-center justify-between gap-2": [
+      "src/app/[locale]/(authenticated)/ranking/page.tsx",
+      "src/components/core/RecordDangerZone.tsx",
+      "src/components/infrastructure/PreviewPanel.tsx",
+      "src/components/submissions/SubmissionResultsTab.tsx",
+      "src/components/submissions/SubmissionSourceViewer.tsx",
+      "src/components/tasks/TestcaseSubtaskSummary.tsx"
+    ],
+    "flex items-center gap-2 text-xs text-muted-foreground": [
+      "src/components/contests/contest-communications/QuestionsPanel.tsx",
+      "src/components/contests/contest-detail/ContestRosterSection.tsx",
+      "src/components/core/CaptchaWidget.tsx",
+      "src/components/tasks/TestcaseSubtaskSummary.tsx"
+    ],
+    "text-xs font-bold text-muted-foreground uppercase": [
+      "src/components/admins/AdminAccessEditor.tsx",
+      "src/components/groups/GroupFormDialog.tsx",
+      "src/components/tasks/task-detail-datasets.tsx"
+    ],
+    "bg-background/60 border border-border rounded-none px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ring)] focus:ring-ring/30 transition-colors": [
+      "src/components/users/bulkCreateSections.tsx",
+      "src/components/users/bulkEditSections.tsx"
+    ],
+    "min-w-0 flex-1 text-xs text-muted-foreground": [
+      "src/components/core/Dialog.tsx",
+      "src/components/users/bulkCreateSections.tsx"
+    ],
+    "grid grid-cols-1 md:grid-cols-2 gap-4": [
+      "src/app/[locale]/(authenticated)/search/SearchClient.tsx",
+      "src/components/audit/AuditDetail.tsx",
+      "src/components/docs/sections/TasksSection.tsx",
+      "src/components/docs/sections/UsersSection.tsx",
+      "src/components/settings/MaintenanceControls.tsx",
+      "src/components/submissions/SubmissionResultsTab.tsx",
+      "src/components/submissions/SubmissionSummaryTab.tsx",
+      "src/components/system/MaintenanceBackupsCard.tsx",
+      "src/components/teams/TeamOverviewTab.tsx",
+      "src/components/users/UserIdentityFields.tsx",
+      "src/components/users/UserProfileTab.tsx"
+    ],
+    "bg-background/60 border border-border rounded-none px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ring)] focus:ring-ring/30 transition-colors": [
+      "src/components/users/IpAllowlistInput.tsx",
+      "src/components/users/bulkEditSections.tsx"
+    ],
+    "text-xs uppercase tracking-wider text-muted-foreground": [
+      "src/components/core/PasswordFieldWithKind.tsx",
+      "src/components/core/SavedSecretReveal.tsx",
+      "src/components/users/UserBulkCreateCsv.tsx",
+      "src/components/users/UserBulkEditDialog.tsx"
+    ],
+    "grid grid-cols-1 gap-3 sm:grid-cols-2": [
+      "src/components/contests/contest-list/ContestBulkEditDialog.tsx",
+      "src/components/core/GeneratorConfigDialog.tsx",
+      "src/components/users/UserBulkCreateCsv.tsx",
+      "src/components/users/UserBulkEditDialog.tsx"
+    ],
+    "mt-4 pt-4 border-t border-border": [
+      "src/components/users/UserBulkCreateCsv.tsx",
+      "src/components/users/UserBulkEditDialog.tsx"
+    ],
+    "p-4 flex flex-wrap items-center justify-between gap-3": [
+      "src/components/teams/TeamContestsTab.tsx",
+      "src/components/teams/TeamMembersTab.tsx",
+      "src/components/users/UserTeamsTab.tsx"
+    ],
+    "text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-none font-mono": [
+      "src/app/[locale]/(authenticated)/evaluation/submissions/[id]/header-links.tsx",
+      "src/components/users/UserTeamsTab.tsx"
+    ],
+    "rounded-none border border-border p-3": [
+      "src/components/backup-restore/RestorePreviewPanel.tsx",
+      "src/components/backup-restore/RestoreSection.tsx",
+      "src/components/security/TlsPanel.tsx",
+      "src/components/security/WafPanel.tsx"
+    ],
+    "divide-y divide-border rounded-none border border-border": [
+      "src/components/backup-restore/ArchiveBrowserSection.tsx",
+      "src/components/backup-restore/RestorePreviewPanel.tsx",
+      "src/components/backup-restore/ScheduleRunsSection.tsx",
+      "src/components/backup-restore/ScheduleSection.tsx"
+    ],
+    "text-sm font-medium text-foreground truncate": [
+      "src/components/backup-restore/ScheduleRow.tsx",
+      "src/components/backup-restore/ScheduleRunsSection.tsx"
+    ],
+    "flex items-center gap-2 rounded-none px-2 py-1 cursor-pointer hover:bg-muted/50": [
+      "src/components/backup-restore/BackupSelectionSection.tsx",
+      "src/components/backup-restore/ScheduleForm.tsx"
+    ],
+    "text-xs font-mono text-muted-foreground truncate": [
+      "src/components/backup-restore/BackupSelectionSection.tsx",
+      "src/components/backup-restore/ScheduleForm.tsx"
+    ],
+    "text-xs text-amber-200/90 space-y-1 list-disc list-inside": [
+      "src/components/backup-restore/BackupSelectionSection.tsx",
+      "src/components/backup-restore/ScheduleForm.tsx"
+    ],
+    "grid grid-cols-1 sm:grid-cols-2 gap-3": [
+      "src/components/backup-restore/ScheduleForm.tsx",
+      "src/components/teams/TeamBulkActionsDialog.tsx"
+    ],
+    "flex items-center gap-2 text-sm text-foreground": [
+      "src/components/infrastructure/RegistryEntryDialog.tsx",
+      "src/components/teams/TeamModal.tsx",
+      "src/components/teams/TeamOverviewTab.tsx",
+      "src/components/teams/TeamRotateAccountsDialog.tsx"
+    ],
+    "w-full px-3 py-2 bg-background/60 border border-border rounded-none text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:border-ring focus:outline-[length:var(--focus-ring-width)] outline-offset-2 outline-[var(--ring)] focus:ring-ring/30 transition-colors": [
+      "src/components/teams/TeamBulkActionsDialog.tsx",
+      "src/components/teams/TeamModal.tsx"
+    ],
+    "flex h-8 w-8 items-center justify-center rounded-none bg-secondary text-xs font-bold text-secondary-foreground": [
+      "src/components/contests/contest-detail/ContestParticipantsSection.tsx",
+      "src/components/contests/contest-detail/ContestRosterSection.tsx",
+      "src/components/teams/TeamMembersTab.tsx"
+    ],
+    "flex flex-wrap items-end gap-3": [
+      "src/components/audit/AuditFilters.tsx",
+      "src/components/security/PatchingPanel.tsx",
+      "src/components/teams/TeamMembersTab.tsx"
+    ],
+    "flex flex-wrap items-center justify-end gap-2": [
+      "src/components/contests/DeployConfirmModal.tsx",
+      "src/components/contests/contest-detail/ContestCountdownControls.tsx",
+      "src/components/core/BlockActionRow.tsx",
+      "src/components/submissions/SubmissionActionBar.tsx",
+      "src/components/submissions/SubmissionList.tsx",
+      "src/components/teams/TeamListHeader.tsx"
+    ],
+    "flex h-11 w-11 items-center justify-center p-1 hover:bg-accent hover:text-accent-foreground rounded-none transition-colors text-muted-foreground hover:text-primary": [
+      "src/components/submissions/SubmissionList.tsx",
+      "src/components/teams/TeamListHeader.tsx"
+    ],
+    "text-xs font-semibold uppercase tracking-wider text-muted-foreground": [
+      "src/components/layout/ShortcutOverlay.tsx",
+      "src/components/submissions/TestcaseDetailTable.tsx"
+    ],
+    "block text-sm font-medium text-foreground": [
+      "src/components/contests/TaskSelectionModal.tsx",
+      "src/components/settings/EnvSectionCard.tsx"
+    ],
+    "text-sm font-medium text-foreground ml-1": [
+      "src/components/core/Input.tsx",
+      "src/components/settings/MonitorTargetForm.tsx",
+      "src/components/submissions/CommentEditor.tsx",
+      "src/components/submissions/MoveLaneSelector.tsx",
+      "src/components/submissions/SubmissionRecomputeDialog.tsx"
+    ],
+    "text-xs font-bold text-muted-foreground uppercase tracking-wider": [
+      "src/components/docs/sections/UsersSection.tsx",
+      "src/components/settings/MaintenanceControls.tsx"
+    ],
+    "min-w-0 text-sm font-normal text-foreground": [
+      "src/components/dashboard/ActivityList.tsx",
+      "src/components/dashboard/AttentionList.tsx",
+      "src/components/dashboard/SystemSummary.tsx"
+    ],
+    "text-xs font-bold uppercase tracking-wider text-muted-foreground": [
+      "src/components/dashboard/ServiceStateCard.tsx",
+      "src/components/patterns/BoardPage.tsx"
+    ],
+    "absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground": [
+      "src/components/contests/ParticipantModal.tsx",
+      "src/components/contests/TaskSelectionModal.tsx"
+    ],
+    "w-full rounded-none border border-border bg-muted/50 py-2 pl-10 pr-4 text-sm text-foreground focus:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus:outline-none": [
+      "src/components/contests/ParticipantModal.tsx",
+      "src/components/contests/TaskSelectionModal.tsx"
+    ],
+    "py-4 text-center text-sm text-muted-foreground": [
+      "src/components/contests/ParticipantModal.tsx",
+      "src/components/contests/TaskSelectionModal.tsx"
+    ],
+    "flex h-8 w-8 items-center justify-center rounded-none bg-primary/10 text-sm font-bold text-primary": [
+      "src/components/contests/ParticipantModal.tsx",
+      "src/components/contests/TaskSelectionModal.tsx"
+    ],
+    "flex items-center justify-between rounded-none border border-border bg-muted/20 p-4": [
+      "src/components/contests/contest-modal/tabs/AccessTab.tsx",
+      "src/components/contests/contest-modal/tabs/AnalysisTab.tsx"
+    ],
+    "flex cursor-pointer items-center gap-3 rounded-none bg-muted/30 p-3 transition-colors hover:bg-muted/50": [
+      "src/components/contests/TeamBulkAddModal.tsx",
+      "src/components/contests/participation-modal/ParticipationFormFields.tsx"
+    ],
+    "rounded-none border-input bg-card accent-primary": [
+      "src/components/contests/contest-communications/QuestionsPanel.tsx",
+      "src/components/deployments/ContestSettingsForm.tsx"
+    ],
+    "flex items-center gap-2 text-sm font-medium text-foreground": [
+      "src/components/contests/contest-list/ContestBulkEditDialog.tsx",
+      "src/components/core/TargetMultiSelect.tsx"
+    ],
+    "rounded-none border-0 bg-transparent shadow-none": [
+      "src/components/contests/ContestList.tsx",
+      "src/components/core/CountsTable.tsx",
+      "src/components/core/DeniedSurface.tsx"
+    ],
+    "rounded-none px-2 py-0.5 text-xs": [
+      "src/components/contests/contest-detail/ContestParticipantsSection.tsx",
+      "src/components/contests/contest-detail/ContestRosterSection.tsx"
+    ],
+    "mb-1 block text-xs font-bold uppercase tracking-widest text-muted-foreground": [
+      "src/components/contests/contest-detail/ContestSettingsSection.tsx",
+      "src/components/contests/contest-detail/ContestStatusCard.tsx"
+    ],
+    "flex flex-wrap items-end gap-2": [
+      "src/components/security/BlocksPanel.tsx",
+      "src/components/security/ExemptionsPanel.tsx"
+    ],
+    "ml-1 block text-sm font-medium text-foreground": [
+      "src/components/security/BlocksPanel.tsx",
+      "src/components/security/ExemptionsPanel.tsx"
+    ],
+    "text-xs font-semibold text-muted-foreground uppercase tracking-wider": [
+      "src/components/submissions/MoveLaneSelector.tsx",
+      "src/components/submissions/SubmissionHistoryTab.tsx",
+      "src/components/submissions/SubmissionLogsTab.tsx",
+      "src/components/submissions/SubmissionResultsTab.tsx",
+      "src/components/submissions/SubmissionSourceViewer.tsx"
+    ],
+    "text-2xl font-bold text-foreground flex items-center gap-3": [
+      "src/components/docs/sections/ContestsSection.tsx",
+      "src/components/docs/sections/ServicesSection.tsx",
+      "src/components/docs/sections/TasksSection.tsx",
+      "src/components/docs/sections/UsersSection.tsx"
+    ],
+    "inline-flex min-h-11 items-center text-xs text-indigo-400 hover:text-indigo-300": [
+      "src/components/docs/sections/ContestsSection.tsx",
+      "src/components/docs/sections/ServicesSection.tsx",
+      "src/components/docs/sections/TasksSection.tsx",
+      "src/components/docs/sections/UsersSection.tsx"
+    ],
+    "flex items-center gap-1 px-2 py-0.5 text-xs rounded-none bg-indigo-500/20 text-indigo-400": [
+      "src/components/admins/AdminAccessEditor.tsx",
+      "src/components/groups/GroupFormDialog.tsx"
+    ],
+    "px-2 py-0.5 text-xs rounded-none bg-muted text-muted-foreground font-mono": [
+      "src/components/admins/AdminAccessEditor.tsx",
+      "src/components/groups/GroupFormDialog.tsx"
+    ],
+    "px-2 py-0.5 text-xs rounded-none bg-indigo-500/20 text-indigo-400": [
+      "src/components/admins/AdminAccessEditor.tsx",
+      "src/components/groups/groupColumns.tsx"
+    ],
+    "w-full space-y-5 pb-[env(safe-area-inset-bottom)] md:pb-0": [
+      "src/components/core/DetailSurface.tsx",
+      "src/components/core/PageSurface.tsx",
+      "src/components/navigation/ModuleShell.tsx"
+    ],
+    "flex flex-wrap items-center gap-2 pt-1": [
+      "src/components/core/InlineAlert.tsx",
+      "src/components/core/ResponsiveTable.tsx"
+    ],
+    "flex min-w-0 flex-wrap items-center gap-2": [
+      "src/components/core/Layout.tsx",
+      "src/components/core/PageBand.tsx"
+    ],
+    "w-full rounded-none border border-border bg-muted/40 px-3 py-2 pr-14 font-mono text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/50": [
+      "src/components/core/PasswordFieldWithKind.tsx",
+      "src/components/core/SavedSecretReveal.tsx"
+    ],
+    "h-8 px-3 text-xs font-normal text-muted-foreground": [
+      "src/components/core/CountsTable.tsx",
+      "src/components/core/DeniedSurface.tsx"
+    ],
+    "text-xs font-bold uppercase tracking-widest text-muted-foreground": [
+      "src/components/core/Typography.tsx",
+      "src/components/core/fieldStyles.tsx"
+    ],
+    "text-sm text-muted-foreground text-center py-8": [
+      "src/components/ui/command.tsx",
+      "src/components/ui/table.tsx"
+    ]
+  }
+}
