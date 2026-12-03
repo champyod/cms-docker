@@ -30,6 +30,15 @@ for (const name of chained) {
 for (const gate of gates) {
   if (!chained.includes(gate.name)) problems.push('design:' + gate.name + ' exists but the chain does not run it');
 }
+// 2b. Every gate alias runs only its script: a shell operator in the command can neuter the gate while the
+// chain still lists it. WHY: an independent audit showed 'bun scripts/__check_stale.mjs || true' passing this
+// very check, which means any gate could be silenced with one word and the chain would still read OK.
+const EXACT = /^bun scripts\/__check_[a-z_]+?\.mjs$/;
+for (const gate of gates) {
+  if (!EXACT.test(gate.command.trim())) {
+    problems.push('design:' + gate.name + ' runs "' + gate.command + '" rather than exactly its script, so a shell operator could silence it');
+  }
+}
 // 3. Every gate alias points at a file that exists.
 for (const gate of gates) {
   const file = /scripts\/__check_[a-z_]+?\.mjs/.exec(gate.command)?.[0];

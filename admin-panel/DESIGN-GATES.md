@@ -142,6 +142,44 @@ it may not be done without the owner's word. The alternatives are equally his to
 two files as sanctioned renderers, or change the code so the accent is not named through a status
 utility. Neither has been done, and nothing was suppressed or baselined upward.
 
+## 2c. The gates were not as falsified as this record said (2026-12-03)
+
+A second independent auditor was briefed to break the rule **in the way that matters** on a copy of the lane, and
+to report any gate that still printed OK. **It tested 18 gates: 3 were blind to the reference mutation and 14 more
+were blind to a plausible bypass. Only `design:raw-controls` held every mutation it tried.**
+
+That withdraws the sentence this file has repeated — *every gate has been seen to fail* — and replaces it with the
+true one: **every gate has been seen to fail on the one mutation I chose; the detectors reach less far than the
+rules they stand for.**
+
+| Gate | The bypass that stayed green |
+|---|---|
+| `design:chain` | `bun scripts/__check_stale.mjs || true` — the alias exists, the chain lists it, and a shell operator silences it |
+| `design:feedback` | `tone={"success"}` — a double-quoted string inside braces |
+| `design:dialog` | `className='…max-w-xl'` in single quotes, and **changing the width of an already-baselined file** (the ratchet pins files, not widths) |
+| `design:control-height` | a control at `h-8` — the detector only knows `h-11` |
+| `design:denied-surface` | an early `return null` above the surface — the detector reads strings, not reachability |
+| `design:pair-contrast` | a pair assembled across two literals through `cn(...)`, and backtick strings, which the scanner never reads |
+| `design:token-coverage` | `bg-[#7a2439]` — arbitrary and bracketed values are excluded by design |
+| `design:type-rank` | `text-[17px] font-[700]` — only named steps and weights are measured |
+| `design:style-usage` | `outline-[3px]` — a 3px focus ring written as an outline |
+| `design:status-colour` | a solid `bg-warning` — only `text-*` and `bg-*/alpha` forms are counted |
+| `design:tooltip` | `tooltip` after an `onClick={() => …}` (the tag regex stops at `=>`), and `iconOnly={false}` seen as truthy |
+| `design:selection` | a tint appended beside `ROW_CHECKED_CLASSES` in the file that carries them — the file is skipped whole |
+| `design:loading` | `animation: none` in CSS while the shimmer strings remain |
+| `design:error-surface` | an extra error sentence beside the guarded one |
+| `design:stale` | a `disabled` element that still carries `onClick={onRefresh}` |
+| `design:empty-row` | a sibling `<p>` explaining the emptiness beside the surface |
+| `design:record-state` | a decided row with a date and an **empty Value** |
+
+**Two are fixed in this step, each falsified with the audit's own bypass:** `design:chain` now requires every gate
+alias to run **exactly** its script (no `||`, no `;`), so a gate cannot be silenced with one word; and
+`design:feedback` now parses the `tone` value as JSX reads it — a quoted string or a balanced brace expression — so
+`tone={"success"}` and `tone={'success'}` are both seen.
+
+The other fifteen are the backlog this section exists to track: each needs its detector widened to the rule rather
+than to the spelling the code happens to use today, and each gets falsified with the bypass above before it counts.
+
 ## 3. What this means in practice
 
 - `bun run design:check` no longer claims to be the gate that decides whether a UI change is

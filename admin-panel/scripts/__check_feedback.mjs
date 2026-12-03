@@ -48,16 +48,44 @@ function walk(dir, out = []) {
   return out;
 }
 const STRIP_BASELINE = resolve(ROOT, 'scripts', 'feedback-strips-baseline.json');
+/**
+ * Whether a file renders an InlineAlert whose tone resolves to success.
+ *
+ * WHY a parser rather than a regex: the first version matched only tone="success", the second only a
+ * brace expression with single quotes, and an independent audit showed tone={"success"} passing both.
+ * The tone value is read the way the JSX reads it — a quoted string or a balanced brace expression — so
+ * any spelling of the same value is seen.
+ */
+function hasSuccessTone(source) {
+  for (const match of source.matchAll(/<InlineAlert\b/g)) {
+    const window = source.slice(match.index, match.index + 400);
+    const toneAt = window.indexOf('tone=');
+    if (toneAt === -1) continue;
+    const value = window.slice(toneAt + 5).trimStart();
+    const first = value[0];
+    if (first === '"' || first === "'") {
+      const close = value.indexOf(first, 1);
+      if (close === -1) continue;
+      if (value.slice(1, close).includes('success')) return true;
+      continue;
+    }
+    if (first === '{') {
+      let depth = 0;
+      for (let index = 0; index < value.length; index += 1) {
+        if (value[index] === '{') depth += 1;
+        else if (value[index] === '}') depth -= 1;
+        if (depth === 0) {
+          if (/['"]success['"]/.test(value.slice(0, index))) return true;
+          break;
+        }
+      }
+    }
+  }
+  return false;
+}
 const strips = walk(join(ROOT, 'src'))
   .map((file) => file.replace(ROOT + '/', ''))
-  .filter((rel) => {
-    const source = read(rel);
-    // A success strip that reports an action's outcome: it both renders success and keeps a message.
-    // WHY this pattern and the second one: the first version matched only the literal tone="success" and so
-    // counted zero while four components passed a ternary — tone={applied ? 'success' : 'destructive'} and the
-    // like — which is the same strip with the same job. An independent audit found them on 2026-12-03.
-    return /<InlineAlert[^>]*tone="success"/.test(source) || /<InlineAlert[^>]*tone=\{[^}]*'success'/.test(source);
-  });
+  .filter((rel) => hasSuccessTone(read(rel)));
 if (process.argv.includes('--update')) {
   writeFileSync(STRIP_BASELINE, JSON.stringify({ strips: [...strips].sort() }, null, 2) + '\n');
   console.log('feedback: baseline written with ' + strips.length + ' success strip(s) left');
