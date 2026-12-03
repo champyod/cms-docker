@@ -481,3 +481,16 @@ checks plus the DOM measurements of the heights, because those are the numbers m
 
 **Nothing was merged.** Resolving conflicts in files other writers have already landed is not this lane's call to
 make unilaterally, and a conflict resolution that guesses at someone else's intent is worse than a lane that waits.
+**How big the conflicts are, measured (2026-12-03):** each conflicting file changed on both sides of the same lines:
+
+| File | This lane | The landing branch |
+|---|---|---|
+| `AGENTS.md` | +20 / −0 | +46 / −1 |
+| `security/blocks/page.tsx` | +27 / −3 | +10 / −6 |
+| `security/overview/page.tsx` | +49 / −31 | +90 / −25 |
+| `backup-restore/ArchiveBrowserSection.tsx` | +4 / −5 | +26 / −10 |
+| `security/BlocksPanel.tsx` | +123 / −136 | +150 / −133 |
+
+The last row is the deciding one: both sides rewrote `BlocksPanel` almost entirely, so a resolution there would be a
+judgement about two intents rather than a merge. That is why nothing was merged and why the survey exists: the next
+reader should know the size before beginning, not discover it at conflict four.
