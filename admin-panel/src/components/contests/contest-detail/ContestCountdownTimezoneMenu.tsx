@@ -9,6 +9,7 @@ import { resolvePanelPlacement, type PanelPlacement } from '@/lib/anchored-panel
 import { CountdownIconButton } from './CountdownIconButton';
 import { usePortalHost } from './usePortalHost';
 import { cn } from '@/lib/utils';
+import { fieldClasses } from '@/components/core/fieldStyles';
 
 // The list runs to hundreds of zones, so a search box beats scrolling all of them.
 const MAX_VISIBLE_RESULTS = 200;
@@ -140,7 +141,7 @@ export const ContestCountdownTimezoneMenu = memo(function ContestCountdownTimezo
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={`Search ${zones.length} timezones`}
                 aria-label="Search timezone"
-                className="mb-2 w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
+                className={cn(fieldClasses(false), 'mb-2')}
               />
               <ul role="listbox" aria-label="Timezone" className="max-h-64 overflow-auto">
                 {visible.map((zone) => (

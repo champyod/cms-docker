@@ -5,6 +5,8 @@ import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
 import { Search } from 'lucide-react';
 import type { AuditDict } from './audit-dict';
+import { fieldClasses } from '@/components/core/fieldStyles';
+import { cn } from '@/lib/utils';
 
 interface AuditFiltersProps {
   dict: AuditDict;
@@ -57,7 +59,7 @@ export function AuditFilters({
   onClear,
 }: AuditFiltersProps): React.JSX.Element {
   const selectClassName =
-    'h-11 w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm text-foreground outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-45';
+    cn(fieldClasses(false), 'h-11 text-foreground');
   return (
     <Card className="p-4">
       <form

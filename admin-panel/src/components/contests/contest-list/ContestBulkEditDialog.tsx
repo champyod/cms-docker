@@ -9,6 +9,8 @@ import { InlineAlert } from '@/components/core/InlineAlert';
 import { apiClient } from '@/lib/apiClient';
 import type { ContestData } from '@/lib/contests-repo';
 import { toZoneInstants } from '../contest-modal/contestFormMappers';
+import { fieldClasses } from '@/components/core/fieldStyles';
+import { cn } from '@/lib/utils';
 
 type SwitchState = 'unchanged' | 'on' | 'off';
 
@@ -113,7 +115,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
             value={timezone}
             onChange={(event) => setTimezone(event.target.value)}
             placeholder="Asia/Bangkok"
-            className="w-full rounded-none border border-input bg-transparent px-3 py-2 font-mono text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] focus-visible:ring-ring/50"
+            className={cn(fieldClasses(false), 'font-mono')}
           />
         </div>
 
@@ -128,7 +130,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
               value={start}
               disabled={!changeStart}
               onChange={(event) => setStart(event.target.value)}
-              className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] focus-visible:ring-ring/50 disabled:opacity-45"
+              className={fieldClasses(false)}
             />
           </div>
           <div className="space-y-2">
@@ -141,7 +143,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
               value={stop}
               disabled={!changeStop}
               onChange={(event) => setStop(event.target.value)}
-              className="w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] focus-visible:ring-ring/50 disabled:opacity-45"
+              className={fieldClasses(false)}
             />
           </div>
         </div>

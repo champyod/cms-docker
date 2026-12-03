@@ -562,3 +562,12 @@ the ring and the disabled state but **not `aria-invalid:`**, so a rejected value
 
 The ratchet fell **12 → 8**: the eight remaining are feature-level inline strings (two `h-11` selects, three bulk-edit
 fields, a countdown menu, a combobox, a bulk-add modal) and are the next batch.
+### The field-surface ratchet is at ZERO (2026-12-03)
+
+Every retyped field surface is gone: **0 in 0 files**. The last eight — two `h-11` selects, the three bulk-edit fields,
+the countdown menu, the ranking combobox and the bulk-add modal — now take `fieldClasses(false)` with only their
+own geometry kept. Each had been written before the decided disabled and `aria-invalid` states existed, so in each
+of them a locked field looked editable and a rejected value looked accepted.
+
+The ratchet's descent: **16 → 12 → 8 → 0**, with the gate printed in every verdict along the way. It stays in the
+chain at zero, because zero is the state a new copy has to fail against.

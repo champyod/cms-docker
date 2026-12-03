@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { FormField } from '@/components/core/FormField';
+import { fieldClasses } from '@/components/core/fieldStyles';
 
 /** The minimum both the fetched kind list and a server match satisfy. */
 export interface ComboboxOption {
@@ -30,7 +31,7 @@ const DEBOUNCE_MS = 250;
 const LIST_LIMIT = 50;
 
 const FIELD_CLASSES =
-  'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]';
+  fieldClasses(false);
 const LIST_CLASSES =
   'absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-none border border-border bg-card p-1 shadow-lg';
 const OPTION_CLASSES = 'cursor-pointer rounded-none px-2 py-1.5 text-sm text-foreground hover:bg-accent hover:text-accent-foreground';

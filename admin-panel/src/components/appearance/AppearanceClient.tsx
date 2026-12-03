@@ -17,6 +17,8 @@ import { surfaceLoadMessages, useSurfaceLoad } from '@/hooks/useSurfaceLoad';
 import { withBasePath } from '@/lib/base-path';
 import { localeFromPathname } from '@/lib/navigation/breadcrumbs';
 import { buildRoute } from '@/lib/navigation/routes';
+import { fieldClasses } from '@/components/core/fieldStyles';
+import { cn } from '@/lib/utils';
 
 type TabKey = 'branding' | 'services' | 'display';
 
@@ -124,7 +126,7 @@ export function BrandingTab({
                 value={branding.rankingLogoPath}
                 onChange={(e) => onFieldChange?.('rankingLogoPath', e.target.value)}
                 placeholder='e.g. "./config/assets/logo.png"'
-                className="h-11 w-full rounded-none border border-input bg-card/50 px-3 py-2 text-sm text-foreground focus:outline-none focus:border-ring/60 focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-45"
+                className={cn(fieldClasses(false), 'h-11 bg-card/50 text-foreground focus:outline-none focus:border-ring/60 focus-visible:ring-2')}
               />
             </label>
           </div>
