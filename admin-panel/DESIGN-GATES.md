@@ -178,3 +178,12 @@ After the gate was repaired for its three blind spots, the repair itself was giv
 the exact shape it used to miss, a double-quoted className naming its size (text-xs) before its colour
 (text-muted-foreground) and filling with bg-accent. The gate exits 1 and names 1.42:1. An instrument is only
 worth what its last failure says about it.
+### The resting pairs are now zero across the app (2026-12-03)
+
+Re-measured with PAIR_SCOPE=all after two more fixes: the attachments chip on the datasets block put its count on
+the accent's own foreground, and the unsaved-restart chips dropped their tint from 15 to 10 per cent, which is
+the change that took warning ink from 4.28:1 to above the bar.
+
+The count of failures is 16, and every one of them is a HOVER pair: ten ink-on-accent, four maroon-on-accent,
+two accent-foreground on a partly transparent accent. Nothing at rest fails anywhere in the app, which means the
+rest of the surface is legible without waiting for the hover question to be answered.

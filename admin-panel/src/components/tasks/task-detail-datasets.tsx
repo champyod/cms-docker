@@ -197,7 +197,7 @@ export function AttachmentsSection({ attachments, onUpload, onDeleteAttachment }
   return (
     <Card className="border-border p-4">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3"><Paperclip className="h-5 w-5 text-muted-foreground" /><span className="font-bold text-foreground">Attachments</span><span className="text-xs bg-accent px-2 py-0.5 rounded-none text-muted-foreground">{attachments.length}</span></div>
+        <div className="flex items-center gap-3"><Paperclip className="h-5 w-5 text-muted-foreground" /><span className="font-bold text-foreground">Attachments</span><span className="text-xs bg-accent px-2 py-0.5 rounded-none text-accent-foreground">{attachments.length}</span></div>
         <button onClick={onUpload} className="flex items-center gap-2 rounded-none bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-accent hover:text-accent-foreground"><Upload className="h-4 w-4" />Upload</button>
       </div>
       {attachments.length === 0 ? <p className="text-muted-foreground text-sm">No attachments.</p> : (
