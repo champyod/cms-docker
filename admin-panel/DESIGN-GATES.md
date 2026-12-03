@@ -504,7 +504,7 @@ alias must be in the chain**, every alias must point at a file that exists, and 
 be reachable from an alias. Falsified the moment it was written: removing `design:pair` from the chain made it fail
 with `design:pair exists but the chain does not run it`, and restoring the chain made it pass.
 
-The chain is now **50 gates** and reports **60 `OK -` verdicts**. A gate can no longer disappear quietly, which means
+The chain is now **51 gates** and reports **61 `OK -` verdicts**. A gate can no longer disappear quietly, which means
 the count in the record is now a fact about the chain rather than a habit of counting lines.
 ### The selection checkbox is one definition again (2026-12-03)
 
@@ -520,3 +520,12 @@ widened form, which is the proof the copies are gone rather than merely renamed.
 `ContainerRow`'s custom switch-like checkbox is **not** converted: the shared class is a native input's accent, and
 this control is a filled button with its own geometry, so turning one into the other is a visual choice rather than
 an application. It stays recorded as the one centralisation finding that needs the owner's word.
+### A newly measured ratchet: the retyped caption (2026-12-03)
+
+The class that states a small bold uppercase caption with muted ink exists once, as `LABEL_CLASSES`, and it was
+retyped **83 times across 56 files** with its own tracking and margins (the largest single variant eleven times in the
+task editors). Every copy is legible, so no contrast or token gate could see the drift: it is the design system
+degrading one letter-space at a time.
+
+`design:label-class` counts them as a ratchet that may only fall. Falsified by adding one more retyped caption, which
+raises the count and fails. The chain is now **51 gates**.
