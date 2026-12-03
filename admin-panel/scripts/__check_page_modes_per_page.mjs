@@ -12,7 +12,7 @@
  * Usage: bun scripts/__check_page_modes_per_page.mjs [--update]
  */
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(process.cwd());
 // Every input is overridable: a gate whose fixtures cannot reach its rules cannot be falsified.

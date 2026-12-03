@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 
 /**
  * The age of a read that has not run again.

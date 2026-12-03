@@ -53,7 +53,10 @@ const strips = walk(join(ROOT, 'src'))
   .filter((rel) => {
     const source = read(rel);
     // A success strip that reports an action's outcome: it both renders success and keeps a message.
-    return /<InlineAlert[^>]*tone="success"/.test(source);
+    // WHY this pattern and the second one: the first version matched only the literal tone="success" and so
+    // counted zero while four components passed a ternary — tone={applied ? 'success' : 'destructive'} and the
+    // like — which is the same strip with the same job. An independent audit found them on 2026-12-03.
+    return /<InlineAlert[^>]*tone="success"/.test(source) || /<InlineAlert[^>]*tone=\{[^}]*'success'/.test(source);
   });
 if (process.argv.includes('--update')) {
   writeFileSync(STRIP_BASELINE, JSON.stringify({ strips: [...strips].sort() }, null, 2) + '\n');

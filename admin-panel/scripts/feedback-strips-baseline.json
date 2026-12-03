@@ -1,3 +1,8 @@
 {
-  "strips": []
+  "strips": [
+    "src/components/infrastructure/ExposureApplyNotice.tsx",
+    "src/components/submissions/BatchRecalcBar.tsx",
+    "src/components/submissions/CommentApplyControl.tsx",
+    "src/components/users/bulkCreateSections.tsx"
+  ]
 }

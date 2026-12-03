@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { toast } from 'sonner';
 import { usePathname, useRouter } from 'next/navigation';
 import { Trophy } from 'lucide-react';
 import { useSyncedState } from '@/hooks/useSyncedState';
@@ -24,7 +23,6 @@ import { unsetLimitPatch } from '@/lib/limit-patch';
 import type { ExistingContest } from './contest-modal/types';
 import { hasEffectivePermission, ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import { buildRoute } from '@/lib/navigation/routes';
-import { apiClient } from '@/lib/apiClient';
 import type { ListSortInput } from '@/lib/list-sorting';
 
 interface ContestListProps {
@@ -67,17 +65,6 @@ export function ContestList({ initialContests, totalPages, currentPage, permissi
   const contestIds = useMemo(() => contests.map((contest) => contest.id), [contests]);
   const selection = useListSelection('contests.list', contestIds);
 
-  const handleEdit = useCallback(async (id: number) => {
-    if (!permissions.canUpdate) return;
-    const result = await apiClient.get<{ contest: ExistingContest }>(`/api/contests/${id}`);
-    const contest = result.contest as ExistingContest | undefined;
-    if (result.success && contest) {
-      setSelectedContest(contest);
-      setIsModalOpen(true);
-    } else {
-      toast.error(dict.contests.list.loadFailed.replace('{reason}', result.error ?? ''));
-    }
-  }, [permissions.canUpdate, dict.contests.list]);
   const handleClose = () => { setIsModalOpen(false); setSelectedContest(null); };
   const handleSuccess = () => router.refresh();
   const handleOpenContest = useCallback((id: number) => {

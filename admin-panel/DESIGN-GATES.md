@@ -363,3 +363,20 @@ Measured: **48 `<Dialog>` uses in feature code, all 48 pass a `title`**, so each
 ### Every icon-only control is nameable (2026-12-03)
 
 Measured: **36 icon-only `Button` uses across the panel, all 36 with an `aria-label` or a `tooltip`**, so none is unnameable to a screen reader. Pinned by a guard. This is the second clean measurement in a row, which is the point worth recording: the guard line has stopped finding defects, so the next rounds will be verification only rather than more guards.
+### The feedback gate was a false zero, found by an independent audit (2026-12-03)
+
+The gate asked for an `InlineAlert` with `tone="success"` — the literal, double-quoted form — and printed a
+clean OK while **four components passed a ternary**: `tone={applied ? 'success' : 'destructive'}`,
+`tone={report.failed > 0 ? 'warning' : 'success'}`, and two more. Its exact regex over `src` matched nothing;
+a scan for a success tone found four files, all of them reporting an action's outcome inside the surface, which
+is the shape topic 21 replaced with the corner snackbar.
+
+The detector now also matches a brace expression carrying `'success'`, and the gate **fails on those four**, which
+is the proof that the new pattern reads the code. The baseline records them as counted debt (**4**), the same way
+the status-colour and raw-control ratchets work: the gate may only fall, and it now sees what it could not before.
+
+**The audit that caught it was run by a subagent, not by me**, with a brief to catch a false claim and to name any
+check whose output would look identical with its rule broken. It confirmed seven claims with its own commands and
+returned three disagreements: this one, the eslint cap below, and a stale scaffold sentence. Four of the four
+bands it checked on my ledger were right; the one that was wrong was the one **I** had never re-measured after
+widening anything.

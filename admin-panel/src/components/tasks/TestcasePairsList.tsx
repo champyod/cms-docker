@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle, Check, Eye } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { StatusPill } from '@/components/core/StatusPill';
 import { getEncodingLabel } from '@/lib/file-encoding';

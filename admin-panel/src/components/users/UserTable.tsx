@@ -16,7 +16,6 @@ export function UserTable({
   users,
   loading,
   selectedIds,
-  permissionKeys,
   pageNumber,
   perPage,
   allSelected,

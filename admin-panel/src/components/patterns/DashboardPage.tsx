@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 
 import { CountsTable } from '@/components/core/CountsTable';
 import { PageSurface } from '@/components/core/PageSurface';

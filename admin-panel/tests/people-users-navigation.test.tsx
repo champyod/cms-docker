@@ -7,15 +7,8 @@ import { buildRoute } from '@/lib/navigation/routes';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { UserList } from '@/components/users/UserList';
 import { UserTable } from '@/components/users/UserTable';
-import { activateSelectedRow } from '@/hooks/shortcut-rows';
 import { apiClient } from '@/lib/apiClient';
 import type { UsersPageRow } from '@/lib/prisma-selects';
-
-/** Why: the cluster only counts as migrated while every action keeps the 44px target. */
-function expectTouchTarget(button: Element): void {
-  expect(button.className).toContain('h-11');
-  expect(button.className).toContain('w-11');
-}
 
 // Why: globals are disabled in vitest.config.ts, so @testing-library/react's
 // automatic afterEach cleanup does not run; without it, later row queries

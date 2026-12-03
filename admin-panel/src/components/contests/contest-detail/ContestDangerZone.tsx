@@ -7,7 +7,6 @@ import { RecordDangerZone } from '@/components/core/RecordDangerZone';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
-import { useRecordTabRefresh } from '@/hooks/useRecordTabRefresh';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { apiClient } from '@/lib/apiClient';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
