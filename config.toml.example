@@ -22,7 +22,7 @@ CHECKER_SERVICE_SHARD = 0       # num; shard index handed to cmsChecker; 0 = sin
 CMS_LOG_DIR = "/var/local/log/cms"    # container path of the cms-logs volume; services write <epoch>.log here and the monitor prunes it — must match the compose mount
 CMS_CACHE_DIR = "/var/local/cache/cms" # container path of the cms-cache volume; read by the update engine's disk sizing — must match the compose mount
 CMS_DATA_DIR = "/var/local/lib/cms"   # container path of the cms-data volume (submissions and service state); read by the update engine's disk sizing — must match the compose mount
-IMG_TAG = "major-admin-panel"   # str; tag of the ghcr.io/champyod/cms-docker-* images to pull and run — pin it to the deployed release
+IMG_TAG = "unpinned"            # str; sha-<commit> tag of the ghcr.io/champyod/cms-docker-* images this host runs; the seeded sentinel is a name no build publishes, so a deploy refuses until a real tag is pinned
 APT_MIRROR = "archive.ubuntu.com" # Ubuntu apt mirror baked into image builds (Dockerfile build-arg); set a nearby mirror for faster builds
 MTLS_WORKERS_ENABLED = 0        # enum:0,1; price: $0 self-CA; warning: cert distribution
 MTLS_CA_CERT = "config/mtls/ca.pem" # host path of the mTLS CA cert for worker RPC; only used when MTLS_WORKERS_ENABLED=1

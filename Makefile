@@ -124,17 +124,26 @@ DOMAIN_PROXY_RELOAD := bash scripts/__domain_proxy_reload.sh
 setup:
 	@./cms $(CMS_ARGS)
 
+# WHY every img branch below ends with scripts/__record_deploy_digest.sh: a deploy that cannot name
+# the repository digest it resolved cannot be proved afterwards (F-9002). Each stack writes one
+# tag -> digest record, beside the commit that deployed, outside the tracked tree.
 core: expose
 	@DEPLOY_TYPE="$${DEPLOYMENT_TYPE_OVERRIDE:-}"; \
 	if [ -z "$$DEPLOY_TYPE" ]; then DEPLOY_TYPE=$$(grep "^DEPLOYMENT_TYPE=" .env 2>/dev/null | cut -d '=' -f2- | cut -d '#' -f1 | tr -d ' \r'); fi; \
 	DEPLOY_TYPE=$${DEPLOY_TYPE:-img}; \
 	if [ "$$DEPLOY_TYPE" = "img" ]; then \
-		bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile core config --images | sort -u) || { \
+		images="$$($(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile core config --images | sort -u)"; \
+		bash scripts/__verify_images.sh $$images || { \
 			echo "REFUSED: core image signature verification failed (reason above) — nothing was pulled." >&2; \
 			exit 1; }; \
 		echo "DEPLOYMENT_TYPE=img → pulling core images..."; \
 		$(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile core pull || true; \
-		$(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile core up -d --no-build; \
+		$(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile core up -d --no-build || { \
+			echo "REFUSED: core stack did not come up — no digest record was written." >&2; \
+			exit 1; }; \
+		bash scripts/__record_deploy_digest.sh core $$images || { \
+			echo "REFUSED: core deploy cannot be proved — no digest record was written (reason above)." >&2; \
+			exit 1; }; \
 	else \
 		echo "DEPLOYMENT_TYPE=src → building core images..."; \
 		$(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile core up -d --build; \
@@ -148,12 +157,18 @@ admin: expose
 	if [ -z "$$DEPLOY_TYPE" ]; then DEPLOY_TYPE=$$(grep "^DEPLOYMENT_TYPE=" .env 2>/dev/null | cut -d '=' -f2- | cut -d '#' -f1 | tr -d ' \r'); fi; \
 	DEPLOY_TYPE=$${DEPLOY_TYPE:-img}; \
 	if [ "$$DEPLOY_TYPE" = "img" ]; then \
-		bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(COMPOSE_FLAGS) $(ADMIN_UP_PROFILES) config --images | sort -u) || { \
+		images="$$($(COMPOSE_CMD) $(COMPOSE_FLAGS) $(ADMIN_UP_PROFILES) config --images | sort -u)"; \
+		bash scripts/__verify_images.sh $$images || { \
 			echo "REFUSED: admin image signature verification failed (reason above) — nothing was pulled." >&2; \
 			exit 1; }; \
 	fi; \
 	COMPOSE_CMD='$(COMPOSE_CMD)' COMPOSE_FLAGS='$(COMPOSE_FLAGS)' ADMIN_UP_PROFILES='$(ADMIN_UP_PROFILES)' \
-		bash scripts/__admin_panel_deploy.sh --mode "$$DEPLOY_TYPE"
+		bash scripts/__admin_panel_deploy.sh --mode "$$DEPLOY_TYPE" || exit 1; \
+	if [ "$$DEPLOY_TYPE" = "img" ]; then \
+		bash scripts/__record_deploy_digest.sh admin $$images || { \
+			echo "REFUSED: admin deploy cannot be proved — no digest record was written (reason above)." >&2; \
+			exit 1; }; \
+	fi
 	@# The reconciler writes config/generated as the panel's uid; hand the directory over first.
 	@bash -c '. scripts/__lib/common.sh && ensure_generated_dir_perms "$$PWD"' || true
 	@# A rebuilt tag never reaches a running overlay; reconcile moves it onto the image its tag names.
@@ -166,12 +181,18 @@ contest: expose
 	if [ -z "$$DEPLOY_TYPE" ]; then DEPLOY_TYPE=$$(grep "^DEPLOYMENT_TYPE=" .env 2>/dev/null | cut -d '=' -f2- | cut -d '#' -f1 | tr -d ' \r'); fi; \
 	DEPLOY_TYPE=$${DEPLOY_TYPE:-img}; \
 	if [ "$$DEPLOY_TYPE" = "img" ]; then \
-		bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(COMPOSE_FLAGS) $(CONTEST_UP_PROFILES) config --images | sort -u) || { \
+		images="$$($(COMPOSE_CMD) $(COMPOSE_FLAGS) $(CONTEST_UP_PROFILES) config --images | sort -u)"; \
+		bash scripts/__verify_images.sh $$images || { \
 			echo "REFUSED: contest image signature verification failed (reason above) — nothing was pulled." >&2; \
 			exit 1; }; \
 		echo "DEPLOYMENT_TYPE=img → pulling contest images..."; \
 		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(CONTEST_UP_PROFILES) pull || true; \
-		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(CONTEST_UP_PROFILES) up -d --no-build; \
+		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(CONTEST_UP_PROFILES) up -d --no-build || { \
+			echo "REFUSED: contest stack did not come up — no digest record was written." >&2; \
+			exit 1; }; \
+		bash scripts/__record_deploy_digest.sh contest $$images || { \
+			echo "REFUSED: contest deploy cannot be proved — no digest record was written (reason above)." >&2; \
+			exit 1; }; \
 	else \
 		echo "DEPLOYMENT_TYPE=src → building contest images..."; \
 		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(CONTEST_UP_PROFILES) up -d --build; \
@@ -185,7 +206,8 @@ worker: expose
 	if [ -z "$$DEPLOY_TYPE" ]; then DEPLOY_TYPE=$$(grep "^DEPLOYMENT_TYPE=" .env 2>/dev/null | cut -d '=' -f2- | cut -d '#' -f1 | tr -d ' \r'); fi; \
 	DEPLOY_TYPE=$${DEPLOY_TYPE:-img}; \
 	if [ "$$DEPLOY_TYPE" = "img" ]; then \
-		bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile worker config --images | sort -u) || { \
+		images="$$($(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile worker config --images | sort -u)"; \
+		bash scripts/__verify_images.sh $$images || { \
 			echo "REFUSED: worker image signature verification failed (reason above) — nothing was pulled." >&2; \
 			exit 1; }; \
 		echo "DEPLOYMENT_TYPE=img → pulling worker images..."; \
@@ -194,7 +216,12 @@ worker: expose
 		echo "DEPLOYMENT_TYPE=src → building worker image..."; \
 		$(COMPOSE_CMD) $(COMPOSE_FLAGS) --profile worker build; \
 	fi; \
-	bash scripts/__worker_tui.sh deploy all
+	bash scripts/__worker_tui.sh deploy all || exit 1; \
+	if [ "$$DEPLOY_TYPE" = "img" ]; then \
+		bash scripts/__record_deploy_digest.sh worker $$images || { \
+			echo "REFUSED: worker deploy cannot be proved — no digest record was written (reason above)." >&2; \
+			exit 1; }; \
+	fi
 	@echo "Worker fleet deployed."
 
 infra: expose
@@ -202,12 +229,18 @@ infra: expose
 	if [ -z "$$DEPLOY_TYPE" ]; then DEPLOY_TYPE=$$(grep "^DEPLOYMENT_TYPE=" .env 2>/dev/null | cut -d '=' -f2- | cut -d '#' -f1 | tr -d ' \r'); fi; \
 	DEPLOY_TYPE=$${DEPLOY_TYPE:-img}; \
 	if [ "$$DEPLOY_TYPE" = "img" ]; then \
-		bash scripts/__verify_images.sh $$($(COMPOSE_CMD) $(COMPOSE_FLAGS) $(MONITOR_UP_PROFILES) config --images | sort -u) || { \
+		images="$$($(COMPOSE_CMD) $(COMPOSE_FLAGS) $(MONITOR_UP_PROFILES) config --images | sort -u)"; \
+		bash scripts/__verify_images.sh $$images || { \
 			echo "REFUSED: infra image signature verification failed (reason above) — nothing was pulled." >&2; \
 			exit 1; }; \
 		echo "DEPLOYMENT_TYPE=img → pulling monitor images..."; \
 		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(MONITOR_UP_PROFILES) pull || true; \
-		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(MONITOR_UP_PROFILES) up -d --no-build; \
+		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(MONITOR_UP_PROFILES) up -d --no-build || { \
+			echo "REFUSED: infra stack did not come up — no digest record was written." >&2; \
+			exit 1; }; \
+		bash scripts/__record_deploy_digest.sh infra $$images || { \
+			echo "REFUSED: infra deploy cannot be proved — no digest record was written (reason above)." >&2; \
+			exit 1; }; \
 	else \
 		echo "DEPLOYMENT_TYPE=src → building monitor images..."; \
 		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(MONITOR_UP_PROFILES) up -d --build; \

@@ -221,6 +221,243 @@ else
   no "the generated registry compose is written with the sentinel fallback, unresolved (got: $(grep -n 'image_line="    image: ghcr.io/champyod' "${REPO_ROOT}/scripts/__config_sync.sh" | cut -c1-150))"
 fi
 
+printf '\n== a fresh config seed cannot select a movable ref ==\n'
+# F-9002: the compose sentinel was only half the fix. The seed an operator copies was still the
+# branch tag, so a first deploy had a name its publisher can move selected before any gate could
+# refuse it. The seed must be the sentinel no build publishes, and a deploy selecting it must still
+# be refused with a named reason.
+SEED_IMG_TAG="$(sed -nE 's/^IMG_TAG[[:space:]]*=[[:space:]]*"([^"]*)".*/\1/p' "${REPO_ROOT}/config.toml.example" | head -1)"
+if [[ "${SEED_IMG_TAG}" == "unpinned" ]]; then
+  ok "config.toml.example seeds the sentinel no build publishes (${SEED_IMG_TAG})"
+else
+  no "config.toml.example seeds the sentinel (got: ${SEED_IMG_TAG:-missing})"
+fi
+if [[ -z "${SEED_IMG_TAG}" ]] || grep -qF -- "${SEED_IMG_TAG}" "${CI}" 2>/dev/null; then
+  no "the seeded value is not a name a build publishes"
+else
+  ok "the seeded value is not a name a build publishes"
+fi
+SEED_REF="ghcr.io/champyod/cms-docker-core:${SEED_IMG_TAG:-unset}"
+OUT_SEED="$(gate "${SEED_REF}")"; RC_SEED=$?
+if [[ "${RC_SEED}" -ne 5 ]]; then
+  no "a deploy selecting the seeded ref is refused with the mutable-ref reason (rc ${RC_SEED})"
+elif ! grep -qF 'reason=mutable-ref' <<<"${OUT_SEED}"; then
+  no "the refusal of the seeded ref names its reason"
+else
+  ok "a deploy selecting the seeded ref (${SEED_REF}) is refused and names the reason"
+fi
+
+printf '\n== every img deploy records the digest it resolved ==\n'
+# F-9002's second half: what a deploy resolved has to be provable afterwards. Each stack's img
+# branch writes one tag -> repository-digest record beside the commit, outside the tracked tree.
+RECORDER="${REPO_ROOT}/scripts/__record_deploy_digest.sh"
+if [[ -x "${RECORDER}" ]]; then
+  ok "scripts/__record_deploy_digest.sh exists and is executable"
+else
+  no "scripts/__record_deploy_digest.sh exists and is executable"
+fi
+declare -A deploy_marker=(
+  [core]='up -d --no-build'
+  [admin]='scripts/__admin_panel_deploy.sh'
+  [contest]='up -d --no-build'
+  [worker]='scripts/__worker_tui.sh deploy all'
+  [infra]='up -d --no-build'
+)
+for stack in core admin contest worker infra; do
+  block="$(awk -v start="^${stack}: expose" '$0 ~ start {f=1} f {print} f && /^$/ {exit}' "${MAKEFILE}")"
+  rec_line="$(grep -n 'scripts/__record_deploy_digest.sh' <<<"${block}" | head -1 | cut -d: -f1)"
+  if [[ -z "${block}" ]]; then
+    no "make ${stack} has a recipe to inspect"
+  elif [[ -z "${rec_line}" ]]; then
+    no "make ${stack} records the digests its deploy resolved"
+  elif ! grep -qF "scripts/__record_deploy_digest.sh ${stack} " <<<"${block}"; then
+    no "make ${stack} names its own stack in the record"
+  else
+    ok "make ${stack} records the digests its deploy resolved"
+  fi
+  deploy_line="$(grep -nF -- "${deploy_marker[${stack}]}" <<<"${block}" | head -1 | cut -d: -f1)"
+  if [[ -z "${rec_line}" || -z "${deploy_line}" ]]; then
+    no "make ${stack} records after its deploy, not before"
+  elif [[ "${rec_line}" -gt "${deploy_line}" ]]; then
+    ok "make ${stack} records after its deploy, not before"
+  else
+    no "make ${stack} records after its deploy, not before"
+  fi
+done
+RECORD_SB="${WORK}/record-sandbox"
+mkdir -p "${RECORD_SB}/scripts/__lib" "${RECORD_SB}/bin"
+cp "${RECORDER}" "${RECORD_SB}/scripts/"
+cp "${REPO_ROOT}/scripts/__lib/common.sh" "${RECORD_SB}/scripts/__lib/"
+git -C "${RECORD_SB}" init -q
+git -C "${RECORD_SB}" -c user.name=test -c user.email=test@example.invalid commit -q --allow-empty -m base
+cat > "${RECORD_SB}/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+[[ "$1" == "image" && "$2" == "inspect" ]] || exit 1
+case "$3" in
+  *ghcr.io/champyod*) printf '%s\n' "${STUB_REPO_DIGEST:-}" ;;
+esac
+STUB
+chmod +x "${RECORD_SB}/bin/docker"
+RECORD_FILE="${RECORD_SB}/config/generated/deploy-digests.log"
+OWN_REF="ghcr.io/champyod/cms-docker-core:sha-${SHA}"
+UPSTREAM_REF="postgres:15@${DIGEST}"
+RESOLVED_DIGEST="ghcr.io/champyod/cms-docker-core@${DIGEST}"
+run_recorder() { # <digest the stub answers>
+  ( cd "${RECORD_SB}" && PATH="${RECORD_SB}/bin:${PATH}" STUB_REPO_DIGEST="$1" \
+      bash scripts/__record_deploy_digest.sh core "${OWN_REF}" "${UPSTREAM_REF}" 2>&1 )
+}
+if run_recorder "${RESOLVED_DIGEST}" >/dev/null; then
+  ok "the recorder runs against a deployed stack"
+else
+  no "the recorder runs against a deployed stack ($(run_recorder "${RESOLVED_DIGEST}" | head -2 | tr '\n' ' '))"
+fi
+if grep -qF "${OWN_REF}=${RESOLVED_DIGEST}" "${RECORD_FILE}" 2>/dev/null; then
+  ok "the record maps the selected tag to the repository digest the image store answered"
+else
+  no "the record maps the selected tag to its repository digest (got: $(head -8 "${RECORD_FILE}" 2>/dev/null | tr '\n' ' '))"
+fi
+if grep -qF "commit=$(git -C "${RECORD_SB}" rev-parse HEAD)" "${RECORD_FILE}" 2>/dev/null; then
+  ok "the record names the commit deployed"
+else
+  no "the record names the commit deployed"
+fi
+if grep -qF 'postgres:15' "${RECORD_FILE}" 2>/dev/null; then
+  no "an upstream image is not recorded as this repository's own"
+else
+  ok "an upstream image is not recorded as this repository's own"
+fi
+if git -C "${REPO_ROOT}" rev-parse --git-dir >/dev/null 2>&1; then
+  if git -C "${REPO_ROOT}" check-ignore -q config/generated/deploy-digests.log; then
+    ok "the record lands outside the tracked tree"
+  else
+    no "the record lands outside the tracked tree"
+  fi
+elif grep -qF 'config/generated/' "${REPO_ROOT}/.gitignore"; then
+  # A plain git-archive checkout has no index to ask, so the rule that keeps the record out is read.
+  ok "the record lands outside the tracked tree (archive checkout: rule read from .gitignore)"
+else
+  no "the record lands outside the tracked tree (archive checkout: no rule in .gitignore)"
+fi
+OUT_UNPROVABLE="$(run_recorder "")"; RC_UNPROVABLE=$?
+if [[ "${RC_UNPROVABLE}" -ne 0 ]] && grep -qF 'reason=digest-unresolved' <<<"${OUT_UNPROVABLE}"; then
+  ok "an image with no repository digest is refused with a named reason"
+else
+  no "an image with no repository digest is refused with a named reason (rc ${RC_UNPROVABLE})"
+fi
+if [[ "$(grep -c '^commit=' "${RECORD_FILE}" 2>/dev/null || true)" -eq 1 ]]; then
+  ok "a deploy that cannot be proved writes no record"
+else
+  no "a deploy that cannot be proved writes no record"
+fi
+
+
+printf '\n== the record and its guard are committed, not just local ==\n'
+# The fallback shape is the whole risk: a recorder run as "bash scripts/..." works from a 644 file,
+# so its executable guard would fail only in a clean checkout. The commit must carry the mode.
+RECORDER_MODE="$(git -C "${REPO_ROOT}" ls-tree HEAD -- scripts/__record_deploy_digest.sh 2>/dev/null | awk '{print $1}')"
+if [[ -n "${RECORDER_MODE}" ]]; then
+  if [[ "${RECORDER_MODE}" == "100755" ]]; then
+    ok "the commit records the recorder as executable (100755)"
+  else
+    no "the commit records the recorder as executable (got: ${RECORDER_MODE})"
+  fi
+elif [[ -x "${RECORDER}" ]]; then
+  ok "the checkout carries an executable recorder (no git index to ask)"
+else
+  no "the checkout carries an executable recorder"
+fi
+# A deploy that fails to come up must never be written down as one that did.
+for stack in core contest infra; do
+  block="$(awk -v start="^${stack}: expose" '$0 ~ start {f=1} f {print} f && /^$/ {exit}' "${MAKEFILE}")"
+  up_line="$(grep -n 'up -d --no-build' <<<"${block}" | head -1 | cut -d: -f1)"
+  guard="$(grep -F "${stack} stack did not come up" <<<"${block}")"
+  if [[ -z "${up_line}" ]]; then
+    no "make ${stack} has an up command to guard"
+  elif ! grep -qE 'up -d --no-build \|\| \{' <<<"${block}"; then
+    no "make ${stack} stops when its up fails"
+  elif [[ -z "${guard}" ]]; then
+    no "make ${stack} names the failure that skipped the record"
+  else
+    ok "make ${stack} stops with a named reason when its up fails"
+  fi
+  rec_line="$(grep -n 'scripts/__record_deploy_digest.sh' <<<"${block}" | head -1 | cut -d: -f1)"
+  guard_line="$(grep -nF "${stack} stack did not come up" <<<"${block}" | head -1 | cut -d: -f1)"
+  if [[ -z "${up_line}" || -z "${guard_line}" || -z "${rec_line}" ]]; then
+    no "make ${stack} records only after a successful up"
+  elif [[ "${up_line}" -lt "${guard_line}" && "${guard_line}" -lt "${rec_line}" ]]; then
+    ok "make ${stack} records only after a successful up"
+  else
+    no "make ${stack} records only after a successful up"
+  fi
+done
+# Driven for real: the core recipe body is executed with a stubbed docker so a failing up is
+# observed, not described. A successful run is the control that the recorder is reachable at all.
+RECIPE_SB="${WORK}/recipe-sandbox"
+mkdir -p "${RECIPE_SB}/scripts/__lib" "${RECIPE_SB}/bin"
+cp "${RECORDER}" "${REPO_ROOT}/scripts/__verify_images.sh" "${RECIPE_SB}/scripts/"
+cp "${REPO_ROOT}/scripts/__lib/common.sh" "${RECIPE_SB}/scripts/__lib/"
+git -C "${RECIPE_SB}" init -q
+git -C "${RECIPE_SB}" -c user.name=test -c user.email=test@example.invalid commit -q --allow-empty -m base
+cat > "${RECIPE_SB}/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+if [[ "$1" == "image" && "$2" == "inspect" ]]; then
+  printf '%s\n' "${STUB_REPO_DIGEST:-}"
+  exit 0
+fi
+[[ "$1" == "compose" ]] && shift
+mode=""
+for arg in "$@"; do
+  case "$arg" in
+    config) mode=config ;;
+    pull) mode=pull ;;
+    up) mode=up ;;
+  esac
+done
+case "$mode" in
+  config) printf '%s\n' "${STUB_IMAGES:-}" ;;
+  up) exit "${STUB_UP_RC:-0}" ;;
+  *) exit 0 ;;
+esac
+STUB
+chmod +x "${RECIPE_SB}/bin/docker"
+CORE_RECIPE="$(awk '/^core: expose$/ {f=1; next} f && /^\t/ {print; next} f {exit}' "${MAKEFILE}")"
+CORE_SHELL="$(printf '%s\n' "${CORE_RECIPE}" | sed -e 's/^\t//' -e 's/^@//' -e 's/\$\$/$/g' -e 's/\$(COMPOSE_CMD)/docker/g' -e 's/\$(COMPOSE_FLAGS)/ /g')"
+OWN_TAG_REF="ghcr.io/champyod/cms-docker-core:sha-${SHA}"
+HARNESS_RECORD="${RECIPE_SB}/config/generated/deploy-digests.log"
+run_core_recipe() { # <exit code the stubbed up returns>; prints the recipe's output
+  ( cd "${RECIPE_SB}" && PATH="${RECIPE_SB}/bin:${PATH}" DEPLOYMENT_TYPE_OVERRIDE=img \
+      CMS_SKIP_IMAGE_VERIFY=1 STUB_IMAGES="${OWN_TAG_REF}" \
+      STUB_REPO_DIGEST="ghcr.io/champyod/cms-docker-core@${DIGEST}" STUB_UP_RC="$1" \
+      bash -c "${CORE_SHELL}" 2>&1 )
+}
+if [[ -z "${CORE_SHELL}" ]]; then
+  no "the core img recipe was extracted for the failed-up probe"
+else
+  OUT_UPFAIL="$(run_core_recipe 1)"; RC_UPFAIL=$?
+  if [[ "${RC_UPFAIL}" -ne 0 ]]; then
+    ok "a failed up aborts the img branch (rc ${RC_UPFAIL})"
+  else
+    no "a failed up aborts the img branch (rc ${RC_UPFAIL})"
+  fi
+  if grep -qF 'did not come up — no digest record was written' <<<"${OUT_UPFAIL}"; then
+    ok "a failed up is refused with the reason that no record was written"
+  else
+    no "a failed up is refused with the reason that no record was written"
+  fi
+  if [[ ! -f "${HARNESS_RECORD}" ]]; then
+    ok "a failed up leaves no digest record"
+  else
+    no "a failed up leaves no digest record (got: $(head -4 "${HARNESS_RECORD}" | tr '\n' ' '))"
+  fi
+  OUT_UPCONTROL="$(run_core_recipe 0)"; RC_UPCONTROL=$?
+  if [[ "${RC_UPCONTROL}" -eq 0 ]] && grep -qF "${OWN_TAG_REF}=ghcr.io/champyod/cms-docker-core@${DIGEST}" "${HARNESS_RECORD}" 2>/dev/null; then
+    ok "a successful up still reaches the recorder (control)"
+  else
+    no "a successful up still reaches the recorder (control, rc ${RC_UPCONTROL})"
+  fi
+fi
+
+
 printf '\n== summary ==\n'
 printf 'PASS: %d  FAIL: %d\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then exit 1; fi
