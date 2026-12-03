@@ -506,3 +506,17 @@ with `design:pair exists but the chain does not run it`, and restoring the chain
 
 The chain is now **50 gates** and reports **60 `OK -` verdicts**. A gate can no longer disappear quietly, which means
 the count in the record is now a fact about the chain rather than a habit of counting lines.
+### The selection checkbox is one definition again (2026-12-03)
+
+Four components retyped the shared checkbox class: the appearance field control, the backup selection section, the
+schedule form, the contest bulk-edit dialog and the multi-select primitive, each writing `size-4 accent-primary` with
+its own tail. The guard that claimed the checkbox had one definition matched only the **full** literal, so every
+partial copy was invisible to it — the same narrow-detector failure the second audit found in seventeen gates.
+
+All five now take `SELECTION_CHECKBOX_CLASS` and append only their own extras, and the guard matches the **class
+itself** wherever it is retyped: it asserts one owner and **zero hand-written copies**. The test passes on the
+widened form, which is the proof the copies are gone rather than merely renamed.
+
+`ContainerRow`'s custom switch-like checkbox is **not** converted: the shared class is a native input's accent, and
+this control is a filled button with its own geometry, so turning one into the other is a visual choice rather than
+an application. It stays recorded as the one centralisation finding that needs the owner's word.

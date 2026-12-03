@@ -4,6 +4,7 @@ import { Button } from '@/components/core/Button';
 import { Input } from '@/components/core/Input';
 import { SelectField } from '@/components/core/FormField';
 import { Stack } from '@/components/core/Layout';
+import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
 import { Text } from '@/components/core/Typography';
 import { BACKUP_TABLES } from '@/lib/backup-table-catalog';
 import { MAX_INTERVAL_MINS, MAX_NAME_LENGTH, MIN_INTERVAL_MINS } from '@/lib/backup-schedules';
@@ -41,7 +42,7 @@ function TableChecklist({ selected, disabled, onToggle }: TableChecklistProps) {
                         checked={selected.includes(table.name)}
                         disabled={disabled}
                         onChange={() => onToggle(table.name)}
-                        className="size-4 accent-primary shrink-0"
+                        className={`${SELECTION_CHECKBOX_CLASS} shrink-0`}
                     />
                     <span className="text-sm text-foreground truncate">{table.label}</span>
                     <span className="text-xs font-mono text-muted-foreground truncate">{table.name}</span>

@@ -109,11 +109,17 @@ describe('the fixes that a gate cannot see', () => {
     expect(nameless).toEqual([]);
   });
 
-  it('the selection checkbox has one definition', () => {
-    const literal = 'size-4 accent-primary cursor-pointer';
+  it('the selection checkbox has one definition and no hand-written copies', () => {
+    // WHY widened: the first version pinned only the full literal, so 'size-4 accent-primary' written in four
+    // components was invisible. The rule is the checkbox class, however much of it a caller retypes (2026-12-03).
     const sources = walk(resolve(ROOT, 'src')).map((path) => ({ path, text: readFileSync(path, 'utf8') }));
-    const owners = sources.filter(({ text }) => text.includes(`'${literal}'`)).map(({ path }) => path);
+    const owners = sources.filter(({ text }) => text.includes("'size-4 accent-primary cursor-pointer'")).map(({ path }) => path);
     expect(owners).toHaveLength(1);
     expect(owners[0]).toContain('SelectionColumn');
+    const copies = sources
+      .filter(({ path }) => !path.includes('SelectionColumn'))
+      .filter(({ text }) => text.includes('size-4 accent-primary'))
+      .map(({ path }) => path.replace(resolve(ROOT) + '/', ''));
+    expect(copies).toEqual([]);
   });
 });

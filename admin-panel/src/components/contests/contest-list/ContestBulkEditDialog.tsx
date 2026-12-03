@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
+import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { apiClient } from '@/lib/apiClient';
 import type { ContestData } from '@/lib/contests-repo';
@@ -119,7 +120,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <label className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <input type="checkbox" checked={changeStart} onChange={(event) => setChangeStart(event.target.checked)} className="size-4 accent-primary" />
+              <input type="checkbox" checked={changeStart} onChange={(event) => setChangeStart(event.target.checked)} className={SELECTION_CHECKBOX_CLASS} />
               Start time
             </label>
             <input
@@ -132,7 +133,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
           </div>
           <div className="space-y-2">
             <label className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <input type="checkbox" checked={changeStop} onChange={(event) => setChangeStop(event.target.checked)} className="size-4 accent-primary" />
+              <input type="checkbox" checked={changeStop} onChange={(event) => setChangeStop(event.target.checked)} className={SELECTION_CHECKBOX_CLASS} />
               Stop time
             </label>
             <input

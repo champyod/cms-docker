@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/core/Button';
+import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
 import { cn } from '@/lib/utils';
 
 /** One row the picker can offer: an id it stores and the label the operator reads. */
@@ -73,7 +74,7 @@ export function TargetMultiSelect({
             type="checkbox"
             checked={allSelected}
             onChange={(event) => onSelectAll(event.target.checked)}
-            className="size-4 accent-primary"
+            className={SELECTION_CHECKBOX_CLASS}
           />
           {copy.selectAll}
         </label>

@@ -7,6 +7,7 @@ import { triggerSelectiveBackup } from '@/app/actions/backups';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Stack } from '@/components/core/Layout';
+import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
 import { Text } from '@/components/core/Typography';
 import { BACKUP_TABLES, isLargeObjectDependency, validateTableSelection, withRequiredTables } from '@/lib/backup-table-catalog';
 import type { BackupTable } from '@/lib/backup-table-catalog';
@@ -43,7 +44,7 @@ function TableRow({ table, selected, disabled, locked, onToggle }: TableRowProps
                 checked={selected}
                 disabled={disabled || locked}
                 onChange={() => onToggle(table.name)}
-                className="size-4 accent-primary shrink-0 disabled:opacity-60"
+                className={`${SELECTION_CHECKBOX_CLASS} shrink-0 disabled:opacity-60`}
             />
             <span className="text-sm text-foreground truncate">{table.label}</span>
             <span className="text-xs font-mono text-muted-foreground truncate">{table.name}</span>

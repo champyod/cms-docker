@@ -2,6 +2,7 @@
 
 import { Input } from '@/components/core/Input';
 import { SelectField, TextareaField } from '@/components/core/FormField';
+import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
 
 import type { AppearanceField } from './appearanceSchema';
 
@@ -45,7 +46,7 @@ export function AppearanceFieldControl({
           checked={value === true}
           disabled={disabled}
           onChange={(event) => onChange(field.name, event.target.checked)}
-          className="size-4 accent-primary"
+          className={SELECTION_CHECKBOX_CLASS}
         />
         {field.label}
       </label>
