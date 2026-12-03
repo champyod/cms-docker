@@ -184,7 +184,7 @@ is one step and is already planned.
 | 26 | 243 raw controls (32px primitive vs ~48px ad-hoc) and 202 status colours (the gate's chip vs the decided one): which first, or neither yet? | one file per step: the control swaps to `Button`/`Input`/`Select` and the status colour to the decided chip, with the baseline lowered after each; `design:controls` and `design:colour` keep refusing anything new |
 | 27 | which surface renders the first withheld block (`DeniedSurface`), and which read path reports the first stale age (`StaleStrip`)? | one wiring step each: the surface passes its own headers and words to the component, and the read path supplies the age |
 
-What is already in place, so no answer lands on a broken base: 52 gates in `design:constraints`, every one
+What is already in place, so no answer lands on a broken base: 53 gates in `design:constraints`, every one
 falsified on a dead input and the chain itself covered by `tests/design-gate-controls.test.ts`; `DESIGN.md`
 enforcing its own two sections through `design:record-state`; 411 files / 5245 tests; tsc, eslint and the
 production build all green.
@@ -442,7 +442,7 @@ showed they were lying.
 **Run these to check the lane yourself, in this order.** From `admin-panel/`:
 
 ```
-bun run design:constraints     # 52 gates; every one has been seen to fail
+bun run design:constraints     # 53 gates; every one has been seen to fail
 bun x vitest run               # 410 files, 5,238 tests
 bun x tsc --noEmit             # quiet
 bun run build                  # exits 0
@@ -503,7 +503,7 @@ blocks panel as the first consumer would put two concealments on one page — in
 **A seventh decision joined the queue today (2026-12-03).** Reading the landing branch for the merge survey showed that another lane had already decided block concealment, differently, two days earlier: `LockedSection` names the missing key and is live on two security pages, while this lane's 23d says the mark states "Behind the rope" and never names a permission. Row 31 carries the conflict with both dates and draws both shapes on one page frame (topic 31), and the restore script now refuses to report the board restored unless seven topics are present. Layer order in this record is by date, so the later decision does not silently win: it is on an unmerged branch and the earlier one is serving readers today.
 **What landing this lane would actually impose (measured 2026-12-03).** The landing branch's panel has **no design
 gates at all**: `admin-panel/scripts` there contains **zero** `__check_*.mjs` and `package.json` has **no**
-`design:*` alias. Those 52 gates exist only on this lane.
+`design:*` alias. Those 53 gates exist only on this lane.
 
 And the panel on the landing branch still carries the old design: **181 files contain a non-square radius utility**
 (`rounded-md|lg|xl|2xl|3xl|full`), **407 occurrences**, every one of which fails this lane's `design:shape` gate;
@@ -640,7 +640,7 @@ A subagent was briefed to catch a false claim rather than to agree, given the co
 whose output would look identical with its rule broken. It ran every command itself and returned **seven measured
 confirmations and three disagreements**.
 
-**Confirmed, with its own numbers:** the chain (exit 0, 62 `OK -` lines, 0 `problem`), the suite (411 files /
+**Confirmed, with its own numbers:** the chain (exit 0, 63 `OK -` lines, 0 `problem`), the suite (411 files /
 5,246 tests), tsc (silent), the record (56 decided / 7 open, ids 25–31), the dialog ratchet (1), the empty-row
 ratchet (0), status colours (**178 in 97 files**), raw controls (**242 in 100 files**), the pair sweep (**16 hover,
 0 resting**, untruncated), the board (**7 topics, zero external resource loads**, fonts inline), and the integration
