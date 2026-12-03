@@ -359,6 +359,20 @@ decision), dropping `h-11` is not enough: the shared surface's `py-2` comes down
 surfaces follow one file each; then `bun scripts/__check_control_height.mjs --update` records a world with
 no 44px control and `--control-height` becomes the definition every field uses instead of an unused token.
 
+### What each direction in row 30 actually costs (2026-12-03)
+
+Measured, so the owner's answer is informed about the work it implies rather than about a preference alone:
+
+| Direction | The work, counted |
+|---|---|
+| **32 everywhere (the recorded decision)** | the shared field surface moves from `py-2` to about `py-1.5` (1 file, and 8 files inherit it); the 29 files on the Input adapter lose `h-11` (1 adapter file, since the class lives once); 9 hand-rolled select surfaces follow; the row constant `h-10 density:h-8` becomes `h-8` (1 file); the 2 files with their own row heights follow; and an identity row at 40 needs its own override, because one shared constant cannot be 32 for most rows and 40 for identity rows. **The 32px action needs a new size in the Button adapter** (1 file, new API surface) or the bar's actions stay 44 and the bar stays 58. |
+| **44 everywhere** | the shared field surface moves from `py-2` to about `py-3` (1 file); the row constant becomes `h-11` (1 file); the 2 files with their own rows follow; the adapter, the selects and every Button already render 44, so nothing else moves. The bar would then be **58 with 44 actions** unless its own padding changes too. |
+| **keep the three measured heights** | nothing in the panel moves; `DESIGN.md` row 7 is amended with the owner's wording and date, the `--row-height` and `--control-height` tokens are either set to what renders or deleted, and the height gate is re-baselined to a state with three heights and no declared 32. |
+
+The first direction is the only one that closes the gap between the record and the rendering **and** needs a new
+Button size; the second keeps every component at one height and needs a new field padding; the third is a record
+change and leaves the panel exactly as it renders today.
+
 Nothing above is applied now: the lane applies a decision after it is recorded, never before.
 Every path the plan names was checked to exist on 2026-12-03 (thirteen of thirteen, after row 30 joined the plan), so a reader applying an answer will not chase a stale file name. The audit resolves each path against the panel and against the repository root, because the clause-4 note names repository paths and the rest name panel ones.
 
