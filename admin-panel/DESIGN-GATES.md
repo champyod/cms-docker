@@ -328,3 +328,18 @@ aria-invalid border (the field fixes), the density variant, the shimmer, the squ
 
 That closes the loop the session opened: a class that emits nothing is invisible no matter how correct the source
 looks, so every fix was verified where a reader would actually meet it.
+### What the comparison harness cannot show, and why (2026-12-03)
+
+The board renders what the panel is made of, not the whole panel. Three surfaces cannot be drawn there, each for
+a reason worth writing down so the next renderer does not mistake a red banner for a broken page:
+
+- **The login page** is a client component that imports the server actions module; the harness shims the router,
+  not `@/app/actions/*`, so the bundle cannot resolve them. Its parts are all verified primitives (`Card`,
+  `Input`, `Button`, `Stack`, `Text`, `AuthBackground`, `LogoMark`) and its own unique content is copy the
+  dictionary gate checks.
+- **The command palette** imports entity searchers that reach the database, for the same reason.
+- **A page whose data arrives from Prisma** needs a server render, which a static comparison page is not.
+
+So the honest statement of coverage is this: the comparison proves the design system's components and their states,
+and the pages built from them are covered by the gates that read their source. Neither instrument alone is the
+panel; together they are why a claim in this record can be checked.
