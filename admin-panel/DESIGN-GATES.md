@@ -380,3 +380,16 @@ check whose output would look identical with its rule broken. It confirmed seven
 returned three disagreements: this one, the eslint cap below, and a stale scaffold sentence. Four of the four
 bands it checked on my ledger were right; the one that was wrong was the one **I** had never re-measured after
 widening anything.
+### The chain now proves its own manifest (2026-12-03)
+
+`design:constraints` is a hand-written `&&` list, so a gate dropped from the list — or a gate file no alias runs —
+leaves the chain green with one fewer rule, and **nothing in the output says so**. The independent audit named this
+as the sharpest way the chain could lie: a passing line count is not evidence that every gate ran.
+
+`design:chain` closes it by measuring the list itself: every chained name must resolve to an alias, **every gate
+alias must be in the chain**, every alias must point at a file that exists, and every `__check_*.mjs` on disk must
+be reachable from an alias. Falsified the moment it was written: removing `design:pair` from the chain made it fail
+with `design:pair exists but the chain does not run it`, and restoring the chain made it pass.
+
+The chain is now **50 gates** and reports **60 `OK -` verdicts**. A gate can no longer disappear quietly, which means
+the count in the record is now a fact about the chain rather than a habit of counting lines.
