@@ -319,3 +319,12 @@ three the same height because their bodies are the same. So the width rule is ta
 The measurement itself needed a frame delay: the effect runs when the body mounts, before the portal content is
 committed, so the first query found no dialog and printed "no dialog found". That is the seventh instrument
 detail of the session, and the same lesson: ask the thing that exists.
+### Every fix that depends on a compiled rule, checked in the production bundle (2026-12-03)
+
+The fixes of this session either change source or change a rule the build has to emit. The bundle was rebuilt and
+read back: **eleven of eleven present, none missing** — the primary and destructive surface fills and their
+foregrounds (the two invisible buttons), the accent foreground (the count chip), the disabled opacity and the
+aria-invalid border (the field fixes), the density variant, the shimmer, the square corners and the hard offset.
+
+That closes the loop the session opened: a class that emits nothing is invisible no matter how correct the source
+looks, so every fix was verified where a reader would actually meet it.
