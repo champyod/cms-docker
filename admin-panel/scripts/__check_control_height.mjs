@@ -25,7 +25,6 @@ function files(dir, out = []) {
 }
 
 /** A hand-rolled control that states its own height instead of taking it from the shared surface. */
-const OWN_HEIGHT = /\bh-(?:5|6|7|8|9|10|11|12|13|14|16|20)\b/;
 const FORTY = /\bh-11\b/;
 const NOT_FORTY = /\bh-(?:5|6|7|8|9|10|12|13|14|16|20)\b/;
 const FIELD_SHAPE = /border border-input|border-input/;
