@@ -9,6 +9,7 @@ import { useFormatTimestamp } from '@/components/layout/TimezoneProvider';
 import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import type { Dictionary } from '@/lib/dictionary';
 import type { QuestionResolutionKind } from '@/app/actions/questions';
+import { fieldClasses } from '@/components/core/fieldStyles';
 
 export interface QuestionRow {
   id: number;
@@ -40,7 +41,7 @@ interface Props {
   onIgnore: (id: number, ignored: boolean) => void;
 }
 
-const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] focus-visible:ring-ring/50';
+const FIELD_CLASSES = fieldClasses(false);
 
 interface QuestionGates {
   readonly showReply: boolean;

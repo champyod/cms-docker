@@ -529,3 +529,14 @@ degrading one letter-space at a time.
 
 `design:label-class` counts them as a ratchet that may only fall. Falsified by adding one more retyped caption, which
 raises the count and fails. The chain is now **51 gates**.
+### Six retyped field surfaces now use the shared one (2026-12-03)
+
+Six files defined their own `FIELD_CLASSES` from a copy of the field surface, and every copy was **behind the
+decided one**: it carried the border, the padding and the focus ring but **not `disabled:cursor-not-allowed
+disabled:opacity-45` and not `aria-invalid:`** — which is the same defect the settings page had, where a field the
+reader cannot edit looks editable. They now call `fieldClasses(false)`, so the decided states reach them from one
+source.
+
+The remaining retyped surfaces are inline `className` strings in five files (two h-11 variants, one `font-mono`
+textarea, one countdown menu, one ranking combobox); they are the next batch, and a ratchet will count them so a
+seventh copy cannot arrive unnoticed.

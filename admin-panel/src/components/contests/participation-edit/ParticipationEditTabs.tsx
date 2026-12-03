@@ -4,9 +4,10 @@ import { PasswordFieldWithKind } from '@/components/core/PasswordFieldWithKind';
 import { SavedSecretReveal, type SavedSecretResult } from '@/components/core/SavedSecretReveal';
 import { Button } from '@/components/core/Button';
 import type { PasswordKind } from '@/lib/password-format';
+import { fieldClasses } from '@/components/core/fieldStyles';
 
 const LABEL_CLASSES = 'mb-2 block text-xs font-bold uppercase tracking-widest text-muted-foreground';
-const FIELD_CLASSES = 'w-full rounded-none border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-[length:var(--focus-ring-width)] focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] focus-visible:ring-ring/50';
+const FIELD_CLASSES = fieldClasses(false);
 
 interface SettingsForm {
   hidden: boolean;
