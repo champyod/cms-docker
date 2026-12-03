@@ -504,7 +504,7 @@ alias must be in the chain**, every alias must point at a file that exists, and 
 be reachable from an alias. Falsified the moment it was written: removing `design:pair` from the chain made it fail
 with `design:pair exists but the chain does not run it`, and restoring the chain made it pass.
 
-The chain is now **51 gates** and reports **61 `OK -` verdicts**. A gate can no longer disappear quietly, which means
+The chain is now **52 gates** and reports **62 `OK -` verdicts**. A gate can no longer disappear quietly, which means
 the count in the record is now a fact about the chain rather than a habit of counting lines.
 ### The selection checkbox is one definition again (2026-12-03)
 
@@ -528,7 +528,7 @@ task editors). Every copy is legible, so no contrast or token gate could see the
 degrading one letter-space at a time.
 
 `design:label-class` counts them as a ratchet that may only fall. Falsified by adding one more retyped caption, which
-raises the count and fails. The chain is now **51 gates**.
+raises the count and fails. The chain is now **52 gates**.
 ### Six retyped field surfaces now use the shared one (2026-12-03)
 
 Six files defined their own `FIELD_CLASSES` from a copy of the field surface, and every copy was **behind the
@@ -540,3 +540,8 @@ source.
 The remaining retyped surfaces are inline `className` strings in five files (two h-11 variants, one `font-mono`
 textarea, one countdown menu, one ranking combobox); they are the next batch, and a ratchet will count them so a
 seventh copy cannot arrive unnoticed.
+### The field surface as a ratchet (2026-12-03)
+
+`design:field-copy` counts a retyped field surface outside `fieldClasses()`: **16 remain in 16 files**. Each is the
+same defect the six migrated copies had — a surface missing the decided disabled and invalid states — and the count
+may only fall. Falsified by adding one more copy, which raises the count and fails. The chain is now **52 gates**.
