@@ -7,6 +7,7 @@ import { Button } from '@/components/core/Button';
 import { toast } from 'sonner';
 import { Dialog } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';
+import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
 import type { Dictionary } from '@/lib/dictionary';
 import { interpolate } from '@/lib/interpolate';
 
@@ -119,7 +120,7 @@ export function TeamRotateAccountsDialog({
         <label className="flex items-center gap-2 text-sm text-foreground">
           <input
             type="checkbox"
-            className="size-4 accent-primary cursor-pointer"
+            className={SELECTION_CHECKBOX_CLASS}
             checked={includeTeam}
             onChange={(event) => setIncludeTeam(event.target.checked)}
           />

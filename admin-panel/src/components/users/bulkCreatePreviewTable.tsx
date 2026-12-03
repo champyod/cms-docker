@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
+import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
 import { ROW_CHECKED_CLASSES } from '@/hooks/shortcut-rows';
 import type { PreviewRow } from './csvPreview';
 
@@ -10,7 +11,7 @@ const CARD_FIELDS = ['first_name', 'last_name', 'username', 'password', 'email',
 type CardField = (typeof CARD_FIELDS)[number];
 const MAX_VISIBLE_PREVIEW_ROWS = 100;
 
-const CHECKBOX_CLASS = 'size-4 accent-primary cursor-pointer';
+const CHECKBOX_CLASS = SELECTION_CHECKBOX_CLASS;
 
 interface PreviewTableProps {
   /** What the table holds; topic 17 requires it on every list table. */

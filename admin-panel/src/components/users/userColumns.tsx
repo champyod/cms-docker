@@ -1,10 +1,13 @@
+import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';
 import { StateChip } from '@/components/core/StateChip';
 import { CellText } from '@/components/core/CellText';
 import type { ResponsiveColumn, ResponsiveRowProps } from '@/components/core/ResponsiveTable';
 import type { UsersPageRow } from '@/lib/prisma-selects';
 import type { BuildUserColumnsArgs, UserRow } from './userTableTypes';
 
-export const CHECKBOX_CLASS = 'size-4 accent-primary cursor-pointer';
+// Why this is the core constant and not a copy: the same control was written out three times in this panel,
+// once in core and twice here, and three copies of one class string is how two tables stop matching.
+export const CHECKBOX_CLASS = SELECTION_CHECKBOX_CLASS;
 
 function teamCodes(user: UsersPageRow): string {
   const codes = (user.participations || [])
