@@ -237,3 +237,17 @@ directory. They were reconciled rather than assumed, through the alias, because 
 A first attempt at this audit compared file names with alias names and reported fourteen mismatches that were
 spellings, not gaps; the reconciliation through the alias removed all of them. That is the fourth instrument error
 of the session, and the same lesson: a comparison has to resolve what it compares.
+### The status-colour ratchet was overstated, and is now true (2026-12-03)
+
+The gate counted 202 status colours in 106 files. Two of its own rules were wrong, and fixing them lowered the
+count by 24 without a single edit to a component:
+
+- **The decided renderer was missing from the allow-list.** `StateChip` is the component topic 8 chose for a state,
+  and the gate counted the four colours in its own tone map as debt.
+- **State-prefixed colours were counted as status.** `hover:text-primary` is interaction feedback that topic 8
+  decided on purpose (hover flips the fill to the ground with accent ink). Twenty of the twenty-four were exactly
+  that: the decision itself looked like debt.
+
+The ratchet now reads **178 in 97 files**, its baseline is lowered to that, and the gate was falsified in the new
+shape: a plain `text-warning` outside an allowed file exits 1 with `baseline allows 0`. The remaining 178 are the
+real question queue row 26 asks, because every one of them is a status colour written by hand where a chip exists.

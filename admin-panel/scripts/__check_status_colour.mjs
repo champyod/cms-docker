@@ -29,9 +29,14 @@ const ALLOWED = [
   /^src\/components\/dashboard\/DashboardSurface\.tsx$/, // the one place a status glyph is tinted
 ];
 
+// Why the lookbehinds: a colour carried by a hover, active, focus or group-hover state is interaction feedback,
+// and topic 8 decided exactly that (hover flips the fill to the ground with accent ink). Counting it as a status
+// colour made the decision itself look like debt.
+const STATE = ['hover:', 'active:', 'focus:', 'focus-visible:', 'group-hover:', 'disabled:'];
+const notState = STATE.map((prefix) => '(?<!' + prefix + ')').join('');
 const PATTERNS = [
-  /\btext-(warning|info|primary|success|destructive)\b/g,
-  /\bbg-(warning|info|primary|success|destructive)\/\d+\b/g,
+  new RegExp(notState + '\\btext-(warning|info|primary|success|destructive)\\b', 'g'),
+  new RegExp(notState + '\\bbg-(warning|info|primary|success|destructive)\\/\\d+\\b', 'g'),
 ];
 
 function walk(dir, out = []) {
