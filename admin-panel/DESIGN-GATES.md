@@ -187,3 +187,10 @@ the change that took warning ink from 4.28:1 to above the bar.
 The count of failures is 16, and every one of them is a HOVER pair: ten ink-on-accent, four maroon-on-accent,
 two accent-foreground on a partly transparent accent. Nothing at rest fails anywhere in the app, which means the
 rest of the surface is legible without waiting for the hover question to be answered.
+### Reproducing the app-wide measurement (2026-12-03)
+
+The chain measures the primitive layer. The wider reading is one command, and it prints the failures it finds
+rather than a summary: `PAIR_SCOPE=all bun scripts/__check_pair_contrast.mjs`. It exits 1 today, because 16 hover
+pairs are below the bar, and that exit is the honest state: the resting surface is clean and the hover states
+wait on queue row 29. Nothing in the chain depends on that command, which is why the lane stays green while the
+question is open.
