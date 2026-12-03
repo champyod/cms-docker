@@ -353,3 +353,7 @@ reading names, dropping the `hover:text-accent-foreground` that the maroon fill 
 reaches zero, and only then may that command join the chain.
 
 Nothing above is applied now: the lane applies a decision after it is recorded, never before.
+Every path the plan names was checked to exist on 2026-12-03 (eight of eight), so a reader applying an answer
+will not chase a stale file name: `src/components/layout/ShortcutOverlay.tsx`, `scripts/__check_dialog.mjs`,
+`scripts/status-colour-baseline.json`, `scripts/__check_status_colour.mjs`, `scripts/raw-controls-baseline.json`,
+`tests/surface-pairings.test.tsx` and `scripts/__check_pair_contrast.mjs`.
