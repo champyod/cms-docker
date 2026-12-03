@@ -6,6 +6,8 @@ import { Dialog } from '@/components/core/Dialog';
 import { Button } from '@/components/core/Button';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { fieldClasses } from '@/components/core/fieldStyles';
+import { LABEL_CLASSES } from '@/components/core/fieldStyles';
+import { cn } from '@/lib/utils';
 
 interface AvailableTeam {
   id: number;
@@ -62,7 +64,7 @@ export function TeamBulkAddModal({ isOpen, onClose, contestId, teams: availableT
       {error && <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-muted-foreground">Select Team</label>
+          <label className={cn(LABEL_CLASSES, 'mb-2 block')}>Select Team</label>
           <select
             value={selectedTeamId ?? ''}
             onChange={(e) => setSelectedTeamId(e.target.value ? parseInt(e.target.value) : null)}

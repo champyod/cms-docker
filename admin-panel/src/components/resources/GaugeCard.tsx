@@ -2,6 +2,7 @@
 
 import { Card } from '@/components/core/Card';
 import { cn } from '@/lib/utils';
+import { LABEL_CLASSES } from '@/components/core/fieldStyles';
 
 export interface GaugeCardProps {
   icon: React.ReactNode;
@@ -31,7 +32,7 @@ export function GaugeCard({ icon, label, source, percent, tone, className }: Gau
     >
       <div className="flex items-center gap-2 mb-2">
         {icon}
-        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+        <span className={LABEL_CLASSES}>
           {label} {source === null ? '' : source}
         </span>
       </div>

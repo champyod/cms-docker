@@ -11,6 +11,7 @@ import type { ContestData } from '@/lib/contests-repo';
 import { toZoneInstants } from '../contest-modal/contestFormMappers';
 import { fieldClasses } from '@/components/core/fieldStyles';
 import { cn } from '@/lib/utils';
+import { LABEL_CLASSES } from '@/components/core/fieldStyles';
 
 type SwitchState = 'unchanged' | 'on' | 'off';
 
@@ -109,7 +110,7 @@ export function ContestBulkEditDialog({ isOpen, onClose, contestIds, onSuccess }
       {error && <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert>}
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="block text-xs font-bold uppercase tracking-widest text-muted-foreground">Timezone</label>
+          <label className={cn(LABEL_CLASSES, 'block')}>Timezone</label>
           <input
             type="text"
             value={timezone}

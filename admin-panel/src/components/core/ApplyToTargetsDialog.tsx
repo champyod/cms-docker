@@ -11,6 +11,7 @@ import { useDictionary } from '@/hooks/useDictionary';
 import { apiClient } from '@/lib/apiClient';
 import { LIMIT_FIELDS, type LimitFieldName } from '@/lib/limits';
 import type { LimitPatch } from '@/lib/limit-patch';
+import { LABEL_CLASSES } from '@/components/core/fieldStyles';
 
 export type TargetKind = 'contest' | 'task';
 
@@ -221,7 +222,7 @@ function ApplyTargetsBody({
 
         {kinds.map((kind) => (
           <div key={kind} className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{copy[LABEL_KEY[kind]]}</p>
+            <p className={LABEL_CLASSES}>{copy[LABEL_KEY[kind]]}</p>
             <TargetMultiSelect
               options={options[kind] ?? []}
               selectedIds={new Set(selected[kind] ?? [])}

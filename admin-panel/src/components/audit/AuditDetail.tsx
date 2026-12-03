@@ -3,6 +3,8 @@
 import { Copy, Check } from 'lucide-react';
 import type { AuditDetailRow } from '@/app/actions/audit';
 import type { AuditDict } from './auditTypes';
+import { LABEL_CLASSES } from '@/components/core/fieldStyles';
+import { cn } from '@/lib/utils';
 
 interface AuditDetailContentProps {
   detail: AuditDetailRow;
@@ -79,13 +81,13 @@ export function AuditDetailContent({ detail, dict, copiedField, onCopy }: AuditD
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+          <h4 className={cn(LABEL_CLASSES, 'mb-2')}>
             {dict.beforeValues}
           </h4>
           <AuditJsonValue value={detail.before_values} label="before" copiedField={copiedField} onCopy={onCopy} />
         </div>
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+          <h4 className={cn(LABEL_CLASSES, 'mb-2')}>
             {dict.afterValues}
           </h4>
           <AuditJsonValue value={detail.after_values} label="after" copiedField={copiedField} onCopy={onCopy} />

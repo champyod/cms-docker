@@ -9,6 +9,8 @@ import { InlineAlert } from '@/components/core/InlineAlert';
 import { TargetMultiSelect } from '@/components/core/TargetMultiSelect';
 import { useDictionary } from '@/hooks/useDictionary';
 import { apiClient } from '@/lib/apiClient';
+import { LABEL_CLASSES } from '@/components/core/fieldStyles';
+import { cn } from '@/lib/utils';
 
 interface ContestOption {
   id: number;
@@ -94,7 +96,7 @@ export function TaskBulkAssignDialog({ isOpen, onClose, taskIds, onSuccess }: Ta
       {error && <InlineAlert tone="destructive" density="regular" className="mb-4">{error}</InlineAlert>}
       <div className="space-y-4">
         <div>
-          <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-muted-foreground">{copy.contests}</label>
+          <label className={cn(LABEL_CLASSES, 'mb-2 block')}>{copy.contests}</label>
           <TargetMultiSelect
             options={contests.map((contest) => ({ id: contest.id, label: contest.name }))}
             selectedIds={new Set(selectedIds)}

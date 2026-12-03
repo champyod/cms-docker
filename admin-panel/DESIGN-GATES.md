@@ -571,3 +571,12 @@ of them a locked field looked editable and a rejected value looked accepted.
 
 The ratchet's descent: **16 → 12 → 8 → 0**, with the gate printed in every verdict along the way. It stays in the
 chain at zero, because zero is the state a new copy has to fail against.
+### The caption copies that already agreed with the shared spacing are migrated (2026-12-03)
+
+Seven caption literals in six files already carried `tracking-widest` — the shared class's own value — and differed
+only by a margin or a `block` display, so they are now `cn(LABEL_CLASSES, '…')` with no visual change at all. The
+ratchet fell **83 → 76 across 50 files**.
+
+The remaining spread is the decision this cannot touch: **49 carry no tracking, 21 `tracking-wider`, 6 `tracking-widest`
+with an extra size token**. Row 33 asks which one the panel keeps, and until it is answered those copies stay
+counted rather than silently rewritten.
