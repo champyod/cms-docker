@@ -92,6 +92,23 @@ describe('the fixes that a gate cannot see', () => {
     expect(untitled).toEqual([]);
   });
 
+
+  it('every icon-only button carries a name', () => {
+    // Measured on 2026-12-03: 36 icon-only Button uses, all with aria-label or tooltip. An icon-only control with
+    // neither is unnameable to a screen reader, which is the one thing the tooltip decision cannot fix afterwards.
+    const files = walk(resolve(ROOT, 'src'));
+    const nameless: string[] = [];
+    for (const path of files) {
+      const source = readFileSync(path, 'utf8');
+      for (const match of source.matchAll(/<Button\b/g)) {
+        const window = source.slice(match.index, match.index + 400);
+        if (!/iconOnly/.test(window)) continue;
+        if (!/aria-label=|tooltip=|ariaLabel=/.test(window)) nameless.push(path.replace(resolve(ROOT) + '/', ''));
+      }
+    }
+    expect(nameless).toEqual([]);
+  });
+
   it('the selection checkbox has one definition', () => {
     const literal = 'size-4 accent-primary cursor-pointer';
     const sources = walk(resolve(ROOT, 'src')).map((path) => ({ path, text: readFileSync(path, 'utf8') }));

@@ -360,3 +360,6 @@ All six topics were opened in dark and read: the pressed topic and mode take the
 ### Every dialog has a name (2026-12-03)
 
 Measured: **48 `<Dialog>` uses in feature code, all 48 pass a `title`**, so each has an accessible name. Pinned by a guard so a fifty-ninth cannot arrive nameless. The measurement is a clean result rather than a defect, and it is recorded because a clean result that was never checked looks exactly like one that was.
+### Every icon-only control is nameable (2026-12-03)
+
+Measured: **36 icon-only `Button` uses across the panel, all 36 with an `aria-label` or a `tooltip`**, so none is unnameable to a screen reader. Pinned by a guard. This is the second clean measurement in a row, which is the point worth recording: the guard line has stopped finding defects, so the next rounds will be verification only rather than more guards.
