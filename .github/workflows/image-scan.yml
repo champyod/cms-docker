@@ -1,12 +1,18 @@
 # Nightly image scan — what we PIN, not what we build.
 #
-# WHY this workflow exists: ci.yml's `container-scan` builds cms-admin-panel:scan from our own
-# Dockerfile and scans that one image. Every third-party image this stack runs (postgres, nginx,
-# redis, vault, the monitoring pair, …) is digest-pinned in docker-compose*.yml and nothing reads
-# those digests, so a CVE published against an image we already run has no signal anywhere: the
-# stack keeps starting the vulnerable digest and nobody is told. Measured by hand 2026-10-25 with
-# this same trivy: postgres:15 carried 88 CRITICAL/HIGH findings, 26 of them fixable, and no job
-# in this repository would ever have said so.
+# WHY this workflow exists: ci.yml's `container-scan` scans every image this repository builds —
+# its matrix is derived from the build-and-push jobs, one arm per image (six today) — but it runs
+# only on a pull request and never reads the pinned third-party images. Every third-party image
+# this stack runs (postgres, nginx, redis, vault, the monitoring pair, …) is digest-pinned in
+# docker-compose*.yml and nothing reads those digests, so a CVE published against an image we
+# already run has no signal anywhere: the stack keeps starting the vulnerable digest and nobody is
+# told. Measured by hand 2026-10-25 with this same trivy: postgres:15 carried 88 CRITICAL/HIGH
+# findings, 26 of them fixable, and no job in this repository would ever have said so.
+#
+# WHAT the own-image skip rests on: the inventory skips ghcr.io/champyod/* because ci.yml's
+# `container-scan` scans every image the build jobs produce. A skip on a promise is exactly the blind
+# spot this workflow exists to remove, so the core image — the one carrying the Python tree — is
+# resolved to the digest its tag serves and scanned by that digest (own-digest) every night.
 #
 # WHY it is NOT part of ci.yml and NOT in the `CI` aggregator: this is an advisory scan, and it
 # fails on data that arrives without a commit — a CVE feed overnight, a base image rebuilt. A
@@ -53,7 +59,8 @@ jobs:
   scan:
     name: Trivy (pinned third-party images)
     runs-on: ubuntu-latest
-    # 13 images × 2 passes, plus the vulnerability database on a cold cache. Generous because a
+    # 13 third-party images plus one own digest ref, × 2 passes, plus the vulnerability database on
+    # a cold cache. Generous because a
     # timeout is indistinguishable from "nothing found" in the job list, which is the failure
     # mode this workflow exists to remove.
     timeout-minutes: 60
@@ -81,6 +88,17 @@ jobs:
           # nothing would then look like a successful step.
           bash scripts/__image_scan.sh refs --out "$out" > "$out/refs.txt"
           cat "$out/refs.txt"
+          echo "refs scanned: $(grep -c . "$out/refs.txt")"
+
+      # WHY one own image is added by digest: the discovery above skips ghcr.io/champyod/* on the
+      # promise that ci.yml's container-scan scans them. A promise nothing checks is this workflow's
+      # own failure mode, so the newest core image is resolved to the digest its tag serves and
+      # appended — a skip this workflow can verify, rather than a comment it trusts.
+      - name: Add one own image by digest
+        run: |
+          out="${RUNNER_TEMP}/image-scan"
+          bash scripts/__image_scan.sh own-digest >> "$out/refs.txt"
+          tail -n 1 "$out/refs.txt"
           echo "refs scanned: $(grep -c . "$out/refs.txt")"
 
       # The policy run: severity CRITICAL,HIGH with --ignore-unfixed and the rendered waivers, the
