@@ -251,3 +251,17 @@ count by 24 without a single edit to a component:
 The ratchet now reads **178 in 97 files**, its baseline is lowered to that, and the gate was falsified in the new
 shape: a plain `text-warning` outside an allowed file exits 1 with `baseline allows 0`. The remaining 178 are the
 real question queue row 26 asks, because every one of them is a status colour written by hand where a chip exists.
+### The record-verb floor was checked against the routes (2026-12-03)
+
+The gate keeps eight row-action carriers and says each has a reason. Those reasons were verified rather than
+repeated:
+
+- **Five are sub-tables inside a record** — questions and participants inside the contest record, datasets inside
+  the task record, env rows inside the settings page, registry rows inside the services page. Topic 20 governs what
+  a LIST row states; a sub-table inside a record is not a list row.
+- **Three are lists whose record route does not exist.** Checked against the route tree: there is no
+  `administration/admins/[id]`, no `administration/groups/[id]` and no `infrastructure/containers/[id]`. A verb has
+  nowhere to move to, so the floor is not laziness but the absence of a destination, and creating a record route is
+  a new public surface, which is the owner's.
+
+So the eight are a floor with a reason each, and the number cannot fall without a decision about new routes.
