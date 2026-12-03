@@ -405,7 +405,7 @@ The board is one self-contained file, so it opens without a server at
 `file:///mnt/Datas/Champ/Coding/Repos/CMS-Hub/.scratch/panel-design/comparison.html`; the tailnet copy at
 `http://100.93.167.71:4173/comparison.html` exists only while the preview job runs, and both show the same bytes
 because the build inlines the CSS and the bundle into the one file.
-Verified on 2026-12-03: the file opened from that `file://` path renders the whole board with **zero** external
+\nA turn that renders anything other than the board ends by running `bash .scratch/panel-design/tools/restore-board.sh`, which rebuilds it and refuses to report success unless all six topics are present. The script exists because measurement pages overwrote the deliverable twice in one afternoon, and the failure was only visible in a byte count and a screenshot.\nVerified on 2026-12-03: the file opened from that `file://` path renders the whole board with **zero** external
 `src` or `href` references, and the nineteen `www.w3.org` strings inside it are SVG namespaces rather than
 fetches, so opening it needs nothing but a browser.
 
