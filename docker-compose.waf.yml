@@ -62,7 +62,7 @@ x-logging: &cms-logging
 services:
   grader-waf:
     logging: *cms-logging
-    image: owasp/modsecurity-crs:nginx-alpine@sha256:b8d5bbf88c643800e31b248993858c335e4907ba0ee473d0c81c5726fb2c1bdc
+    image: owasp/modsecurity-crs:nginx-alpine@sha256:1c939a520bdcbd39c1f4ea3f2ef2b7c17963131a5725c252ec09bacaab995c92
     container_name: grader-waf
     restart: unless-stopped
     profiles:
