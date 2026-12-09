@@ -476,5 +476,134 @@ else
   no "${unpinned} of ${uses_count} uses: are not SHA-pinned with a version comment"
 fi
 
+
+printf '\n== the scan set is the build set, derived not listed ==\n'
+
+# F-9003: six build-and-push jobs and one hand-written scan target meant five images shipped
+# unscanned. The fix derives the matrix from the build jobs; a hardcoded list cannot pass this, and
+# neither can a list that stopped growing with the jobs.
+jobs_file="$tmp/build-jobs.txt"
+grep -oE '^  build-and-push-[A-Za-z0-9._-]+:' "$CI" 2>/dev/null | sed -e 's/^  //' -e 's/:$//' | sort > "$jobs_file"
+build_count="$(grep -c . "$jobs_file" 2>/dev/null || true)"
+if [ "$build_count" -gt 0 ]; then
+  ok "ci.yml declares ${build_count} build-and-push jobs"
+else
+  no "ci.yml declares no build-and-push jobs — this section would prove nothing"
+fi
+
+if grep -qF 'scripts/__image_scan.sh build-targets' "$CI" 2>/dev/null; then
+  ok "ci.yml derives the scan set with scripts/__image_scan.sh build-targets"
+else
+  no "ci.yml does not derive the scan set from the build jobs"
+fi
+if grep -qF 'fromJSON(needs.scan-targets.outputs.matrix)' "$CI" 2>/dev/null; then
+  ok "container-scan runs the derived matrix, not a hand-written target"
+else
+  no "container-scan does not run a derived matrix"
+fi
+if ! grep -qF 'image-ref: cms-admin-panel:scan' "$CI" 2>/dev/null; then
+  ok "the old single hand-written scan target is gone"
+else
+  no "the single hand-written scan target is still in ci.yml"
+fi
+
+matrix="$(bash "$SCAN" build-targets 2>/dev/null)"
+if [[ "$matrix" == '{"include":['*']}' ]]; then
+  ok "build-targets prints one matrix object"
+else
+  no "build-targets did not print a matrix (got: $(printf '%s' "$matrix" | cut -c1-120))"
+fi
+printf '%s' "$matrix" | grep -o '"job":"[^"]*"' | sed -e 's/"job":"//' -e 's/"$//' | sort > "$tmp/matrix-jobs.txt"
+printf '%s' "$matrix" | grep -o '"image":"[^"]*"' | sed -e 's/"image":"//' -e 's/"$//' | sort > "$tmp/matrix-images.txt"
+if diff -q "$jobs_file" "$tmp/matrix-jobs.txt" >/dev/null 2>&1; then
+  ok "every build job has exactly one scan arm ($(grep -c . "$tmp/matrix-jobs.txt") of ${build_count})"
+else
+  no "the scan matrix does not match the build jobs: $(diff "$jobs_file" "$tmp/matrix-jobs.txt" 2>/dev/null | tr '\n' ' ')"
+fi
+if [ "$(grep -c . "$tmp/matrix-images.txt" 2>/dev/null || true)" = "$(grep -c . "$tmp/matrix-jobs.txt" 2>/dev/null || true)" ] &&
+   [ -z "$(uniq -d "$tmp/matrix-images.txt" 2>/dev/null)" ]; then
+  ok "each scan arm names a distinct image"
+else
+  no "the scan arms do not name distinct images: $(tr '\n' ' ' < "$tmp/matrix-images.txt")"
+fi
+missing_image=""
+while IFS= read -r image; do
+  [ -n "$image" ] || continue
+  if ! grep -qF "ghcr.io/champyod/cms-docker-${image}:" "${REPO_ROOT}"/docker-compose*.yml 2>/dev/null; then
+    missing_image="${missing_image} ${image}"
+  fi
+done < "$tmp/matrix-images.txt"
+if [ -z "$missing_image" ]; then
+  ok "every derived image is one this repository ships (the scan target is the deployed name)"
+else
+  no "the derivation names images the compose files do not ship:${missing_image}"
+fi
+
+# Derivation, not a list: delete one build job from a throwaway copy and the matrix must lose exactly
+# that arm. A hardcoded set would ignore the edit and still pass; this is the proof the fix asked for.
+mutated="$tmp/ci-without-one-build.yml"
+awk '
+  /^  build-and-push-security-scan:/ { skip = 1; next }
+  skip && /^  [A-Za-z0-9._-]+:/ { skip = 0 }
+  !skip { print }
+' "$CI" > "$mutated"
+mutated_matrix="$(bash "$SCAN" build-targets --workflow "$mutated" 2>/dev/null)"
+if printf '%s' "$mutated_matrix" | grep -qF '"job":"build-and-push-security-scan"'; then
+  no "a removed build job still gets a scan arm — the set is not derived from the jobs"
+elif [ "$(printf '%s' "$mutated_matrix" | grep -o '"job":"[^"]*"' | wc -l | tr -d ' ')" -eq "$((build_count - 1))" ]; then
+  ok "removing a build job removes its scan arm ($((build_count - 1)) of ${build_count})"
+else
+  no "removing a build job did not change the matrix ($(printf '%s' "$mutated_matrix" | grep -o '"job":"[^"]*"' | wc -l | tr -d ' ') arms left)"
+fi
+
+printf '\n== the nightly skip names its cover and scans one own ref by digest ==\n'
+
+if head -20 "$WF" | grep -qF 'container-scan'; then
+  ok "the nightly header names the job that covers the own images"
+else
+  no "the nightly header does not name the covering job — the skip would read as a promise"
+fi
+if ! grep -qF 'scans that one image' "$WF" 2>/dev/null; then
+  ok "the stale 'one image' claim is gone from the nightly"
+else
+  no "the nightly still claims ci.yml scans only one image"
+fi
+if grep -qF 'own-digest' "$WF" 2>/dev/null; then
+  ok "the nightly resolves one own image by digest"
+else
+  no "the nightly never scans one of this repository's own images"
+fi
+if grep -qF 'own-digest >> "$out/refs.txt"' "$WF" 2>/dev/null; then
+  ok "the own digest ref joins the scan set"
+else
+  no "the own digest ref is not appended to the scan set"
+fi
+own_line="$(grep -n 'own-digest' "$WF" 2>/dev/null | head -1 | cut -d: -f1)"
+scan_line="$(grep -nE '__image_scan.sh scan' "$WF" 2>/dev/null | head -1 | cut -d: -f1)"
+if [ -n "$own_line" ] && [ -n "$scan_line" ] && [ "$own_line" -lt "$scan_line" ]; then
+  ok "the own digest ref is resolved before the scan reads the set"
+else
+  no "the own digest ref is not added before the scan (own=${own_line:-?} scan=${scan_line:-?})"
+fi
+if grep -qF 'container-scan, whose matrix is derived from the build-and-push jobs' "$SCAN" 2>/dev/null; then
+  ok "the own-ref skip in the inventory names the job that covers it"
+else
+  no "the inventory skip does not name the job that covers the own images"
+fi
+
+own_ref="$(PATH="$tmp/bin:$PATH" SHIM_CODE=200 SHIM_DIGEST="sha256:$(printf '%064d' 2)" bash "$SCAN" own-digest 2>/dev/null)"
+if [[ "$own_ref" =~ ^ghcr\.io/champyod/cms-docker-core@sha256:[0-9a-f]{64}$ ]]; then
+  ok "own-digest returns an immutable own ref ($(printf '%s' "$own_ref" | cut -c1-48)…)"
+else
+  no "own-digest did not return a repo@sha256 ref (got: ${own_ref:-none})"
+fi
+out_unresolved="$(PATH="$tmp/bin:$PATH" SHIM_CODE=429 bash "$SCAN" own-digest 2>&1)"
+rc_unresolved=$?
+if [ "$rc_unresolved" -ne 0 ] && printf '%s' "$out_unresolved" | grep -qF 'reason=own-digest-unresolved'; then
+  ok "an own digest that cannot be resolved is refused, not silently skipped (exit ${rc_unresolved})"
+else
+  no "an unresolved own digest did not fail the step (exit ${rc_unresolved})"
+fi
+
 printf '\nPASS: %d  FAIL: %d\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

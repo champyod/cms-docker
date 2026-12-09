@@ -27,12 +27,12 @@ RUN pnpm exec tsc -p src/scheduler/tsconfig.build.json
 # never baked in. `make` is not installed: the poller runs no compose targets.
 FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS release
 
-# WHY the upgrade: the base digest lags the point releases Debian already published, and the
-# image scan reads what ships — the panel's Dockerfile takes the same upgrade for the same
-# reason (admin-panel/Dockerfile).
+# WHY no in-build upgrade, and why every package names =<version>: it moves the base
+# forward, so the same commit builds different bytes than the build before it (F-9001). The pins
+# below are the versions Debian bookworm/bookworm-security served at pin time; a pin the archive
+# can no longer serve fails this install instead of silently resolving another.
 RUN apt-get update && \
-    apt-get -y dist-upgrade && \
-    apt-get install -y curl && \
+    apt-get install -y curl=7.88.1-10+deb12u15 && \
     rm -rf /var/lib/apt/lists/*
 
 # WHY the client is installed from the pinned apt source instead of `get.docker.com`:

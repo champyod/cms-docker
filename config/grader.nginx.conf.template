@@ -31,6 +31,13 @@ map $limit_user_tmp $limit_key {
 }
 limit_req_zone $limit_key zone=per_user:10m rate=5r/s;
 
+# WHY the port-80 redirect target is a map and not $host: $host is whatever the caller put in the
+# Host header, so `return 301 https://$host…` answered an arbitrary name with a Location for that
+# name (F-S01-01). The renderer writes this block from the configured name set — one entry per
+# configured name, each to its own https name — and points every other Host at the primary domain,
+# so one rule covers every vhost and a Host outside the set cannot choose the target.
+${HTTPS_REDIRECT_MAP}
+
 # Redis distributed limit — rendered via __domain.sh polyfill
 # When REDIS_RATE_LIMIT=1: resolver + upstream for redis-rate-limit:6379
 # When REDIS_RATE_LIMIT=0: comment only, no upstream (local limit_req remains)
@@ -58,7 +65,8 @@ server {
     ${NGINX_METRICS_LOCATION}
 
     location / {
-        return 301 https://$host$request_uri;
+        # The target comes from the map above, never from the request (F-S01-01).
+        return 301 https://$cms_https_redirect_host$request_uri;
     }
 }
 
@@ -253,6 +261,17 @@ server {
     error_log /var/log/nginx/ranking_error.log;
 }
 # @end block
+
+# ── Server 6: the 443 default — answers names no vhost owns ────────────
+# WHY a vhost of its own rather than default_server on one of the four above: every one of them is
+# an optional block stripped per configured domain, so whichever block carried the directive would
+# vanish with a subset that omits that domain, and a vhost that carries it answers an unmapped name
+# with its application body and Set-Cookie — exactly the defect (F-S02-01). nginx serves the first
+# 443 block to a Host no server_name matches, so without this block the contest app answers any
+# hand-typed name that clears the certificate. The block is rendered for every subset the renderer
+# can emit; the renderer builds it and refuses a render that carries more or fewer than one
+# default_server on 443.
+${TLS_DEFAULT_SERVER}
 
 # Whole server blocks for hostnames the registry introduces (names this template does
 # not declare), rendered by ./cms config sync. WHY the contest- prefix: the same

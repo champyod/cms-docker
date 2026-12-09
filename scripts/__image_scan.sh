@@ -2,8 +2,8 @@
 # scripts/__image_scan.sh — scan the images this repo PINS, nightly, and say so where a human looks.
 #
 # WHY this exists: every third-party image in docker-compose*.yml is digest-pinned
-# (docs/decisions/image-digest-pinning.md) and CI only scans the one image it builds
-# (`container-scan` in ci.yml scans cms-admin-panel:scan). So a CVE that lands in postgres:15 or
+# (docs/decisions/image-digest-pinning.md) and CI's `container-scan` scans the images the build jobs
+# produce, never the pinned third-party ones. So a CVE that lands in postgres:15 or
 # nginx:alpine after the pin was chosen has no signal at all: no job reads those digests, and a
 # fixable CRITICAL sits in a running database until someone happens to read a registry page.
 # .github/workflows/image-scan.yml runs this nightly and upserts one issue from the result.
@@ -27,6 +27,8 @@
 #   __image_scan.sh scan  [--refs <file>] [--out <dir>]                     # trivy each ref; exit 1 on fixable
 #   __image_scan.sh drift [--refs <file>] [--out <dir>]                     # registry digest now vs the pin
 #   __image_scan.sh report [--out <dir>] [--run-url <url>]                  # markdown for summary + issue
+#   __image_scan.sh own-digest                                             # one own ref, resolved by digest
+#   __image_scan.sh build-targets [--workflow <file>]                      # the scan matrix ci.yml runs
 #
 # Exit codes for `scan`, and what the workflow does with each:
 #   0  every ref scanned, nothing fixable            -> issue closed, "clean as of <date>"
@@ -55,19 +57,25 @@ TRIVY_IMAGE="${IMAGE_SCAN_TRIVY_IMAGE:-ghcr.io/aquasecurity/trivy:0.76.1@sha256:
 # path is overridable so the suite can assert the refusal below without touching the tree.
 WAIVER_FILE="${IMAGE_SCAN_WAIVER_FILE:-${REPO_ROOT}/.trivyignore}"
 SEVERITY="CRITICAL,HIGH"
+# The one own image the nightly scans by digest. WHY core: it carries the Python tree, the part of
+# this stack a third-party pin scan can never see. WHY latest: it is the tag CI keeps publishing
+# that image under; the digest the tag serves at scan time is what gets scanned, so the ref is
+# immutable even though the tag moves.
+OWN_COVERAGE_REF="${IMAGE_SCAN_OWN_COVERAGE_REF:-ghcr.io/champyod/cms-docker-core:latest}"
 
 note() { printf 'image-scan: %s\n' "$1" >&2; }
 
 mode="${1:-}"
 case "$mode" in
-  refs|scan|drift|report|verdict) ;;
-  *) log_die "image-scan: usage: $0 refs|scan|drift|report|verdict [--refs <file>] [--out <dir>]" 2 ;;
+  refs|scan|drift|report|verdict|own-digest|build-targets) ;;
+  *) log_die "image-scan: usage: $0 refs|scan|drift|report|verdict|own-digest|build-targets [--refs <file>] [--out <dir>]" 2 ;;
 esac
 shift
 
 REFS_FILE=""
 OUT_DIR="${REPO_ROOT}/.image-scan"
 RUN_URL=""
+WORKFLOW_FILE="${REPO_ROOT}/.github/workflows/ci.yml"
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --refs) REFS_FILE="${2:-}"; shift 2 ;;
@@ -76,6 +84,8 @@ while [ "$#" -gt 0 ]; do
     --out=*) OUT_DIR="${1#*=}"; shift ;;
     --run-url) RUN_URL="${2:-}"; shift 2 ;;
     --run-url=*) RUN_URL="${1#*=}"; shift ;;
+    --workflow) WORKFLOW_FILE="${2:-}"; shift 2 ;;
+    --workflow=*) WORKFLOW_FILE="${1#*=}"; shift ;;
     *) log_die "image-scan: unknown argument: $1" 2 ;;
   esac
 done
@@ -141,7 +151,10 @@ discover_refs() {
     while IFS= read -r raw; do
       ref="$(image_value "${raw#*image:}")"
       [ -n "$ref" ] || continue
-      # Our own images: built by this repo's CI, selected by ${IMG_TAG}, scanned by ci.yml.
+      # Our own images: built by this repo's CI, selected by ${IMG_TAG}, and scanned by ci.yml's
+      # container-scan, whose matrix is derived from the build-and-push jobs (one entry per image).
+      # The nightly still resolves one of them to a digest and scans it (own-digest), so this skip
+      # rests on a scan that exists rather than on a comment.
       case "$ref" in ghcr.io/champyod/*) continue ;; esac
       key="$(ref_key "$ref")"
       if [ -n "${seen[$key]:-}" ]; then continue; fi
@@ -168,6 +181,76 @@ case "$mode" in
     fi
     printf '%s\n' "${refs[@]}"
     note "${#refs[@]} third-party refs discovered"
+    ;;
+
+  own-digest)
+    # WHY this mode exists: refs skips ghcr.io/champyod/* on the promise that ci.yml scans those
+    # images, and a promise nothing checks is exactly the blind spot this workflow removes. The core
+    # image is resolved to the digest the tag serves today and printed as an immutable ref, so the
+    # nightly scans at least one of this repository's own images even when the PR scan never ran.
+    # WHY it delegates: the drift resolver is the one registry implementation in this file; a second
+    # copy here is how two checks end up disagreeing about what the registry answered.
+    tmp_dir="$(mktemp -d)"
+    ref_file="$tmp_dir/ref.txt"
+    printf '%s\n' "$OWN_COVERAGE_REF" > "$ref_file"
+    bash "${BASH_SOURCE[0]}" drift --refs "$ref_file" --out "$tmp_dir/out" >/dev/null 2>&1 || true
+    cur="$(cut -f3 "$tmp_dir/out/drift.tsv" 2>/dev/null | head -1)"
+    status="$(cut -f4 "$tmp_dir/out/drift.tsv" 2>/dev/null | head -1)"
+    rm -rf "$tmp_dir"
+    if [[ -z "$cur" || "$cur" == "-" || "$status" == "unknown" ]]; then
+      log_die "reason=own-digest-unresolved — ${OWN_COVERAGE_REF} resolved to no digest (status=${status:-none}), so the nightly cannot prove it scans one of this repository's own images. Refusing to run on a skip it cannot verify." 2
+    fi
+    printf '%s@%s\n' "${OWN_COVERAGE_REF%%:*}" "$cur"
+    note "own coverage ref: ${OWN_COVERAGE_REF%%:*}@${cur:0:19}…"
+    ;;
+
+  build-targets)
+    # WHY derived rather than listed: the scan set must be the build set (F-9003). One hand-written
+    # target beside six build jobs is how five of them shipped unscanned, and a seventh job would
+    # repeat it. This reads the workflow's build-and-push jobs and prints the matrix container-scan
+    # runs, so an image that is built cannot be missing from the scan.
+    [ -f "$WORKFLOW_FILE" ] || log_die "reason=no-workflow — no workflow at ${WORKFLOW_FILE}, so the scan set cannot be derived from the build set" 2
+    awk '
+      function add(   image) {
+        if (job == "" || images == "") return
+        image = images
+        sub(/.*\}\}/, "", image)
+        gsub(/^[[:space:]]+|[[:space:]]+$/, "", image)
+        if (image !~ /^-[A-Za-z0-9._-]+$/) return
+        image = substr(image, 2)
+        n++
+        entries[n] = "{\"job\":\"" job "\",\"image\":\"" image "\",\"context\":\"" context "\",\"dockerfile\":\"" dockerfile "\"}"
+      }
+      /^  build-and-push-[A-Za-z0-9._-]+:$/ {
+        add()
+        job = $1; sub(/:$/, "", job); sub(/^  /, "", job)
+        context = "."; dockerfile = ""; images = ""
+        next
+      }
+      /^  [A-Za-z0-9._-]+:$/ {
+        add()
+        job = ""; context = "."; dockerfile = ""; images = ""
+        next
+      }
+      job != "" && /^[[:space:]]+context:[[:space:]]/ {
+        context = $0; sub(/^[[:space:]]+context:[[:space:]]*/, "", context)
+        gsub(/[[:space:]]+$/, "", context); gsub(/"/, "", context); next
+      }
+      job != "" && /^[[:space:]]+file:[[:space:]]/ {
+        dockerfile = $0; sub(/^[[:space:]]+file:[[:space:]]*/, "", dockerfile)
+        gsub(/[[:space:]]+$/, "", dockerfile); gsub(/"/, "", dockerfile); next
+      }
+      job != "" && /^[[:space:]]+images:[[:space:]]/ {
+        images = $0; sub(/^[[:space:]]+images:[[:space:]]*/, "", images)
+        gsub(/[[:space:]]+$/, "", images); next
+      }
+      END {
+        add()
+        printf "{\"include\":["
+        for (i = 1; i <= n; i++) { if (i > 1) printf ","; printf "%s", entries[i] }
+        printf "]}\n"
+      }
+    ' "$WORKFLOW_FILE"
     ;;
 
   scan)

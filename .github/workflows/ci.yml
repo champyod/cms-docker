@@ -646,11 +646,35 @@ jobs:
   # WHY: the image jobs build and push but never inspect what ships — OS package
   # CVEs in the base image and Dockerfile misconfigurations (root user, secrets
   # baked into layers) only surface once someone pulls and runs the image.
-  container-scan:
-    name: Trivy (image CVEs, Dockerfile misconfig)
+  # WHY the scan set is derived: the scan must cover what this repository builds (F-9003). One
+  # hand-written target beside six build jobs is how five images shipped unscanned, and a seventh job
+  # would repeat it. scripts/__image_scan.sh build-targets reads the build-and-push jobs below and
+  # emits the matrix container-scan runs, so a build job cannot exist without its scan.
+  scan-targets:
+    name: Derive the image scan set
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    if: github.event_name != 'workflow_dispatch'
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.derive.outputs.matrix }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Derive the scan matrix from the build jobs
+        id: derive
+        run: |
+          matrix="$(bash scripts/__image_scan.sh build-targets)"
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          echo "scan targets: $(printf '%s' "$matrix" | grep -o '"job":"[^"]*"' | wc -l)"
+
+  container-scan:
+    name: Trivy (${{ matrix.image }} image CVEs)
+    needs: scan-targets
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.scan-targets.outputs.matrix) }}
     # A red scan is only useful if the author can read why without opening the job: the comment
     # below needs this one write, and nothing here needs contents beyond read.
     permissions:
@@ -669,17 +693,17 @@ jobs:
       - name: Render the waiver suppressions
         run: bash scripts/__security_waivers.sh render --trivy .trivyignore
 
-      # Plain docker build (not buildx) so the image lands in the local daemon
-      # where trivy can read it.
-      - name: Build admin panel image
-        run: docker build -t cms-admin-panel:scan ./admin-panel
+      # Plain docker build (not buildx) so the image lands in the local daemon where trivy can
+      # read it. The tag is local to this runner: nothing is pushed from this job.
+      - name: Build the ${{ matrix.image }} image
+        run: docker build -t "cms-scan:${{ matrix.image }}" -f "${{ matrix.dockerfile }}" "${{ matrix.context }}"
 
       # ignore-unfixed: base-image packages with no released fix would fail
       # every run forever; exit-code 1 makes real, fixable CRITICAL/HIGH fail.
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: cms-admin-panel:scan
+          image-ref: cms-scan:${{ matrix.image }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           trivyignores: .trivyignore
@@ -704,16 +728,19 @@ jobs:
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         env:
           REPORT: trivy-image.txt
+          IMAGE: ${{ matrix.image }}
         with:
           script: |
             const fs = require('fs');
-            const marker = '<!-- cms-container-scan -->';
+            // One marker per image: six matrix jobs run at once, and a shared marker would make
+            // them overwrite each other's table until only the slowest image was visible.
+            const marker = '<!-- cms-container-scan:' + process.env.IMAGE + ' -->';
             const report = fs.existsSync(process.env.REPORT)
               ? fs.readFileSync(process.env.REPORT, 'utf8').trim()
               : '';
             const head = [
               marker,
-              '### Container scan: fixable CRITICAL/HIGH in the image this PR ships',
+              '### Container scan: fixable CRITICAL/HIGH in the **' + process.env.IMAGE + '** image this PR ships',
               '',
               'Fix or waive before merging — the waivers come from the panel table, so',
               '`security/waivers.json` is the only place a suppression is written.',
@@ -735,6 +762,18 @@ jobs:
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
 
+  # WHY its own job and not a matrix arm: this scans the repository's Dockerfiles and compose files
+  # once. Running it in the image matrix would repeat the same tree scan per image.
+  container-config-scan:
+    name: Trivy (Dockerfile/compose misconfig)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
       # CRITICAL only: hadolint (lint job) already owns style-level Dockerfile
       # findings, and misconfig severity mappings are the noisiest part of
       # trivy config — fail only on what would leak or escalate outright.
@@ -745,7 +784,6 @@ jobs:
           scan-ref: .
           severity: CRITICAL
           exit-code: "1"
-          skip-setup-trivy: true
 
   # WHY: nothing else in this repository builds or tests the TUI crate. Every
   # other layer has a gate that fails on drift; this one did not, so the command
@@ -1553,7 +1591,11 @@ jobs:
       # A waiver failure must reach the required check, or an expired suppression would land as
       # "skipped" and the build would go green on it.
       - waivers
+      # The derived scan set: a derivation that fails would otherwise skip the scan and pass as
+      # "skipped", which is the hole this leaf closes.
+      - scan-targets
       - container-scan
+      - container-config-scan
       - rust
       # rust-ranking was missing here: its failure never reached the required check.
       - rust-ranking
@@ -1578,7 +1620,9 @@ jobs:
             [core-db-identity]="${{ needs.core-db-identity.result }}"
             [panel]="${{ needs.panel.result }}"
             [waivers]="${{ needs.waivers.result }}"
+            [scan-targets]="${{ needs.scan-targets.result }}"
             [container-scan]="${{ needs.container-scan.result }}"
+            [container-config-scan]="${{ needs.container-config-scan.result }}"
             [rust]="${{ needs.rust.result }}"
             [rust-ranking]="${{ needs.rust-ranking.result }}"
             [deny]="${{ needs.deny.result }}"

@@ -80,12 +80,14 @@ if [[ "$(count_in "$before" "location /.well-known/acme-challenge/")" -eq 0 ]]; 
 else
   no "port 80 no longer answers the challenge itself"
 fi
-if [[ "$(count_in "$before" "return 301 https://\$host\$request_uri")" -ge 1 ]]; then
+if [[ "$(count_in "$before" "return 301 https://\$cms_https_redirect_host\$request_uri")" -ge 1 ]]; then
   ok "port 80 still redirects, which is what carries the redirect"
 else
   no "port 80 still redirects, which is what carries the redirect"
 fi
-vhosts="$(count_in "$after" "listen 443")"
+# The refusal vhost (443 default_server) is not an application vhost: the challenge belongs to the
+# names, so it is excluded from the vhost count rather than counted as one that failed to answer.
+vhosts="$(count_in "$after" "listen 443 ssl;")"
 challenges="$(count_in "$after" "location /.well-known/acme-challenge/")"
 if [[ "$challenges" -eq "$vhosts" && "$challenges" -ge 4 ]]; then
   ok "every HTTPS vhost answers the challenge ($challenges of $vhosts)"
