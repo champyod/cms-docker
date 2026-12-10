@@ -109,9 +109,9 @@ pub fn router(state: AppState) -> Router {
     match state.config().static_dir.clone() {
         // The page asks for its files at the root, so the directory is the fallback, not one route.
         Some(directory) => router
-            .fallback_service(ServeDir::new(directory).fallback(any(unavailable)))
+            .fallback_service(ServeDir::new(directory).fallback(any(absent)))
             .with_state(state),
-        None => router.fallback(unavailable).with_state(state),
+        None => router.fallback(absent).with_state(state),
     }
 }
 
@@ -461,13 +461,7 @@ pub(crate) fn not_found() -> Response {
     StatusCode::NOT_FOUND.into_response()
 }
 
-/// Every route the Python service exposes that is still unimplemented refuses
-/// instead of answering with a body a page would render as an empty scoreboard.
-async fn unavailable() -> (StatusCode, Json<Health>) {
-    (
-        StatusCode::SERVICE_UNAVAILABLE,
-        Json(Health {
-            status: "unavailable",
-        }),
-    )
+/// The fallback for a path no route claimed: a missing resource, not a missing service.
+async fn absent() -> Response {
+    not_found()
 }
