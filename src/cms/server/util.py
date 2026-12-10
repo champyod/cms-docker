@@ -41,6 +41,14 @@ from cmscommon.datetime import make_datetime
 
 logger = logging.getLogger(__name__)
 
+_METHOD_NOT_ALLOWED = 405
+
+
+def _implemented_methods(handler_class: type[RequestHandler]) -> list[str]:
+    return [verb for verb in RequestHandler.SUPPORTED_METHODS
+            if getattr(handler_class, verb.lower(), None)
+            is not RequestHandler._unimplemented_method]
+
 
 # TODO: multi_contest is only relevant for CWS
 def multi_contest(f):
@@ -184,6 +192,26 @@ class CommonRequestHandler(RequestHandler):
         super().prepare()
         self.url = Url(get_url_root(self.request.path))
         self.set_header("Cache-Control", "no-cache, must-revalidate")
+
+    def send_error(self, status_code: int = 500, **kwargs: object) -> None:
+        """Send the error response, naming the allowed methods on a 405.
+
+        """
+        if status_code != _METHOD_NOT_ALLOWED or self._headers_written:
+            super().send_error(status_code, **kwargs)
+            return
+        allowed = _implemented_methods(type(self))
+        # tornado's clear() drops every header, so Allow has to be set after it, not before.
+        self.clear()
+        self.set_status(_METHOD_NOT_ALLOWED)
+        if allowed:
+            self.set_header("Allow", ", ".join(allowed))
+        try:
+            self.write_error(_METHOD_NOT_ALLOWED, **kwargs)
+        except Exception:
+            logger.error("Uncaught exception in write_error", exc_info=True)
+        if not self._finished:
+            self.finish()
 
     def finish(self, *args, **kwargs):
         """Finish this response, ending the HTTP request.
