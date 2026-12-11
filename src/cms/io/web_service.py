@@ -30,6 +30,7 @@ from cms.db.filecacher import FileCacher
 from cms.server.file_middleware import FileServerMiddleware
 from .proxy_trust import TrustedProxyFix
 from .service import Service
+from .static_method_gate import StaticMethodGate
 from .web_rpc import RPCMiddleware
 from .wsgi_adapter import WSGIAdapter
 
@@ -76,6 +77,9 @@ class WebService(Service):
                 self.wsgi_app, {"/static": entry},
                 cache=True, cache_timeout=SECONDS_IN_A_YEAR,
                 fallback_mimetype="application/octet-stream")
+
+        if static_files:
+            self.wsgi_app = StaticMethodGate(self.wsgi_app)
 
         self.file_cacher = FileCacher(self)
         self.wsgi_app = FileServerMiddleware(self.file_cacher, self.wsgi_app)
