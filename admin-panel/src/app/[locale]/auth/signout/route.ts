@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { withBasePath } from '@/lib/base-path';
 import { deleteSession } from '@/lib/auth';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '@/lib/locales';
+import { requestHost, isSameOriginPost } from '@/lib/origin';
 
 const REFUSAL = 'A sign-out must be posted from this panel.';
 
@@ -20,25 +21,6 @@ function escapeAttribute(value: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-function requestHost(request: NextRequest): string {
-  const forwarded = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
-  return (forwarded || request.headers.get('host') || new URL(request.url).host).toLowerCase();
-}
-
-// Why both signals: a page cannot forge Origin, and Sec-Fetch-Site is written by the browser itself,
-// so a request that satisfies neither has not shown it came from this panel's own page.
-function isSameOriginPost(request: NextRequest): boolean {
-  const fetchSite = request.headers.get('sec-fetch-site');
-  if (fetchSite !== null && fetchSite !== 'same-origin') return false;
-  const origin = request.headers.get('origin');
-  if (origin === null) return false;
-  try {
-    return new URL(origin).host.toLowerCase() === requestHost(request);
-  } catch {
-    return false;
-  }
 }
 
 function confirmationPage(action: string): string {

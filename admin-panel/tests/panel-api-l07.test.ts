@@ -113,7 +113,7 @@ describe('the proxy refuses an anonymous server action', () => {
   it('answers 401 instead of handing an action client a redirect', async () => {
     const result = await runProxy('/en/administration/admins', {
       method: 'POST',
-      headers: { 'next-action': 'abc123', 'content-type': 'text/plain;charset=UTF-8' },
+      headers: { 'next-action': 'abc123', 'content-type': 'text/plain;charset=UTF-8', origin: ORIGIN },
     });
 
     expect(result.status).toBe(401);
@@ -124,7 +124,7 @@ describe('the proxy refuses an anonymous server action', () => {
     const cookie = await mintSessionCookie();
     const result = await runProxy('/en/administration/admins', {
       method: 'POST',
-      headers: { 'next-action': 'abc123' },
+      headers: { 'next-action': 'abc123', origin: ORIGIN },
       cookie,
     });
 
@@ -134,7 +134,7 @@ describe('the proxy refuses an anonymous server action', () => {
   it('keeps the login action reachable anonymously', async () => {
     const result = await runProxy('/en/auth/login', {
       method: 'POST',
-      headers: { 'next-action': 'abc123' },
+      headers: { 'next-action': 'abc123', origin: ORIGIN },
     });
 
     expect(result.status).not.toBe(401);

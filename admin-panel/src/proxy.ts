@@ -4,6 +4,7 @@ import { withBasePath } from "@/lib/base-path";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/locales";
 import { REQUEST_PATH_HEADER } from "@/lib/request-path";
 import { slideSessionCookie } from "@/lib/auth";
+import { isSameOriginPost } from "@/lib/origin";
 import { readSessionClaims, SESSION_COOKIE_NAME } from "@/lib/session-token";
 
 const BYPASSED_PATH_FRAGMENTS = ["_next", "api", "static", "."];
@@ -13,6 +14,9 @@ const ACTION_HEADER = "next-action";
 
 /** The refusal an anonymous action gets: the API's body, because the caller is a fetch, not a page. */
 const ANONYMOUS_ACTION_BODY = { success: false, error: "Unauthorized" } as const;
+
+/** The refusal an action gets when it did not come from this panel's own pages. */
+const FOREIGN_ACTION_BODY = { success: false, error: "Forbidden" } as const;
 
 const IMAGE_OPTIMIZER_PATH = "/_next/image";
 
@@ -121,6 +125,10 @@ function resolveLocaleRedirect(request: NextRequest): NextResponse | undefined {
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
+
+  if (isServerAction(request) && !isSameOriginPost(request)) {
+    return NextResponse.json(FOREIGN_ACTION_BODY, { status: 403 });
+  }
 
   if (isImageOptimizer(pathname) && !(await hasLiveSession(request))) {
     return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
