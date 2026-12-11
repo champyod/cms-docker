@@ -157,8 +157,6 @@ $PROXY_COMMON
     }
     location ~* \.(jpg|jpeg|png|gif|ico|css|js)\$ {
         proxy_pass http://cms_contest;
-        expires 1d;
-        add_header Cache-Control \"public, immutable\";
     }
     access_log /var/log/nginx/cms_contest_access.log;
     error_log /var/log/nginx/cms_contest_error.log;
@@ -209,8 +207,6 @@ $PROXY_COMMON
     }
     location ~* \.(jpg|jpeg|png|gif|ico|css|js)\$ {
         proxy_pass http://cms_contest;
-        expires 1d;
-        add_header Cache-Control \"public, immutable\";
     }
     access_log /var/log/nginx/cms_contest_access.log;
     error_log /var/log/nginx/cms_contest_error.log;

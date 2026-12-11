@@ -129,8 +129,6 @@ ${PROXY_IDENTITY_DIRECTIVES}
 
     location ~* \.(jpg|jpeg|png|gif|ico|css|js)$ {
         proxy_pass http://${PRIMARY_UPSTREAM};
-        expires 1d;
-        add_header Cache-Control "public, immutable";
         ${LOCATION_SECURITY_HEADERS}
     }
 

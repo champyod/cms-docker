@@ -199,7 +199,7 @@ ssl_stapling_verify on;"
   [[ "${HSTS_PRELOADED}" == "1" ]] && hsts_preload="; preload"
   HSTS_HEADER="add_header Strict-Transport-Security \"max-age=${HSTS_MAX_AGE}; includeSubDomains${hsts_preload}\" always;"
   # A location that declares any add_header drops every server-level one, so the
-  # static-asset location re-declares HSTS and CSP alongside its Cache-Control.
+  # static-asset location re-declares HSTS and CSP.
   LOCATION_SECURITY_HEADERS="${HSTS_HEADER}
 ${CSP_HEADER}"
 
