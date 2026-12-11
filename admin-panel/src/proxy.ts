@@ -18,6 +18,13 @@ const ANONYMOUS_ACTION_BODY = { success: false, error: "Unauthorized" } as const
 /** The refusal an action gets when it did not come from this panel's own pages. */
 const FOREIGN_ACTION_BODY = { success: false, error: "Forbidden" } as const;
 
+/** The build output Next serves from disk; it answers an unsupported method with a 500. */
+const ASSET_PREFIX = "/_next/static";
+
+const READ_METHODS: readonly string[] = ["GET", "HEAD"];
+
+const ASSET_ALLOW = READ_METHODS.join(", ");
+
 const IMAGE_OPTIMIZER_PATH = "/_next/image";
 
 // Why: these routes own the session cookie themselves, so sliding here would race their
@@ -45,6 +52,11 @@ function aliasAuthPath(pathname: string): string | undefined {
 
 function isBypassedPath(pathname: string): boolean {
   return BYPASSED_PATH_FRAGMENTS.some((fragment) => pathname.includes(fragment));
+}
+
+/** Whether the path is a build asset, which is served from disk and must answer reads only. */
+function isBuildAsset(pathname: string): boolean {
+  return pathname === ASSET_PREFIX || pathname.startsWith(`${ASSET_PREFIX}/`);
 }
 
 /**
@@ -126,6 +138,13 @@ function resolveLocaleRedirect(request: NextRequest): NextResponse | undefined {
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
 
+  if (isBuildAsset(pathname) && !READ_METHODS.includes(request.method)) {
+    return new NextResponse(null, {
+      status: 405,
+      headers: { Allow: ASSET_ALLOW },
+    });
+  }
+
   if (isServerAction(request) && !isSameOriginPost(request)) {
     return NextResponse.json(FOREIGN_ACTION_BODY, { status: 403 });
   }
@@ -172,5 +191,8 @@ export const config = {
     "/((?!_next|favicon.ico).*)",
     // The optimizer is named on its own because the pattern above must keep static chunks out.
     "/_next/image",
+    // Build output is named too: it must answer reads only, and the pattern above excludes it.
+    "/_next/static",
+    "/_next/static/:path*",
   ],
 };
