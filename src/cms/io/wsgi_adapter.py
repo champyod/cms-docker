@@ -96,7 +96,8 @@ class WSGIAdapter:
             asyncio.set_event_loop(None)
             loop.close()
         connection.finish()
-        return connection._chunks
+        # Only Tornado's own HTTP server strips a HEAD body; a WSGI server forwards every chunk.
+        return [] if request.method == "HEAD" else connection._chunks
 
     @staticmethod
     def _build_request(environ, connection):

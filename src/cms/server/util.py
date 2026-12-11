@@ -45,9 +45,13 @@ _METHOD_NOT_ALLOWED = 405
 
 
 def _implemented_methods(handler_class: type[RequestHandler]) -> list[str]:
-    return [verb for verb in RequestHandler.SUPPORTED_METHODS
-            if getattr(handler_class, verb.lower(), None)
-            is not RequestHandler._unimplemented_method]
+    verbs = [verb for verb in RequestHandler.SUPPORTED_METHODS
+             if getattr(handler_class, verb.lower(), None)
+             is not RequestHandler._unimplemented_method]
+    # HEAD is answered only where GET is, so a route without GET must not advertise it.
+    if "HEAD" in verbs and "GET" not in verbs:
+        verbs.remove("HEAD")
+    return verbs
 
 
 # TODO: multi_contest is only relevant for CWS
@@ -192,6 +196,16 @@ class CommonRequestHandler(RequestHandler):
         super().prepare()
         self.url = Url(get_url_root(self.request.path))
         self.set_header("Cache-Control", "no-cache, must-revalidate")
+
+    def head(self, *args, **kwargs):
+        """Answer HEAD with the GET handler's status and headers, which RFC 9110 9.3.2 requires.
+
+        """
+        get = getattr(type(self), "get", None)
+        if get is None or get is RequestHandler._unimplemented_method:
+            super().head(*args, **kwargs)
+            return
+        return get(self, *args, **kwargs)
 
     def send_error(self, status_code: int = 500, **kwargs: object) -> None:
         """Send the error response, naming the allowed methods on a 405.
