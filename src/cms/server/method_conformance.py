@@ -51,8 +51,8 @@ class MethodConformance(RequestHandler):
         """Answer HEAD with the GET handler's status and headers, which RFC 9110 9.3.2 requires.
 
         """
-        get = getattr(type(self), "get", None)
-        if get is None or get is RequestHandler._unimplemented_method:
+        get = getattr(type(self), "get")
+        if get is RequestHandler._unimplemented_method:
             super().head(*args, **kwargs)
             return
         return get(self, *args, **kwargs)

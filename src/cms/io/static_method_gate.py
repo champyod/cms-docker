@@ -29,13 +29,12 @@ class StaticMethodGate:
     writes the body a HEAD must not carry, so both decisions are made here.
     """
 
-    def __init__(self, wsgi_app, prefix: str = STATIC_PREFIX):
+    def __init__(self, wsgi_app):
         self.wsgi_app = wsgi_app
-        self.prefix = prefix
 
     def __call__(self, environ, start_response):
         path = environ.get("PATH_INFO", "")
-        if path != self.prefix and not path.startswith(self.prefix + "/"):
+        if path != STATIC_PREFIX and not path.startswith(STATIC_PREFIX + "/"):
             return self.wsgi_app(environ, start_response)
         method = environ.get("REQUEST_METHOD", "GET")
         if method not in READ_METHODS:
