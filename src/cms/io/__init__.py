@@ -31,7 +31,7 @@ __all__ = [
     # web_rpc
     "RPCMiddleware",
     # web_service
-    "WebService",
+    "WebService", "STATIC_CACHE_SECONDS",
     ]
 
 

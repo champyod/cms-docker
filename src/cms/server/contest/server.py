@@ -45,7 +45,7 @@ from werkzeug.middleware.shared_data import SharedDataMiddleware
 
 from cms import ConfigError, ServiceCoord, config
 from cms.db import NO_OVERRIDE, NoOverride, contest_binding
-from cms.io import WebService
+from cms.io import STATIC_CACHE_SECONDS, WebService
 from cms.locale import get_translations
 from cms.server.contest.jinja2_toolbox import CWS_ENVIRONMENT
 from cmscommon.binary import hex_to_bin
@@ -56,8 +56,6 @@ from .handlers.main import MainHandler
 
 logger = logging.getLogger(__name__)
 
-
-SECONDS_IN_A_YEAR = 365 * 24 * 60 * 60
 
 
 class ContestWebServer(WebService):
@@ -116,7 +114,7 @@ class ContestWebServer(WebService):
         self.wsgi_app = SharedDataMiddleware(
             self.wsgi_app, {"/docs": config.contest_web_server.docs_path
                             or config.contest_web_server.stl_path},
-            cache=True, cache_timeout=SECONDS_IN_A_YEAR,
+            cache=True, cache_timeout=STATIC_CACHE_SECONDS,
             fallback_mimetype="application/octet-stream")
 
         self.jinja2_environment = CWS_ENVIRONMENT

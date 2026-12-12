@@ -38,7 +38,9 @@ from .wsgi_adapter import WSGIAdapter
 logger = logging.getLogger(__name__)
 
 
-SECONDS_IN_A_YEAR = 365 * 24 * 60 * 60
+# A static URL carries no content fingerprint, so a long lifetime pins a stale file;
+# a short one plus the validators the mount sends keeps the revalidation cheap.
+STATIC_CACHE_SECONDS = 60 * 60
 
 
 class WebService(Service):
@@ -75,7 +77,7 @@ class WebService(Service):
             # Jinja2 templates, use it to disable the cache arg here.
             self.wsgi_app = SharedDataMiddleware(
                 self.wsgi_app, {"/static": entry},
-                cache=True, cache_timeout=SECONDS_IN_A_YEAR,
+                cache=True, cache_timeout=STATIC_CACHE_SECONDS,
                 fallback_mimetype="application/octet-stream")
 
         if static_files:
