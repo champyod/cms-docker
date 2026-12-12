@@ -3,10 +3,16 @@
 
 use postgres::{Client, NoTls};
 
-const MIGRATIONS: &[(&str, &str)] = &[(
-    "0001_core_admins",
-    include_str!("../migrations/0001_core_admins.sql"),
-)];
+const MIGRATIONS: &[(&str, &str)] = &[
+    (
+        "0001_core_admins",
+        include_str!("../migrations/0001_core_admins.sql"),
+    ),
+    (
+        "0002_python_tables",
+        include_str!("../migrations/0002_python_tables.sql"),
+    ),
+];
 
 fn ensure_bookkeeping(client: &mut Client) -> Result<(), postgres::Error> {
     client.batch_execute(

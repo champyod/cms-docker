@@ -51,7 +51,14 @@ main() {
   docker run -d --name "$DB" --network "$NET" -p "127.0.0.1:$PORT:5432" -e POSTGRES_USER="$USER" \
     -e POSTGRES_PASSWORD="$PASS" -e POSTGRES_DB="$NAME" -v "$VOL:/var/lib/postgresql/data" "$PG_IMAGE" >/dev/null
   wait_for_db
-  DATABASE_URL="postgresql://$USER:$PASS@127.0.0.1:$PORT/$NAME" "$MIGRATOR"
+  local tries=0
+  until DATABASE_URL="postgresql://$USER:$PASS@127.0.0.1:$PORT/$NAME?sslmode=disable" "$MIGRATOR"; do
+    tries=$((tries + 1))
+    if [[ "$tries" -gt 10 ]]; then
+      fail "the migrator could not run against 127.0.0.1:$PORT"
+    fi
+    sleep 1
+  done
   if [[ "$(query "select to_regclass('public.admins') is not null")" != "t" ]]; then
     fail "the Rust set did not create admins"
   fi
