@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/cms-shared"]
+resolver = "3"
