@@ -1,0 +1,135 @@
+[
+  {
+    "input_evaluated": true,
+    "input_evaluations": [
+      [
+        "t1",
+        1.0,
+        "ok"
+      ],
+      [
+        "t2",
+        1.0,
+        "ok"
+      ]
+    ],
+    "input_public": [
+      [
+        "t1",
+        true
+      ],
+      [
+        "t2",
+        true
+      ]
+    ],
+    "outcomes": [
+      "Correct",
+      "Correct"
+    ],
+    "parameters": 1.0,
+    "public_score": 2.0,
+    "public_shapes": [
+      "idx,memory,outcome,text,time",
+      "idx,memory,outcome,text,time"
+    ],
+    "score": 2.0,
+    "testcase_count": 2
+  },
+  {
+    "input_evaluated": true,
+    "input_evaluations": [
+      [
+        "t1",
+        1.0,
+        "ok"
+      ],
+      [
+        "t2",
+        0.0,
+        "fail"
+      ]
+    ],
+    "input_public": [
+      [
+        "t1",
+        true
+      ],
+      [
+        "t2",
+        false
+      ]
+    ],
+    "outcomes": [
+      "Correct",
+      "Not correct"
+    ],
+    "parameters": 2.0,
+    "public_score": 2.0,
+    "public_shapes": [
+      "idx",
+      "idx,memory,outcome,text,time"
+    ],
+    "score": 2.0,
+    "testcase_count": 2
+  },
+  {
+    "input_evaluated": true,
+    "input_evaluations": [
+      [
+        "t1",
+        0.4,
+        "partial"
+      ]
+    ],
+    "input_public": [
+      [
+        "t1",
+        false
+      ]
+    ],
+    "outcomes": [
+      "Partially correct"
+    ],
+    "parameters": 1.5,
+    "public_score": 0.0,
+    "public_shapes": [
+      "idx"
+    ],
+    "score": 0.6000000000000001,
+    "testcase_count": 1
+  },
+  {
+    "input_evaluated": true,
+    "input_evaluations": [],
+    "input_public": [],
+    "outcomes": [],
+    "parameters": 1.0,
+    "public_score": 0.0,
+    "public_shapes": [],
+    "score": 0.0,
+    "testcase_count": 0
+  },
+  {
+    "input_evaluated": false,
+    "input_evaluations": [
+      [
+        "t1",
+        1.0,
+        "ok"
+      ]
+    ],
+    "input_public": [
+      [
+        "t1",
+        true
+      ]
+    ],
+    "outcomes": [],
+    "parameters": 1.0,
+    "public_score": 0.0,
+    "public_shapes": [],
+    "score": 0.0,
+    "testcase_count": 0
+  }
+]
