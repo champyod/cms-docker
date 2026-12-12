@@ -4,7 +4,7 @@
 use std::env;
 use std::net::TcpListener;
 
-use cms_rpc::{Method, Server};
+use cms_rpc::Server;
 use serde_json::Value;
 
 fn echo(data: Value) -> Result<Value, String> {
@@ -25,6 +25,6 @@ fn main() -> std::io::Result<()> {
     let listener = TcpListener::bind(&address)?;
     let local = listener.local_addr()?;
     eprintln!("listening on {local}");
-    let server = Server::new(secret).with_method("echo", echo as Method);
+    let server = Server::new(secret).with_method("echo", echo);
     server.serve(listener, &|line: &str| eprintln!("{line}"))
 }

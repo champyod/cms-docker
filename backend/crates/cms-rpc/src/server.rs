@@ -10,7 +10,7 @@ pub const AUTH_REFUSAL_LOG: &str = "refused a call: wrong or missing secret";
 pub const MISSING_FIELDS_LOG: &str = "Request is missing some fields, ignoring.";
 pub const OVERSIZE_LOG: &str = "The client sent a message larger than the maximum message size.";
 
-pub type Method = fn(Value) -> Result<Value, String>;
+pub type Method = Box<dyn Fn(Value) -> Result<Value, String> + Send + Sync>;
 
 /// A blocking RPC server: the secret is checked before dispatch, and an unset secret refuses every call.
 pub struct Server {
@@ -26,8 +26,12 @@ impl Server {
         }
     }
 
-    pub fn with_method(mut self, name: &'static str, method: Method) -> Self {
-        self.methods.push((name, method));
+    pub fn with_method(
+        mut self,
+        name: &'static str,
+        method: impl Fn(Value) -> Result<Value, String> + Send + Sync + 'static,
+    ) -> Self {
+        self.methods.push((name, Box::new(method)));
         self
     }
 
