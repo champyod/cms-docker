@@ -1,0 +1,27 @@
+{
+  "service": "skeleton",
+  "type_name": "ScoringService",
+  "shard": 0,
+  "captured_from": "Python ScoringService of image ghcr.io/champyod/cms-docker-core, run with a throwaway database and log service on a private docker network",
+  "secret_value": "capture-secret-placeholder",
+  "frame_law": {
+    "terminator": "\\r\\n",
+    "max_message_size": 1048576,
+    "request_keys_required": ["__id", "__method", "__data"],
+    "request_keys_optional": ["__secret"],
+    "response_keys": ["__id", "__data", "__error"]
+  },
+  "frames": [
+    { "name": "echo_ok", "request": "echo_ok.req", "response": "echo_ok.resp" },
+    { "name": "queue_status", "request": "queue_status.req", "response": "queue_status.resp" },
+    { "name": "search_operations_not_done", "request": "search_operations_not_done.req", "response": "search_operations_not_done.resp" },
+    { "name": "start_backdoor", "request": "start_backdoor.req", "response": "start_backdoor.resp" },
+    { "name": "stop_backdoor", "request": "stop_backdoor.req", "response": "stop_backdoor.resp" },
+    {
+      "name": "quit",
+      "request": null,
+      "response": null,
+      "expected": "the service shuts down; quit is left out of the byte corpus because it ends the peer and no further frame could be compared"
+    }
+  ]
+}

@@ -81,7 +81,7 @@ impl BaseRpcs {
     }
 
     pub fn queue_status(&self, _data: Value) -> Result<Value, String> {
-        Ok(json!([]))
+        Ok(Value::Array(vec![json!([]); self.config.executor_count]))
     }
 
     pub fn is_shutting_down(&self) -> bool {

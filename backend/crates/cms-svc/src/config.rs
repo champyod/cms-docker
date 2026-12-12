@@ -13,6 +13,7 @@ pub struct ServiceConfig {
     pub rpc_secret: Option<String>,
     pub allow_backdoor: bool,
     pub backdoor_enabled: bool,
+    pub executor_count: usize,
 }
 
 impl ServiceConfig {
@@ -29,7 +30,9 @@ impl ServiceConfig {
         let contest_id = env::var("CONTEST_ID")
             .ok()
             .and_then(|value| value.parse().ok());
-        Self::from_file(&PathBuf::from(path), type_name, shard, contest_id)
+        let mut config = Self::from_file(&PathBuf::from(path), type_name, shard, contest_id)?;
+        config.executor_count = executor_count()?;
+        Ok(config)
     }
 
     pub fn from_file(
@@ -55,6 +58,7 @@ impl ServiceConfig {
             rpc_secret: secret(&document),
             allow_backdoor: flag(&document, &["rpc", "allow_backdoor"]),
             backdoor_enabled: flag(&document, &["global", "backdoor"]),
+            executor_count: 0,
         })
     }
 
@@ -104,4 +108,14 @@ fn flag(document: &toml::Value, path: &[&str]) -> bool {
         }
     }
     current.as_bool().unwrap_or(false)
+}
+
+fn executor_count() -> Result<usize> {
+    match env::var("SERVICE_EXECUTORS") {
+        Err(_) => Ok(0),
+        Ok(text) => text.parse().map_err(|_| Error::MalformedSetting {
+            key: "SERVICE_EXECUTORS".to_owned(),
+            detail: format!("{text} is not a count"),
+        }),
+    }
 }

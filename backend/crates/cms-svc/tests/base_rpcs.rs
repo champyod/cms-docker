@@ -14,6 +14,7 @@ fn config(allow_backdoor: bool) -> ServiceConfig {
         rpc_secret: Some("right".to_owned()),
         allow_backdoor,
         backdoor_enabled: false,
+        executor_count: 0,
     }
 }
 

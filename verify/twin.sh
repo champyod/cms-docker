@@ -151,6 +151,10 @@ check_failure_paths() {
     missing "clause 3 (failure paths): no corpus to take the secret value from"
     return 0
   fi
+  if [[ ! -f "$capture_dir/captures.json" ]]; then
+    missing "clause 3 (failure paths): no corpus index for $SERVICE"
+    return 0
+  fi
   local secret wrong_frame unknown_frame
   secret="$(sed -nE 's/.*"secret_value": "([^"]*)".*/\1/p' "$capture_dir/captures.json")"
   wrong_frame='{"__id": 90, "__method": "echo", "__data": {"string": "x"}, "__secret": "not-the-secret"}'
