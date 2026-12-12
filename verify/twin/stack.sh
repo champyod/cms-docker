@@ -21,11 +21,18 @@ readonly USER="cmsuser"
 readonly PASS="cmspassword"
 readonly NAME="cmsdb"
 readonly PY_PORT=28500
-readonly RS_PORT=28501
+readonly TWIN_SERVICE="${CMS_TWIN_SERVICE:-skeleton}"
+case "$TWIN_SERVICE" in
+  skeleton) TWIN_BIN="cms-svc"; TWIN_PORT=28501 ;;
+  scoring-service) TWIN_BIN="cms-scoring"; TWIN_PORT=28502 ;;
+  *) echo "stack: unknown service $TWIN_SERVICE" >&2; exit 2 ;;
+esac
+readonly TWIN_BIN TWIN_PORT
+readonly TWIN_NAME="cms-twin-${TWIN_SERVICE}"
 readonly CFG="${PI_SCRATCH_DIR:-/tmp}/twin-stack.toml"
 
 cleanup() {
-  docker rm -f "$DB" cms-log-service cms-scoring-service cms-scoring-twin >/dev/null 2>&1 || true
+  docker rm -f "$DB" cms-log-service cms-scoring-service "$TWIN_NAME" >/dev/null 2>&1 || true
   docker volume rm "$VOL" >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
   rm -f "$CFG"
@@ -95,12 +102,12 @@ start_python() {
 }
 
 start_twin() {
-  docker run -d --name cms-scoring-twin --network "$NET" -p "127.0.0.1:$RS_PORT:$RS_PORT" \
+  docker run -d --name "$TWIN_NAME" --network "$NET" -p "127.0.0.1:$TWIN_PORT:$TWIN_PORT" \
     -v "$CFG:/home/cmsuser/cms/etc/cms.toml" -v "$(cd "$ROOT" && pwd)/backend/target:/target" \
     -e CMS_CONFIG=/home/cmsuser/cms/etc/cms.toml -e SERVICE_TYPE=ScoringService -e SERVICE_SHARD=0 \
-    -e CMS_LISTEN="0.0.0.0:$RS_PORT" -e SERVICE_EXECUTORS=1 \
-    --entrypoint /target/debug/cms-svc "$PANEL_IMAGE" >/dev/null
-  wait_for_rpc "$RS_PORT"
+    -e CMS_LISTEN="0.0.0.0:$TWIN_PORT" -e SERVICE_EXECUTORS=1 \
+    --entrypoint "/target/debug/$TWIN_BIN" "$PANEL_IMAGE" >/dev/null
+  wait_for_rpc "$TWIN_PORT"
 }
 
 main() {
@@ -110,7 +117,7 @@ main() {
   start_python cms-log-service LogService 29000
   start_python cms-scoring-service ScoringService "$PY_PORT"
   start_twin
-  ( cd "$ROOT" && TWIN_DB_CONTAINER="$DB" bash verify/twin.sh skeleton "127.0.0.1:$PY_PORT" "127.0.0.1:$RS_PORT" )
+  ( cd "$ROOT" && TWIN_DB_CONTAINER="$DB" bash verify/twin.sh "$TWIN_SERVICE" "127.0.0.1:$PY_PORT" "127.0.0.1:$TWIN_PORT" )
 }
 
 main "$@"
