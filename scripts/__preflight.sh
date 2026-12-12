@@ -913,6 +913,58 @@ check_docs_served() {
   fi
 }
 
+# A request line the front must still answer: 4096 bytes was the length that went unanswered
+# on the live host, so this is the shortest shape that reproduces the class.
+probe_long_path() {
+  local fill
+  fill="$(printf '%*s' 4096 '' | tr ' ' 'a')"
+  printf '/%s' "$fill"
+}
+
+# A front that answers normal paths but stays silent on a dot segment or a long request line
+# is dropping the packets rather than refusing the request: the connection is held open with
+# no bytes until the client gives up. Nothing else in preflight sends those shapes, so a
+# front that drops them looked healthy (F-S01-02, reproduced on four listeners).
+# The first front that answers a control request: the domain front on :80 is where the class
+# was measured, and the contest container on its own port is the other way this host serves.
+probe_front_base() {
+  local base
+  for base in "http://127.0.0.1:80" \
+              "http://127.0.0.1:${CONTEST_PORT_EXTERNAL:-${CONTEST_LISTEN_PORT:-8888}}"; do
+    if [[ "$(docs_http_code "${base}/")" != "000" ]]; then
+      printf '%s' "$base"
+      return 0
+    fi
+  done
+  return 1
+}
+
+check_front_shapes() {
+  if ! command -v curl >/dev/null 2>&1; then
+    record_result "front shapes" "PASS" "curl absent — nothing to probe with"
+    return 0
+  fi
+
+  local base control dot long silent
+  if ! base="$(probe_front_base)"; then
+    record_result "front shapes" "PASS" "skipped (no front answers on :80 or the contest port)"
+    return 0
+  fi
+
+  control="$(docs_http_code "${base}/")"
+  dot="$(docs_http_code "${base}/.preflight-shape-probe")"
+  long="$(docs_http_code "${base}$(probe_long_path)")"
+  if [[ "$dot" != "000" && "$long" != "000" ]]; then
+    record_result "front shapes" "PASS" "dot ${dot}, long ${long}, control ${control}"
+    return 0
+  fi
+
+  silent=""
+  [[ "$dot" == "000" ]] && silent="dot segment"
+  [[ "$long" == "000" ]] && silent="${silent:+${silent} and }4096-byte request line"
+  record_result "front shapes" "FAIL" "silent on ${silent} (control answered ${control})"
+}
+
 # The tree as this host sees it: a dev checkout or a mounted volume. A site-root ref is
 # a URL concern with no file behind it here, so it is reported instead of resolved.
 check_docs_on_disk() {
@@ -981,6 +1033,7 @@ check_proxy_body_size
 check_certbot_issuance
 check_isolate_sandbox
 check_docs_assets
+check_front_shapes
 
 # ===========================================================================
 # Summary table
