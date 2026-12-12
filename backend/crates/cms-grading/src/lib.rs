@@ -2,6 +2,7 @@
 //! The parity test replays the captured corpus: any difference in a score, an outcome label or the
 //! shape of a testcase entry fails the build.
 
+pub mod group;
 use serde_json::Value;
 
 pub struct Evaluation {
