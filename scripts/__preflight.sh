@@ -921,10 +921,6 @@ probe_long_path() {
   printf '/%s' "$fill"
 }
 
-# A front that answers normal paths but stays silent on a dot segment or a long request line
-# is dropping the packets rather than refusing the request: the connection is held open with
-# no bytes until the client gives up. Nothing else in preflight sends those shapes, so a
-# front that drops them looked healthy (F-S01-02, reproduced on four listeners).
 # The first front that answers a control request: the domain front on :80 is where the class
 # was measured, and the contest container on its own port is the other way this host serves.
 probe_front_base() {
@@ -939,6 +935,10 @@ probe_front_base() {
   return 1
 }
 
+# A front that answers normal paths but stays silent on a dot segment or a long request line
+# is dropping the packets rather than refusing the request: the connection is held open with
+# no bytes until the client gives up. Nothing else in preflight sends those shapes, so a
+# front that drops them looked healthy (F-S01-02, reproduced on four listeners).
 check_front_shapes() {
   if ! command -v curl >/dev/null 2>&1; then
     record_result "front shapes" "PASS" "curl absent — nothing to probe with"
