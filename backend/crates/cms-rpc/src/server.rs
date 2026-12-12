@@ -1,11 +1,9 @@
-use std::io::{Read, Write};
+use std::io::Write;
 use std::net::{TcpListener, TcpStream};
 
 use serde_json::Value;
 
-use crate::frame::{
-    FrameError, MAX_MESSAGE_SIZE, Request, Response, decode_request, encode_response,
-};
+use crate::frame::{FrameError, Request, Response, decode_request, encode_response, read_frame};
 
 pub const AUTH_FAILURE: &str = "RPC authentication failed.";
 pub const AUTH_REFUSAL_LOG: &str = "refused a call: wrong or missing secret";
@@ -18,11 +16,6 @@ pub type Method = fn(Value) -> Result<Value, String>;
 pub struct Server {
     methods: Vec<(&'static str, Method)>,
     secret: Option<String>,
-}
-
-enum ReadError {
-    Closed,
-    TooLarge,
 }
 
 impl Server {
@@ -52,11 +45,11 @@ impl Server {
     ) -> std::io::Result<()> {
         match read_frame(&mut stream) {
             Ok(frame) => self.answer(&frame, &mut stream, log),
-            Err(ReadError::TooLarge) => {
+            Err(FrameError::TooLarge { .. }) => {
                 log(OVERSIZE_LOG);
                 Ok(())
             }
-            Err(ReadError::Closed) => Ok(()),
+            Err(_) => Ok(()),
         }
     }
 
@@ -134,22 +127,4 @@ fn secret_matches(expected: &str, presented: &str) -> bool {
         difference |= a ^ b;
     }
     difference == 0
-}
-
-fn read_frame(stream: &mut TcpStream) -> Result<Vec<u8>, ReadError> {
-    let mut buffer = Vec::with_capacity(1024);
-    let mut chunk = [0u8; 4096];
-    loop {
-        if buffer.ends_with(b"\r\n") {
-            return Ok(buffer);
-        }
-        if buffer.len() > MAX_MESSAGE_SIZE {
-            return Err(ReadError::TooLarge);
-        }
-        let read = stream.read(&mut chunk).map_err(|_| ReadError::Closed)?;
-        if read == 0 {
-            return Err(ReadError::Closed);
-        }
-        buffer.extend_from_slice(&chunk[..read]);
-    }
 }

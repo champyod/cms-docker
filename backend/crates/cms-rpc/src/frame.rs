@@ -1,3 +1,5 @@
+use std::io::Read;
+
 use serde_json::{Map, Value};
 
 use crate::encode::{encode_string, encode_value};
@@ -11,6 +13,7 @@ pub enum FrameError {
     TooLarge { bytes: usize },
     NotJson { detail: String },
     MissingField { name: &'static str },
+    Closed,
 }
 
 #[derive(Debug, PartialEq)]
@@ -145,5 +148,26 @@ fn take_string(map: &mut Map<String, Value>, name: &'static str) -> Result<Strin
         other => Err(FrameError::NotJson {
             detail: format!("{name} is {other}, not a string"),
         }),
+    }
+}
+
+/// Reads one CRLF-terminated frame, refusing before the buffer can pass the ceiling.
+pub fn read_frame<R: Read>(reader: &mut R) -> Result<Vec<u8>, FrameError> {
+    let mut buffer = Vec::with_capacity(1024);
+    let mut chunk = [0u8; 4096];
+    loop {
+        if buffer.ends_with(TERMINATOR) {
+            return Ok(buffer);
+        }
+        if buffer.len() > MAX_MESSAGE_SIZE {
+            return Err(FrameError::TooLarge {
+                bytes: buffer.len(),
+            });
+        }
+        let read = reader.read(&mut chunk).map_err(|_| FrameError::Closed)?;
+        if read == 0 {
+            return Err(FrameError::Closed);
+        }
+        buffer.extend_from_slice(&chunk[..read]);
     }
 }
