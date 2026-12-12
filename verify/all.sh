@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# One gate over everything proven so far. Each step is an existing check; this script only runs
+# them in order and stops the report on the first failure, naming what broke.
+# Docker steps are opt-in with --with-docker because they start throwaway stacks.
+
+set -uo pipefail
+LC_ALL=C
+export LC_ALL
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly HERE
+readonly ROOT="$HERE/.."
+WITH_DOCKER=0
+if [[ "${1:-}" == "--with-docker" ]]; then
+  WITH_DOCKER=1
+fi
+
+FAILED=0
+SKIPPED=0
+
+step() {
+  local name=$1
+  shift
+  printf '... %s\n' "$name"
+  if "$@" >/dev/null 2>&1; then
+    printf 'PASS %s\n' "$name"
+  else
+    printf 'FAIL %s\n' "$name"
+    FAILED=$((FAILED + 1))
+  fi
+}
+
+skip() {
+  printf 'SKIP %s (%s)\n' "$1" "$2"
+  SKIPPED=$((SKIPPED + 1))
+}
+
+shellcheck_all() {
+  find "$ROOT/verify" -name '*.sh' -print0 | xargs -0 shellcheck
+}
+
+rust_tests() {
+  ( cd "$ROOT/backend" && cargo test --workspace --quiet )
+}
+
+types_deterministic() {
+  ( cd "$ROOT" && bash verify/data/types.sh >/dev/null && git diff --exit-code -- verify/data/types.toml >/dev/null )
+}
+
+order_census() {
+  ( cd "$ROOT" && bash verify/data/order-census.sh >/dev/null && git diff --exit-code -- verify/data/order-census.toml >/dev/null )
+}
+
+training_spec() {
+  ( cd "$ROOT" && ./cms verify spec-fresh )
+}
+
+web_census() {
+  ( cd "$ROOT" && bash verify/web/census.sh --check >/dev/null )
+}
+
+web_parity() {
+  ( cd "$ROOT" && bash verify/web/parity.sh --check >/dev/null )
+}
+
+web_queue() {
+  ( cd "$ROOT" && bash verify/web/queue.sh --check >/dev/null )
+}
+
+main() {
+  step "shellcheck every verify script" shellcheck_all
+  step "backend test suite" rust_tests
+  step "type table regenerates" types_deterministic
+  step "order census regenerates" order_census
+  step "panel census matches the tree" web_census
+  step "port queue matches the tree" web_queue
+  step "parity checklist matches the tree" web_parity
+  step "measurement spec is fresh" training_spec
+  if [[ "$WITH_DOCKER" -eq 1 ]]; then
+    step "schema builds from Rust migrations" bash "$ROOT/verify/data/rust-migrate.sh"
+    step "order rule holds on a fixture" bash "$ROOT/verify/data/order.sh"
+    step "skeleton twin rule" bash "$ROOT/verify/twin/stack.sh"
+  else
+    skip "schema from Rust migrations" "needs --with-docker"
+    skip "order rule on a fixture" "needs --with-docker"
+    skip "skeleton twin rule" "needs --with-docker"
+  fi
+  printf 'gate: %s failed, %s skipped\n' "$FAILED" "$SKIPPED"
+  [[ "$FAILED" -eq 0 ]]
+}
+
+main "$@"
