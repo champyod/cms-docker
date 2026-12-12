@@ -178,14 +178,18 @@ check_failure_paths() {
 
 check_state() {
   local state_script="$HERE/data/twin-state.sh"
-  if [[ -x "$state_script" ]]; then
-    if bash "$state_script" "$SERVICE"; then
-      ok "clause 2: the database state matches"
-    else
-      differs "clause 2: the database state differs"
-    fi
-  else
+  if [[ ! -x "$state_script" ]]; then
     missing "clause 2 (same state): no fixture run is wired up (verify/data/twin-state.sh absent)"
+    return
+  fi
+  if [[ -z "$PYTHON_ADDR" || -z "$RUST_ADDR" ]]; then
+    missing "clause 2 (same state): a side is down, so no state can be compared"
+    return
+  fi
+  if TWIN_PYTHON_ADDR="$PYTHON_ADDR" TWIN_RUST_ADDR="$RUST_ADDR" bash "$state_script" "$SERVICE"; then
+    ok "clause 2: the database state matches"
+  else
+    differs "clause 2: the database state differs"
   fi
 }
 
