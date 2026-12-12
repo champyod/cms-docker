@@ -1,3 +1,3 @@
 [workspace]
-members = ["crates/cms-rpc", "crates/cms-shared", "crates/cms-svc"]
+members = ["crates/cms-rpc", "crates/cms-shared", "crates/cms-svc", "crates/cms-web"]
 resolver = "3"
