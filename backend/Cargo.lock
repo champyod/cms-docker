@@ -90,6 +90,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cms-scoring"
+version = "0.1.0"
+dependencies = [
+ "cms-rpc",
+ "cms-svc",
+ "serde_json",
+]
+
+[[package]]
 name = "cms-shared"
 version = "0.1.0"
 
