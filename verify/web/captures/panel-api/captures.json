@@ -1,0 +1,10 @@
+{
+  "base": "http://127.0.0.1:28991",
+  "note": "Responses to unauthenticated requests. Status, content type and body bytes are the contract.",
+  "response": [
+    {"name": "unauth_home", "method": "GET", "path": "/", "status": 307, "content_type": "", "body_file": "unauth_home.body"},
+    {"name": "unauth_api_users", "method": "GET", "path": "/api/users", "status": 401, "content_type": "application/json", "body_file": "unauth_api_users.body"},
+    {"name": "unauth_api_contests", "method": "GET", "path": "/api/contests", "status": 405, "content_type": "", "body_file": "unauth_api_contests.body"},
+    {"name": "unauth_api_notifications_stream", "method": "GET", "path": "/api/notifications/stream", "status": 401, "content_type": "application/json", "body_file": "unauth_api_notifications_stream.body"}
+  ]
+}
