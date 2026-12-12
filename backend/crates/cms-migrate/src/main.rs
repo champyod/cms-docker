@@ -1,16 +1,12 @@
 //! Owns the schema: applies the ordered migration set to a database and records what ran.
-//! The panel's Prisma migrations need `admins`, so this set has to come first, not after Python.
 
 use postgres::{Client, NoTls};
 
 const MIGRATIONS: &[(&str, &str)] = &[
+    ("0000_roles", include_str!("../migrations/0000_roles.sql")),
     (
-        "0001_core_admins",
-        include_str!("../migrations/0001_core_admins.sql"),
-    ),
-    (
-        "0002_python_tables",
-        include_str!("../migrations/0002_python_tables.sql"),
+        "0001_core_schema",
+        include_str!("../migrations/0001_core_schema.sql"),
     ),
 ];
 
