@@ -4,6 +4,10 @@ use std::fmt;
 pub enum Error {
     UnknownService { type_name: String },
     MalformedCoordinates { input: String },
+    MissingSetting { key: String },
+    MalformedSetting { key: String, detail: String },
+    UnreadableConfig { path: String, detail: String },
+    MalformedConfig { path: String, detail: String },
 }
 
 impl fmt::Display for Error {
@@ -14,6 +18,16 @@ impl fmt::Display for Error {
             }
             Self::MalformedCoordinates { input } => {
                 write!(formatter, "malformed service coordinates {input}")
+            }
+            Self::MissingSetting { key } => write!(formatter, "missing setting {key}"),
+            Self::MalformedSetting { key, detail } => {
+                write!(formatter, "setting {key} is invalid: {detail}")
+            }
+            Self::UnreadableConfig { path, detail } => {
+                write!(formatter, "cannot read config {path}: {detail}")
+            }
+            Self::MalformedConfig { path, detail } => {
+                write!(formatter, "config {path} is not valid TOML: {detail}")
             }
         }
     }
@@ -43,6 +57,26 @@ mod tests {
         assert_eq!(
             error.to_string(),
             "malformed service coordinates LogService"
+        );
+    }
+
+    #[test]
+    fn a_missing_setting_names_the_key() {
+        let error = Error::MissingSetting {
+            key: "CMS_CONFIG".to_owned(),
+        };
+        assert_eq!(error.to_string(), "missing setting CMS_CONFIG");
+    }
+
+    #[test]
+    fn a_malformed_setting_names_the_key_and_the_reason() {
+        let error = Error::MalformedSetting {
+            key: "SERVICE_SHARD".to_owned(),
+            detail: "x is not a shard number".to_owned(),
+        };
+        assert_eq!(
+            error.to_string(),
+            "setting SERVICE_SHARD is invalid: x is not a shard number"
         );
     }
 }
