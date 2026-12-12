@@ -78,6 +78,7 @@ Commands:
                             registry bind|service|wiring|exposure, config show|end,
                             override add|end, task attach|detach, accounts rotate
                             (writes are audited under the 'root' actor)
+  verify <verb>             run the migration proof layer: spec, spec-fresh, spec-write
   update-server             shard-aware FULL server update (git+img+db+verify)
   update all                alias for update-server (full update)
 
@@ -193,6 +194,14 @@ if [[ $# -ge 1 && "$1" == "panel" ]]; then
   _panel_rc=0
   bash scripts/__panel_action.sh "${@:2}" || _panel_rc=$?
   exit "$_panel_rc"
+fi
+
+# `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up and
+# must not depend on the TUI catalog, so it is routed here before that dispatch.
+if [[ $# -ge 1 && "$1" == "verify" ]]; then
+  _verify_rc=0
+  bash verify/verify.sh "${@:2}" || _verify_rc=$?
+  exit "$_verify_rc"
 fi
 
 if [[ $# -eq 1 && "$1" == "help" ]]; then
