@@ -6,8 +6,8 @@ function requestHost(request: NextRequest): string {
   return (forwarded || request.headers.get('host') || new URL(request.url).host).toLowerCase();
 }
 
-// Why both signals: a page cannot forge Origin, and Sec-Fetch-Site is written by the browser itself,
-// so a request that satisfies neither has not shown it came from this panel's own page.
+// A page cannot forge Origin, and Sec-Fetch-Site is written by the browser itself, so a request
+// that satisfies neither has not shown it came from this panel's own page.
 export function isSameOriginPost(request: NextRequest): boolean {
   const fetchSite = request.headers.get('sec-fetch-site');
   if (fetchSite !== null && fetchSite !== 'same-origin') return false;

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// scripts/name-405-methods.mjs — an App Router 405 names the methods the route implements.
-//
 // The 405 is built in Next's precompiled App Router runtime, which is what the server loads, so no
 // route file under src/app/api can add the header. Its OPTIONS branch already computes the set.
 
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const BUNDLE_DIRECTORY = join('node_modules', 'next', 'dist', 'compiled', 'next-server');
+export const BUNDLE_DIRECTORY = join('node_modules', 'next', 'dist', 'compiled', 'next-server');
+export const ALREADY_NAMED = 'status:405,headers:{Allow:';
 
 /** The production bundles: the 405 builder and the dispatch around it, minified. */
 const PROD_PATTERN = [
@@ -21,32 +21,45 @@ const DEV_PATTERN = [
   'function handleMethodNotAllowedResponse(implemented){return()=>new Response(null,{status:405,headers:{Allow:[...implemented].sort().join(", ")}})}function autoImplementMethods(handlers){let implemented=new Set(HTTP_METHODS.filter((method)=>handlers[method])),methods=HTTP_METHODS.reduce((acc,method)=>({...acc,[method]:handlers[method]??handleMethodNotAllowedResponse(implemented)}),{})',
 ];
 
-const ALREADY = 'status:405,headers:{Allow:';
-
-function bundles() {
+export function namedBundles() {
   return readdirSync(BUNDLE_DIRECTORY)
     .filter((name) => name.startsWith('app-route') && name.endsWith('.js'))
     .map((name) => join(BUNDLE_DIRECTORY, name));
 }
 
-function correct(path, checkOnly) {
-  const before = readFileSync(path, 'utf8');
-  if (before.includes(ALREADY)) return 'already named';
-  for (const [from, to] of [PROD_PATTERN, DEV_PATTERN]) {
-    if (before.includes(from)) {
-      if (!checkOnly) writeFileSync(path, before.replace(from, to));
-      return 'corrected';
-    }
+export function isNamed(source) {
+  return source.includes(ALREADY_NAMED);
+}
+
+/** The corrected source, or an error naming the file whose 405 code moved in an upgrade. */
+export function withMethodSet(path, source) {
+  for (const [before, after] of [PROD_PATTERN, DEV_PATTERN]) {
+    if (source.includes(before)) return source.replace(before, after);
   }
   throw new Error(
-    `${path} carries neither the 405 code this script corrects: the framework's method check moved ` +
+    `${path} carries neither 405 form this script corrects: the framework's method check moved ` +
       'in an upgrade. Re-derive the change against the new bundle before building.'
   );
 }
 
-const checkOnly = process.argv.includes('--check');
-const results = bundles().map((path) => [path.split('/').pop(), correct(path, checkOnly)]);
-for (const [name, outcome] of results) console.log(`${outcome.padEnd(13)} ${name}`);
-if (checkOnly && results.some(([, outcome]) => outcome !== 'already named')) {
-  throw new Error('a bundle is not corrected yet; run this script without --check');
+function main() {
+  const isCheckOnly = process.argv.includes('--check');
+  const pending = [];
+  for (const path of namedBundles()) {
+    const source = readFileSync(path, 'utf8');
+    const name = path.split('/').pop();
+    if (isNamed(source)) {
+      console.log(`already named ${name}`);
+      continue;
+    }
+    const corrected = withMethodSet(path, source);
+    if (!isCheckOnly) writeFileSync(path, corrected);
+    pending.push(name);
+    console.log(`${isCheckOnly ? 'needs the fix' : 'corrected'} ${name}`);
+  }
+  if (isCheckOnly && pending.length > 0) {
+    throw new Error(`${pending.length} bundle(s) still carry the bare 405; build without --check to apply`);
+  }
 }
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

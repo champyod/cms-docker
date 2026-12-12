@@ -1,7 +1,9 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { namedBundles, isNamed, withMethodSet } from '../scripts/name-405-methods.mjs';
 
 const require_ = createRequire(import.meta.url);
 const panelRoot = process.cwd();
@@ -13,13 +15,6 @@ const CORRECTION_SCRIPT = join('scripts', 'name-405-methods.mjs');
  */
 function nextVersion(): string {
   return (require_('next/package.json') as { version: string }).version;
-}
-
-function runtimeBundles(): string[] {
-  const directory = join(panelRoot, 'node_modules', 'next', 'dist', 'compiled', 'next-server');
-  return readdirSync(directory)
-    .filter((name) => name.startsWith('app-route') && name.endsWith('.js'))
-    .map((name) => join(directory, name));
 }
 
 describe('the correction for the App Router 405', () => {
@@ -38,14 +33,19 @@ describe('the correction for the App Router 405', () => {
   });
 
   it('reaches every precompiled app-route runtime bundle', () => {
-    const bundles = runtimeBundles();
+    const bundles = namedBundles();
     expect(bundles.length, 'app-route runtime bundles found').toBeGreaterThan(0);
     for (const bundle of bundles) {
       const source = readFileSync(bundle, 'utf8');
-      expect(source, `${bundle}: 405 answers with an Allow header`).toContain(
-        'status:405,headers:{Allow:'
-      );
+      expect(isNamed(source), `${bundle}: 405 answers with an Allow header`).toBe(true);
       expect(source, `${bundle}: no 405 left without a method set`).not.toContain('status:405}');
     }
+  });
+
+  it('rewrites the bare 405 it still finds, and refuses a form it does not know', () => {
+    const bare =
+      'function rw(){return new Response(null,{status:405})}function rx(e){let t=tV.reduce((t,r)=>({...t,[r]:e[r]??rw}),{}),r=new Set(tV.filter(t=>e[t]));';
+    expect(withMethodSet('bundle.js', bare)).toContain('status:405,headers:{Allow:');
+    expect(() => withMethodSet('bundle.js', 'function rw(){return null}')).toThrow(/bundle\.js/);
   });
 });

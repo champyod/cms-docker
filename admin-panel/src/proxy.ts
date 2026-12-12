@@ -135,23 +135,25 @@ function resolveLocaleRedirect(request: NextRequest): NextResponse | undefined {
   return NextResponse.redirect(new URL(`${withBasePath(localised)}${search}`, request.url));
 }
 
-export async function proxy(request: NextRequest): Promise<NextResponse> {
-  const { pathname } = request.nextUrl;
-
+/** The refusals decided before the locale is resolved, in the order the wire depends on. */
+async function preRoutingRefusal(request: NextRequest, pathname: string): Promise<NextResponse | undefined> {
   if (isBuildAsset(pathname) && !READ_METHODS.includes(request.method)) {
-    return new NextResponse(null, {
-      status: 405,
-      headers: { Allow: ASSET_ALLOW },
-    });
+    return new NextResponse(null, { status: 405, headers: { Allow: ASSET_ALLOW } });
   }
-
   if (isServerAction(request) && !isSameOriginPost(request)) {
     return NextResponse.json(FOREIGN_ACTION_BODY, { status: 403 });
   }
-
   if (isImageOptimizer(pathname) && !(await hasLiveSession(request))) {
     return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   }
+  return undefined;
+}
+
+export async function proxy(request: NextRequest): Promise<NextResponse> {
+  const { pathname } = request.nextUrl;
+
+  const refusal = await preRoutingRefusal(request, pathname);
+  if (refusal) return refusal;
 
   if (isBypassedPath(pathname)) {
     return forward(request);
