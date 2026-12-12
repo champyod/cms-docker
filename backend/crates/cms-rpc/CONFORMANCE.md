@@ -1,4 +1,4 @@
-# cms-rpc conformance list (R.2.1, R.2.3)
+# cms-rpc conformance list (R.2.1, R.2.3, R.2.4)
 
 Proved by `cargo test -p cms-rpc` and the `verify/rpc` scripts:
 
@@ -20,13 +20,22 @@ Proved by `cargo test -p cms-rpc` and the `verify/rpc` scripts:
 | The secret never reaches a log line | `verify/rpc/auth.sh` log scan, `tests/server.rs` |
 | A known method dispatches, an unknown one is named | `tests/server.rs` |
 
+| Client | Evidence |
+|---|---|
+| Reconnect schedule matches Python (`0.5s·2^(n-1)`, cap 30 s, breaker 120 s) | `tests/client.rs`, constants read from `src/cms/io/rpc.py` |
+| A call reaches a live peer, a wrong secret is refused, a dead peer reports down | `tests/client.rs` |
+| `on_connect` / `on_disconnect` fire on each transition | `tests/client.rs` |
+| A live Python peer survives kill and restart inside Python's 1 s bound | `verify/rpc/restart.sh` |
+
 Open, not proved:
 
 - **Floats.** Measured 2026-12-12: Python's `json.dumps` writes `1e-07` where this codec writes `1e-7`
   (serde_json's rendering); `1e+20`, `0.5` and `1.0` match. No captured frame carries a float yet, so
   this is recorded rather than fixed.
 - **The 27-method sweep.** Only LogService base frames are captured; the rest of R.2.2 is still open.
-- **Concurrency.** The probe server handles one connection at a time; concurrent dispatch belongs to
-  the shared service skeleton (R.4.0).
+- **Concurrency.** The probe server handles one connection at a time, and the client holds one peer;
+  concurrent dispatch belongs to the shared service skeleton (R.4.0).
+- **Jitter.** Python adds up to `base` seconds of jitter per attempt; this client omits it, so its
+  waits sit at the low end of the same window.
 - **Exception text.** A method that fails returns its own message; Python's traceback-shaped text is
   not reproduced, and no captured frame covers a raising method.
