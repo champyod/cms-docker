@@ -46,7 +46,10 @@ mod tests {
     fn coordinates_round_trip_through_text() {
         let coordinates = ServiceCoordinates::new(ServiceKind::Log, 2);
         assert_eq!(coordinates.to_string(), "LogService:2");
-        assert_eq!("LogService:2".parse::<ServiceCoordinates>(), Ok(coordinates));
+        assert_eq!(
+            "LogService:2".parse::<ServiceCoordinates>(),
+            Ok(coordinates)
+        );
     }
 
     #[test]

@@ -40,6 +40,9 @@ mod tests {
         let error = Error::MalformedCoordinates {
             input: "LogService".to_owned(),
         };
-        assert_eq!(error.to_string(), "malformed service coordinates LogService");
+        assert_eq!(
+            error.to_string(),
+            "malformed service coordinates LogService"
+        );
     }
 }
