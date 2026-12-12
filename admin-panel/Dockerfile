@@ -23,6 +23,9 @@ ENV BUN_INSTALL="/root/.bun"
 ENV PATH="${BUN_INSTALL}/bin:${PATH}"
 
 COPY package.json bun.lock ./
+# The install runs the root postinstall, which corrects the framework's 405 before any build reads
+# it, so that script has to be present before this step rather than after COPY . .
+COPY scripts/name-405-methods.mjs ./scripts/
 RUN bun install --frozen-lockfile
 
 # WHY: the release stage has no host bind-mount and the standalone output only

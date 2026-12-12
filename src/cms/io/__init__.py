@@ -43,7 +43,7 @@ from .rpc import RPCError, rpc_method, RemoteServiceServer, RemoteServiceClient
 from .service import Service
 from .triggeredservice import Executor, TriggeredService
 from .web_rpc import RPCMiddleware
-from .web_service import WebService
+from .web_service import STATIC_CACHE_SECONDS, WebService
 
 
 # Fix psycopg in order to support gevent greenlets.
