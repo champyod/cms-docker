@@ -5,7 +5,6 @@
 rows = 295
 home_react = 78
 home_rust = 217
-ported = 0
 
 [[row]]
 kind = "panel_api"
@@ -96,7 +95,7 @@ kind = "panel_api"
 path = "/api/contests"
 file = "api/contests/route.ts"
 home = "rust"
-status = "unported"
+status = "ported"
 [[row]]
 kind = "panel_api"
 path = "/api/datasets/[id]/clone"
@@ -144,7 +143,7 @@ kind = "panel_api"
 path = "/api/notifications/stream"
 file = "api/notifications/stream/route.ts"
 home = "rust"
-status = "unported"
+status = "ported"
 [[row]]
 kind = "panel_api"
 path = "/api/questions/stream"
@@ -312,7 +311,7 @@ kind = "panel_api"
 path = "/api/users"
 file = "api/users/route.ts"
 home = "rust"
-status = "unported"
+status = "ported"
 [[row]]
 kind = "panel_api"
 path = "/api/users/stream"
@@ -792,7 +791,7 @@ kind = "panel_page"
 path = "/"
 file = "page.tsx"
 home = "react"
-status = "unported"
+status = "ported"
 [[row]]
 kind = "server_action"
 path = "app/actions/adminPermissions.ts"
