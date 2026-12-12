@@ -913,20 +913,23 @@ check_docs_served() {
   fi
 }
 
-# A request line the front must still answer: 4096 bytes was the length that went unanswered
-# on the live host, so this is the shortest shape that reproduces the class.
+# The address the contest stack publishes, as config.toml and .env resolve it.
+contest_port() {
+  printf '%s' "${CONTEST_PORT_EXTERNAL:-${CONTEST_LISTEN_PORT:-8888}}"
+}
+
+# A request line the front must answer; this length is the smallest known to be dropped.
 probe_long_path() {
   local fill
   fill="$(printf '%*s' 4096 '' | tr ' ' 'a')"
   printf '/%s' "$fill"
 }
 
-# The first front that answers a control request: the domain front on :80 is where the class
-# was measured, and the contest container on its own port is the other way this host serves.
+# The first front that answers a control request: either the domain front on :80 or the contest
+# container on its own published port.
 probe_front_base() {
   local base
-  for base in "http://127.0.0.1:80" \
-              "http://127.0.0.1:${CONTEST_PORT_EXTERNAL:-${CONTEST_LISTEN_PORT:-8888}}"; do
+  for base in "http://127.0.0.1:80" "http://127.0.0.1:$(contest_port)"; do
     if [[ "$(docs_http_code "${base}/")" != "000" ]]; then
       printf '%s' "$base"
       return 0
@@ -935,10 +938,8 @@ probe_front_base() {
   return 1
 }
 
-# A front that answers normal paths but stays silent on a dot segment or a long request line
-# is dropping the packets rather than refusing the request: the connection is held open with
-# no bytes until the client gives up. Nothing else in preflight sends those shapes, so a
-# front that drops them looked healthy (F-S01-02, reproduced on four listeners).
+# A front that answers normal paths but stays silent on these shapes is dropping the packets rather
+# than refusing the request: the connection is held open with no bytes until the client gives up.
 check_front_shapes() {
   if ! command -v curl >/dev/null 2>&1; then
     record_result "front shapes" "PASS" "curl absent — nothing to probe with"
@@ -1015,7 +1016,7 @@ check_docs_assets() {
     return 0
   fi
 
-  check_docs_served "${CONTEST_PORT_EXTERNAL:-${CONTEST_LISTEN_PORT:-8888}}" "$language" && return 0
+  check_docs_served "$(contest_port)" "$language" && return 0
   check_docs_on_disk "$docs_path" "$language"
 }
 
