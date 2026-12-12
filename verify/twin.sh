@@ -178,7 +178,7 @@ check_failure_paths() {
 
 check_state() {
   local state_script="$HERE/data/twin-state.sh"
-  if [[ ! -x "$state_script" ]]; then
+  if [[ ! -f "$state_script" ]]; then
     missing "clause 2 (same state): no fixture run is wired up (verify/data/twin-state.sh absent)"
     return
   fi
