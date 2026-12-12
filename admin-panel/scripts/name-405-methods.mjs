@@ -1,17 +1,8 @@
 #!/usr/bin/env node
 // scripts/name-405-methods.mjs — an App Router 405 names the methods the route implements.
 //
-// WHY this edits the dependency instead of our route modules: the 405 is built in Next's App Router
-// runtime. Its OPTIONS branch computes the method set and writes `Allow`; the 405 branch returns
-// `{status: 405}` and drops it, so every route handler under src/app/api answers without a method
-// set and no route file can change that. The runtime ships precompiled, so the sources under
-// dist/server and dist/esm are not what the server loads — only the bundles below are.
-//
-// WHY a script and not a pinned package patch: the bundles are single minified lines, so the patch
-// was 3.8 MB of copied output. This states the change in eight lines and fails loudly when an
-// upgrade moves the code it expects.
-//
-// Run from postinstall and prebuild; `--check` only reports.
+// The 405 is built in Next's precompiled App Router runtime, which is what the server loads, so no
+// route file under src/app/api can add the header. Its OPTIONS branch already computes the set.
 
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

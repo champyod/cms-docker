@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { withBasePath } from '@/lib/base-path';
 import { deleteSession } from '@/lib/auth';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '@/lib/locales';
-import { requestHost, isSameOriginPost } from '@/lib/origin';
+import { isSameOriginPost } from '@/lib/origin';
 
 const REFUSAL = 'A sign-out must be posted from this panel.';
 

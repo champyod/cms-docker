@@ -8,10 +8,8 @@ const panelRoot = process.cwd();
 const CORRECTION_SCRIPT = join('scripts', 'name-405-methods.mjs');
 
 /**
- * The App Router answers an unsupported method with a 405 that names no methods, while its own
- * OPTIONS response computes the set. The correction is applied to the precompiled runtime bundles
- * the build loads — the sources under dist/server and dist/esm are not what the server runs — and
- * this guard fails when an upgrade moves the code the script expects.
+ * The App Router 405 names no methods while its OPTIONS computes the set; the correction reaches
+ * the precompiled bundles the build loads, and this guard fails when an upgrade moves the code.
  */
 function nextVersion(): string {
   return (require_('next/package.json') as { version: string }).version;

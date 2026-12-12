@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 
 /** The host the browser addressed, preferring the one the front proxy recorded. */
-export function requestHost(request: NextRequest): string {
+function requestHost(request: NextRequest): string {
   const forwarded = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
   return (forwarded || request.headers.get('host') || new URL(request.url).host).toLowerCase();
 }
