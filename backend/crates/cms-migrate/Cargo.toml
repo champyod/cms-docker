@@ -1,0 +1,12 @@
+[package]
+name = "cms-migrate"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "cms-migrate"
+path = "src/main.rs"
+
+[dependencies]
+postgres = "0.19"
