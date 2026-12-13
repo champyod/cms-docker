@@ -16,6 +16,7 @@ readonly PG_IMAGE="postgres:15@sha256:5a407822929c3789ff5154d3d35bd7e20903181493
 readonly PANEL_IMAGE="${CMS_PANEL_IMAGE:-ghcr.io/champyod/cms-docker-admin-panel:major-admin-panel}"
 readonly PORT="${CMS_PANEL_PORT:-28991}"
 readonly NET="cms-web-net"
+readonly DB_PORT="${CMS_PANEL_DB_PORT:-28993}"
 readonly VOL="cms-web-db"
 readonly DB="cms-web-db"
 readonly PANEL="cms-web-panel"
@@ -24,6 +25,9 @@ readonly PASS="cmspassword"
 readonly NAME="cmsdb"
 readonly AUTH_SECRET="0000000000000000000000000000000000000000000000000000000000000000"
 export BASE="http://127.0.0.1:$PORT"
+export AUTH_SECRET
+# WHY published: the Rust relay runs on the host, outside this network, and reads the same schema.
+export DATABASE_URL="postgresql://$USER:$PASS@127.0.0.1:$DB_PORT/$NAME"
 
 cleanup() {
   docker stop --time 10 "$PANEL" >/dev/null 2>&1 || true
@@ -128,8 +132,9 @@ main() {
   [[ $# -gt 0 ]] || fail "usage: panel-stack.sh <command...>"
   docker network create "$NET" >/dev/null
   docker volume create "$VOL" >/dev/null
-  docker run -d --name "$DB" --network "$NET" -e POSTGRES_USER="$USER" \
-    -e POSTGRES_PASSWORD="$PASS" -e POSTGRES_DB="$NAME" -v "$VOL:/var/lib/postgresql/data" "$PG_IMAGE" >/dev/null
+  docker run -d --name "$DB" --network "$NET" -p "127.0.0.1:$DB_PORT:5432" \
+    -e POSTGRES_USER="$USER" -e POSTGRES_PASSWORD="$PASS" -e POSTGRES_DB="$NAME" \
+    -v "$VOL:/var/lib/postgresql/data" "$PG_IMAGE" >/dev/null
   wait_for_db
   apply_migrations
   seed_access

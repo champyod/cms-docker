@@ -90,6 +90,10 @@ rpc_parity() {
   ( cd "$ROOT" && bash verify/rpc/parity.sh >/dev/null )
 }
 
+auth_reads() {
+  ( cd "$ROOT" && bash verify/web/panel-stack.sh bash verify/web/auth-parity.sh >/dev/null )
+}
+
 main() {
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
@@ -110,10 +114,12 @@ main() {
     step "stats corpus is fresh" corpus_is_fresh stats-corpus.sh stats-corpus.json
     step "skeleton twin rule" bash "$ROOT/verify/twin/stack.sh"
     step "API answers match the panel" panel_api_corpus
+    step "signed-in reads match the panel" auth_reads
   else
     skip "schema from Rust migrations" "needs --with-docker"
     skip "order rule on a fixture" "needs --with-docker"
     skip "API answers against the panel" "needs --with-docker"
+    skip "signed-in reads against the panel" "needs --with-docker"
     skip "skeleton twin rule" "needs --with-docker"
     skip "white diff corpus" "needs --with-docker"
     skip "stats corpus" "needs --with-docker"
