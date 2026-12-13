@@ -20,9 +20,9 @@ readonly UNAUTH="$HERE/captures/api-shapes.json"
 readonly BIN="${CMS_WEB_BIN:-$ROOT/backend/target/debug/cms-web}"
 readonly PORT="${CMS_PARITY_WEB_PORT:-28992}"
 
-# WHY 93: the answers of handlers this relay has not ported — 20 × 400, 15 × 403, 11 × 404 and 47 ×
-# 500. A larger count means one of the ported answers regressed.
-readonly EXPECTED_DIFFS=93
+# WHY a recorded list rather than a count: a count hides a regression inside one number, while the
+# list fails on both directions — a new difference appears, or a fixed one leaves a stale row.
+readonly UNPORTED="$HERE/unported-answers.txt"
 
 WORK="$(mktemp -d)"
 WEB_PID=""
@@ -109,16 +109,21 @@ done
 
 bash "$HERE/api-corpus.sh" check "$WEB_BASE" "$CORPUS" auth >"$WORK/full.log" 2>&1 || true
 total="$(jq '.answer | length' "$CORPUS")"
-diffs="$(grep -c '^DIFF ' "$WORK/full.log" || true)"
+grep '^DIFF ' "$WORK/full.log" | sort >"$WORK/unported.txt" || true
+diffs="$(wc -l <"$WORK/unported.txt" | tr -d ' ')"
 if [[ "$(grep -c "api-corpus: $total answers" "$WORK/full.log" || true)" -ne 1 ]]; then
   problem "the corpus replay did not report $total answers"
   sed -n '1,6p' "$WORK/full.log"
-elif [[ "$diffs" -gt "$EXPECTED_DIFFS" ]]; then
-  problem "signed-in corpus: $total answers, $diffs differ (baseline $EXPECTED_DIFFS)"
-  grep -oE 'captured [0-9]+' "$WORK/full.log" | sort | uniq -c
-  sed -n '1,10p' "$WORK/full.log"
+elif [[ "${CMS_CAPTURE_UNPORTED:-0}" == "1" ]]; then
+  cp "$WORK/unported.txt" "$UNPORTED"
+  pass "signed-in corpus: recorded $diffs differing answers in $UNPORTED"
+elif [[ ! -f "$UNPORTED" ]]; then
+  problem "signed-in corpus: missing $UNPORTED (record it once with CMS_CAPTURE_UNPORTED=1)"
+elif ! diff -u "$UNPORTED" "$WORK/unported.txt" >"$WORK/unported.diff"; then
+  problem "signed-in corpus: the differing answers moved; port the new ones and drop the fixed rows from $UNPORTED"
+  sed -n '1,20p' "$WORK/unported.diff"
 else
-  pass "signed-in corpus: $total answers, $diffs differ (all outside the ported set), $((total - diffs)) identical"
+  pass "signed-in corpus: $total answers, $diffs differ exactly as recorded, $((total - diffs)) identical"
 fi
 
 jq '{note, answer: [.answer[] | select(.status == 200)]}' "$CORPUS" >"$WORK/successes.json"
