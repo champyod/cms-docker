@@ -45,6 +45,12 @@ APPLY_SQL="$REPO_ROOT/scripts/__apply_sql.sh"
 RESTORE="$REPO_ROOT/scripts/__restore.sh"
 IMAGE="postgres:15"
 
+# shellcheck source=/dev/null
+source "$REPO_ROOT/scripts/__lib/common.sh"
+# WHY errexit is off again: this proof asserts on failing exit codes, so the first expected failure must
+# stay data instead of ending the run.
+set +e
+
 CTN="cms-ws75-76-verify-$$"
 OWNER_PASS='owner-not-a-secret'
 BACKUP_PASS='backup-not-a-secret'
@@ -57,7 +63,6 @@ OUT=""
 
 ok()  { printf '  [ok]   %s\n' "$1"; pass=$((pass + 1)); }
 bad() { printf '  [FAIL] %s\n' "$1"; fail=$((fail + 1)); }
-die() { printf '[FAIL] %s\n' "$1"; exit 1; }
 
 WORK="$(mktemp -d)"
 cleanup() {
@@ -66,14 +71,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-command -v docker >/dev/null 2>&1 || die "docker is not on PATH — this proof needs a scratch Postgres container (it does not skip)"
-[ -f "$FLIPS" ] || die "missing $FLIPS"
-[ -f "$GUARD_75" ] || die "missing $GUARD_75"
-[ -f "$BACKUP_GRANTS" ] || die "missing $BACKUP_GRANTS"
-[ -f "$LEGACY_GRANTS" ] || die "missing $LEGACY_GRANTS"
-[ -f "$DB_ROLES" ] || die "missing $DB_ROLES"
-[ -f "$APPLY_SQL" ] || die "missing $APPLY_SQL"
-[ -f "$RESTORE" ] || die "missing $RESTORE"
+command -v docker >/dev/null 2>&1 || log_die "docker is not on PATH — this proof needs a scratch Postgres container (it does not skip)"
+[ -f "$FLIPS" ] || log_die "missing $FLIPS"
+[ -f "$GUARD_75" ] || log_die "missing $GUARD_75"
+[ -f "$BACKUP_GRANTS" ] || log_die "missing $BACKUP_GRANTS"
+[ -f "$LEGACY_GRANTS" ] || log_die "missing $LEGACY_GRANTS"
+[ -f "$DB_ROLES" ] || log_die "missing $DB_ROLES"
+[ -f "$APPLY_SQL" ] || log_die "missing $APPLY_SQL"
+[ -f "$RESTORE" ] || log_die "missing $RESTORE"
 
 pw_for() {
   case "$1" in
@@ -89,7 +94,7 @@ psql_run() {
   local role="$1" sql="$2" pw
   pw="$(pw_for "$role")"
   RC=0
-  OUT="$(printf '%s\n' "$sql" | docker exec -i -e PGPASSWORD="$pw" "$CTN" \
+  OUT="$(printf '%s\n' "$sql" | docker_exec_db "$pw" -i "$CTN" \
         psql -h 127.0.0.1 -U "$role" -d cmsdb -X -q -v ON_ERROR_STOP=1 -tA -f - 2>&1)" || RC=$?
 }
 
@@ -97,7 +102,7 @@ psql_file() {
   local role="$1" path="$2" pw
   pw="$(pw_for "$role")"
   RC=0
-  OUT="$(docker exec -i -e PGPASSWORD="$pw" "$CTN" \
+  OUT="$(docker_exec_db "$pw" -i "$CTN" \
         psql -h 127.0.0.1 -U "$role" -d cmsdb -X -q -v ON_ERROR_STOP=1 -tA -f - < "$path" 2>&1)" || RC=$?
 }
 
@@ -108,7 +113,7 @@ psql_file_var() {
   local role="$1" path="$2" var="$3" pw
   pw="$(pw_for "$role")"
   RC=0
-  OUT="$(docker exec -i -e PGPASSWORD="$pw" "$CTN" \
+  OUT="$(docker_exec_db "$pw" -i "$CTN" \
         psql -h 127.0.0.1 -U "$role" -d cmsdb -X -q -v ON_ERROR_STOP=1 -tA -v "$var" -f - < "$path" 2>&1)" || RC=$?
 }
 
@@ -184,7 +189,7 @@ run_dump() {
   local pw
   pw="$(pw_for "$1")"
   RC=0
-  OUT="$(docker exec -e PGPASSWORD="$pw" "$CTN" pg_dump -h 127.0.0.1 -U "$1" -d cmsdb 2>&1)" || RC=$?
+  OUT="$(docker_exec_db "$pw" "$CTN" pg_dump -h 127.0.0.1 -U "$1" -d cmsdb 2>&1)" || RC=$?
   printf '%s' "$OUT" > "$2"
 }
 
@@ -196,14 +201,14 @@ docker run -d --name "$CTN" \
   -e POSTGRES_USER=cmsuser \
   -e POSTGRES_PASSWORD="$OWNER_PASS" \
   -e POSTGRES_DB=cmsdb \
-  "$IMAGE" >/dev/null || die "could not start $IMAGE"
+  "$IMAGE" >/dev/null || log_die "could not start $IMAGE"
 
 ready=0
 for _ in $(seq 1 90); do
   # WHY -h 127.0.0.1: the image's initdb temp server listens on the unix socket only, so a socket
   # probe reports ready while the real server is still starting and every later call races it.
   if docker exec "$CTN" pg_isready -h 127.0.0.1 -U cmsuser -d cmsdb >/dev/null 2>&1 \
-     && docker exec -e PGPASSWORD="$OWNER_PASS" "$CTN" psql -h 127.0.0.1 -U cmsuser -d cmsdb -X -tA -c 'SELECT 1' >/dev/null 2>&1; then
+     && docker_exec_db "$OWNER_PASS" "$CTN" psql -h 127.0.0.1 -U cmsuser -d cmsdb -X -tA -c 'SELECT 1' >/dev/null 2>&1; then
     ready=1
     break
   fi
@@ -211,7 +216,7 @@ for _ in $(seq 1 90); do
 done
 if [ "$ready" -ne 1 ]; then
   docker logs "$CTN" 2>&1 | tail -20
-  die "scratch postgres did not become ready"
+  log_die "scratch postgres did not become ready"
 fi
 printf '  scratch container %s (%s) is ready\n' "$CTN" "$IMAGE"
 
@@ -222,11 +227,11 @@ FUNCS="$(awk '
   emit && /^  \$\$;$/ { emit = 0 }
 ' "$FLIPS")"
 [ "$(printf '%s\n' "$FUNCS" | grep -c '^CREATE OR REPLACE FUNCTION')" -eq 5 ] \
-  || die "expected 5 public.cms_actor* functions in $FLIPS — the extraction no longer matches the file"
+  || log_die "expected 5 public.cms_actor* functions in $FLIPS — the extraction no longer matches the file"
 
 POLICY_SQL="$(grep -E '^CREATE POLICY (cms_public_read|cms_actor_write|cms_public_update) ON public\.admins ' "$FLIPS")"
 [ "$(printf '%s\n' "$POLICY_SQL" | grep -c '^CREATE POLICY')" -eq 3 ] \
-  || die "expected 3 admins policies in $FLIPS — the extraction no longer matches the file"
+  || log_die "expected 3 admins policies in $FLIPS — the extraction no longer matches the file"
 
 {
   cat <<'SQL'
@@ -255,7 +260,7 @@ SQL
 } > "$WORK/setup-75.sql"
 
 psql_file cmsuser "$WORK/setup-75.sql"
-[ "$RC" -eq 0 ] || die "could not build the fixture schema: $OUT"
+[ "$RC" -eq 0 ] || log_die "could not build the fixture schema: $OUT"
 
 # ── WS-76 fixture: the pre-fix role state ───────────────────────────────────────────────────────
 # WHY the explicit GRANT: this recreates what the bootstrap used to do (`GRANT cmsuser TO cms_backup`) on a
@@ -275,18 +280,18 @@ CREATE SCHEMA cms_legacy;
 CREATE TABLE cms_legacy._legacy_admin_permissions (id integer PRIMARY KEY, permission_all boolean);
 SQL
 psql_file cmsuser "$WORK/setup-76.sql"
-[ "$RC" -eq 0 ] || die "could not create the backup role fixture: $OUT"
+[ "$RC" -eq 0 ] || log_die "could not create the backup role fixture: $OUT"
 
 # The committed grants, not a paraphrase: SELECT on all tables/sequences and on pg_largeobject(_metadata).
 psql_file cmsuser "$BACKUP_GRANTS"
-[ "$RC" -eq 0 ] || die "the committed backup grants did not apply: $OUT"
+[ "$RC" -eq 0 ] || log_die "the committed backup grants did not apply: $OUT"
 
 # ── Prod shape: the owner is demoted, so RLS binds it and it has no role-admin power ────────────
 psql_run cmsuser "ALTER ROLE cmsuser NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;"
-[ "$RC" -eq 0 ] || die "could not demote cmsuser: $OUT"
+[ "$RC" -eq 0 ] || log_die "could not demote cmsuser: $OUT"
 
 attrs="$(scalar cmsuser "SELECT rolsuper::text || '|' || rolbypassrls::text FROM pg_roles WHERE rolname = current_user;")"
-[ "$attrs" = "false|false" ] || die "cmsuser is not demoted ('$attrs') — a superuser would make every probe below meaningless"
+[ "$attrs" = "false|false" ] || log_die "cmsuser is not demoted ('$attrs') — a superuser would make every probe below meaningless"
 
 # ── WS-75, RED: no actor, security columns are writable ────────────────────────────────────────
 printf '\n-- WS-75 before the guard (the defect)\n'
@@ -304,7 +309,7 @@ expect_allowed "no actor: UPDATE last_login_at" cmsuser "last_login_at = now()"
 # still a write to the table — which is the privilege membership conferred.
 printf '\n-- WS-76 before the revoke (owner-equivalent backup role)\n'
 member="$(scalar cmsuser "SELECT count(*)::text FROM pg_auth_members am JOIN pg_roles g ON g.oid = am.roleid JOIN pg_roles m ON m.oid = am.member WHERE g.rolname = 'cmsuser' AND m.rolname = 'cms_backup';")"
-[ "$member" = "1" ] || die "fixture is wrong: cms_backup is not a member of cmsuser ('$member') — every WS-76 case below would be vacuous"
+[ "$member" = "1" ] || log_die "fixture is wrong: cms_backup is not a member of cmsuser ('$member') — every WS-76 case below would be vacuous"
 
 expect_query "cms_backup: SELECT from admins" cms_backup "SELECT count(*)::text FROM public.admins;" "1"
 expect_query "cms_backup: table privileges inherited from the owner" cms_backup \
@@ -317,7 +322,7 @@ psql_run cms_backup "ALTER TABLE public.admins ADD COLUMN ws76_ddl_probe integer
 if [ "$RC" -eq 0 ]; then
   ok "cms_backup: ALTER TABLE admins (owner-equivalent DDL)"
   psql_run cmsuser "ALTER TABLE public.admins DROP COLUMN ws76_ddl_probe;"
-  [ "$RC" -eq 0 ] || die "could not undo the DDL probe: $OUT"
+  [ "$RC" -eq 0 ] || log_die "could not undo the DDL probe: $OUT"
 else
   bad "cms_backup could not run DDL before the revoke (rc=$RC): $OUT"
 fi
@@ -335,7 +340,7 @@ fi
 # ── WS-75, GREEN ───────────────────────────────────────────────────────────────────────────────
 printf '\n-- WS-75 after the guard\n'
 psql_file cmsuser "$GUARD_75"
-[ "$RC" -eq 0 ] || die "the WS-75 migration did not apply: $OUT"
+[ "$RC" -eq 0 ] || log_die "the WS-75 migration did not apply: $OUT"
 
 expect_allowed "no actor: UPDATE last_login_at (the login stamp)" cmsuser "last_login_at = now()"
 
@@ -388,7 +393,7 @@ printf '\n-- WS-76 after the revoke\n'
 # The preflight is the bootstrap's own SQL, extracted so this suite exercises the check that ships.
 # `migrate deploy` cannot carry it: it connects as the demoted owner, where REVOKE raises 42501.
 MEMBERSHIP_SQL="$(sed -n 's/^BACKUP_MEMBERSHIP_SQL="\(.*\)"$/\1/p' "$APPLY_SQL")"
-[ -n "$MEMBERSHIP_SQL" ] || die "could not extract BACKUP_MEMBERSHIP_SQL from $APPLY_SQL"
+[ -n "$MEMBERSHIP_SQL" ] || log_die "could not extract BACKUP_MEMBERSHIP_SQL from $APPLY_SQL"
 
 # First: the committed role file as the demoted owner, on a database that still has the membership. It must
 # not fail (its handlers turn the refused role changes into NOTICEs) and it must not claim the revoke worked.
@@ -403,7 +408,7 @@ expect_query "the bootstrap preflight stops here: cms_backup is still a member" 
 # Second: the same file through the superuser session its NOTICE names — the fresh-install shape, and the
 # operator's one-time route on a legacy database.
 psql_file_var ws76_operator "$DB_ROLES" "cms_backup_password=$BACKUP_PASS"
-[ "$RC" -eq 0 ] || die "the role file did not apply as a superuser: $OUT"
+[ "$RC" -eq 0 ] || log_die "the role file did not apply as a superuser: $OUT"
 
 expect_query "cms_backup is no longer a member of cmsuser" cmsuser "$MEMBERSHIP_SQL" "0"
 expect_query "cms_backup keeps BYPASSRLS" cmsuser \
@@ -440,7 +445,7 @@ fi
 
 # The committed grant, not a paraphrase — same rule as the policy SQL above.
 psql_file cmsuser "$LEGACY_GRANTS"
-[ "$RC" -eq 0 ] || die "the committed cms_legacy grant did not apply: $OUT"
+[ "$RC" -eq 0 ] || log_die "the committed cms_legacy grant did not apply: $OUT"
 
 # The dump is the reason cms_backup exists: it must complete, with the rows, without the membership.
 run_dump cms_backup "$WORK/dump-after.sql"
@@ -469,42 +474,33 @@ printf '\n-- WS-76 live restore as the owner, RLS suspended (the path scripts/__
 # The window's functions are extracted from the shipped script, so a change to the DISABLE/ENABLE/FORCE
 # statements or to the trap changes what this suite runs. They are evaluated in this shell (a function and
 # the snapshot it captures are one scope) with the docker-exec contract the script uses, against this
-# container. The names are the script's own and nothing else here defines them.
+# container. The helpers and the actor constant come from scripts/__lib/common.sh, which is what the
+# shipped block calls in its own script.
 RLS_BLOCK="$(sed -n '/^# >>> WS-76 live RLS window/,/^# <<< WS-76 live RLS window/p' "$RESTORE")"
-[ -n "$RLS_BLOCK" ] || die "could not extract the WS-76 live RLS window from $RESTORE"
+[ -n "$RLS_BLOCK" ] || log_die "could not extract the WS-76 live RLS window from $RESTORE"
 
 CONTAINER_DB="$CTN"
 POSTGRES_USER_VAL="cmsuser"
 POSTGRES_DB_VAL="cmsdb"
 POSTGRES_PASSWORD_VAL="$OWNER_PASS"
-DB_ACTOR_SYSTEM_MIGRATION='-c cms.actor=system:migration'
-log_info() { printf '    %s\n' "$*"; }
-log_warn() { printf '    WARN: %s\n' "$*" >&2; }
-log_die()  { printf '    FAIL: %s\n' "$*" >&2; return 1; }
-docker_exec_db() {
-  local _pass="$1"; shift
-  local -a _fwd=()
-  while (( $# )) && [[ "$1" == *=* ]]; do _fwd+=(-e "$1"); shift; done
-  docker exec -e PGPASSWORD="$_pass" "${_fwd[@]}" "$@"
-}
 eval "$RLS_BLOCK"
 
 RC=0
-OUT="$(docker exec -e PGPASSWORD="$BACKUP_PASS" "$CTN" \
+OUT="$(docker_exec_db "$BACKUP_PASS" "$CTN" \
   pg_dump -h 127.0.0.1 -U cms_backup -d cmsdb -Fc -f /tmp/ws76-live.dump 2>&1)" || RC=$?
 if [ "$RC" -eq 0 ]; then
   ok "pg_dump -Fc as cms_backup after the revoke — the archive the restore replays"
 else
-  die "pg_dump -Fc as cms_backup failed (rc=$RC): $OUT"
+  log_die "pg_dump -Fc as cms_backup failed (rc=$RC): $OUT"
 fi
 
 psql_run cmsuser "TRUNCATE public.admins;"
-[ "$RC" -eq 0 ] || die "could not empty public.admins for the replay: $OUT"
+[ "$RC" -eq 0 ] || log_die "could not empty public.admins for the replay: $OUT"
 
 # CONTROL: the same replay as the owning role with RLS on must be refused — otherwise the pass below proves
 # nothing about the window. This is the failure the old script avoided by holding a bypassing role.
 RC=0
-OUT="$(docker exec -e PGPASSWORD="$OWNER_PASS" "$CTN" \
+OUT="$(docker_exec_db "$OWNER_PASS" "$CTN" \
   pg_restore -h 127.0.0.1 -U cmsuser -d cmsdb --data-only -Fc /tmp/ws76-live.dump 2>&1)" || RC=$?
 if [ "$RC" -ne 0 ] && printf '%s' "$OUT" | grep -q 'row-level security'; then
   ok "control: the owner replay with RLS on is refused — $(printf '%s' "$OUT" | grep -o 'row-level security[^,]*' | head -1)"
@@ -522,7 +518,7 @@ expect_query "the window really turned RLS off on admins" cmsuser \
   "SELECT relrowsecurity::text FROM pg_class WHERE oid = 'public.admins'::regclass;" "false"
 
 RC=0
-OUT="$(docker exec -e PGPASSWORD="$OWNER_PASS" "$CTN" \
+OUT="$(docker_exec_db "$OWNER_PASS" "$CTN" \
   pg_restore -h 127.0.0.1 -U cmsuser -d cmsdb --data-only -Fc /tmp/ws76-live.dump 2>&1)" || RC=$?
 if [ "$RC" -eq 0 ]; then
   ok "the owner replay lands with RLS suspended (rc=0)"
@@ -553,7 +549,7 @@ expect_refused "after the restore: an actor-less UPDATE is still refused" cmsuse
 # The failure path: the replay dies after the window opened. The script installs the same EXIT trap, so the
 # table must come back FORCE even though the run exited non-zero before reaching the explicit re-enable.
 psql_run cmsuser "TRUNCATE public.admins;"
-[ "$RC" -eq 0 ] || die "could not empty public.admins for the trap case: $OUT"
+[ "$RC" -eq 0 ] || log_die "could not empty public.admins for the trap case: $OUT"
 # The same trap the live path installs, in a subshell that opens the window and dies before the explicit
 # re-enable. The shell's exit status must stay non-zero and the table must still come back FORCE.
 (
