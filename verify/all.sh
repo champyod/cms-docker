@@ -82,6 +82,10 @@ panel_api_corpus() {
     git diff --exit-code -- verify/web/captures/api-shapes.json >/dev/null )
 }
 
+react_page() {
+  ( cd "$ROOT" && bash verify/web/react.sh >/dev/null )
+}
+
 main() {
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
@@ -91,6 +95,7 @@ main() {
   step "port queue matches the tree" web_queue
   step "parity checklist matches the tree" web_parity
   step "api shapes match the tree" api_shapes
+  step "the React page serves as captured" react_page
   step "measurement spec is fresh" training_spec
   if [[ "$WITH_DOCKER" -eq 1 ]]; then
     step "schema builds from Rust migrations" bash "$ROOT/verify/data/rust-migrate.sh"

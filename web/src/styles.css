@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-header,
+.app-main {
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+}
+
+.app-header {
+  border-bottom: 1px solid #8884;
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+.app-main {
+  flex: 1;
+}
+
+.users-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.users-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.users-table th,
+.users-table td {
+  border-bottom: 1px solid #8884;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.sort-button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.pagination {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+.muted {
+  opacity: 0.7;
+}
+
+.notice {
+  border: 1px solid #b00;
+  border-radius: 0.25rem;
+  padding: 0.5rem 0.75rem;
+}
