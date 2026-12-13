@@ -10,7 +10,7 @@ export LC_ALL
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HERE
 readonly SHAPES="$HERE/api-shapes.toml"
-readonly OUT="$HERE/captures/api-shapes.json"
+OUT="$HERE/captures/api-shapes.json"
 
 header_tmp=""
 body_tmp=""
@@ -59,6 +59,9 @@ request() {
   if [[ "$with_body" == "1" ]]; then
     args+=(-H "Content-Type: application/json" --data '{"probe":true}')
   fi
+  if [[ "$WITH_SESSION" == "1" ]]; then
+    args+=(-b "session=$SESSION_TOKEN")
+  fi
   code="$(curl -s --max-time 10 "${args[@]}" -o "$body_tmp" -D "$header_tmp" -w '%{http_code}' "$BASE$path")" ||
     fail "$method $path did not answer"
   printf '%s\n' "$code"
@@ -69,6 +72,9 @@ capture() {
   entries="$(mktemp)"
   : > "$entries"
   while IFS=$'\t' read -r pattern path method exported body_sent; do
+    if [[ "$WITH_SESSION" == "1" && "$path" == */stream ]]; then
+      continue
+    fi
     code="$(request "$path" "$method" "$body_sent")"
     content_type="$(header_value content-type)"
     jq -n --arg pattern "$pattern" --arg path "$path" --arg method "$method" --argjson exported "$exported" \
@@ -76,7 +82,11 @@ capture() {
       --arg body_b64 "$(base64 -w0 "$body_tmp")" \
       '{pattern: $pattern, path: $path, method: $method, exported: ($exported == 1), body_sent: ($body_sent == 1), status: $status, content_type: $content_type, body_b64: $body_b64}' >> "$entries"
   done < <(probes)
-  jq -s '{"note": "Answers to unauthenticated requests for every route handler, with and without a body. Status, content type and body bytes are the contract.", "answer": .}' "$entries" > "$OUT"
+  local note="Answers to unauthenticated requests for every route handler, with and without a body."
+  if [[ "$WITH_SESSION" == "1" ]]; then
+    note="Answers to authenticated requests for every route handler, with and without a body. Routes that stream (paths ending in /stream) are left out: they never finish, so a deadline cannot capture them."
+  fi
+  jq -s --arg note "$note" '{"note": $note, "answer": .}' "$entries" > "$OUT"
   rm -f "$entries"
   printf 'api-corpus: captured %s answers in %s\n' "$(jq '.answer | length' "$OUT")" "$OUT"
 }
@@ -114,13 +124,21 @@ check() {
 main() {
   local mode="${1:-}"
   BASE="${2:-${BASE:-}}"
-  [[ -n "$BASE" ]] || fail "usage: api-corpus.sh capture|check <base-url>"
+  WITH_SESSION=0
+  [[ -n "$BASE" ]] || fail "usage: api-corpus.sh capture|check <base-url> [corpus] [auth]"
+  if [[ -n "${3:-}" ]]; then
+    OUT="$3"
+  fi
+  if [[ "${4:-}" == "auth" ]]; then
+    [[ -n "${SESSION_TOKEN:-}" ]] || fail "auth mode needs SESSION_TOKEN from the panel stack"
+    WITH_SESSION=1
+  fi
   header_tmp="$(mktemp)"
   body_tmp="$(mktemp)"
   case "$mode" in
     capture) capture ;;
     check) check ;;
-    *) fail "usage: api-corpus.sh capture|check <base-url>" ;;
+    *) fail "usage: api-corpus.sh capture|check <base-url> [corpus] [auth]" ;;
   esac
 }
 

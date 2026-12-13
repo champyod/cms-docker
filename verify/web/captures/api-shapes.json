@@ -1,5 +1,5 @@
 {
-  "note": "Answers to unauthenticated requests for every route handler, with and without a body. Status, content type and body bytes are the contract.",
+  "note": "Answers to unauthenticated requests for every route handler, with and without a body.",
   "answer": [
     {
       "pattern": "/api/attachments/[id]",

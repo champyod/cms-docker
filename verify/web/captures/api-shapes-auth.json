@@ -1,0 +1,1415 @@
+{
+  "note": "Answers to authenticated requests for every route handler, with and without a body. Routes that stream (paths ending in /stream) are left out: they never finish, so a deadline cannot capture them.",
+  "answer": [
+    {
+      "pattern": "/api/attachments/[id]",
+      "path": "/api/attachments/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/attachments/[id]",
+      "path": "/api/attachments/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/attachments/[id]",
+      "path": "/api/attachments/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/attachments",
+      "path": "/api/attachments",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/attachments",
+      "path": "/api/attachments",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJWYWxpZCB0YXNrIGlkZW50aWZpZXIgaXMgcmVxdWlyZWQifQ=="
+    },
+    {
+      "pattern": "/api/attachments",
+      "path": "/api/attachments",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/backups/[name]",
+      "path": "/api/backups/1",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBcmNoaXZlIG5vdCBmb3VuZCJ9"
+    },
+    {
+      "pattern": "/api/backups/[name]",
+      "path": "/api/backups/1",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/backups/export",
+      "path": "/api/backups/export",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJOYW1lIHRoZSB0YWJsZXMgdG8gZXhwb3J0IHdpdGggP3RhYmxlcz1hLGIsYy4ifQ=="
+    },
+    {
+      "pattern": "/api/backups/export",
+      "path": "/api/backups/export",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/backups/upload",
+      "path": "/api/backups/upload",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/backups/upload",
+      "path": "/api/backups/upload",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/backups/upload",
+      "path": "/api/backups/upload",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/contest-usernames",
+      "path": "/api/contest-usernames",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJ1c2VybmFtZSI6bnVsbH0="
+    },
+    {
+      "pattern": "/api/contest-usernames",
+      "path": "/api/contest-usernames",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/contest-usernames",
+      "path": "/api/contest-usernames",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJjb250ZXN0X2lkIGFuZCB1c2VyX2lkIGFyZSByZXF1aXJlZCJ9"
+    },
+    {
+      "pattern": "/api/contest-usernames",
+      "path": "/api/contest-usernames",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]/members",
+      "path": "/api/contestant-groups/1/members",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]/members",
+      "path": "/api/contestant-groups/1/members",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJObyB1c2VyIGlkcyBwcm92aWRlZCJ9"
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]/members",
+      "path": "/api/contestant-groups/1/members",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]/members",
+      "path": "/api/contestant-groups/1/members",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJObyB1c2VyIGlkcyBwcm92aWRlZCJ9"
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]/members",
+      "path": "/api/contestant-groups/1/members",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]",
+      "path": "/api/contestant-groups/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJHcm91cCBub3QgZm91bmQifQ=="
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]",
+      "path": "/api/contestant-groups/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJHcm91cCBub3QgZm91bmQifQ=="
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]",
+      "path": "/api/contestant-groups/1",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJHcm91cCBub3QgZm91bmQifQ=="
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]",
+      "path": "/api/contestant-groups/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]",
+      "path": "/api/contestant-groups/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJHcm91cCBuYW1lIGlzIHJlcXVpcmVkIn0="
+    },
+    {
+      "pattern": "/api/contestant-groups/[id]",
+      "path": "/api/contestant-groups/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJHcm91cCBub3QgZm91bmQifQ=="
+    },
+    {
+      "pattern": "/api/contestant-groups",
+      "path": "/api/contestant-groups",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJncm91cHMiOltdfQ=="
+    },
+    {
+      "pattern": "/api/contestant-groups",
+      "path": "/api/contestant-groups",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/contestant-groups",
+      "path": "/api/contestant-groups",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJHcm91cCBuYW1lIGlzIHJlcXVpcmVkIn0="
+    },
+    {
+      "pattern": "/api/contestant-groups",
+      "path": "/api/contestant-groups",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/contests/[id]",
+      "path": "/api/contests/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVbmF1dGhvcml6ZWQ6IE1pc3NpbmcgY29udGVzdDpkZWxldGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/contests/[id]",
+      "path": "/api/contests/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVbmF1dGhvcml6ZWQ6IE1pc3NpbmcgY29udGVzdDpkZWxldGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/contests/[id]",
+      "path": "/api/contests/1",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJDb250ZXN0IG5vdCBmb3VuZCJ9"
+    },
+    {
+      "pattern": "/api/contests/[id]",
+      "path": "/api/contests/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/contests/[id]",
+      "path": "/api/contests/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJtZXNzYWdlIjoiQ29udGVzdCB1cGRhdGVkIHN1Y2Nlc3NmdWxseSJ9"
+    },
+    {
+      "pattern": "/api/contests/[id]",
+      "path": "/api/contests/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJDb250ZXN0IG5vdCBmb3VuZCJ9"
+    },
+    {
+      "pattern": "/api/contests/batch",
+      "path": "/api/contests/batch",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/contests/batch",
+      "path": "/api/contests/batch",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJJbnZhbGlkIGFjdGlvbiJ9"
+    },
+    {
+      "pattern": "/api/contests/batch",
+      "path": "/api/contests/batch",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/contests",
+      "path": "/api/contests",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgY29udGVzdDpjcmVhdGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/contests",
+      "path": "/api/contests",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgY29udGVzdDpjcmVhdGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/contests",
+      "path": "/api/contests",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/datasets/[id]/clone",
+      "path": "/api/datasets/1/clone",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/datasets/[id]/clone",
+      "path": "/api/datasets/1/clone",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJEYXRhc2V0IG5vdCBmb3VuZCJ9"
+    },
+    {
+      "pattern": "/api/datasets/[id]/clone",
+      "path": "/api/datasets/1/clone",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/datasets/[id]/managers",
+      "path": "/api/datasets/1/managers",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJkYXRhIjpbXX0="
+    },
+    {
+      "pattern": "/api/datasets/[id]/managers",
+      "path": "/api/datasets/1/managers",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/datasets/[id]/managers",
+      "path": "/api/datasets/1/managers",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJNaXNzaW5nIGZpbGVuYW1lIG9yIGZpbGVEYXRhIn0="
+    },
+    {
+      "pattern": "/api/datasets/[id]/managers",
+      "path": "/api/datasets/1/managers",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/datasets/[id]",
+      "path": "/api/datasets/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/datasets/[id]",
+      "path": "/api/datasets/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/datasets/[id]",
+      "path": "/api/datasets/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/datasets/[id]",
+      "path": "/api/datasets/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/datasets/[id]",
+      "path": "/api/datasets/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/datasets",
+      "path": "/api/datasets",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/datasets",
+      "path": "/api/datasets",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJWYWxpZCB0YXNrIGlkZW50aWZpZXIgaXMgcmVxdWlyZWQifQ=="
+    },
+    {
+      "pattern": "/api/datasets",
+      "path": "/api/datasets",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/deploy/status/[operationId]",
+      "path": "/api/deploy/status/1",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJlcnJvciI6IkludmFsaWQgb3BlcmF0aW9uIGlkZW50aWZpZXIifQ=="
+    },
+    {
+      "pattern": "/api/deploy/status/[operationId]",
+      "path": "/api/deploy/status/1",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/managers/[id]",
+      "path": "/api/managers/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/managers/[id]",
+      "path": "/api/managers/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/managers/[id]",
+      "path": "/api/managers/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/ranking/avatars/[user]",
+      "path": "/api/ranking/avatars/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJyZW1vdmVkIjp0cnVlfQ=="
+    },
+    {
+      "pattern": "/api/ranking/avatars/[user]",
+      "path": "/api/ranking/avatars/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJyZW1vdmVkIjp0cnVlfQ=="
+    },
+    {
+      "pattern": "/api/ranking/avatars/[user]",
+      "path": "/api/ranking/avatars/1",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/ranking/avatars/[user]",
+      "path": "/api/ranking/avatars/1",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/ranking/avatars/[user]",
+      "path": "/api/ranking/avatars/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/ranking/logo",
+      "path": "/api/ranking/logo",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJyZXZlcnRlZCI6dHJ1ZX0="
+    },
+    {
+      "pattern": "/api/ranking/logo",
+      "path": "/api/ranking/logo",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJyZXZlcnRlZCI6dHJ1ZX0="
+    },
+    {
+      "pattern": "/api/ranking/logo",
+      "path": "/api/ranking/logo",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJleGlzdHMiOmZhbHNlLCJmYWxsYmFjayI6dHJ1ZX0="
+    },
+    {
+      "pattern": "/api/ranking/logo",
+      "path": "/api/ranking/logo",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/ranking/logo",
+      "path": "/api/ranking/logo",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/ranking/logo",
+      "path": "/api/ranking/logo",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJleGlzdHMiOmZhbHNlLCJmYWxsYmFjayI6dHJ1ZX0="
+    },
+    {
+      "pattern": "/api/security/findings",
+      "path": "/api/security/findings",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 401,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVbmF1dGhvcml6ZWQifQ=="
+    },
+    {
+      "pattern": "/api/security/findings",
+      "path": "/api/security/findings",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 401,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVbmF1dGhvcml6ZWQifQ=="
+    },
+    {
+      "pattern": "/api/security/findings",
+      "path": "/api/security/findings",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/statements/[id]",
+      "path": "/api/statements/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/statements/[id]",
+      "path": "/api/statements/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/statements/[id]",
+      "path": "/api/statements/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/statements",
+      "path": "/api/statements",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/statements",
+      "path": "/api/statements",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJMYW5ndWFnZSBpcyByZXF1aXJlZCJ9"
+    },
+    {
+      "pattern": "/api/statements",
+      "path": "/api/statements",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/submissions/[id]/files/zip",
+      "path": "/api/submissions/1/files/zip",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJTdWJtaXNzaW9uIG5vdCBmb3VuZCJ9"
+    },
+    {
+      "pattern": "/api/submissions/[id]/files/zip",
+      "path": "/api/submissions/1/files/zip",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/submissions/[id]",
+      "path": "/api/submissions/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/submissions/[id]",
+      "path": "/api/submissions/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJJbnZhbGlkIGFjdGlvbiJ9"
+    },
+    {
+      "pattern": "/api/submissions/[id]",
+      "path": "/api/submissions/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/submissions/[id]/testcase/[testcaseId]",
+      "path": "/api/submissions/1/testcase/1",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJUZXN0Y2FzZSBub3QgZm91bmQgZm9yIHRoaXMgc3VibWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/submissions/[id]/testcase/[testcaseId]",
+      "path": "/api/submissions/1/testcase/1",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/tasks/[id]/diagnostics",
+      "path": "/api/tasks/1/diagnostics",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVbmF1dGhvcml6ZWQ6IE1pc3NpbmcgdGFzazpyZWFkIHBlcm1pc3Npb24ifQ=="
+    },
+    {
+      "pattern": "/api/tasks/[id]/diagnostics",
+      "path": "/api/tasks/1/diagnostics",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/tasks/[id]",
+      "path": "/api/tasks/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVbmF1dGhvcml6ZWQ6IE1pc3NpbmcgdGFzazpkZWxldGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/tasks/[id]",
+      "path": "/api/tasks/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVbmF1dGhvcml6ZWQ6IE1pc3NpbmcgdGFzazpkZWxldGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/tasks/[id]",
+      "path": "/api/tasks/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgdGFzazp1cGRhdGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/tasks/[id]",
+      "path": "/api/tasks/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgdGFzazp1cGRhdGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/tasks/[id]",
+      "path": "/api/tasks/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/tasks/batch",
+      "path": "/api/tasks/batch",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgdGFzazp1cGRhdGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/tasks/batch",
+      "path": "/api/tasks/batch",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgdGFzazp1cGRhdGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/tasks/batch",
+      "path": "/api/tasks/batch",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/tasks",
+      "path": "/api/tasks",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgdGFzazpjcmVhdGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/tasks",
+      "path": "/api/tasks",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgdGFzazpjcmVhdGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/tasks",
+      "path": "/api/tasks",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/teams/[id]",
+      "path": "/api/teams/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/teams/[id]",
+      "path": "/api/teams/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/teams/[id]",
+      "path": "/api/teams/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/teams/[id]",
+      "path": "/api/teams/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/teams/[id]",
+      "path": "/api/teams/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/teams",
+      "path": "/api/teams",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/teams",
+      "path": "/api/teams",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJUZWFtIGNvZGUgaXMgcmVxdWlyZWQifQ=="
+    },
+    {
+      "pattern": "/api/teams",
+      "path": "/api/teams",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/testcases/[id]",
+      "path": "/api/testcases/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/testcases/[id]",
+      "path": "/api/testcases/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/testcases/[id]",
+      "path": "/api/testcases/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/testcases/[id]",
+      "path": "/api/testcases/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/testcases/[id]",
+      "path": "/api/testcases/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/testcases",
+      "path": "/api/testcases",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJFeHBlY3RlZCBtdWx0aXBhcnQvZm9ybS1kYXRhIHJlcXVlc3QgYm9keSJ9"
+    },
+    {
+      "pattern": "/api/testcases",
+      "path": "/api/testcases",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJFeHBlY3RlZCBtdWx0aXBhcnQvZm9ybS1kYXRhIHJlcXVlc3QgYm9keSJ9"
+    },
+    {
+      "pattern": "/api/testcases",
+      "path": "/api/testcases",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/username-policies",
+      "path": "/api/username-policies",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/username-policies",
+      "path": "/api/username-policies",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/username-policies",
+      "path": "/api/username-policies",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJJbnZhbGlkIHBvbGljeSJ9"
+    },
+    {
+      "pattern": "/api/username-policies",
+      "path": "/api/username-policies",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/users/[id]",
+      "path": "/api/users/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": false,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgdXNlcjpkZWxldGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/users/[id]",
+      "path": "/api/users/1",
+      "method": "DELETE",
+      "exported": true,
+      "body_sent": true,
+      "status": 403,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJGb3JiaWRkZW46IE1pc3NpbmcgdXNlcjpkZWxldGUgcGVybWlzc2lvbiJ9"
+    },
+    {
+      "pattern": "/api/users/[id]",
+      "path": "/api/users/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/users/[id]",
+      "path": "/api/users/1",
+      "method": "PUT",
+      "exported": true,
+      "body_sent": true,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJSZWNvcmQgbm90IGZvdW5kIn0="
+    },
+    {
+      "pattern": "/api/users/[id]",
+      "path": "/api/users/1",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/users/batch",
+      "path": "/api/users/batch",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/users/batch",
+      "path": "/api/users/batch",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJJbnZhbGlkIGFjdGlvbiJ9"
+    },
+    {
+      "pattern": "/api/users/batch",
+      "path": "/api/users/batch",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/users/bulk",
+      "path": "/api/users/bulk",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/users/bulk",
+      "path": "/api/users/bulk",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJObyByb3dzIHByb3ZpZGVkIn0="
+    },
+    {
+      "pattern": "/api/users/bulk",
+      "path": "/api/users/bulk",
+      "method": "GET",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/users/credentials/[token]",
+      "path": "/api/users/credentials/1",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 404,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJJbnZhbGlkIHRva2VuIn0="
+    },
+    {
+      "pattern": "/api/users/credentials/[token]",
+      "path": "/api/users/credentials/1",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 405,
+      "content_type": "",
+      "body_b64": ""
+    },
+    {
+      "pattern": "/api/users",
+      "path": "/api/users",
+      "method": "GET",
+      "exported": true,
+      "body_sent": false,
+      "status": 200,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjp0cnVlLCJ1c2VycyI6W10sInRvdGFsIjowLCJ0b3RhbFBhZ2VzIjoxLCJjdXJyZW50UGFnZSI6MSwicGVyUGFnZSI6MjAsInNlYXJjaCI6IiIsInNvcnQiOm51bGx9"
+    },
+    {
+      "pattern": "/api/users",
+      "path": "/api/users",
+      "method": "POST",
+      "exported": true,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    },
+    {
+      "pattern": "/api/users",
+      "path": "/api/users",
+      "method": "POST",
+      "exported": true,
+      "body_sent": true,
+      "status": 400,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJVc2VybmFtZSBpcyByZXF1aXJlZCJ9"
+    },
+    {
+      "pattern": "/api/users",
+      "path": "/api/users",
+      "method": "POST",
+      "exported": false,
+      "body_sent": false,
+      "status": 500,
+      "content_type": "application/json",
+      "body_b64": "eyJzdWNjZXNzIjpmYWxzZSwiZXJyb3IiOiJBbiB1bmV4cGVjdGVkIGVycm9yIG9jY3VycmVkIn0="
+    }
+  ]
+}
