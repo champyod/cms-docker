@@ -3,6 +3,7 @@
 //! shape of a testcase entry fails the build.
 
 pub mod group;
+pub mod languages;
 pub mod output_only;
 pub mod stats;
 #[cfg(test)]

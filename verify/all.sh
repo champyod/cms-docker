@@ -102,6 +102,7 @@ main() {
   step "the React page serves as captured" react_page
   step "measurement spec is fresh" training_spec
   step "logged service methods replay equal" rpc_parity
+  step "language table regenerates" corpus_is_fresh languages.sh languages.toml
   if [[ "$WITH_DOCKER" -eq 1 ]]; then
     step "schema builds from Rust migrations" bash "$ROOT/verify/data/rust-migrate.sh"
     step "order rule holds on a fixture" bash "$ROOT/verify/data/order.sh"
