@@ -120,8 +120,13 @@ def _white_diff(output: typing.BinaryIO, res: typing.BinaryIO) -> tuple[bool, st
                     lout = lout[:LENGTH_LIMIT] + b"..."
                 if len(lres) > LENGTH_LIMIT:
                     lres = lres[:LENGTH_LIMIT] + b"..."
-                lout = lout.decode("utf-8", errors='backslashreplace')
-                lres = lres.decode("utf-8", errors='backslashreplace')
+                # WHY the NUL escape: backslashreplace keeps a NUL (it is valid UTF-8) but PostgreSQL
+                # cannot store one in a text column, so the evaluation write would fail and the testcase
+                # stay unscored; render it the same way invalid bytes are rendered.
+                lout = lout.decode("utf-8", errors='backslashreplace') \
+                    .replace("\x00", "\\x00")
+                lres = lres.decode("utf-8", errors='backslashreplace') \
+                    .replace("\x00", "\\x00")
                 return False, f"Expected `{lres}`, found `{lout}` on line {line}"
 
 
