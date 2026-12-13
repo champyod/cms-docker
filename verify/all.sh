@@ -55,6 +55,10 @@ training_spec() {
   ( cd "$ROOT" && ./cms verify spec-fresh )
 }
 
+whitediff_corpus() {
+  ( cd "$ROOT" && bash verify/data/whitediff-corpus.sh >/dev/null && git diff --exit-code -- verify/data/whitediff-corpus.json >/dev/null )
+}
+
 web_census() {
   ( cd "$ROOT" && bash verify/web/census.sh --check >/dev/null )
 }
@@ -79,11 +83,13 @@ main() {
   if [[ "$WITH_DOCKER" -eq 1 ]]; then
     step "schema builds from Rust migrations" bash "$ROOT/verify/data/rust-migrate.sh"
     step "order rule holds on a fixture" bash "$ROOT/verify/data/order.sh"
+    step "white diff corpus is fresh" whitediff_corpus
     step "skeleton twin rule" bash "$ROOT/verify/twin/stack.sh"
   else
     skip "schema from Rust migrations" "needs --with-docker"
     skip "order rule on a fixture" "needs --with-docker"
     skip "skeleton twin rule" "needs --with-docker"
+    skip "white diff corpus" "needs --with-docker"
   fi
   printf 'gate: %s failed, %s skipped\n' "$FAILED" "$SKIPPED"
   [[ "$FAILED" -eq 0 ]]

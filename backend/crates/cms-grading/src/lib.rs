@@ -3,7 +3,8 @@
 //! shape of a testcase entry fails the build.
 
 pub mod group;
-use serde_json::Value;
+pub mod output_only;
+pub mod whitediff;
 
 pub struct Evaluation {
     pub codename: String,
@@ -84,6 +85,7 @@ pub fn sum_score(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::Value;
 
     fn corpus() -> Value {
         serde_json::from_str(include_str!("../../../../verify/data/score-corpus.json")).unwrap()
