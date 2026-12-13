@@ -1,0 +1,32 @@
+{
+  "service": "log-service",
+  "corpus": "log-service-methods",
+  "type_name": "LogService",
+  "shard": 0,
+  "captured_from": "Python LogService of image ghcr.io/champyod/cms-docker-core:major-admin-panel, run alone on a throwaway docker network and config, 2569-12-13",
+  "replay_from": "the Rust LogService peer of cms-rpc (cargo test -p cms-rpc --test parity, verify/rpc/parity.sh)",
+  "secret_value": "capture-secret-placeholder",
+  "measured_methods": ["echo", "quit", "start_backdoor", "stop_backdoor", "Log", "last_messages"],
+  "method_source": "verify/spec/rust-migration.toml: rpc.module src/cms/io/service.py (echo, quit, start_backdoor, stop_backdoor) and src/cms/service/LogService.py (Log, last_messages)",
+  "order": "frames run in this order against one process, because Log fills the last_messages deque that last_messages then returns; quit is last because it stops the peer",
+  "frame_law": {
+    "terminator": "\\r\\n",
+    "max_message_size": 1048576,
+    "request_keys_required": ["__id", "__method", "__data"],
+    "request_keys_optional": ["__secret"],
+    "response_keys": ["__id", "__data", "__error"]
+  },
+  "frames": [
+    { "name": "echo_ok", "request": "echo_ok.req", "response": "echo_ok.resp" },
+    { "name": "echo_no_secret", "request": "echo_no_secret.req", "response": "echo_no_secret.resp" },
+    { "name": "echo_wrong_secret", "request": "echo_wrong_secret.req", "response": "echo_wrong_secret.resp" },
+    { "name": "start_backdoor_disabled", "request": "start_backdoor_disabled.req", "response": "start_backdoor_disabled.resp" },
+    { "name": "stop_backdoor_disabled", "request": "stop_backdoor_disabled.req", "response": "stop_backdoor_disabled.resp" },
+    { "name": "unknown_method", "request": "unknown_method.req", "response": "unknown_method.resp" },
+    { "name": "log_info", "request": "log_info.req", "response": "log_info.resp" },
+    { "name": "log_warning", "request": "log_warning.req", "response": "log_warning.resp" },
+    { "name": "log_warning_exc", "request": "log_warning_exc.req", "response": "log_warning_exc.resp" },
+    { "name": "last_messages", "request": "last_messages.req", "response": "last_messages.resp" },
+    { "name": "quit", "request": "quit.req", "response": "quit.resp" }
+  ]
+}

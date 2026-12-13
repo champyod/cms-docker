@@ -86,6 +86,10 @@ react_page() {
   ( cd "$ROOT" && bash verify/web/react.sh >/dev/null )
 }
 
+rpc_parity() {
+  ( cd "$ROOT" && bash verify/rpc/parity.sh >/dev/null )
+}
+
 main() {
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
@@ -97,6 +101,7 @@ main() {
   step "api shapes match the tree" api_shapes
   step "the React page serves as captured" react_page
   step "measurement spec is fresh" training_spec
+  step "logged service methods replay equal" rpc_parity
   if [[ "$WITH_DOCKER" -eq 1 ]]; then
     step "schema builds from Rust migrations" bash "$ROOT/verify/data/rust-migrate.sh"
     step "order rule holds on a fixture" bash "$ROOT/verify/data/order.sh"

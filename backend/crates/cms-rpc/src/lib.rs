@@ -4,6 +4,7 @@
 pub mod client;
 pub mod encode;
 pub mod frame;
+pub mod parity;
 pub mod server;
 
 pub use client::{Client, ClientError};

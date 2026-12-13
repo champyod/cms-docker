@@ -1,0 +1,1 @@
+{"__id": 17, "__method": "Log", "__data": {"msg": "Zoë parity warning", "levelname": "WARNING", "levelno": 30, "created": 1700000001, "service_name": "ParityProbe", "service_shard": 0, "operation": "rpc parity"}, "__secret": "capture-secret-placeholder"}
