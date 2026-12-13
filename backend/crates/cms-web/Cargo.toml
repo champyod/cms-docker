@@ -7,3 +7,6 @@ publish = false
 [[bin]]
 name = "cms-web"
 path = "src/main.rs"
+
+[dev-dependencies]
+serde_json = "1"

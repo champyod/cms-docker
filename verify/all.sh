@@ -73,6 +73,15 @@ web_queue() {
   ( cd "$ROOT" && bash verify/web/queue.sh --check >/dev/null )
 }
 
+api_shapes() {
+  ( cd "$ROOT" && bash verify/web/api-shapes.sh --check >/dev/null )
+}
+
+panel_api_corpus() {
+  ( cd "$ROOT" && bash verify/web/panel-stack.sh bash verify/web/api-corpus.sh capture >/dev/null &&
+    git diff --exit-code -- verify/web/captures/api-shapes.json >/dev/null )
+}
+
 main() {
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
@@ -81,6 +90,7 @@ main() {
   step "panel census matches the tree" web_census
   step "port queue matches the tree" web_queue
   step "parity checklist matches the tree" web_parity
+  step "api shapes match the tree" api_shapes
   step "measurement spec is fresh" training_spec
   if [[ "$WITH_DOCKER" -eq 1 ]]; then
     step "schema builds from Rust migrations" bash "$ROOT/verify/data/rust-migrate.sh"
@@ -88,9 +98,11 @@ main() {
     step "white diff corpus is fresh" corpus_is_fresh whitediff-corpus.sh whitediff-corpus.json
     step "stats corpus is fresh" corpus_is_fresh stats-corpus.sh stats-corpus.json
     step "skeleton twin rule" bash "$ROOT/verify/twin/stack.sh"
+    step "API answers match the panel" panel_api_corpus
   else
     skip "schema from Rust migrations" "needs --with-docker"
     skip "order rule on a fixture" "needs --with-docker"
+    skip "API answers against the panel" "needs --with-docker"
     skip "skeleton twin rule" "needs --with-docker"
     skip "white diff corpus" "needs --with-docker"
     skip "stats corpus" "needs --with-docker"
