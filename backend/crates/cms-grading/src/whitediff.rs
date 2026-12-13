@@ -162,27 +162,10 @@ pub fn white_diff(user: &[u8], correct: &[u8]) -> (f64, Vec<String>, Option<Stri
 mod tests {
     use super::*;
     use serde_json::Value;
+    use crate::testutil::base64_decode;
 
     fn corpus() -> Value {
         serde_json::from_str(include_str!("../../../../verify/data/whitediff-corpus.json")).unwrap()
-    }
-
-    fn base64_decode(text: &str) -> Vec<u8> {
-        const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        let mut out = Vec::new();
-        let mut buffer = 0u32;
-        let mut bits = 0u32;
-        for byte in text.bytes().filter(|&b| b != b'=') {
-            let value = ALPHABET.iter().position(|&a| a == byte).unwrap() as u32;
-            buffer = (buffer << 6) | value;
-            bits += 6;
-            if bits >= 8 {
-                bits -= 8;
-                out.push((buffer >> bits) as u8);
-                buffer &= (1 << bits) - 1;
-            }
-        }
-        out
     }
 
     fn text_of(value: &Value) -> Vec<String> {

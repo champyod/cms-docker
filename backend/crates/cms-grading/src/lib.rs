@@ -4,6 +4,9 @@
 
 pub mod group;
 pub mod output_only;
+pub mod stats;
+#[cfg(test)]
+mod testutil;
 pub mod whitediff;
 
 pub struct Evaluation {
