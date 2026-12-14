@@ -315,3 +315,61 @@ fn delete_row(client: &mut Client, claim: &str, id: i32) -> bool {
     }
     transaction.commit().is_ok()
 }
+
+const INVALID_TOKEN: &str = "{\"success\":false,\"error\":\"Invalid token\"}";
+const NOT_FOUND: &str = "{\"success\":false,\"error\":\"Not found\"}";
+
+/// `GET /api/users/credentials/[token]`: the batch the panel wrote to a temp file, served once. The token
+/// is the file name, so it is checked as a shape before it is joined to a path.
+pub fn credentials(session: &Session, url: &str, token: &str) -> Answer {
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if let Err(answer) = gate.require("password:reveal") {
+        return answer;
+    }
+    if !is_credential_token(token) {
+        return Answer::json("404 Not Found", INVALID_TOKEN.to_owned());
+    }
+    let directory = std::env::temp_dir();
+    let source = directory.join(format!("cms-creds-{token}.csv"));
+    let used = directory.join(format!("cms-creds-{token}.csv.used"));
+    if std::fs::rename(&source, &used).is_err() {
+        return Answer::json("404 Not Found", NOT_FOUND.to_owned());
+    }
+    let content = std::fs::read(&used).unwrap_or_default();
+    let _ = std::fs::remove_file(&used);
+    let claim = db::admin_claim(session.admin_id);
+    let entry = crate::audit::Entry {
+        verb: "password:reveal",
+        entity: "user",
+        entity_id: None,
+        before: None,
+        after: Some(serde_json::json!({ "credentialBatchConsumed": true })),
+    };
+    if let Err(answer) = crate::audit::record(&mut client, &claim, session, &entry) {
+        return answer;
+    }
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis())
+        .unwrap_or(0);
+    Answer::body(
+        "200 OK",
+        "text/csv; charset=utf-8",
+        vec![(
+            "Content-Disposition",
+            format!("attachment; filename=\"credentials-{stamp}.csv\""),
+        )],
+        content,
+    )
+}
+
+fn is_credential_token(token: &str) -> bool {
+    token.len() == 48 && token.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+}

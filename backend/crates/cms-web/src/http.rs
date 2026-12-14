@@ -78,6 +78,22 @@ impl Answer {
         }
     }
 
+    /// A body with its own content type and headers: the credential download answers CSV, not JSON.
+    pub fn body(
+        status: &'static str,
+        content_type: &'static str,
+        headers: Vec<(&'static str, String)>,
+        body: Vec<u8>,
+    ) -> Self {
+        Answer {
+            status,
+            location: None,
+            content_type: Some(content_type),
+            extra_headers: headers,
+            body,
+        }
+    }
+
     pub fn empty(status: &'static str) -> Self {
         Answer {
             status,

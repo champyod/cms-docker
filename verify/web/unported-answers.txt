@@ -7,7 +7,6 @@ DIFF GET /api/submissions/1/files/zip: status 401, captured 404
 DIFF GET /api/submissions/1/testcase/1: status 401, captured 404
 DIFF GET /api/tasks/1/diagnostics: status 401, captured 403
 DIFF GET /api/username-policies: status 401, captured 500
-DIFF GET /api/users/credentials/1: status 401, captured 404
 DIFF POST /api/attachments: status 401, captured 400
 DIFF POST /api/attachments: status 401, captured 500
 DIFF POST /api/backups/upload: status 401, captured 500
