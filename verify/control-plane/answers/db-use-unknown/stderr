@@ -1,0 +1,3 @@
+Error: no [db_nosuch] section in config.toml.
+Available profiles:
+default

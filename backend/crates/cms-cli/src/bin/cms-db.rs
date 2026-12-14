@@ -18,6 +18,13 @@ fn main() -> ExitCode {
             return print(&lines);
         }
     }
+    if verb == "use" {
+        if let Some(name) = args.get(1).filter(|name| !name.is_empty()) {
+            if let Some(message) = switch_refusal(name) {
+                return announce(&message);
+            }
+        }
+    }
     hand_off(&args)
 }
 
@@ -72,11 +79,21 @@ fn print(text: &str) -> ExitCode {
 }
 
 fn hand_off(args: &[String]) -> ExitCode {
-    let Some(script) = script() else {
-        eprintln!("cms-db: cannot locate scripts/__db_admin.sh (set CMS_REPO_ROOT)");
+    let verb = args.first().map(String::as_str).unwrap_or("");
+    let name = match verb {
+        "use" => "__db_use.sh",
+        _ => "__db_admin.sh",
+    };
+    let Some(script) = repo_root().map(|root| root.join("scripts").join(name)) else {
+        eprintln!("cms-db: cannot locate scripts/{name} (set CMS_REPO_ROOT)");
         return ExitCode::from(2);
     };
-    match Command::new("bash").arg(&script).args(args).status() {
+    // `db use` takes a bare name; the admin verbs take the verb and their arguments.
+    let passed: Vec<&String> = match verb {
+        "use" => args.get(1).into_iter().collect(),
+        _ => args.iter().collect(),
+    };
+    match Command::new("bash").arg(&script).args(passed).status() {
         Ok(status) => ExitCode::from(status.code().and_then(|code| u8::try_from(code).ok()).unwrap_or(1)),
         Err(error) => {
             eprintln!("cms-db: cannot run {}: {error}", script.display());
@@ -85,13 +102,52 @@ fn hand_off(args: &[String]) -> ExitCode {
     }
 }
 
-fn script() -> Option<PathBuf> {
-    let root = std::env::var("CMS_REPO_ROOT")
+fn repo_root() -> Option<PathBuf> {
+    std::env::var("CMS_REPO_ROOT")
         .ok()
         .map(PathBuf::from)
-        .or_else(|| option_env!("CARGO_MANIFEST_DIR").map(|at| PathBuf::from(at).join("../../..")))?;
-    let script = root.join("scripts/__db_admin.sh");
-    script.is_file().then_some(script)
+        .or_else(|| option_env!("CARGO_MANIFEST_DIR").map(|at| PathBuf::from(at).join("../../..")))
+}
+
+/// `db use`: the two refusals the script makes when it reads `config.toml` — a name the profile pattern
+/// rejects, and a name no `[db_…]` section carries. A name that does carry one is the switch this relay has
+/// not ported, so it hands off.
+fn switch_refusal(name: &str) -> Option<String> {
+    if !name
+        .chars()
+        .all(|character| character.is_ascii_alphanumeric() || character == '_' || character == '-')
+    {
+        return Some(format!(
+            "Error: invalid profile name '{name}' (allowed: letters, digits, '_', '-').\n"
+        ));
+    }
+    let config = repo_root()?.join("config.toml");
+    let text = std::fs::read_to_string(config).ok()?;
+    let profiles = profiles(&text);
+    if profiles.iter().any(|profile| profile == name) {
+        return None;
+    }
+    let mut message = format!("Error: no [db_{name}] section in config.toml.\nAvailable profiles:\n");
+    for profile in &profiles {
+        message.push_str(profile);
+        message.push('\n');
+    }
+    Some(message)
+}
+
+fn profiles(config: &str) -> Vec<String> {
+    config
+        .lines()
+        .filter_map(|line| {
+            let heading = line.trim().strip_prefix("[db_")?.strip_suffix(']')?;
+            Some(heading.to_owned())
+        })
+        .collect()
+}
+
+fn announce(message: &str) -> ExitCode {
+    eprintln!("{}", message.trim_end_matches('\n'));
+    ExitCode::from(1)
 }
 
 fn env_or(name: &str, fallback: &str) -> String {

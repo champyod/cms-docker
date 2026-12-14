@@ -90,6 +90,9 @@ check() {
   check_shape db-create-dry "$DB_BIN" create demo --dry-run || failed=1
   check_shape db-rename-dry "$DB_BIN" rename one two --dry-run || failed=1
   check_shape db-create-none "$DB_BIN" create || failed=1
+  check_shape db-use-none "$DB_BIN" use || failed=1
+  check_shape db-use-bad "$DB_BIN" use 'bad!name' || failed=1
+  check_shape db-use-unknown "$DB_BIN" use nosuch || failed=1
   return "$failed"
 }
 

@@ -73,12 +73,25 @@ run_tui() {
 # Single source: cli/mod.rs + core/dispatch.rs. No bash duplication.
 # Lifecycle below only runs for no-args non-TTY bootstrap.
 
-# `db use <name>` switches the active database profile. scripts/__db_use.sh is the
-# single authority for the switch (config.toml -> config sync -> stack restart); the
-# Rust CLI routes to the same script.
+# `db use <name>` switches the active database profile. The verb is Rust (`backend/crates/cms-cli`): it
+# answers the two refusals itself and hands the switch to scripts/__db_use.sh, the single authority for
+# config.toml -> config sync -> stack restart.
 if [[ $# -ge 2 && "$1" == "db" && "$2" == "use" ]]; then
-  bash scripts/__db_use.sh "${3:-}"
-  exit $?
+  _db_bin=""
+  for cand in backend/target/release/cms-db backend/target/debug/cms-db; do
+    [[ -x "$cand" ]] && { _db_bin="$cand"; break; }
+  done
+  if [[ -z "$_db_bin" ]] && command -v cargo >/dev/null 2>&1; then
+    ( cd backend && cargo build --release -p cms-cli --bin cms-db ) >&2
+    for cand in backend/target/release/cms-db backend/target/debug/cms-db; do
+      [[ -x "$cand" ]] && { _db_bin="$cand"; break; }
+    done
+  fi
+  if [[ -z "$_db_bin" ]]; then
+    echo "Error: the db entry is not built (backend/crates/cms-cli)." >&2
+    exit 1
+  fi
+  CMS_REPO_ROOT="$PWD" exec "$_db_bin" use "${3:-}"
 fi
 
 # The gate is Rust (`backend/crates/cms-guard`): it holds the policy the shell script used to hold. A missing
