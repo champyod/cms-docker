@@ -2,9 +2,11 @@
 //! files the stack reads — `.env`, `admin-panel/.env`, `config/cms.toml` and `config/generated/`.
 
 pub mod cms_toml;
+pub mod db_migrate;
 pub mod doc;
 pub mod env;
 pub mod generated;
+pub mod missing;
 pub mod prepare;
 pub mod quote;
 pub mod secrets;
@@ -26,6 +28,15 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     let limits = root.join("admin-panel/src/lib/testcase-limits.ts");
     let limits_src = fs::read_to_string(&limits).unwrap_or_default();
     let mut doc = doc::Doc::parse(&text);
+    let moved = db_migrate::migrate(&doc, &mut text)?;
+    let example = fs::read_to_string(root.join("config.toml.example")).unwrap_or_default();
+    let (merged, added) = missing::migrate(&text, &example);
+    if added > 0 {
+        text = merged;
+    }
+    if moved > 0 || added > 0 {
+        doc = doc::Doc::parse(&text);
+    }
     let generated = secrets::generate(&mut doc, &mut text)?;
     prepare::prepare(&mut doc, &limits_src)?;
     let env_text = env::render_env(&doc);
@@ -34,7 +45,7 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     let mut generated_files = 0;
     if !dry_run {
         write_secret(&root.join(".env"), &env_text)?;
-        if generated > 0 {
+        if moved > 0 || added > 0 || generated > 0 {
             write(&config, &text)?;
         }
         write_secret(&root.join("admin-panel/.env"), &panel_text)?;

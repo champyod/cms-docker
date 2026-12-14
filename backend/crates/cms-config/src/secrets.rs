@@ -6,7 +6,9 @@ use std::process::Command;
 
 use crate::doc::Doc;
 
-const SECTIONS: [&str; 7] = ["core", "admin", "contest", "worker", "infra", "rpc", "backup"];
+const SECTIONS: [&str; 7] = [
+    "core", "admin", "contest", "worker", "infra", "rpc", "backup",
+];
 const PASSWORD_KEYS: [&str; 2] = ["POSTGRES_PASSWORD", "POSTGRES_BACKUP_PASSWORD"];
 const HEX_KEYS: [&str; 13] = [
     "AUTH_SECRET",
@@ -95,7 +97,8 @@ fn fallback_hex() -> Result<String, String> {
 }
 
 fn password() -> Result<String, String> {
-    let raw = openssl(&["rand", "-base64", "12"]).ok_or("openssl is required to generate a password")?;
+    let raw =
+        openssl(&["rand", "-base64", "12"]).ok_or("openssl is required to generate a password")?;
     let filtered: String = raw
         .chars()
         .filter(|c| !matches!(*c, '=' | '+' | '/') && *c != '\n')
@@ -126,8 +129,10 @@ mod tests {
 
     #[test]
     fn an_empty_owned_key_gets_a_value_and_the_line_is_replaced() {
-        let mut doc = Doc::parse("[core]\nCMS_SECRET_KEY = \"\"   # secret\n[admin]\nAUTH_SECRET = \"\"\n");
-        let mut text = String::from("[core]\nCMS_SECRET_KEY = \"\"   # secret\n[admin]\nAUTH_SECRET = \"\"\n");
+        let mut doc =
+            Doc::parse("[core]\nCMS_SECRET_KEY = \"\"   # secret\n[admin]\nAUTH_SECRET = \"\"\n");
+        let mut text =
+            String::from("[core]\nCMS_SECRET_KEY = \"\"   # secret\n[admin]\nAUTH_SECRET = \"\"\n");
         let count = generate(&mut doc, &mut text).unwrap();
         assert_eq!(count, 2);
         assert!(text.contains("CMS_SECRET_KEY = \""));
