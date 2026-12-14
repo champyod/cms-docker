@@ -112,6 +112,17 @@ compare() {
     "$ROUTE" "$CAPTURE" "$(wc -c < "$served" | tr -d ' ')" "$PORT"
 }
 
+# The served shell is one claim; the rendered row is another. This mounts the same bundle in jsdom
+# against a stub answer, so a page that never calls the API or ignores its fields fails here.
+render_check() {
+  local output
+  if ! output="$( cd "$HERE/../../web" && node verify/render.mjs 2>&1 )"; then
+    printf '%s\n' "$output" >&2
+    fail "the page did not render the stub row"
+  fi
+  printf '%s\n' "$output"
+}
+
 main() {
   case "${1:-}" in
     "" | --capture) ;;
@@ -130,6 +141,7 @@ main() {
   else
     compare
   fi
+  render_check
   stop_server
   if port_open; then
     fail "the preview server is still answering on 127.0.0.1:$PORT after the kill"
