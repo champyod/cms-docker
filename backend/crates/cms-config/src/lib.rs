@@ -1,9 +1,10 @@
 //! `./cms config sync` in Rust: read `config.toml`, derive the values the writer owns, and write the
-//! two env files the stack reads. The remaining artifacts (config/cms.toml, config/generated) are not
-//! ported yet; the corpus in verify/config holds them so their absence stays visible.
+//! files the stack reads — `.env`, `admin-panel/.env`, `config/cms.toml` and `config/generated/`.
 
+pub mod cms_toml;
 pub mod doc;
 pub mod env;
+pub mod generated;
 pub mod prepare;
 pub mod quote;
 
@@ -13,6 +14,8 @@ use std::path::Path;
 pub struct Report {
     pub env_bytes: usize,
     pub panel_env_bytes: usize,
+    pub cms_toml_bytes: usize,
+    pub generated_files: usize,
 }
 
 pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
@@ -25,19 +28,29 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     prepare::prepare(&mut doc, &limits_src)?;
     let env_text = env::render_env(&doc);
     let panel_text = env::render_admin_env(&doc);
+    let cms_toml_text = cms_toml::render(root, &doc)?;
+    let mut generated_files = 0;
     if !dry_run {
         write_secret(&root.join(".env"), &env_text)?;
         write_secret(&root.join("admin-panel/.env"), &panel_text)?;
+        write(&root.join("config/cms.toml"), &cms_toml_text)?;
+        generated_files = generated::write(root, &doc)?;
     }
     Ok(Report {
         env_bytes: env_text.len(),
         panel_env_bytes: panel_text.len(),
+        cms_toml_bytes: cms_toml_text.len(),
+        generated_files,
     })
 }
 
 fn write_secret(path: &Path, body: &str) -> Result<(), String> {
-    fs::write(path, body).map_err(|error| format!("cannot write {}: {error}", path.display()))?;
+    write(path, body)?;
     set_owner_only(path)
+}
+
+fn write(path: &Path, body: &str) -> Result<(), String> {
+    fs::write(path, body).map_err(|error| format!("cannot write {}: {error}", path.display()))
 }
 
 #[cfg(unix)]
