@@ -11,6 +11,7 @@ pub mod prepare;
 pub mod quote;
 pub mod retired;
 pub mod secrets;
+pub mod stale;
 
 use std::fs;
 use std::path::Path;
@@ -40,7 +41,8 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
         doc = doc::Doc::parse(&text);
     }
     let dead = retired::retire_dead(&mut text);
-    if dead > 0 {
+    let stale = stale::drop_copies(&mut text);
+    if dead > 0 || stale > 0 {
         doc = doc::Doc::parse(&text);
     }
     let generated = secrets::generate(&mut doc, &mut text)?;
@@ -51,7 +53,7 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     let mut generated_files = 0;
     if !dry_run {
         write_secret(&root.join(".env"), &env_text)?;
-        if moved > 0 || retired > 0 || added > 0 || dead > 0 || generated > 0 {
+        if moved > 0 || retired > 0 || added > 0 || dead > 0 || stale > 0 || generated > 0 {
             write(&config, &text)?;
         }
         write_secret(&root.join("admin-panel/.env"), &panel_text)?;
