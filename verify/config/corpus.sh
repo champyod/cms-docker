@@ -10,7 +10,8 @@ export LC_ALL
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HERE
-readonly ROOT="$HERE/../.."
+ROOT="$(cd "$HERE/../.." && pwd)"
+readonly ROOT
 readonly CASES="$HERE/cases"
 readonly CAPTURES="$HERE/captures"
 
@@ -90,10 +91,23 @@ capture_case() {
   rm -rf "${CAPTURES:?}/$name"
   mkdir -p "$CAPTURES"
   cp -r "$a/capture" "$CAPTURES/$name"
+  check_reviewed "$name"
   rm -rf "$a" "$b"
   printf 'config corpus: captured %s (%s files)\n' "$name" \
     "$(find "$CAPTURES/$name" -type f | wc -l | tr -d ' ')"
 }
+# A captured file the repository ignores is a file no reviewer ever sees, so capture dies here
+# instead of reporting a corpus that is silently missing one of the writer's outputs.
+check_reviewed() {
+  local name="$1" pair stored
+  for pair in "${OUTPUTS[@]}"; do
+    stored="${pair#*:}"
+    if git -C "$ROOT" check-ignore -q "$CAPTURES/$name/$stored"; then
+      fail "captured $stored under $name is git-ignored and would never be reviewed"
+    fi
+  done
+}
+
 
 capture_all() {
   local case_dir found=0
