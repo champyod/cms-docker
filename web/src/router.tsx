@@ -3,6 +3,7 @@ import { RootShell } from './routes/root';
 import { UsersPage } from './routes/users';
 import { GroupsPage } from './routes/groups';
 import { ManagersPage } from './routes/managers';
+import { ContestUsernamesPage } from './routes/contest-usernames';
 
 const rootRoute = createRootRoute({ component: RootShell });
 
@@ -24,6 +25,12 @@ const managersRoute = createRoute({
   component: ManagersPage,
 });
 
+const contestUsernamesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/contest-usernames',
+  component: ContestUsernamesPage,
+});
+
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
@@ -33,5 +40,5 @@ const indexRoute = createRoute({
 });
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([indexRoute, usersRoute, groupsRoute, managersRoute]),
+  routeTree: rootRoute.addChildren([indexRoute, usersRoute, groupsRoute, managersRoute, contestUsernamesRoute]),
 });

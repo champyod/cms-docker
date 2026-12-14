@@ -72,6 +72,30 @@ const CASES = [
     expect: ["ada"],
   },
   {
+    path: "/contest-usernames",
+    api: "/api/contest-usernames",
+    answer: { success: true, username: "ada" },
+    actReady: 'button[data-action="lookup"]',
+    act: (window) => {
+      fillInputs(window, ["7", "5"]);
+      window.document.querySelector('button[data-action="lookup"]').click();
+    },
+    expectRequests: ["contest_id=7", "user_id=5"],
+    expect: ["Username: ada"],
+  },
+  {
+    path: "/contest-usernames",
+    api: "/api/contest-usernames",
+    answer: { success: true, username: null },
+    actReady: 'button[data-action="lookup"]',
+    act: (window) => {
+      fillInputs(window, ["7", "5"]);
+      window.document.querySelector('button[data-action="lookup"]').click();
+    },
+    expectRequests: ["contest_id=7", "user_id=5"],
+    expect: ["No username for this contest and user"],
+  },
+  {
     path: "/groups",
     api: "/api/contestant-groups",
     answer: {
@@ -94,6 +118,15 @@ const bundle = readdirSync(new URL("assets/", dist))
   .filter((name) => name.endsWith(".js"))
   .map((name) => readFileSync(new URL(`assets/${name}`, dist), "utf8"))
   .join("\n");
+
+const fillInputs = (window, values) => {
+  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+  const inputs = window.document.querySelectorAll("input");
+  values.forEach((value, index) => {
+    setter.call(inputs[index], value);
+    inputs[index].dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+};
 
 async function runCase(spec) {
   const server = createServer((request, response) => {
