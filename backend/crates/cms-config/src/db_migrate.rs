@@ -1,7 +1,7 @@
 //! The `POSTGRES_*` migration: an older config keeps the database keys in `[core]`, the writer moves them
 //! into `[db_default]` and copies every other byte, so comments and ordering survive a migration.
 
-use crate::doc::Doc;
+use crate::doc::{Doc, toml_entry};
 
 const DB_KEYS: [&str; 8] = [
     "POSTGRES_HOST",
@@ -65,7 +65,7 @@ pub fn migrate(doc: &Doc, text: &mut String) -> Result<usize, String> {
                 && let Some(value) = remove(&mut taken, &key)
             {
                 if !value.is_empty() {
-                    out.push_str(&entry(&key, &value));
+                    out.push_str(&toml_entry(&key, &value));
                     out.push('\n');
                 }
                 continue;
@@ -94,15 +94,10 @@ fn append_pending(taken: &mut Vec<(String, String)>, out: &mut String) {
         if let Some(value) = remove(taken, key)
             && !value.is_empty()
         {
-            out.push_str(&entry(key, &value));
+            out.push_str(&toml_entry(key, &value));
             out.push('\n');
         }
     }
-}
-
-fn entry(key: &str, value: &str) -> String {
-    let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
-    format!("{key} = \"{escaped}\"")
 }
 
 fn held(taken: &[(String, String)], key: &str) -> bool {

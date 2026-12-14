@@ -45,7 +45,11 @@ impl Doc {
                 }
                 first_section.insert(name.clone(), section.clone());
             }
-            if doc.keys.iter().any(|k| k.section == section && k.name == name) {
+            if doc
+                .keys
+                .iter()
+                .any(|k| k.section == section && k.name == name)
+            {
                 continue;
             }
             doc.keys.push(Key {
@@ -65,18 +69,39 @@ impl Doc {
         self.sections.iter().any(|s| s == section)
     }
 
+    /// The first definition of a name across every section: the reference reads a key without naming a
+    /// section, so a section that also defines it later must not win.
+    pub fn first(&self, name: &str) -> Option<&str> {
+        self.keys
+            .iter()
+            .find(|key| key.name == name)
+            .map(|key| key.value.as_str())
+    }
+
+    pub fn defines(&self, name: &str) -> bool {
+        self.keys.iter().any(|key| key.name == name)
+    }
+
     pub fn keys_of(&self, section: &str) -> impl Iterator<Item = &Key> {
         self.keys.iter().filter(move |k| k.section == section)
     }
 
     pub fn set(&mut self, section: &str, name: &str, value: &str) {
-        if let Some(index) = self.keys.iter().position(|k| k.section == section && k.name == name) {
+        if let Some(index) = self
+            .keys
+            .iter()
+            .position(|k| k.section == section && k.name == name)
+        {
             self.keys[index].value = value.to_string();
         }
     }
 
     pub fn set_or_append(&mut self, section: &str, name: &str, value: &str) {
-        match self.keys.iter().position(|k| k.section == section && k.name == name) {
+        match self
+            .keys
+            .iter()
+            .position(|k| k.section == section && k.name == name)
+        {
             Some(index) => self.keys[index].value = value.to_string(),
             None => self.keys.push(Key {
                 section: section.to_string(),
@@ -87,8 +112,17 @@ impl Doc {
     }
 
     fn find(&self, section: &str, name: &str) -> Option<&Key> {
-        self.keys.iter().find(|k| k.section == section && k.name == name)
+        self.keys
+            .iter()
+            .find(|k| k.section == section && k.name == name)
     }
+}
+
+/// One line of a file this writer owns: the value quoted and escaped, the comment gone, because the
+/// reference's own writes replace the whole line.
+pub fn toml_entry(key: &str, value: &str) -> String {
+    let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
+    format!("{key} = \"{escaped}\"")
 }
 
 fn header_name(line: &str) -> Option<String> {

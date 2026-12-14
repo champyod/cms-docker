@@ -9,6 +9,7 @@ pub mod generated;
 pub mod missing;
 pub mod prepare;
 pub mod quote;
+pub mod retired;
 pub mod secrets;
 
 use std::fs;
@@ -29,12 +30,17 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     let limits_src = fs::read_to_string(&limits).unwrap_or_default();
     let mut doc = doc::Doc::parse(&text);
     let moved = db_migrate::migrate(&doc, &mut text)?;
+    let retired = retired::migrate(&doc, &mut text)?;
     let example = fs::read_to_string(root.join("config.toml.example")).unwrap_or_default();
     let (merged, added) = missing::migrate(&text, &example);
     if added > 0 {
         text = merged;
     }
-    if moved > 0 || added > 0 {
+    if moved > 0 || retired > 0 || added > 0 {
+        doc = doc::Doc::parse(&text);
+    }
+    let dead = retired::retire_dead(&mut text);
+    if dead > 0 {
         doc = doc::Doc::parse(&text);
     }
     let generated = secrets::generate(&mut doc, &mut text)?;
@@ -45,7 +51,7 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     let mut generated_files = 0;
     if !dry_run {
         write_secret(&root.join(".env"), &env_text)?;
-        if moved > 0 || added > 0 || generated > 0 {
+        if moved > 0 || retired > 0 || added > 0 || dead > 0 || generated > 0 {
             write(&config, &text)?;
         }
         write_secret(&root.join("admin-panel/.env"), &panel_text)?;
