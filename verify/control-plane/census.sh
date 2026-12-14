@@ -29,6 +29,12 @@ callers_of() {
   if sed -n '/^[[:space:]]*#/d; p' "$ROOT/cms" | grep -q -- "$base"; then
     found+="cms,"
   fi
+  # A Rust binary calling a script is a caller too: without this the census calls a script that only the
+  # Rust CLI runs unreachable, and the retire gate would delete a live one.
+  if [[ -d "$ROOT/backend/crates" ]] &&
+    grep -rq --exclude-dir=target -- "$base" "$ROOT/backend/crates" 2>/dev/null; then
+    found+="backend,"
+  fi
   if [[ -d "$TUI" ]] && grep -rq -- "$base" "$TUI"; then
     found+="tui,"
   fi

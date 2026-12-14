@@ -13,6 +13,7 @@ readonly ROOT="$HERE/../.."
 readonly CAPTURES="$HERE/answers"
 readonly SHELL_CLI="${CMS_CLI:-$ROOT/cms}"
 readonly HELP_BIN="${CMS_HELP_BIN:-$ROOT/backend/target/debug/cms-help}"
+readonly DB_BIN="${CMS_DB_BIN:-$ROOT/backend/target/debug/cms-db}"
 readonly VERIFY_BIN="${CMS_VERIFY_BIN:-$ROOT/backend/target/debug/cms-verify}"
 
 fail() {
@@ -86,6 +87,9 @@ check() {
   check_shape help "$HELP_BIN" || failed=1
   check_shape verify-none "$VERIFY_BIN" || failed=1
   check_shape verify-nope "$VERIFY_BIN" nope || failed=1
+  check_shape db-create-dry "$DB_BIN" create demo --dry-run || failed=1
+  check_shape db-rename-dry "$DB_BIN" rename one two --dry-run || failed=1
+  check_shape db-create-none "$DB_BIN" create || failed=1
   return "$failed"
 }
 

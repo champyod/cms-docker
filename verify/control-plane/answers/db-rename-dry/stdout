@@ -1,0 +1,6 @@
+# Runs in single-user mode: cms-database is stopped, this statement is applied
+# by a one-off container on the same volume, then cms-database is started again.
+# No sessions exist there, so nothing is terminated and no connection state
+# has to be undone. renaming does NOT update .env or config.toml.
+ALTER DATABASE "one" RENAME TO "two";
+[INFO] Dry run — no database was renamed.

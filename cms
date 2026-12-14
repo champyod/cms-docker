@@ -121,14 +121,25 @@ if [[ $# -ge 2 && "$1" == "db" && ( "${2:-}" == "clean" || "${2:-}" == "reset" )
   "$_db_guard_bin" db "${2}" || exit $?
 fi
 
-# `db create <name> [--dry-run]` / `db rename <old> <new> [--dry-run]` delegate
-# to scripts/__db_admin.sh — the single authority for the container-side SQL,
-# the CONFIRM_DB_ADMIN policy and the exit codes. This shim only routes and
-# forwards --dry-run verbatim; the admin script validates the argument shape.
+# `db create|rename` is Rust (`backend/crates/cms-cli`): the binary answers the `--dry-run` plans itself and
+# hands every other shape to scripts/__db_admin.sh, which stays the one authority for the container-side
+# SQL, the CONFIRM_DB_ADMIN policy and the exit codes until that path is ported.
 if [[ $# -ge 2 && "$1" == "db" && ( "${2:-}" == "create" || "${2:-}" == "rename" ) ]]; then
-  _db_admin_rc=0
-  bash scripts/__db_admin.sh "$2" "${@:3}" || _db_admin_rc=$?
-  exit "$_db_admin_rc"
+  _db_bin=""
+  for cand in backend/target/release/cms-db backend/target/debug/cms-db; do
+    [[ -x "$cand" ]] && { _db_bin="$cand"; break; }
+  done
+  if [[ -z "$_db_bin" ]] && command -v cargo >/dev/null 2>&1; then
+    ( cd backend && cargo build --release -p cms-cli --bin cms-db ) >&2
+    for cand in backend/target/release/cms-db backend/target/debug/cms-db; do
+      [[ -x "$cand" ]] && { _db_bin="$cand"; break; }
+    done
+  fi
+  if [[ -z "$_db_bin" ]]; then
+    echo "Error: the db entry is not built (backend/crates/cms-cli)." >&2
+    exit 1
+  fi
+  CMS_REPO_ROOT="$PWD" exec "$_db_bin" "${@:2}"
 fi
 
 # `panel <area> <verb> [args]` performs a panel action itself, in-process, with no panel server

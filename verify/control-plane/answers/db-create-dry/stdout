@@ -1,0 +1,5 @@
+# Runs in single-user mode: cms-database is stopped, this statement is applied
+# by a one-off container on the same volume, then cms-database is started again.
+SELECT 1 FROM pg_database WHERE datname = 'demo';   # skip when it returns 1
+CREATE DATABASE "demo" OWNER "cmsuser";
+[INFO] Dry run — no database was created. OWNER is POSTGRES_USER ('cmsuser' unless .env says otherwise).
