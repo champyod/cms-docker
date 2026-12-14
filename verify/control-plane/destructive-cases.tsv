@@ -1,9 +1,11 @@
-confirm-clean	plain	yes	clean	no	/dev/null
-confirm-reset	plain	yes	reset	no	/dev/null
-silent-clean	plain	none	clean	no	/dev/null
-silent-reset	plain	none	reset	no	/dev/null
-tty-yes	tty	none	clean	no	yes
-tty-no	tty	none	clean	no	no
-tty-empty	tty	none	clean	no	EMPTY
-arity-clean	plain	none	clean	yes	/dev/null
-arity-reset	plain	none	reset	yes	/dev/null
+confirm-clean	plain	yes	clean	no	/dev/null	bin
+confirm-reset	plain	yes	reset	no	/dev/null	bin
+silent-clean	plain	none	clean	no	/dev/null	bin
+silent-reset	plain	none	reset	no	/dev/null	bin
+tty-yes	tty	none	clean	no	yes	bin
+tty-no	tty	none	clean	no	no	bin
+tty-empty	tty	none	clean	no	EMPTY	bin
+arity-clean	plain	none	clean	yes	/dev/null	cms
+arity-reset	plain	none	reset	yes	/dev/null	cms
+shim-silent-clean	plain	none	clean	no	/dev/null	cms
+shim-tty-no	tty	none	clean	no	no	cms

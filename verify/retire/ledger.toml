@@ -122,3 +122,10 @@ node = "R.7.1"
 state = "deleted"
 proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__expose.sh' ."
 min = 0
+
+[[candidate]]
+path = "scripts/__db_destroy_guard.sh"
+node = "R.7.5"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__db_destroy_guard.sh' ."
+min = 0

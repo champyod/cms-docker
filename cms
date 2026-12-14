@@ -154,8 +154,21 @@ if [[ $# -ge 2 && "$1" == "db" && "$2" == "use" ]]; then
   exit $?
 fi
 
+# The gate is Rust (`backend/crates/cms-guard`): it holds the policy the shell script used to hold. A missing
+# binary is built once; when it cannot be built the shim refuses rather than falling back to the retired script.
+resolve_guard() {
+  local cand
+  for cand in backend/target/release/cms-db-guard backend/target/debug/cms-db-guard; do
+    if [[ -x "$cand" ]]; then
+      printf '%s' "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
 # `db clean` / `db reset` delete EVERY volume in the cms project. They must
-# clear the shared guard (scripts/__db_destroy_guard.sh owns the policy: the
+# clear the shared guard (backend/crates/cms-guard owns the policy: the
 # literal word on a TTY, or CONFIRM_DB_DESTROY=yes) before the TUI/make path can
 # reach `down -v`; the guard's exit code is propagated so a refusal stops here.
 # Only the exact two-word shape is admitted: any extra/unknown argument is
@@ -168,12 +181,17 @@ if [[ $# -ge 2 && "$1" == "db" && ( "${2:-}" == "clean" || "${2:-}" == "reset" )
     echo "The only accepted form is: ./cms db ${2}" >&2
     exit 2
   fi
-  if [[ "${2:-}" == "reset" ]]; then
-    _db_guard_action="db-reset"
-  else
-    _db_guard_action="db-clean"
+  _db_guard_bin="$(resolve_guard || true)"
+  if [[ -z "$_db_guard_bin" ]] && command -v cargo >/dev/null 2>&1; then
+    ( cd backend && cargo build --release -p cms-guard --bin cms-db-guard ) >&2
+    _db_guard_bin="$(resolve_guard || true)"
   fi
-  bash scripts/__db_destroy_guard.sh "$_db_guard_action" || exit $?
+  if [[ -z "$_db_guard_bin" ]]; then
+    echo "Error: the destructive gate is not built (backend/crates/cms-guard)." >&2
+    echo "Refusing to fall back to the retired shell guard for a teardown this shape would delete volumes for." >&2
+    exit 1
+  fi
+  "$_db_guard_bin" db "${2}" || exit $?
 fi
 
 # `db create <name> [--dry-run]` / `db rename <old> <new> [--dry-run]` delegate

@@ -41,22 +41,26 @@ reference_command() {
   fi
 }
 
+# Either the binary itself or the path the operator runs: `./cms` carries its own routing, so a row that
+# goes through it proves the shim reaches the same answer as the guard alone.
 rust_command() {
-  local verb="$1" extra="$2"
+  local verb="$1" extra="$2" via="$3"
+  local prefix="$BIN"
+  [[ "$via" == "cms" ]] && prefix="./cms"
   if [[ "$extra" == "yes" ]]; then
-    printf '%q db %s extra\n' "$BIN" "$verb"
+    printf '%q db %s extra\n' "$prefix" "$verb"
   else
-    printf '%q db %s\n' "$BIN" "$verb"
+    printf '%q db %s\n' "$prefix" "$verb"
   fi
 }
 
 # One row, one implementation: writes code, out and err (err only when the run had no terminal, because a
 # terminal merges both streams into one).
 run_row() {
-  local impl="$1" tty="$2" confirm="$3" verb="$4" extra="$5" stdin_kind="$6" target="$7" command code
+  local impl="$1" tty="$2" confirm="$3" verb="$4" extra="$5" stdin_kind="$6" via="$7" target="$8" command code
   case "$impl" in
     reference) command="$(reference_command "$verb" "$extra")" ;;
-    rust) command="$(rust_command "$verb" "$extra")" ;;
+    rust) command="$(rust_command "$verb" "$extra" "$via")" ;;
     *) fail "unknown implementation $impl" ;;
   esac
   mkdir -p "$target"
@@ -89,19 +93,26 @@ run_row() {
   fi
 }
 
+# The shell reference was retired once the Rust guard matched all its rows; the committed answers under
+# `destructive/` are the contract now, so capture refuses rather than inventing a new reference.
+reference_present() {
+  [[ -f "$ROOT/scripts/__db_destroy_guard.sh" ]] || fail "the shell reference is retired; the committed answers are the contract"
+}
+
 capture_all() {
-  local name tty confirm verb extra stdin_kind
-  while IFS=$'\t' read -r name tty confirm verb extra stdin_kind; do
+  reference_present
+  local name tty confirm verb extra stdin_kind via
+  while IFS=$'\t' read -r name tty confirm verb extra stdin_kind via; do
     [[ -n "$name" ]] || continue
-    run_row reference "$tty" "$confirm" "$verb" "$extra" "$stdin_kind" "$CAPTURES/$name"
+    run_row reference "$tty" "$confirm" "$verb" "$extra" "$stdin_kind" "$via" "$CAPTURES/$name"
     printf 'destructive: captured %s (exit %s)\n' "$name" "$(cat "$CAPTURES/$name/code")"
   done <"$CASES"
 }
 
 compare_row() {
-  local name="$1" tty="$2" confirm="$3" verb="$4" extra="$5" stdin_kind="$6" work status=0
+  local name="$1" tty="$2" confirm="$3" verb="$4" extra="$5" stdin_kind="$6" via="$7" work status=0
   work="$(mktemp -d)"
-  run_row rust "$tty" "$confirm" "$verb" "$extra" "$stdin_kind" "$work"
+  run_row rust "$tty" "$confirm" "$verb" "$extra" "$stdin_kind" "$via" "$work"
   if [[ "$(cat "$work/code")" != "$(cat "$CAPTURES/$name/code")" ]]; then
     echo "destructive: $name exit $(cat "$work/code"), expected $(cat "$CAPTURES/$name/code")" >&2
     status=1
@@ -127,10 +138,10 @@ compare_row() {
 check_all() {
   ( cd "$BACKEND" && cargo build --quiet -p cms-guard --bin cms-db-guard ) ||
     fail "cannot build the Rust guard"
-  local name tty confirm verb extra stdin_kind rows=0
-  while IFS=$'\t' read -r name tty confirm verb extra stdin_kind; do
+  local name tty confirm verb extra stdin_kind via rows=0
+  while IFS=$'\t' read -r name tty confirm verb extra stdin_kind via; do
     [[ -n "$name" ]] || continue
-    compare_row "$name" "$tty" "$confirm" "$verb" "$extra" "$stdin_kind" || exit 1
+    compare_row "$name" "$tty" "$confirm" "$verb" "$extra" "$stdin_kind" "$via" || exit 1
     rows=$((rows + 1))
   done <"$CASES"
   [[ "$rows" -gt 0 ]] || fail "no rows in $CASES"

@@ -6,7 +6,7 @@
 # all, so provisioning a sibling database (cmsdb -> cmsdb_evaluate) meant
 # hand-written SQL against a container nobody documented. Both operations
 # MUTATE the server, so they follow the same confirmation philosophy as
-# scripts/__db_destroy_guard.sh: an explicit non-interactive authorisation
+# backend/crates/cms-guard (the destroy gate): an explicit non-interactive authorisation
 # (CONFIRM_DB_ADMIN=yes) or the literal word `yes` typed at a terminal.
 # Nothing here deletes a database — no create can overwrite, and rename only
 # moves a name — so the gate is deliberately lighter than the destroy guard.
@@ -233,7 +233,7 @@ db_exists() {
   [[ "$(printf '%s' "$out" | tr -d '[:space:]')" == "1" ]]
 }
 
-# Same philosophy as scripts/__db_destroy_guard.sh: explicit authorisation is
+# Same philosophy as the destroy gate in backend/crates/cms-guard: explicit authorisation is
 # the only path available to a non-interactive caller, and an interactive caller
 # must type the literal word. A stray newline is not consent.
 confirm_admin() {
