@@ -241,6 +241,44 @@ pub fn remove_members(request: &Request, session: &Session, url: &str, raw_id: &
     )
 }
 
+/// The prefix both member routes share: permission, body, integer ids, and the group's name. The panel
+/// parses the body before it looks anything up, so a bodyless call can never reach the 404.
+fn member_request(
+    request: &Request,
+    session: &Session,
+    url: &str,
+    raw_id: &str,
+) -> Result<(i32, Vec<i32>, String), Answer> {
+    let Ok(group_id) = raw_id.parse::<i32>() else {
+        return Err(Answer::json("400 Bad Request", INVALID_ID.to_owned()));
+    };
+    let mut client = db::connect(url).map_err(|_| db::failure())?;
+    let gate = access::load(&mut client, session.admin_id)?;
+    gate.require("contestant_group:update")?;
+    let Some(serde_json::Value::Object(data)) = db::parsed_body(request) else {
+        return Err(db::failure());
+    };
+    let user_ids: Vec<i32> = data
+        .get("user_ids")
+        .and_then(|value| value.as_array())
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| item.as_i64())
+                .map(|id| id as i32)
+                .collect()
+        })
+        .unwrap_or_default();
+    if user_ids.is_empty() {
+        return Err(Answer::json("400 Bad Request", NO_USER_IDS.to_owned()));
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let name = read_group_name(&mut client, &claim, group_id)
+        .map_err(|_| db::failure())?
+        .ok_or_else(|| Answer::json("404 Not Found", GROUP_NOT_FOUND.to_owned()))?;
+    Ok((group_id, user_ids, name))
+}
+
 fn read_group_name(client: &mut postgres::Client, claim: &str, group_id: i32) -> Result<Option<String>, ()> {
     let mut transaction = db::as_actor(client, claim).map_err(|_| ())?;
     let rows = transaction
@@ -353,4 +391,43 @@ pub fn one(session: &Session, url: &str, raw_id: &str) -> Answer {
         "200 OK",
         format!("{{\"success\":true,\"group\":{group},\"members\":[{members}]}}"),
     )
+}
+
+/// `POST /api/contestant-groups/[id]/members`: the same prefix, then an insert that skips the pairs that are
+/// already there.
+pub fn add_members(request: &Request, session: &Session, url: &str, raw_id: &str) -> Answer {
+    let (group_id, user_ids, _) = match member_request(request, session, url, raw_id) {
+        Ok(parts) => parts,
+        Err(answer) => return answer,
+    };
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let claim = db::admin_claim(session.admin_id);
+    let added = {
+        let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
+            return db::failure();
+        };
+        let affected = transaction.execute(
+            "INSERT INTO contestant_group_memberships (group_id, user_id) \
+               SELECT $1, unnest($2::int[]) ON CONFLICT DO NOTHING",
+            &[&group_id, &user_ids],
+        );
+        if affected.is_err() || transaction.commit().is_err() {
+            return db::failure();
+        }
+        affected.unwrap_or(0)
+    };
+    let entry = crate::audit::Entry {
+        verb: "contestant_group:update",
+        entity: "contestant_group",
+        entity_id: Some(group_id.to_string()),
+        before: None,
+        after: Some(serde_json::json!({ "addedUserIds": user_ids })),
+    };
+    if let Err(answer) = crate::audit::record(&mut client, &claim, session, &entry) {
+        return answer;
+    }
+    Answer::json("200 OK", format!("{{\"success\":true,\"added\":{added}}}"))
 }

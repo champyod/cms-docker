@@ -103,6 +103,9 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         ("GET", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::one(session, url, id)),
         ("GET", ["api", "contests", id]) => numeric(id).then(|| contests::one(session, url, id)),
         ("DELETE", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::delete(session, url, id)),
+        ("POST", ["api", "contestant-groups", id, "members"]) => {
+            numeric(id).then(|| groups::add_members(request, session, url, id))
+        }
         ("DELETE", ["api", "contestant-groups", id, "members"]) => {
             numeric(id).then(|| groups::remove_members(request, session, url, id))
         }
