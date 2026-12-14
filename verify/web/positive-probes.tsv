@@ -1,3 +1,4 @@
 GET	/api/contestant-groups/1
 GET	/api/users/credentials/1
 GET	/api/contests/1
+PUT	/api/users/1	{"first_name":"Ada","last_name":"Lovelace"}

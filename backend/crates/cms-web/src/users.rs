@@ -316,6 +316,7 @@ fn delete_row(client: &mut Client, claim: &str, id: i32) -> bool {
     transaction.commit().is_ok()
 }
 
+const RECORD_NOT_FOUND: &str = "{\"success\":false,\"error\":\"Record not found\"}";
 const INVALID_TOKEN: &str = "{\"success\":false,\"error\":\"Invalid token\"}";
 const NOT_FOUND: &str = "{\"success\":false,\"error\":\"Not found\"}";
 
@@ -372,4 +373,163 @@ pub fn credentials(session: &Session, url: &str, token: &str) -> Answer {
 
 fn is_credential_token(token: &str) -> bool {
     token.len() == 48 && token.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+}
+
+/// `PUT /api/users/[id]`: prisma's partial update — only the keys present are written — then the safe
+/// projection of the row. The password path is not ported, so a body that carries one is refused rather than
+/// silently dropped.
+pub fn update(request: &Request, session: &Session, url: &str, raw_id: &str) -> Answer {
+    let Ok(id) = raw_id.parse::<i32>() else {
+        return Answer::json("400 Bad Request", INVALID_ID.to_owned());
+    };
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if let Err(answer) = gate.require("user:update") {
+        return answer;
+    }
+    let Some(serde_json::Value::Object(data)) = db::parsed_body(request) else {
+        return db::failure();
+    };
+    if data.contains_key("password") {
+        return Answer::json(
+            "500 Internal Server Error",
+            "{\"success\":false,\"error\":\"Password updates are not ported yet\"}".to_owned(),
+        );
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let before = match read_user(&mut client, &claim, id) {
+        Ok(Some(row)) => row,
+        Ok(None) => return Answer::json("500 Internal Server Error", RECORD_NOT_FOUND.to_owned()),
+        Err(_) => return db::failure(),
+    };
+    let first_name = data
+        .get("first_name")
+        .and_then(|value| value.as_str())
+        .unwrap_or(&before.0);
+    let last_name = data
+        .get("last_name")
+        .and_then(|value| value.as_str())
+        .unwrap_or(&before.1);
+    let email = match optional_text(&data, "email") {
+        Some(value) => value,
+        None => before.3.clone(),
+    };
+    let timezone = match optional_text(&data, "timezone") {
+        Some(value) => value,
+        None => before.4.clone(),
+    };
+    let languages = match data.get("preferred_languages").and_then(|value| value.as_array()) {
+        Some(items) => {
+            let mut codes: Vec<String> = Vec::new();
+            for item in items.iter().filter_map(|item| item.as_str()) {
+                let code = item.trim().to_ascii_lowercase().replace('_', "-");
+                if !code.is_empty() && !codes.contains(&code) {
+                    codes.push(code);
+                }
+            }
+            codes
+        }
+        None => before.5.clone(),
+    };
+    if let Err(_) = write_user(&mut client, &claim, id, first_name, last_name, email.as_deref(), timezone.as_deref(), &languages) {
+        return db::failure();
+    }
+    let changed: Vec<String> = data.keys().cloned().collect();
+    let entry = crate::audit::Entry {
+        verb: "user:update",
+        entity: "user",
+        entity_id: Some(id.to_string()),
+        before: Some(serde_json::json!({
+            "first_name": before.0,
+            "last_name": before.1,
+            "username": before.2,
+        })),
+        after: Some(serde_json::json!({ "changedKeys": changed })),
+    };
+    if let Err(answer) = crate::audit::record(&mut client, &claim, session, &entry) {
+        return answer;
+    }
+    let after = match read_user(&mut client, &claim, id) {
+        Ok(Some(row)) => row,
+        _ => return db::failure(),
+    };
+    Answer::json("200 OK", format!("{{\"success\":true,\"user\":{}}}", after.6))
+}
+
+fn optional_text(data: &serde_json::Map<String, serde_json::Value>, key: &str) -> Option<Option<String>> {
+    let value = data.get(key)?;
+    match value {
+        serde_json::Value::Null => Some(None),
+        serde_json::Value::String(text) => Some(if text.is_empty() { None } else { Some(text.clone()) }),
+        _ => None,
+    }
+}
+
+type UserRow = (String, String, String, Option<String>, Option<String>, Vec<String>, String);
+
+fn read_user(client: &mut Client, claim: &str, id: i32) -> Result<Option<UserRow>, ()> {
+    let mut transaction = db::as_actor(client, claim).map_err(|_| ())?;
+    // Postgres renders the array itself; every field is coalesced because `to_json` of a NULL column is SQL
+    // NULL rather than the JSON `null` prisma writes.
+    let rows = transaction
+        .query(
+            "SELECT to_json(id)::text, to_json(username)::text, to_json(first_name)::text, \
+               to_json(last_name)::text, coalesce(to_json(email)::text, 'null'), \
+               coalesce(to_json(timezone)::text, 'null'), \
+               coalesce(to_json(coalesce(preferred_languages, '{}'))::text, 'null'), \
+               first_name, last_name, username, email, timezone, coalesce(preferred_languages, '{}') \
+             FROM users WHERE id = $1",
+            &[&id],
+        )
+        .map_err(|_| ())?;
+    transaction.commit().map_err(|_| ())?;
+    Ok(rows.first().map(|row| {
+        let json = format!(
+            "{{\"id\":{},\"username\":{},\"first_name\":{},\"last_name\":{},\"email\":{},\"timezone\":{},\"preferred_languages\":{}}}",
+            row.get::<_, String>(0),
+            row.get::<_, String>(1),
+            row.get::<_, String>(2),
+            row.get::<_, String>(3),
+            row.get::<_, String>(4),
+            row.get::<_, String>(5),
+            row.get::<_, String>(6)
+        );
+        (
+            row.get(7),
+            row.get(8),
+            row.get(9),
+            row.get(10),
+            row.get(11),
+            row.get(12),
+            json,
+        )
+    }))
+}
+
+fn write_user(
+    client: &mut Client,
+    claim: &str,
+    id: i32,
+    first_name: &str,
+    last_name: &str,
+    email: Option<&str>,
+    timezone: Option<&str>,
+    languages: &[String],
+) -> Result<(), ()> {
+    let mut transaction = db::as_actor(client, claim).map_err(|_| ())?;
+    transaction
+        .execute(
+            "UPDATE users SET first_name = $2, last_name = $3, email = $4, timezone = $5, \
+               preferred_languages = $6::varchar[] WHERE id = $1",
+            &[&id, &first_name, &last_name, &email, &timezone, &languages.to_vec()],
+        )
+        .map_err(|_| ())?;
+    transaction.commit().map_err(|_| ())?;
+    Ok(())
 }

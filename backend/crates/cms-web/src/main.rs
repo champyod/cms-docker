@@ -91,6 +91,9 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         ("DELETE", ["api", "ranking", "avatars", _]) => {
             Some(ranking::delete_avatar(request, session, url))
         }
+        ("PUT", ["api", "users", id]) => {
+            numeric(id).then(|| users::update(request, session, url, id))
+        }
         ("DELETE", ["api", "users", id]) => numeric(id).then(|| users::delete(session, url, id)),
         ("DELETE", ["api", "contests", id]) => numeric(id).then(|| contests::delete(session, url, id)),
         ("DELETE", ["api", "tasks", id]) => numeric(id).then(|| tasks::delete(session, url, id)),

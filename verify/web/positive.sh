@@ -32,20 +32,22 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# A probe may carry a body; a write that changes the row it names is only captureable because the stack is
+# rebuilt from the same seed on every run, so each run starts from the same state.
 fetch() {
-  local method="$1" url="$2" out="$3"
+  local method="$1" url="$2" body="$3" out="$4" args=()
+  [[ -z "$body" ]] || args=(-H 'Content-Type: application/json' -d "$body")
   curl -s -o "$out.body" -D "$out.head" -w '%{http_code}' \
-    -b "session=$SESSION_TOKEN" -X "$method" "${BASE}${url}"
+    -b "session=$SESSION_TOKEN" -X "$method" "${args[@]}" "${BASE}${url}"
 }
 
 capture_all() {
-  local method url slug code index=0
-  while IFS=$'\t' read -r method url; do
+  local method url body slug code
+  while IFS=$'\t' read -r method url body; do
     [[ -n "$method" ]] || continue
-    index=$((index + 1))
     slug="$(printf '%s' "$url" | tr '/?' '__')"
     mkdir -p "$CAPTURES/$slug"
-    code="$(fetch "$method" "$url" "$CAPTURES/$slug/capture")"
+    code="$(fetch "$method" "$url" "${body:-}" "$CAPTURES/$slug/capture")"
     printf '%s\n' "$code" >"$CAPTURES/$slug/capture.code"
     grep -i '^content-type:' "$CAPTURES/$slug/capture.head" | sed -E 's/^[^:]+: /I;/; s/\r$//' >"$CAPTURES/$slug/capture.type"
     rm -f "$CAPTURES/$slug/capture.head"
@@ -68,14 +70,16 @@ start_web() {
 }
 
 check_all() {
-  local method url slug code work found
+  local method url body slug code work found
   start_web
   work="$(mktemp -d)"
   found="$(mktemp)"
-  while IFS=$'\t' read -r method url; do
+  while IFS=$'\t' read -r method url body; do
     [[ -n "$method" ]] || continue
     slug="$(printf '%s' "$url" | tr '/?' '__')"
-    code="$(curl -s -o "$work/body" -w '%{http_code}' -b "session=$SESSION_TOKEN" -X "$method" "${WEB_BASE}${url}")"
+    local args=()
+    [[ -z "$body" ]] || args=(-H 'Content-Type: application/json' -d "$body")
+    code="$(curl -s -o "$work/body" -w '%{http_code}' -b "session=$SESSION_TOKEN" -X "$method" "${args[@]}" "${WEB_BASE}${url}")"
     if [[ "$code" != "$(cat "$CAPTURES/$slug/capture.code")" ]]; then
       printf 'DIFF %s %s: status %s, captured %s\n' "$method" "$url" "$code" "$(cat "$CAPTURES/$slug/capture.code")" >>"$found"
     elif ! diff -q "$CAPTURES/$slug/capture.body" "$work/body" >/dev/null; then
