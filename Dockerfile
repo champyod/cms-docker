@@ -60,7 +60,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         git=1:2.43.0-1ubuntu7.5
         libcap-dev=1:2.66-5ubuntu2.4
         libffi-dev=3.4.6-1build1
-        libpq-dev=16.15-0ubuntu0.24.04.1
+        libpq-dev=16.16-0ubuntu0.24.04.1
         libyaml-dev=0.2.5-1build1
         cgroup-tools=2.0.2-2build1
         mono-mcs=6.8.0.105+dfsg-3.6ubuntu2
