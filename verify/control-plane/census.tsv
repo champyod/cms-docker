@@ -69,16 +69,12 @@ scripts/__security_waivers.sh	47	scripts,panel,docs,tests,workflows/ci.yml,workf
 scripts/__seed_permissions.sh	25	makefile,tests	rust-cli
 scripts/__smoke-test.sh	615	tui,makefile,docs,tests	rust-cli
 scripts/__status.sh	127	tui,scripts,docs,tests	rust-cli
-scripts/__tailscale_serve.sh	168	cms,tui,scripts,docs	rust-cli
+scripts/__tailscale_serve.sh	168	cms,tui,docs	rust-cli
 scripts/__tui/__dashboard.sh	263	tests	rust-cli
 scripts/__tui/__engine.sh	222	scripts	rust-cli
-scripts/__tui/__fleet.sh	248	-	deleted-with-proof
 scripts/__tui/menus/__funnel.sh	49	tui,docs,tests	rust-cli
-scripts/__tui/menus/__tailscale.sh	35	-	deleted-with-proof
 scripts/__tui/menus/__update-server.sh	32	tui,scripts,panel,docs,tests	rust-cli
 scripts/__tui/runners/__simple.sh	65	scripts	rust-cli
-scripts/__tui/runners/__stacks.sh	89	-	deleted-with-proof
-scripts/__tui/wizards/__expose.sh	139	-	deleted-with-proof
 scripts/__update-server.sh	411	tui,scripts,panel,docs,tests	rust-cli
 scripts/__update_engine.sh	1013	tui,scripts,docs,tests	rust-cli
 scripts/__verify_images.sh	188	makefile,docs,tests	rust-cli

@@ -94,3 +94,31 @@ node = "R.7.1"
 state = "deleted"
 proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__setup-update.sh' ."
 min = 0
+
+[[candidate]]
+path = "scripts/__tui/__fleet.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__fleet.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/menus/__tailscale.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__tailscale.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/runners/__stacks.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__stacks.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/wizards/__expose.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__expose.sh' ."
+min = 0
