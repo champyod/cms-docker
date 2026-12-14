@@ -94,7 +94,12 @@ auth_reads() {
   ( cd "$ROOT" && bash verify/web/panel-stack.sh bash verify/web/auth-parity.sh >/dev/null )
 }
 
+retire_gate() {
+  ( cd "$ROOT" && bash verify/retire/gate.sh >/dev/null )
+}
+
 main() {
+  step "deletion gate" retire_gate
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
   step "type table regenerates" types_deterministic
