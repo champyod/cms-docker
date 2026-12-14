@@ -38,6 +38,12 @@ callers_of() {
   if [[ -f "$ROOT/Makefile" ]] && grep -q -- "$base" "$ROOT/Makefile"; then
     found+="makefile,"
   fi
+  if grep -rq --exclude-dir=node_modules --exclude-dir=.next -- "$base" "$ROOT/admin-panel" 2>/dev/null; then
+    found+="panel,"
+  fi
+  if grep -rq --include='*.md' -- "$base" "$ROOT" 2>/dev/null; then
+    found+="docs,"
+  fi
   if [[ -d "$ROOT/tests" ]] && grep -rq -- "$base" "$ROOT/tests" 2>/dev/null; then
     found+="tests,"
   fi

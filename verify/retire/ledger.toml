@@ -38,3 +38,59 @@ node = "R.5.4"
 state = "deleted"
 proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading languages::tests --quiet"
 min = 9
+
+[[candidate]]
+path = "scripts/__cert_reload.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__cert_reload.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__firewall-setup.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__firewall-setup.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__test_config_sync.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__test_config_sync.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/__main.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__main.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/__smoke-p1.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__smoke-p1.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/runners/__fleet-actions.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__fleet-actions.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/wizards/__server.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__server.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/wizards/__setup-update.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__setup-update.sh' ."
+min = 0
