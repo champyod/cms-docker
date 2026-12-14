@@ -17,6 +17,7 @@ mod http;
 mod json;
 mod ranking;
 mod shapes;
+mod tasks;
 mod users;
 
 use std::io::{BufRead, BufReader, Read, Write};
@@ -84,6 +85,8 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
             Some(ranking::delete_avatar(request, session, url))
         }
         ("DELETE", ["api", "users", id]) => Some(users::delete(session, url, id)),
+        ("DELETE", ["api", "contests", id]) => Some(contests::delete(session, url, id)),
+        ("DELETE", ["api", "tasks", id]) => Some(tasks::delete(session, url, id)),
         ("PUT", ["api", "contests", _]) => Some(contests::update(request, session, url)),
         _ => None,
     }

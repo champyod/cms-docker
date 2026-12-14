@@ -204,3 +204,62 @@ fn write(
     }
     transaction.commit()
 }
+
+const MISSING_DELETE: &str = "{\"success\":false,\"error\":\"Unauthorized: Missing contest:delete permission\"}";
+const DELETED: &str = "{\"success\":true,\"message\":\"Contest deleted successfully\"}";
+
+/// `DELETE /api/contests/[id]`: the panel enforces `contest:delete` inside its service, so the refusal is
+/// worded by the permission engine ("Unauthorized: …") rather than by the route helper ("Forbidden: …").
+pub fn delete(session: &Session, url: &str, raw_id: &str) -> Answer {
+    let Ok(id) = raw_id.parse::<i32>() else {
+        return Answer::json("400 Bad Request", INVALID_ID.to_owned());
+    };
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if !gate.has("contest:delete") {
+        return Answer::json("403 Forbidden", MISSING_DELETE.to_owned());
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let before = {
+        let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
+            return db::failure();
+        };
+        let rows = transaction.query("SELECT name FROM contests WHERE id = $1", &[&id]);
+        if transaction.commit().is_err() {
+            return db::failure();
+        }
+        match rows {
+            Ok(rows) => rows
+                .first()
+                .map(|row| serde_json::json!({ "name": row.get::<_, String>(0) })),
+            Err(_) => return db::failure(),
+        }
+    };
+    {
+        let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
+            return db::failure();
+        };
+        if transaction.execute("DELETE FROM contests WHERE id = $1", &[&id]).is_err()
+            || transaction.commit().is_err()
+        {
+            return db::failure();
+        }
+    }
+    let entry = audit::Entry {
+        verb: "contest:delete",
+        entity: "contest",
+        entity_id: Some(id.to_string()),
+        before,
+        after: None,
+    };
+    if let Err(answer) = audit::record(&mut client, &claim, session, &entry) {
+        return answer;
+    }
+    Answer::json("200 OK", DELETED.to_owned())
+}
