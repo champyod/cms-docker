@@ -4,8 +4,8 @@
 use crate::auth::Session;
 use crate::http::{Answer, Request};
 use crate::{
-    access, assets, contests, dataset_create, datasets, groups, ops, policies, ranking, records,
-    shapes, submission_reads, tasks, teams, throws, users, validation,
+    access, assets, backup_archive, contests, dataset_create, datasets, groups, ops, people_create,
+    policies, ranking, records, shapes, submission_reads, tasks, teams, throws, users, validation,
 };
 
 /// A route whose last segment is an id must not swallow a literal sibling (`/api/contests/batch`): when
@@ -57,10 +57,17 @@ pub fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer
         }
         ("PUT", ["api", "submissions", id]) => ops::submission_update(request, session, url, id),
         ("GET", ["api", "username-policies"]) => policies::policies(request, session, url),
+        ("GET", ["api", "backups", name]) if !matches!(*name, "export" | "upload") => {
+            let location = request.query().get("location");
+            backup_archive::archive(session, url, name, location.as_deref())
+        }
         ("PUT", ["api", "username-policies"]) => policies::put_policy(request, session, url),
         ("GET", ["api", "submissions", id, "files", "zip"]) => {
             submission_reads::files_zip(session, url, id)
         }
+        ("POST", ["api", "users"]) => people_create::create_user(request, session, url),
+        ("POST", ["api", "users", "bulk"]) => people_create::bulk_users(request, session, url),
+        ("POST", ["api", "users", "batch"]) => people_create::batch_users(request, session, url),
         ("GET", ["api", "submissions", id, "testcase", testcase]) => {
             submission_reads::testcase(session, url, id, testcase)
         }

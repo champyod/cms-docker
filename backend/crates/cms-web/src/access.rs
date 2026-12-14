@@ -61,6 +61,13 @@ pub fn forbidden_with(key: &str, wording: Wording) -> Answer {
     )
 }
 
+/// `verifyApiAuth`: any signed-in caller passes, because the actions behind the route check their own
+/// permissions. An unknown or disabled admin is still the 401.
+pub fn authenticated(session: &Session, url: &str) -> Result<Permissions, Answer> {
+    let mut client = db::connect(url).map_err(|_| db::failure())?;
+    load(&mut client, session.admin_id)
+}
+
 /// The gate a ported route runs before it reads a body: the caller's permission set, or the answer it
 /// gets instead. A route whose granted path is not ported calls this and stops on `Ok`.
 pub fn gate(session: &Session, url: &str, key: &str, wording: Wording) -> Result<Permissions, Answer> {

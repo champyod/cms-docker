@@ -28,45 +28,96 @@ pub fn record(
     session: &auth::Session,
     entry: &Entry<'_>,
 ) -> Result<(), Answer> {
+    let row = Row {
+        verb: entry.verb,
+        entity: entry.entity,
+        entity_id: entry.entity_id.clone(),
+        before: entry.before.as_ref(),
+        after: entry.after.as_ref(),
+        reason: None,
+        result: "success",
+    };
+    write(client, claim, session, &row)
+}
+
+/// `recordRefusal`: a row with `result` `failure` and the message that refused the call. The panel wraps
+/// its own write in a try and swallows it, so a refusal the trail cannot record still answers what it
+/// answered.
+pub fn record_refusal(
+    client: &mut Client,
+    claim: &str,
+    session: &auth::Session,
+    entry: &Entry<'_>,
+    reason: &str,
+) {
+    let row = Row {
+        verb: entry.verb,
+        entity: entry.entity,
+        entity_id: entry.entity_id.clone(),
+        before: entry.before.as_ref(),
+        after: entry.after.as_ref(),
+        reason: Some(reason),
+        result: "failure",
+    };
+    let _ = write(client, claim, session, &row);
+}
+
+struct Row<'a> {
+    verb: &'a str,
+    entity: &'a str,
+    entity_id: Option<String>,
+    before: Option<&'a Value>,
+    after: Option<&'a Value>,
+    reason: Option<&'a str>,
+    result: &'a str,
+}
+
+fn write(
+    client: &mut Client,
+    claim: &str,
+    session: &auth::Session,
+    row: &Row<'_>,
+) -> Result<(), Answer> {
     let session_id = auth::fingerprint(&session.token);
     let mut transaction = db::as_actor(client, claim).map_err(|_| db::failure())?;
     let previous = previous_hash(&mut transaction).map_err(|_| db::failure())?;
     let payload = serde_json::json!({
         "actor_id": session.admin_id,
-        "after_values": entry.after,
-        "before_values": entry.before,
-        "entity": entry.entity,
-        "entity_id": entry.entity_id,
+        "after_values": row.after,
+        "before_values": row.before,
+        "entity": row.entity,
+        "entity_id": row.entity_id,
         "ip": LOCAL_ADDRESS,
-        "reason": Value::Null,
-        "result": "success",
+        "reason": row.reason,
+        "result": row.result,
         "session_id": session_id,
-        "verb": entry.verb,
+        "verb": row.verb,
     });
     let canonical = json::canonical(&payload);
     let entry_hash = codec::sha256_hex(
         format!("{}|{canonical}", previous.clone().unwrap_or_default()).as_bytes(),
     );
-    let before = entry.before.as_ref().map(json::canonical);
-    let after = entry.after.as_ref().map(json::canonical);
+    let before = row.before.map(json::canonical);
+    let after = row.after.map(json::canonical);
     let params: &[&(dyn postgres::types::ToSql + Sync)] = &[
         &session.admin_id,
-        &entry.verb,
-        &entry.entity,
-        &entry.entity_id,
+        &row.verb,
+        &row.entity,
+        &row.entity_id,
         &before,
         &after,
+        &row.reason,
         &LOCAL_ADDRESS,
         &session_id,
-        &"success",
+        &row.result,
         &entry_hash,
         &previous,
     ];
     transaction
         .execute(
             "INSERT INTO audit_log (actor_id, verb, entity, entity_id, before_values, \
-             after_values, ip, session_id, result, entry_hash, prev_hash) \
-             VALUES ($1, $2, $3, $4, $5::text::jsonb, $6::text::jsonb, $7, $8, $9, $10, $11)",
+             after_values, reason, ip, session_id, result, entry_hash, prev_hash) \
+             VALUES ($1, $2, $3, $4, $5::text::jsonb, $6::text::jsonb, $7, $8, $9, $10, $11, $12)",
             params,
         )
         .map_err(|_| db::failure())?;
