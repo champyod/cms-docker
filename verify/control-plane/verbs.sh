@@ -11,37 +11,56 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HERE
 readonly ROOT="$HERE/../.."
 readonly OUT="$HERE/verbs.tsv"
-readonly CLI="$ROOT/cms"
+readonly CLI="${CMS_CLI:-$ROOT/cms}"
 
 fail() {
   echo "verbs: $1" >&2
   exit 2
 }
 
-# The advertised list sits in the heredoc cmd_usage prints: a verb line is two spaces, the verb, then
-# either arguments or a run of spaces and the description. Continuation lines are not rows.
+# The advertised list sits in the heredoc cmd_usage prints, between "Commands:" and "Examples:".
+# A verb line is two spaces, a verb, then its arguments and description separated by a run of
+# spaces; a deeper indent is the rest of the previous description. Lines outside that block belong
+# to other heredocs, so they are not verbs.
 collect() {
   printf 'verb\targs\tdescription\n'
   awk '
+    function emit() {
+      if (verb == "") return
+      gsub(/[[:space:]]+/, " ", desc)
+      sub(/^ /, "", desc)
+      sub(/ $/, "", desc)
+      print verb "\t" args "\t" desc
+      verb = ""
+      args = ""
+      desc = ""
+    }
     /^Commands:/ { listing = 1; next }
-    listing && /^Options:/ { exit }
-    listing && /^  [a-z][a-z0-9:-]* / {
+    listing && /^[A-Za-z]+:/ { listing = 0; next }
+    !listing || /^[[:space:]]*$/ { next }
+    /^  [a-z][a-z0-9:_-]*([[:space:]]|$)/ {
+      emit()
       line = $0
       sub(/^  /, "", line)
-      match(line, /^[a-z][a-z0-9:-]*/)
+      match(line, /^[a-z][a-z0-9:_-]*/)
       verb = substr(line, 1, RLENGTH)
       rest = substr(line, RLENGTH + 1)
       if (match(rest, /[[:space:]]{2,}/)) {
         args = substr(rest, 1, RSTART - 1)
-        description = substr(rest, RSTART + RLENGTH)
+        desc = substr(rest, RSTART + RLENGTH)
       } else {
         args = rest
-        description = ""
+        desc = ""
       }
       gsub(/^[[:space:]]+|[[:space:]]+$/, "", args)
-      gsub(/^[[:space:]]+|[[:space:]]+$/, "", description)
-      print verb "\t" args "\t" description
+      next
     }
+    {
+      cont = $0
+      sub(/^[[:space:]]+/, "", cont)
+      desc = (desc == "" ? cont : desc " " cont)
+    }
+    END { emit() }
   ' "$CLI"
 }
 

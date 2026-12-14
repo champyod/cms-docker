@@ -8,7 +8,7 @@ stop	[stack]	stop one stack or all
 clean	[stack]	clean one stack or all
 pull	[stack]	pull images for one stack or all
 db	<init|reset|clean|sync>	database lifecycle shortcuts
-db	migrate	apply the full migration history to the ACTIVE
+db	migrate	apply the full migration history to the ACTIVE database (cms-init + prisma-sync) and verify schema + roles + RLS
 db	use <name>	switch the active db profile (repoints, config sync, restack)
 db	create <name> [--dry-run]	CREATE DATABASE (stops cms-database: single-user mode)
 db	rename <old> <new> [--dry-run]	rename a database (stops cms-database: single-user mode)
@@ -18,47 +18,20 @@ status		live service status dashboard
 monitor		monitoring/backup operations UI
 backup	[drill|offsite]	run backup now; 'drill' tests restore; 'offsite' syncs remote
 restore	<archive>	restore a backup archive
-secrets	rotate|audit|generate	
+secrets	rotate|audit|generate	rotate weak/default secrets (apply guarded)
 doctor		preflight environment checks
 test		smoke-test the deployment
 worker	[edit|deploy|stop|list|attach]	fleet TUI / deploy / stop / show / attach remote worker box
 worker	cgroup	set up sandbox cgroups for isolate (sudo)
-tailscale	setup|status|remove	
-funnel	setup|passwd|remove|status	
-domain	setup|status|renew|preflight	
+tailscale	setup|status|remove	tailnet HTTPS front for admin/ranking UIs
+funnel	setup|passwd|remove|status	public ts.net access behind basic auth (no tailnet)
+domain	setup|status|renew|preflight	<DOMAIN_NAME> HTTPS domain lifecycle (TLS+Nginx+certs)
 config	sync [--dry-run]	generate .env from config.toml
 config	edit	open config.toml in $EDITOR
 config	show	print current config.toml
 contest	create	create contests from YAML
-contest	set-active <id>	set the active contest in the database (config.toml/.env
-panel	<area> <verb> [args]	perform a panel action in-process, with no panel server up:
+contest	set-active <id>	set the active contest in the database (config.toml/.env are derived from it; rows and DB are the source of truth)
+panel	<area> <verb> [args]	perform a panel action in-process, with no panel server up: registry bind|service|wiring|exposure, config show|end, override add|end, task attach|detach, accounts rotate (writes are audited under the 'root' actor)
 verify	<verb>	run the migration proof layer: spec, spec-fresh, spec-write
 update-server		shard-aware FULL server update (git+img+db+verify)
 update	all	alias for update-server (full update)
-bash	scripts/__db_migrate.sh --dry-run	# print the migration steps, change nothing
-local	cand	
-for	cand in tools/cms-tui/target/release/cms-tui tools/cms-tui/target/*/release/cms-tui; do	
-return	1	
-local	_tui_bin=""	
-local	_vendored=""	
-case	"$(uname -m)" in	
-if	[[ -n "$_vendored" && -x "$_vendored" ]]; then	
-if	[[ -z "$_tui_bin" ]] && command -v cargo >/dev/null 2>&1; then	
-if	[[ -n "$_tui_bin" ]]; then	
-if	[[ -n "$_vendored" && -f "$_vendored" ]]; then	
-echo	"cms-tui not found — run: (cd tools/cms-tui && cargo build --release) or install cargo" >&2	
-exit	1	
-bash	scripts/__db_use.sh "${3:-}"	
-exit	$?	
-if	[[ $# -ne 2 ]]; then	
-if	[[ "${2:-}" == "reset" ]]; then	
-bash	scripts/__db_destroy_guard.sh "$_db_guard_action" || exit $?	
-bash	scripts/__db_admin.sh "$2" "${@:3}" || _db_admin_rc=$?	
-exit	"$_db_admin_rc"	
-bash	scripts/__panel_action.sh "${@:2}" || _panel_rc=$?	
-exit	"$_panel_rc"	
-bash	verify/verify.sh "${@:2}" || _verify_rc=$?	
-exit	"$_verify_rc"	
-exit	0	
-if	action_needs_root "$@" && ! is_root; then	
-cat	<<'USAGE'	
