@@ -19,6 +19,7 @@ mod ranking;
 mod records;
 mod shapes;
 mod tasks;
+mod teams;
 mod users;
 
 use std::io::{BufRead, BufReader, Read, Write};
@@ -102,6 +103,8 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         },
         ("GET", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::one(session, url, id)),
         ("GET", ["api", "contests", id]) => numeric(id).then(|| contests::one(session, url, id)),
+        ("POST", ["api", "contestant-groups"]) => Some(groups::create(request, session, url)),
+        ("POST", ["api", "teams"]) => Some(teams::create(request, session, url)),
         ("DELETE", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::delete(session, url, id)),
         ("POST", ["api", "contestant-groups", id, "members"]) => {
             numeric(id).then(|| groups::add_members(request, session, url, id))

@@ -62,3 +62,11 @@ pub fn main_url() -> Result<String, String> {
 pub fn parsed_body(request: &Request) -> Option<serde_json::Value> {
     serde_json::from_slice(&request.body).ok()
 }
+/// One body field the panel reads as `typeof value === 'string' ? value.trim() : ''`.
+pub fn text_field(data: &serde_json::Map<String, serde_json::Value>, key: &str) -> String {
+    data.get(key)
+        .and_then(|value| value.as_str())
+        .map(str::trim)
+        .unwrap_or_default()
+        .to_owned()
+}

@@ -94,6 +94,17 @@ impl Answer {
         }
     }
 
+    /// The panel's `apiError({ message, status: 400 })`: one validation message, no extra field.
+    pub fn refused(message: &str) -> Self {
+        Answer::json(
+            "400 Bad Request",
+            format!(
+                "{{\"success\":false,\"error\":{}}}",
+                crate::json::string(message)
+            ),
+        )
+    }
+
     pub fn empty(status: &'static str) -> Self {
         Answer {
             status,

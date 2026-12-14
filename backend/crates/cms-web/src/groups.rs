@@ -431,3 +431,123 @@ pub fn add_members(request: &Request, session: &Session, url: &str, raw_id: &str
     }
     Answer::json("200 OK", format!("{{\"success\":true,\"added\":{added}}}"))
 }
+
+const GROUP_NAME_REQUIRED: &str = "Group name is required";
+const GROUP_NAME_LIMIT: &str = "Group name must be at most 191 characters";
+
+/// `POST /api/contestant-groups`: permission, body, then the name rules. The 191 limit is the column's
+/// own width, and the row comes back in prisma's model order with the create's own `created_at`.
+pub fn create(request: &Request, session: &Session, url: &str) -> Answer {
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if let Err(answer) = gate.require("contestant_group:create") {
+        return answer;
+    }
+    let Some(serde_json::Value::Object(data)) = db::parsed_body(request) else {
+        return db::failure();
+    };
+    let name = db::text_field(&data, "name");
+    let description = db::text_field(&data, "description");
+    if let Err(answer) = name_checked(&name) {
+        return answer;
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let (id, created_at) = match insert(&mut client, &claim, &name, &description) {
+        Ok(row) => row,
+        Err(_) => return db::failure(),
+    };
+    let entry = crate::audit::Entry {
+        verb: "contestant_group:create",
+        entity: "contestant_group",
+        entity_id: Some(id.to_string()),
+        before: None,
+        after: Some(serde_json::json!({
+            "name": name,
+            "description": if description.is_empty() { None } else { Some(&description) },
+        })),
+    };
+    if let Err(answer) = crate::audit::record(&mut client, &claim, session, &entry) {
+        return answer;
+    }
+    Answer::json("200 OK", render(id, &name, &description, &created_at))
+}
+
+fn name_checked(name: &str) -> Result<(), Answer> {
+    if name.is_empty() {
+        return Err(Answer::refused(GROUP_NAME_REQUIRED));
+    }
+    if name.encode_utf16().count() > 191 {
+        return Err(Answer::refused(GROUP_NAME_LIMIT));
+    }
+    Ok(())
+}
+
+fn render(id: i32, name: &str, description: &str, created_at: &str) -> String {
+    let described = if description.is_empty() {
+        "null".to_owned()
+    } else {
+        json::string(description)
+    };
+    format!(
+        "{{\"success\":true,\"group\":{{\"id\":{id},\"name\":{},\"description\":{described},\
+         \"created_at\":{}}}}}",
+        json::string(name),
+        json::string(created_at)
+    )
+}
+
+fn insert(
+    client: &mut postgres::Client,
+    claim: &str,
+    name: &str,
+    description: &str,
+) -> Result<(i32, String), ()> {
+    let mut transaction = db::as_actor(client, claim).map_err(|_| ())?;
+    let described = if description.is_empty() {
+        None
+    } else {
+        Some(description)
+    };
+    let row = transaction
+        .query_one(
+            "INSERT INTO contestant_groups (name, description) VALUES ($1, $2) \
+             RETURNING id, to_char(created_at, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"')",
+            &[&name, &described],
+        )
+        .map_err(|_| ())?;
+    transaction.commit().map_err(|_| ())?;
+    Ok((row.get(0), row.get(1)))
+}
+
+#[cfg(test)]
+mod create_tests {
+    use super::*;
+
+    #[test]
+    fn refuses_an_empty_name_and_one_over_the_column_width() {
+        assert_eq!(
+            name_checked("").unwrap_err().body,
+            b"{\"success\":false,\"error\":\"Group name is required\"}"
+        );
+        assert!(name_checked(&"a".repeat(191)).is_ok());
+        assert_eq!(
+            name_checked(&"a".repeat(192)).unwrap_err().body,
+            b"{\"success\":false,\"error\":\"Group name must be at most 191 characters\"}"
+        );
+    }
+
+    #[test]
+    fn renders_the_row_in_prisma_order_with_a_null_description() {
+        assert_eq!(
+            render(1, "Beginners", "", "2026-01-02T03:04:05.000Z"),
+            "{\"success\":true,\"group\":{\"id\":1,\"name\":\"Beginners\",\"description\":null,\
+             \"created_at\":\"2026-01-02T03:04:05.000Z\"}}"
+        );
+    }
+}

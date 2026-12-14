@@ -9,9 +9,6 @@ DIFF POST /api/attachments: status 401, captured 400
 DIFF POST /api/attachments: status 401, captured 500
 DIFF POST /api/backups/upload: status 401, captured 500
 DIFF POST /api/backups/upload: status 401, captured 500
-DIFF POST /api/contestant-groups: status 401, captured 400
-DIFF POST /api/contestant-groups: status 401, captured 500
-DIFF POST /api/contestant-groups: status 401, captured 500
 DIFF POST /api/contests/batch: status 401, captured 400
 DIFF POST /api/contests/batch: status 401, captured 500
 DIFF POST /api/contests: status 401, captured 403
@@ -33,8 +30,6 @@ DIFF POST /api/tasks/batch: status 401, captured 403
 DIFF POST /api/tasks/batch: status 401, captured 403
 DIFF POST /api/tasks: status 401, captured 403
 DIFF POST /api/tasks: status 401, captured 403
-DIFF POST /api/teams: status 401, captured 400
-DIFF POST /api/teams: status 401, captured 500
 DIFF POST /api/testcases: status 401, captured 400
 DIFF POST /api/testcases: status 401, captured 400
 DIFF POST /api/users/batch: status 401, captured 400
