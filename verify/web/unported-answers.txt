@@ -1,15 +1,9 @@
-DIFF DELETE /api/attachments/1: status 401, captured 500
-DIFF DELETE /api/attachments/1: status 401, captured 500
 DIFF DELETE /api/contestant-groups/1/members: status 401, captured 400
 DIFF DELETE /api/contestant-groups/1/members: status 401, captured 500
 DIFF DELETE /api/contestant-groups/1: status 401, captured 404
 DIFF DELETE /api/contestant-groups/1: status 401, captured 404
 DIFF DELETE /api/datasets/1: status 401, captured 500
 DIFF DELETE /api/datasets/1: status 401, captured 500
-DIFF DELETE /api/managers/1: status 401, captured 500
-DIFF DELETE /api/managers/1: status 401, captured 500
-DIFF DELETE /api/statements/1: status 401, captured 500
-DIFF DELETE /api/statements/1: status 401, captured 500
 DIFF DELETE /api/teams/1: status 401, captured 500
 DIFF DELETE /api/teams/1: status 401, captured 500
 DIFF DELETE /api/testcases/1: status 401, captured 500

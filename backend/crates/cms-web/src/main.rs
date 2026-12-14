@@ -16,6 +16,7 @@ mod groups;
 mod http;
 mod json;
 mod ranking;
+mod records;
 mod shapes;
 mod tasks;
 mod users;
@@ -87,6 +88,15 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         ("DELETE", ["api", "users", id]) => Some(users::delete(session, url, id)),
         ("DELETE", ["api", "contests", id]) => Some(contests::delete(session, url, id)),
         ("DELETE", ["api", "tasks", id]) => Some(tasks::delete(session, url, id)),
+        ("DELETE", ["api", "attachments", id]) => {
+            Some(records::delete(session, url, id, &records::ATTACHMENT))
+        }
+        ("DELETE", ["api", "managers", id]) => {
+            Some(records::delete(session, url, id, &records::MANAGER))
+        }
+        ("DELETE", ["api", "statements", id]) => {
+            Some(records::delete(session, url, id, &records::STATEMENT))
+        }
         ("PUT", ["api", "contests", _]) => Some(contests::update(request, session, url)),
         _ => None,
     }
