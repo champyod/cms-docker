@@ -17,6 +17,7 @@ mod db;
 mod groups;
 mod http;
 mod json;
+mod ops;
 mod ranking;
 mod records;
 mod routes;
