@@ -97,6 +97,12 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         ("DELETE", ["api", "statements", id]) => {
             Some(records::delete(session, url, id, &records::STATEMENT))
         }
+        ("DELETE", ["api", "teams", id]) => {
+            Some(records::delete(session, url, id, &records::TEAM))
+        }
+        ("DELETE", ["api", "testcases", id]) => {
+            Some(records::delete(session, url, id, &records::TESTCASE))
+        }
         ("PUT", ["api", "contests", _]) => Some(contests::update(request, session, url)),
         _ => None,
     }

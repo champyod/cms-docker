@@ -43,6 +43,24 @@ pub const STATEMENT: Spec = Spec {
     message: "Statement deleted successfully",
 };
 
+pub const TEAM: Spec = Spec {
+    permission: "team:delete",
+    table: "teams",
+    verb: "team:delete",
+    entity: "team",
+    key: "code",
+    message: "Team deleted successfully",
+};
+
+pub const TESTCASE: Spec = Spec {
+    permission: "testcase:delete",
+    table: "testcases",
+    verb: "testcase:delete",
+    entity: "testcase",
+    key: "codename",
+    message: "Testcase deleted successfully",
+};
+
 const INVALID_ID: &str = "{\"success\":false,\"error\":\"Invalid ID\"}";
 const RECORD_NOT_FOUND: &str = "{\"success\":false,\"error\":\"Record not found\"}";
 
