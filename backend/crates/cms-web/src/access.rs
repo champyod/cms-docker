@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use postgres::{Client, GenericClient};
 
+use crate::auth::Session;
 use crate::http::Answer;
 use crate::{db, json};
 
@@ -35,6 +36,48 @@ pub fn forbidden(key: &str) -> Answer {
             json::string(&format!("Forbidden: Missing {key} permission"))
         ),
     )
+}
+
+/// Which sentence the panel puts in a 403: a route gated by `verifyApiPermission` says `Forbidden:
+/// Missing …`, while a route answered by the service layer reports that layer's own `Unauthorized:
+/// Missing …` for the same missing permission.
+#[derive(Clone, Copy)]
+pub enum Wording {
+    Route,
+    Service,
+}
+
+pub fn forbidden_with(key: &str, wording: Wording) -> Answer {
+    let prefix = match wording {
+        Wording::Route => "Forbidden",
+        Wording::Service => "Unauthorized",
+    };
+    Answer::json(
+        "403 Forbidden",
+        format!(
+            "{{\"success\":false,\"error\":{}}}",
+            json::string(&format!("{prefix}: Missing {key} permission"))
+        ),
+    )
+}
+
+/// A route whose only ported answer is its refusal: the gate runs before the body, as the panel's does,
+/// so a caller without the key gets its 403 whether or not a body was sent. A caller that holds the key
+/// falls through, because the granted path is a service call this relay has not ported and no answer is
+/// invented for it.
+pub fn refuse_only(session: &Session, url: &str, key: &str, wording: Wording) -> Option<Answer> {
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return Some(db::failure()),
+    };
+    let gate = match load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return Some(answer),
+    };
+    if gate.has(key) {
+        return None;
+    }
+    Some(forbidden_with(key, wording))
 }
 
 /// `getFreshPermissions` for a signed-in request: a 401 when the session names no enabled admin,
@@ -120,4 +163,21 @@ fn resolve(
         granted.remove(&key);
     }
     Ok(Some(granted))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_refusal_names_the_layer_that_wrote_it() {
+        assert_eq!(
+            forbidden_with("task:read", Wording::Route).body,
+            b"{\"success\":false,\"error\":\"Forbidden: Missing task:read permission\"}"
+        );
+        assert_eq!(
+            forbidden_with("task:read", Wording::Service).body,
+            b"{\"success\":false,\"error\":\"Unauthorized: Missing task:read permission\"}"
+        );
+    }
 }

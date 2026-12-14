@@ -105,6 +105,23 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         ("GET", ["api", "contests", id]) => numeric(id).then(|| contests::one(session, url, id)),
         ("POST", ["api", "contestant-groups"]) => Some(groups::create(request, session, url)),
         ("POST", ["api", "teams"]) => Some(teams::create(request, session, url)),
+        // Gated-only routes: the refusal is ported and the granted path is a service call this relay has
+        // not ported, so it falls through rather than inventing an answer.
+        ("POST", ["api", "contests"]) => {
+            access::refuse_only(session, url, "contest:create", access::Wording::Route)
+        }
+        ("POST", ["api", "tasks"]) => {
+            access::refuse_only(session, url, "task:create", access::Wording::Route)
+        }
+        ("POST", ["api", "tasks", "batch"]) => {
+            access::refuse_only(session, url, "task:update", access::Wording::Route)
+        }
+        ("PUT", ["api", "tasks", id]) => numeric(id)
+            .then(|| access::refuse_only(session, url, "task:update", access::Wording::Route))
+            .flatten(),
+        ("GET", ["api", "tasks", id, "diagnostics"]) => numeric(id)
+            .then(|| access::refuse_only(session, url, "task:read", access::Wording::Service))
+            .flatten(),
         ("DELETE", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::delete(session, url, id)),
         ("POST", ["api", "contestant-groups", id, "members"]) => {
             numeric(id).then(|| groups::add_members(request, session, url, id))
