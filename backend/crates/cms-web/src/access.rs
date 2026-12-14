@@ -61,23 +61,26 @@ pub fn forbidden_with(key: &str, wording: Wording) -> Answer {
     )
 }
 
+/// The gate a ported route runs before it reads a body: the caller's permission set, or the answer it
+/// gets instead. A route whose granted path is not ported calls this and stops on `Ok`.
+pub fn gate(session: &Session, url: &str, key: &str, wording: Wording) -> Result<Permissions, Answer> {
+    let mut client = db::connect(url).map_err(|_| db::failure())?;
+    let gate = load(&mut client, session.admin_id)?;
+    if !gate.has(key) {
+        return Err(forbidden_with(key, wording));
+    }
+    Ok(gate)
+}
+
 /// A route whose only ported answer is its refusal: the gate runs before the body, as the panel's does,
 /// so a caller without the key gets its 403 whether or not a body was sent. A caller that holds the key
 /// falls through, because the granted path is a service call this relay has not ported and no answer is
 /// invented for it.
 pub fn refuse_only(session: &Session, url: &str, key: &str, wording: Wording) -> Option<Answer> {
-    let mut client = match db::connect(url) {
-        Ok(client) => client,
-        Err(_) => return Some(db::failure()),
-    };
-    let gate = match load(&mut client, session.admin_id) {
-        Ok(gate) => gate,
-        Err(answer) => return Some(answer),
-    };
-    if gate.has(key) {
-        return None;
+    match gate(session, url, key, wording) {
+        Ok(_) => None,
+        Err(answer) => Some(answer),
     }
-    Some(forbidden_with(key, wording))
 }
 
 /// `getFreshPermissions` for a signed-in request: a 401 when the session names no enabled admin,

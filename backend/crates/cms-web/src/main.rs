@@ -3,6 +3,7 @@
 //! signed-in request for the routes it has ported from the database the panel reads.
 
 mod access;
+mod assets;
 mod audit;
 mod auth;
 mod civil;
