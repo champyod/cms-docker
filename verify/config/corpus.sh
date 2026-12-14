@@ -51,6 +51,10 @@ render() {
   mkdir -p "$tree"
   git -C "$ROOT" archive --format=tar HEAD | tar -x -C "$tree"
   cp "$case_dir/config.toml" "$tree/config.toml"
+  for seed in "$case_dir"/env.*; do
+    [[ -e "$seed" ]] || continue
+    cp "$seed" "$tree/.${seed##*/}"
+  done
   : >"$tree/scripts/__preflight.sh"
   stub_path "$tree/.verify-bin"
   (

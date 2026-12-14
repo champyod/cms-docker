@@ -11,6 +11,7 @@ pub mod prepare;
 pub mod quote;
 pub mod retired;
 pub mod secrets;
+pub mod split_env;
 pub mod stale;
 
 use std::fs;
@@ -47,13 +48,24 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     }
     let generated = secrets::generate(&mut doc, &mut text)?;
     prepare::prepare(&mut doc, &limits_src)?;
-    let env_text = env::render_env(&doc);
+    let mut env_text = env::render_env(&doc);
+    let migrated = split_env::migrate(root, &doc, &mut text, &mut env_text)?;
+    if migrated > 0 {
+        doc = doc::Doc::parse(&text);
+    }
     let panel_text = env::render_admin_env(&doc);
     let cms_toml_text = cms_toml::render(root, &doc)?;
     let mut generated_files = 0;
     if !dry_run {
         write_secret(&root.join(".env"), &env_text)?;
-        if moved > 0 || retired > 0 || added > 0 || dead > 0 || stale > 0 || generated > 0 {
+        if moved > 0
+            || retired > 0
+            || added > 0
+            || dead > 0
+            || stale > 0
+            || migrated > 0
+            || generated > 0
+        {
             write(&config, &text)?;
         }
         write_secret(&root.join("admin-panel/.env"), &panel_text)?;

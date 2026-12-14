@@ -53,11 +53,15 @@ compare_env() {
     printf 'config byte-diff: %s %s equal byte for byte\n' "$name" "$label"
     return 0
   fi
-  if ! diff -u <(canonical "$expected") <(canonical "$actual") >"$actual.canonical-diff"; then
+  local report
+  report="$(mktemp)"
+  if ! diff -u <(canonical "$expected") <(canonical "$actual") >"$report"; then
     echo "config byte-diff: $name differs in $label beyond key order" >&2
-    head -40 "$actual.canonical-diff" >&2
+    head -40 "$report" >&2
+    rm -f "$report"
     return 1
   fi
+  rm -f "$report"
   while IFS= read -r key; do
     [[ -z "$key" ]] && continue
     grep -qx -- "$key" "$HASH_ORDER" ||
@@ -72,11 +76,15 @@ compare_file() {
     echo "config byte-diff: $name produced no $label" >&2
     return 1
   fi
-  if ! diff -u "$expected" "$actual" >"$actual.diff"; then
+  local report
+  report="$(mktemp)"
+  if ! diff -u "$expected" "$actual" >"$report"; then
     echo "config byte-diff: $name differs in $label" >&2
-    head -40 "$actual.diff" >&2
+    head -40 "$report" >&2
+    rm -f "$report"
     return 1
   fi
+  rm -f "$report"
   printf 'config byte-diff: %s %s equal byte for byte\n' "$name" "$label"
 }
 
@@ -86,11 +94,15 @@ compare_tree() {
     echo "config byte-diff: $name produced no $label" >&2
     return 1
   fi
-  if ! diff -r "$expected" "$actual" >"$actual.diff"; then
+  local report
+  report="$(mktemp)"
+  if ! diff -r "$expected" "$actual" >"$report"; then
     echo "config byte-diff: $name differs in $label" >&2
-    head -40 "$actual.diff" >&2
+    head -40 "$report" >&2
+    rm -f "$report"
     return 1
   fi
+  rm -f "$report"
   printf 'config byte-diff: %s %s equal byte for byte (%s files)\n' "$name" "$label" \
     "$(find "$actual" -type f | wc -l | tr -d ' ')"
 }
@@ -101,6 +113,10 @@ check_case() {
   mkdir -p "$tree"
   git -C "$ROOT" archive --format=tar HEAD | tar -x -C "$tree"
   cp "$CASES/$name/config.toml" "$tree/config.toml"
+  for seed in "$CASES/$name"/env.*; do
+    [[ -e "$seed" ]] || continue
+    cp "$seed" "$tree/.${seed##*/}"
+  done
   mkdir -p "$tree/.verify-bin" "$tree/.stub"
   cp "$HERE/stub/openssl" "$tree/.verify-bin/openssl"
   chmod +x "$tree/.verify-bin/openssl"
@@ -118,6 +134,12 @@ check_case() {
   compare_file "$CAPTURES/$name/cms.toml" "$tree/config/cms.toml" "$name" "config/cms.toml" || status=1
   compare_file "$CAPTURES/$name/config.toml" "$tree/config.toml" "$name" "config.toml" || status=1
   compare_tree "$CAPTURES/$name/generated" "$tree/config/generated" "$name" "config/generated" || status=1
+  local retired
+  for retired in .env.core .env.contest .env.worker .env.infra .env.tailscale .env.admin; do
+    [[ -e "$tree/$retired" ]] || continue
+    echo "config byte-diff: $name kept the retired split file $retired" >&2
+    status=1
+  done
   return "$status"
 }
 

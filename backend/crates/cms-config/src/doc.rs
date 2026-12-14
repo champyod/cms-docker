@@ -82,6 +82,15 @@ impl Doc {
         self.keys.iter().any(|key| key.name == name)
     }
 
+    /// The section a name is first defined in, with its value: a key promoted from a retired env file has to
+    /// fill the line that already holds the name, not create a second one.
+    pub fn lookup(&self, name: &str) -> Option<(String, String)> {
+        self.keys
+            .iter()
+            .find(|key| key.name == name)
+            .map(|key| (key.section.clone(), key.value.clone()))
+    }
+
     pub fn keys_of(&self, section: &str) -> impl Iterator<Item = &Key> {
         self.keys.iter().filter(move |k| k.section == section)
     }
