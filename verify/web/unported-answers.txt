@@ -4,8 +4,6 @@ DIFF GET /api/deploy/status/1: status 401, captured 400
 DIFF GET /api/submissions/1/files/zip: status 401, captured 404
 DIFF GET /api/submissions/1/testcase/1: status 401, captured 404
 DIFF GET /api/username-policies: status 401, captured 500
-DIFF POST /api/attachments: status 401, captured 400
-DIFF POST /api/attachments: status 401, captured 500
 DIFF POST /api/backups/upload: status 401, captured 500
 DIFF POST /api/backups/upload: status 401, captured 500
 DIFF POST /api/contests/batch: status 401, captured 400
@@ -21,8 +19,6 @@ DIFF POST /api/ranking/avatars/1: status 401, captured 500
 DIFF POST /api/ranking/avatars/1: status 401, captured 500
 DIFF POST /api/ranking/logo: status 401, captured 500
 DIFF POST /api/ranking/logo: status 401, captured 500
-DIFF POST /api/statements: status 401, captured 400
-DIFF POST /api/statements: status 401, captured 500
 DIFF POST /api/testcases: status 401, captured 400
 DIFF POST /api/testcases: status 401, captured 400
 DIFF POST /api/users/batch: status 401, captured 400
