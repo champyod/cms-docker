@@ -8,8 +8,7 @@ use std::path::Path;
 use crate::doc::Doc;
 
 /// The fragment a vhost includes by exact name when the registry names no exposure for it.
-const PLACEHOLDER: &str =
-    "# No registry exposure answers on this vhost. This file exists because the vhost includes it by exact name.\n";
+const PLACEHOLDER: &str = "# No registry exposure answers on this vhost. This file exists because the vhost includes it by exact name.\n";
 
 pub fn write(root: &Path, doc: &Doc) -> Result<usize, String> {
     // One file on disk: the label that names a fragment and the paths it answers on cannot drift.
@@ -42,8 +41,8 @@ fn label_and_hostname(line: &str) -> (&str, &str) {
 /// A fragment for a vhost this config no longer maps would still be included by name, so the
 /// previous run's files are cleared before the current ones are written.
 fn remove_locations(dir: &Path) -> Result<(), String> {
-    let entries =
-        std::fs::read_dir(dir).map_err(|error| format!("cannot read {}: {error}", dir.display()))?;
+    let entries = std::fs::read_dir(dir)
+        .map_err(|error| format!("cannot read {}: {error}", dir.display()))?;
     for entry in entries {
         let entry = entry.map_err(|error| format!("cannot read {}: {error}", dir.display()))?;
         let name = entry.file_name();

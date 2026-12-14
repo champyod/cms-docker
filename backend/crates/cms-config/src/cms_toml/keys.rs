@@ -2,7 +2,7 @@
 
 use super::captcha::{captcha, rate_limit};
 use super::sections::set_section_key;
-use super::{defaulted, map_lines, toml_escape, url_encode, Settings};
+use super::{Settings, defaulted, map_lines, toml_escape, url_encode};
 
 const DB_URL_PREFIX: &str = "url = \"postgresql+psycopg2://";
 const SAMPLE_DB_URL: &str =
@@ -49,10 +49,15 @@ struct Database {
 fn database_values(settings: &Settings) -> Database {
     let worker_host = settings.trimmed("WORKER_DB_HOST");
     let (host, port) = if worker_host.is_empty() {
-        ("database".to_string(), defaulted(settings.get("POSTGRES_PORT"), "5432"))
+        (
+            "database".to_string(),
+            defaulted(settings.get("POSTGRES_PORT"), "5432"),
+        )
     } else {
         let port = match settings.trimmed("WORKER_DB_PORT") {
-            worker_port if worker_port.is_empty() => settings.get("POSTGRES_PORT").unwrap_or_default(),
+            worker_port if worker_port.is_empty() => {
+                settings.get("POSTGRES_PORT").unwrap_or_default()
+            }
             worker_port => worker_port,
         };
         (worker_host, port)
@@ -179,7 +184,11 @@ fn uncommented_dir(line: &str, key: &str, value: &str) -> Option<String> {
 
 fn rpc(text: &str, settings: &Settings) -> String {
     let secret = settings.trimmed("RPC_SECRET");
-    let backdoor = match settings.trimmed("RPC_ALLOW_BACKDOOR").to_lowercase().as_str() {
+    let backdoor = match settings
+        .trimmed("RPC_ALLOW_BACKDOOR")
+        .to_lowercase()
+        .as_str()
+    {
         "true" | "1" | "yes" => "true",
         _ => "false",
     };

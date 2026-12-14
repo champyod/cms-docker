@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::doc::Doc;
 
-use super::{placement, Placed, Vars, TABLE};
+use super::{Placed, TABLE, Vars, placement};
 
 pub(crate) fn front_vhost_lines(root: &Path, doc: &Doc) -> Result<String, String> {
     let mut lines = published(doc, &|name| std::env::var(name).ok())?;
@@ -24,7 +24,10 @@ pub(super) fn published(
     let placed = placement(&vars)?;
     let primary = TABLE[0].domain_var;
     let mut lines = Vec::new();
-    for row in placed.iter().filter(|row| row.owner && !row.domain.is_empty()) {
+    for row in placed
+        .iter()
+        .filter(|row| row.owner && !row.domain.is_empty())
+    {
         let tokens = vhost_tokens(&placed, row.domain_var, row.domain_var == primary);
         let paths = tokens
             .split(' ')
@@ -40,7 +43,10 @@ pub(super) fn published(
 /// operator's `*_ROUTE_PATH` name, or `-` for a location the vhost's own template declares.
 fn vhost_tokens(placed: &[Placed], domain_var: &str, is_primary: bool) -> String {
     let mut tokens = String::new();
-    for row in placed.iter().filter(|row| serves(row, domain_var, is_primary)) {
+    for row in placed
+        .iter()
+        .filter(|row| serves(row, domain_var, is_primary))
+    {
         let (path, key) = if row.domain_var == domain_var && row.owner {
             ("/", row.path_var)
         } else if is_primary {
@@ -98,7 +104,10 @@ mod tests {
     #[test]
     fn a_server_name_line_yields_its_hostnames_lower_cased_and_sorted() {
         let text = "server {\n  server_name Contest.Example.org www.Example.org;\n}\nserver_name b.example;\n";
-        assert_eq!(claimed_hostnames(text), vec!["b.example", "contest.example.org", "www.example.org"]);
+        assert_eq!(
+            claimed_hostnames(text),
+            vec!["b.example", "contest.example.org", "www.example.org"]
+        );
     }
 
     #[test]

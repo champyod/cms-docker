@@ -2,7 +2,7 @@
 //! keys, and the shared counter store.
 
 use super::sections::set_section_key;
-use super::{bool_word, toml_escape, Settings};
+use super::{Settings, bool_word, toml_escape};
 
 const THRESHOLDS: [(&str, &str); 3] = [
     ("enabled", "CAPTCHA_ENABLED"),
@@ -42,7 +42,12 @@ fn providers(text: &str, settings: &Settings, section: &str) -> String {
         .iter()
         .map(|provider| format!("\"{}\"", toml_escape(provider)))
         .collect();
-    let mut text = set_section_key(text, section, "providers", &format!("[{}]", quoted.join(", ")));
+    let mut text = set_section_key(
+        text,
+        section,
+        "providers",
+        &format!("[{}]", quoted.join(", ")),
+    );
     for provider in &chain {
         let upper = provider.to_uppercase();
         let keys = [
@@ -89,7 +94,11 @@ pub(super) fn rate_limit(text: &str, settings: &Settings, section: &str) -> Stri
             continue;
         }
         let value = bool_word(&raw);
-        let value = if quoted { format!("\"{value}\"") } else { value };
+        let value = if quoted {
+            format!("\"{value}\"")
+        } else {
+            value
+        };
         text = set_section_key(&text, section, key, &value);
     }
     text

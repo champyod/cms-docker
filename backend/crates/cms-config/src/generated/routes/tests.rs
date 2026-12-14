@@ -37,13 +37,19 @@ fn the_first_row_to_name_a_domain_owns_that_vhost_root() {
 #[test]
 fn a_later_row_naming_the_same_domain_is_a_sub_route_and_owns_nothing() {
     let lines = map(&Doc::parse(SHARED_DOMAIN));
-    assert!(lines.iter().all(|line| !line.starts_with("admin_classic|")), "{lines:?}");
+    assert!(
+        lines.iter().all(|line| !line.starts_with("admin_classic|")),
+        "{lines:?}"
+    );
 }
 
 #[test]
 fn a_vhost_no_row_names_is_absent_from_the_map() {
     let lines = map(&Doc::parse(SHARED_DOMAIN));
-    assert!(lines.iter().all(|line| !line.starts_with("oj|")), "{lines:?}");
+    assert!(
+        lines.iter().all(|line| !line.starts_with("oj|")),
+        "{lines:?}"
+    );
     assert_eq!(lines.len(), 2);
 }
 
@@ -64,14 +70,19 @@ fn the_primary_vhost_restates_its_mirrors_and_the_template_literals() {
 
 #[test]
 fn an_empty_value_the_file_carries_does_not_fall_through_to_the_environment() {
-    let doc = Doc::parse("[core]\nCMS_DOMAIN = \"cms.local\"\n[admin]\nRANKING_DOMAIN = \"r.test\"\nRANKING_ROUTE_PATH = \"\"\n");
+    let doc = Doc::parse(
+        "[core]\nCMS_DOMAIN = \"cms.local\"\n[admin]\nRANKING_DOMAIN = \"r.test\"\nRANKING_ROUTE_PATH = \"\"\n",
+    );
     let lines = published(&doc, &|name: &str| {
         (name == "RANKING_ROUTE_PATH").then(|| "/env".to_string())
     })
     .unwrap();
     assert_eq!(
         lines,
-        ["primary|cms.local|/ /login /ws|/=CONTEST_ROUTE_PATH /login=- /ws=-", "ranking|r.test|/|/=RANKING_ROUTE_PATH"]
+        [
+            "primary|cms.local|/ /login /ws|/=CONTEST_ROUTE_PATH /login=- /ws=-",
+            "ranking|r.test|/|/=RANKING_ROUTE_PATH"
+        ]
     );
 }
 
@@ -82,7 +93,10 @@ fn a_key_the_file_lacks_takes_the_environment_value_before_the_default() {
         (name == "ADMIN_CLASSIC_ROUTE_PATH").then(|| "/legacy".to_string())
     })
     .unwrap();
-    assert!(line(&lines, "admin").contains(" /legacy=ADMIN_CLASSIC_ROUTE_PATH"), "{lines:?}");
+    assert!(
+        line(&lines, "admin").contains(" /legacy=ADMIN_CLASSIC_ROUTE_PATH"),
+        "{lines:?}"
+    );
 }
 
 #[test]

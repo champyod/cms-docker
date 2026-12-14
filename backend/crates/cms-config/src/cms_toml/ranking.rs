@@ -86,7 +86,10 @@ mod tests {
     const TEMPLATE: &str =
         "[proxy_service]\nrankings = [\"http://cms-ranking-web-server:8890/\"]\n# If any\n";
 
-    fn env(user: Option<&'static str>, password: Option<&'static str>) -> impl Fn(&str) -> Option<String> {
+    fn env(
+        user: Option<&'static str>,
+        password: Option<&'static str>,
+    ) -> impl Fn(&str) -> Option<String> {
         move |name| match name {
             USER => user.map(str::to_string),
             PASSWORD => password.map(str::to_string),

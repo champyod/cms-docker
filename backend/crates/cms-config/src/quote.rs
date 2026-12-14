@@ -51,7 +51,10 @@ mod tests {
     fn a_hostname_is_bare() {
         assert_eq!(env_quote("ranking.cms.local"), "ranking.cms.local");
         assert_eq!(env_quote("100M"), "100M");
-        assert_eq!(env_quote("postgresql://cmsuser:@localhost:5432/cmsdb"), "postgresql://cmsuser:@localhost:5432/cmsdb");
+        assert_eq!(
+            env_quote("postgresql://cmsuser:@localhost:5432/cmsdb"),
+            "postgresql://cmsuser:@localhost:5432/cmsdb"
+        );
     }
 
     #[test]

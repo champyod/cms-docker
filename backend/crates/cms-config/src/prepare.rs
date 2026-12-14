@@ -5,10 +5,17 @@ use crate::doc::Doc;
 
 pub fn prepare(doc: &mut Doc, panel_limits: &str) -> Result<(), String> {
     resolve_active_db_profile(doc)?;
-    let cms_domain = doc.get("core", "CMS_DOMAIN").unwrap_or("cms.local").to_string();
+    let cms_domain = doc
+        .get("core", "CMS_DOMAIN")
+        .unwrap_or("cms.local")
+        .to_string();
     for (section, key) in [("contest", "CONTEST_DOMAIN"), ("admin", "DOMAIN_NAME")] {
         let current = doc.get(section, key).unwrap_or("").to_string();
-        let resolved = if current.is_empty() { cms_domain.clone() } else { current };
+        let resolved = if current.is_empty() {
+            cms_domain.clone()
+        } else {
+            current
+        };
         doc.set(section, key, &resolved);
     }
     derive_proxy_body_size(doc, panel_limits)
@@ -17,7 +24,10 @@ pub fn prepare(doc: &mut Doc, panel_limits: &str) -> Result<(), String> {
 /// `[core] ACTIVE_DATABASE` names a `[db_<name>]` profile whose `POSTGRES_*` values replace the
 /// ones in `[core]`, so the two copies cannot disagree after a profile switch.
 fn resolve_active_db_profile(doc: &mut Doc) -> Result<(), String> {
-    let name = doc.get("core", "ACTIVE_DATABASE").unwrap_or("default").to_string();
+    let name = doc
+        .get("core", "ACTIVE_DATABASE")
+        .unwrap_or("default")
+        .to_string();
     let profile = format!("db_{name}");
     let values: Vec<(String, String)> = doc
         .keys_of(&profile)
@@ -36,7 +46,10 @@ fn resolve_active_db_profile(doc: &mut Doc) -> Result<(), String> {
 }
 
 fn derive_proxy_body_size(doc: &mut Doc, panel_limits: &str) -> Result<(), String> {
-    let raw_cap = doc.get("admin", "MAX_TESTCASE_UPLOAD_BYTES").unwrap_or("").to_string();
+    let raw_cap = doc
+        .get("admin", "MAX_TESTCASE_UPLOAD_BYTES")
+        .unwrap_or("")
+        .to_string();
     let cap = match raw_cap.parse::<u64>() {
         Ok(value) if value > 0 => value,
         _ => panel_constant(panel_limits, "DEFAULT_UPLOAD_BYTES").ok_or_else(|| {
@@ -50,7 +63,10 @@ fn derive_proxy_body_size(doc: &mut Doc, panel_limits: &str) -> Result<(), Strin
     })?;
     let floor_bytes = cap + overhead + 1;
     let floor_size = format!("{}M", floor_bytes.div_ceil(1_048_576));
-    let configured = doc.get("infra", "PROXY_MAX_BODY_SIZE").unwrap_or("").to_string();
+    let configured = doc
+        .get("infra", "PROXY_MAX_BODY_SIZE")
+        .unwrap_or("")
+        .to_string();
     if configured.is_empty() {
         doc.set("infra", "PROXY_MAX_BODY_SIZE", &floor_size);
         return Ok(());
@@ -86,12 +102,17 @@ fn panel_constant(source: &str, name: &str) -> Option<u64> {
     if expr.is_empty() || !expr.chars().all(|c| c.is_ascii_digit() || c == '*') {
         return None;
     }
-    expr.split('*')
-        .try_fold(1u64, |product, factor| product.checked_mul(factor.parse::<u64>().ok()?))
+    expr.split('*').try_fold(1u64, |product, factor| {
+        product.checked_mul(factor.parse::<u64>().ok()?)
+    })
 }
 
 fn nginx_size_bytes(raw: &str) -> Option<u64> {
-    let size: String = raw.chars().filter(|c| !c.is_whitespace()).collect::<String>().to_uppercase();
+    let size: String = raw
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>()
+        .to_uppercase();
     let digits: String = size.chars().take_while(|c| c.is_ascii_digit()).collect();
     let unit = &size[digits.len()..];
     let number: u64 = digits.parse().ok()?;
@@ -111,12 +132,24 @@ mod tests {
 
     #[test]
     fn the_panel_default_is_multiplied_not_concatenated() {
-        assert_eq!(panel_constant("const DEFAULT_UPLOAD_BYTES = 50 * 1024 * 1024;\n", "DEFAULT_UPLOAD_BYTES"), Some(52_428_800));
+        assert_eq!(
+            panel_constant(
+                "const DEFAULT_UPLOAD_BYTES = 50 * 1024 * 1024;\n",
+                "DEFAULT_UPLOAD_BYTES"
+            ),
+            Some(52_428_800)
+        );
     }
 
     #[test]
     fn an_exported_constant_is_found() {
-        assert_eq!(panel_constant("export const MULTIPART_OVERHEAD_BYTES = 1024 * 1024;\n", "MULTIPART_OVERHEAD_BYTES"), Some(1_048_576));
+        assert_eq!(
+            panel_constant(
+                "export const MULTIPART_OVERHEAD_BYTES = 1024 * 1024;\n",
+                "MULTIPART_OVERHEAD_BYTES"
+            ),
+            Some(1_048_576)
+        );
     }
 
     #[test]
@@ -129,7 +162,9 @@ mod tests {
 
     #[test]
     fn the_profile_replaces_the_core_copy() {
-        let mut doc = Doc::parse("[core]\nACTIVE_DATABASE = \"ev\"\nPOSTGRES_DB = \"cmsdb\"\n[db_ev]\nPOSTGRES_DB = \"cmsdb_ev\"\n");
+        let mut doc = Doc::parse(
+            "[core]\nACTIVE_DATABASE = \"ev\"\nPOSTGRES_DB = \"cmsdb\"\n[db_ev]\nPOSTGRES_DB = \"cmsdb_ev\"\n",
+        );
         resolve_active_db_profile(&mut doc).unwrap();
         assert_eq!(doc.get("core", "POSTGRES_DB"), Some("cmsdb_ev"));
     }
@@ -144,7 +179,9 @@ mod tests {
     #[test]
     fn an_empty_proxy_cap_is_derived_from_the_panel_cap() {
         let limits = "const DEFAULT_UPLOAD_BYTES = 50 * 1024 * 1024;\nexport const MULTIPART_OVERHEAD_BYTES = 1024 * 1024;\n";
-        let mut doc = Doc::parse("[admin]\nMAX_TESTCASE_UPLOAD_BYTES = \"\"\n[infra]\nPROXY_MAX_BODY_SIZE = \"\"\n");
+        let mut doc = Doc::parse(
+            "[admin]\nMAX_TESTCASE_UPLOAD_BYTES = \"\"\n[infra]\nPROXY_MAX_BODY_SIZE = \"\"\n",
+        );
         derive_proxy_body_size(&mut doc, limits).unwrap();
         assert_eq!(doc.get("infra", "PROXY_MAX_BODY_SIZE"), Some("52M"));
     }

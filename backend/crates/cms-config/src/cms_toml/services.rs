@@ -1,7 +1,7 @@
 //! The two service arrays: `ContestWebServer` from the deploy config, `Worker` from the
 //! `WORKER_<n>` keys, and the template's own block removed first so a stale one cannot survive.
 
-use super::{map_lines, Settings};
+use super::{Settings, map_lines};
 
 const CONTEST_PORT: u32 = 21000;
 
@@ -80,7 +80,10 @@ fn worker_entries(settings: &Settings) -> Vec<(String, String)> {
             continue;
         };
         let mut parts = value.split(':');
-        let (host, port) = (parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
+        let (host, port) = (
+            parts.next().unwrap_or_default(),
+            parts.next().unwrap_or_default(),
+        );
         if host.is_empty() || port.is_empty() || !port.chars().all(|c| c.is_ascii_digit()) {
             continue;
         }
@@ -167,7 +170,8 @@ ContestWebServer = [[\"cms-contest-web-server\", 21000]]\nAdminWebServer = [[\"c
 
     #[test]
     fn a_worker_key_becomes_one_entry_after_the_evaluation_service() {
-        let doc = Doc::parse("[worker]\nWORKER_0 = \"0.0.0.0:26000\"\nWORKER_1 = \"0.0.0.0:26001\"\n");
+        let doc =
+            Doc::parse("[worker]\nWORKER_0 = \"0.0.0.0:26000\"\nWORKER_1 = \"0.0.0.0:26001\"\n");
         let out = inject(SERVICES, &settings(&doc));
         assert!(
             out.contains(
@@ -179,14 +183,21 @@ ContestWebServer = [[\"cms-contest-web-server\", 21000]]\nAdminWebServer = [[\"c
 
     #[test]
     fn no_worker_key_leaves_the_sample_comment_where_it_is() {
-        let out = inject(SERVICES, &settings(&Doc::parse("[worker]\nWORKER_SHARD = 0\n")));
-        assert!(out.contains("# Worker definitions are now managed"), "{out}");
+        let out = inject(
+            SERVICES,
+            &settings(&Doc::parse("[worker]\nWORKER_SHARD = 0\n")),
+        );
+        assert!(
+            out.contains("# Worker definitions are now managed"),
+            "{out}"
+        );
         assert!(!out.contains("\nWorker = ["), "{out}");
     }
 
     #[test]
     fn a_deployed_contest_list_replaces_the_sample_array() {
-        let doc = Doc::parse("[core]\nCONTESTS_DEPLOY_CONFIG = \"[{\\\"id\\\": 3}, {\\\"id\\\": 4}]\"\n");
+        let doc =
+            Doc::parse("[core]\nCONTESTS_DEPLOY_CONFIG = \"[{\\\"id\\\": 3}, {\\\"id\\\": 4}]\"\n");
         let out = inject(SERVICES, &settings(&doc));
         assert!(
             out.contains(

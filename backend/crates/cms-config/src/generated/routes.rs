@@ -18,11 +18,35 @@ const PRIMARY: &str = TABLE[0].label;
 /// `label|domain_var|path_var|port_var|primary_path_var` — the columns of the table that decide
 /// placement. The upstream column is not here: no published artifact names an upstream.
 const TABLE: [Row; 5] = [
-    Row::new("primary", "DOMAIN_NAME", "CONTEST_ROUTE_PATH", "CONTEST_LISTEN_PORT", ""),
-    Row::new("admin", "ADMIN_DOMAIN", "ADMIN_ROUTE_PATH", "ADMIN_NEXT_LISTEN_PORT", "ADMIN_PRIMARY_ROUTE_PATH"),
+    Row::new(
+        "primary",
+        "DOMAIN_NAME",
+        "CONTEST_ROUTE_PATH",
+        "CONTEST_LISTEN_PORT",
+        "",
+    ),
+    Row::new(
+        "admin",
+        "ADMIN_DOMAIN",
+        "ADMIN_ROUTE_PATH",
+        "ADMIN_NEXT_LISTEN_PORT",
+        "ADMIN_PRIMARY_ROUTE_PATH",
+    ),
     Row::new("oj", "OJ_DOMAIN", "OJ_ROUTE_PATH", "OJ_BACKEND_PORT", ""),
-    Row::new("ranking", "RANKING_DOMAIN", "RANKING_ROUTE_PATH", "RANKING_LISTEN_PORT", "RANKING_ROUTE_PATH"),
-    Row::new("admin_classic", "ADMIN_DOMAIN", "ADMIN_CLASSIC_ROUTE_PATH", "ADMIN_LISTEN_PORT", "PRIMARY_CLASSIC_ROUTE_PATH"),
+    Row::new(
+        "ranking",
+        "RANKING_DOMAIN",
+        "RANKING_ROUTE_PATH",
+        "RANKING_LISTEN_PORT",
+        "RANKING_ROUTE_PATH",
+    ),
+    Row::new(
+        "admin_classic",
+        "ADMIN_DOMAIN",
+        "ADMIN_CLASSIC_ROUTE_PATH",
+        "ADMIN_LISTEN_PORT",
+        "PRIMARY_CLASSIC_ROUTE_PATH",
+    ),
 ];
 
 struct Row {
@@ -41,7 +65,13 @@ impl Row {
         port_var: &'static str,
         primary_path_var: &'static str,
     ) -> Row {
-        Row { label, domain_var, path_var, port_var, primary_path_var }
+        Row {
+            label,
+            domain_var,
+            path_var,
+            port_var,
+            primary_path_var,
+        }
     }
 }
 
@@ -53,7 +83,11 @@ struct Variable {
 
 impl Variable {
     const fn new(name: &'static str, section: &'static str, default: &'static str) -> Variable {
-        Variable { name, section: Some(section), default }
+        Variable {
+            name,
+            section: Some(section),
+            default,
+        }
     }
 }
 
@@ -70,7 +104,11 @@ const VARIABLES: [Variable; 11] = [
     Variable::new("OJ_BACKEND_PORT", "contest", "9000"),
     // config.toml carries this key, but the reference never mirrors it, so only the environment and
     // then this default reach the route that dials it.
-    Variable { name: "ADMIN_NEXT_LISTEN_PORT", section: None, default: "3000" },
+    Variable {
+        name: "ADMIN_NEXT_LISTEN_PORT",
+        section: None,
+        default: "3000",
+    },
 ];
 
 pub(super) struct Vars<'a> {
@@ -100,7 +138,11 @@ impl<'a> Vars<'a> {
     /// file lacks falls through to the environment and then the default.
     fn value(&self, name: &str) -> String {
         let variable = VARIABLES.iter().find(|variable| variable.name == name);
-        if let Some(value) = variable.and_then(|variable| variable.section.and_then(|section| self.doc.get(section, name))) {
+        if let Some(value) = variable.and_then(|variable| {
+            variable
+                .section
+                .and_then(|section| self.doc.get(section, name))
+        }) {
             return value.to_string();
         }
         self.env(name)
@@ -213,20 +255,36 @@ fn domain_value(vars: &Vars, domain_var: &str) -> String {
             vars.doc("admin", "DOMAIN_NAME"),
             vars.doc("core", "CMS_DOMAIN"),
         ],
-        "ADMIN_DOMAIN" => [vars.env("ADMIN_DOMAIN"), vars.doc("admin", "ADMIN_DOMAIN"), None],
-        "OJ_DOMAIN" => [vars.env("OJ_DOMAIN"), vars.doc("contest", "OJ_DOMAIN"), None],
-        "RANKING_DOMAIN" => [vars.env("RANKING_DOMAIN"), vars.doc("admin", "RANKING_DOMAIN"), None],
+        "ADMIN_DOMAIN" => [
+            vars.env("ADMIN_DOMAIN"),
+            vars.doc("admin", "ADMIN_DOMAIN"),
+            None,
+        ],
+        "OJ_DOMAIN" => [
+            vars.env("OJ_DOMAIN"),
+            vars.doc("contest", "OJ_DOMAIN"),
+            None,
+        ],
+        "RANKING_DOMAIN" => [
+            vars.env("RANKING_DOMAIN"),
+            vars.doc("admin", "RANKING_DOMAIN"),
+            None,
+        ],
         _ => [None, None, None],
     };
-    chain
-        .into_iter()
-        .flatten()
-        .next()
-        .unwrap_or_else(|| if domain_var == "DOMAIN_NAME" { "cms.local".to_string() } else { String::new() })
+    chain.into_iter().flatten().next().unwrap_or_else(|| {
+        if domain_var == "DOMAIN_NAME" {
+            "cms.local".to_string()
+        } else {
+            String::new()
+        }
+    })
 }
 
 fn admin_primary_path(vars: &Vars) -> Result<String, String> {
-    let enabled = vars.env("ADMIN_PRIMARY_ROUTE_ENABLED").unwrap_or_else(|| "0".to_string());
+    let enabled = vars
+        .env("ADMIN_PRIMARY_ROUTE_ENABLED")
+        .unwrap_or_else(|| "0".to_string());
     match enabled.as_str() {
         "0" => Ok(String::new()),
         "1" => Ok(vars.value("ADMIN_ROUTE_PATH")),
