@@ -100,7 +100,7 @@ fn is_integral(value: Option<f64>) -> bool {
 
 /// `parseInt(segment, 10)`: the digits the segment starts with, or nothing when it starts with none —
 /// so `/api/contestant-groups/4x` is the id 4 the panel would use, not an invalid id.
-fn parse_int_prefix(segment: &str) -> Option<i64> {
+pub fn parse_int_prefix(segment: &str) -> Option<i64> {
     let digits: String = segment
         .chars()
         .take_while(|character| character.is_ascii_digit())

@@ -4,8 +4,8 @@
 use crate::auth::Session;
 use crate::http::{Answer, Request};
 use crate::{
-    access, assets, contests, datasets, groups, ranking, records, shapes, tasks, teams, users,
-    validation,
+    access, assets, contests, dataset_create, datasets, groups, ranking, records, shapes, tasks,
+    teams, users, validation,
 };
 
 /// A route whose last segment is an id must not swallow a literal sibling (`/api/contests/batch`): when
@@ -37,6 +37,13 @@ pub fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer
         }
         ("DELETE", ["api", "users", id]) => numeric(id).then(|| users::delete(session, url, id)),
         ("POST", ["api", "attachments"]) => assets::create_attachment(request, session, url),
+        ("POST", ["api", "datasets"]) => dataset_create::create(request, session, url),
+        ("POST", ["api", "datasets", id, "managers"]) => {
+            dataset_create::add_manager(request, session, url, id)
+        }
+        ("POST", ["api", "datasets", id, "clone"]) => {
+            dataset_create::clone(request, session, url, id)
+        }
         ("POST", ["api", "statements"]) => assets::create_statement(request, session, url),
         ("PUT", ["api", "contest-usernames"]) => validation::contest_usernames(request, session, url),
         ("PUT", ["api", "contestant-groups", id]) => {

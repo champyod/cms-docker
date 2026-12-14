@@ -11,6 +11,7 @@ mod codec;
 mod contest_fields;
 mod contest_validation;
 mod contests;
+mod dataset_create;
 mod datasets;
 mod db;
 mod groups;
