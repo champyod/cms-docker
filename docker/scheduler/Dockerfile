@@ -11,8 +11,10 @@ FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054f
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@9 --activate
-COPY admin-panel/package.json ./
-RUN pnpm install --no-frozen-lockfile
+# WHY this manifest and not admin-panel/package.json: that one carries the panel's install hooks,
+# which would run here against files this image never copies, and pulls the panel's UI tree.
+COPY docker/scheduler/package.json docker/scheduler/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY admin-panel/prisma ./prisma
 RUN pnpm prisma generate --schema=./prisma/schema.prisma
