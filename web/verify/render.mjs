@@ -92,6 +92,42 @@ const CASES = [
     expectSelector: 'img[data-role="logo"]',
   },
   {
+    path: "/contests/edit",
+    api: "/api/contests/3",
+    answer: { success: true, message: "Contest updated successfully" },
+    actReady: 'button[data-action="save"]',
+    act: (window) => {
+      fillInputs(window, ["3", "Day 2"]);
+      window.document.querySelector('button[data-action="save"]').click();
+    },
+    expectRequests: ["PUT /api/contests/3"],
+    expectBodies: ['"name":"Day 2"'],
+    expect: ["Contest updated successfully"],
+  },
+  {
+    path: "/contests/edit",
+    api: "/api/contests/3",
+    answer: {
+      success: false,
+      error: "Validation failed",
+      errors: [
+        {
+          field: "name",
+          message: "Contest name must contain only letters, numbers, hyphens and underscores",
+          code: "invalid_name",
+        },
+      ],
+    },
+    actReady: 'button[data-action="save"]',
+    act: (window) => {
+      fillInputs(window, ["3", "bad name!"]);
+      window.document.querySelector('button[data-action="save"]').click();
+    },
+    expectRequests: ["PUT /api/contests/3"],
+    expectBodies: ['"name":"bad name!"'],
+    expect: ["Validation failed", "name: Contest name must contain only letters"],
+  },
+  {
     path: "/contest-usernames",
     api: "/api/contest-usernames",
     answer: { success: true, username: "ada" },
@@ -182,8 +218,10 @@ async function runCase(spec) {
   window.scrollTo = () => {};
 
   const seen = [];
+  const bodies = [];
   window.fetch = (input, init) => {
     seen.push(`${init?.method ?? "GET"} ${String(input)}`);
+    if (typeof init?.body === "string") bodies.push(init.body);
     return fetch(new URL(String(input), base).toString(), init);
   };
 
@@ -235,6 +273,9 @@ async function runCase(spec) {
 
   const missing = [];
   if (!seen.some((url) => url.includes(spec.api))) missing.push(`no ${spec.api} request: ${seen.join(", ")}`);
+  for (const fragment of spec.expectBodies ?? []) {
+    if (!bodies.some((body) => body.includes(fragment))) missing.push(`no body carrying ${fragment}: ${bodies.join(" | ")}`);
+  }
   for (const fragment of spec.expectRequests ?? []) {
     if (!seen.some((url) => url.includes(fragment))) missing.push(`no request carrying ${fragment}: ${seen.join(", ")}`);
   }
