@@ -177,3 +177,92 @@ pub fn delete(session: &Session, url: &str, raw_id: &str) -> Answer {
     }
     Answer::json("200 OK", DELETED.to_owned())
 }
+
+const NO_USER_IDS: &str = "{\"success\":false,\"error\":\"No user ids provided\"}";
+
+/// `DELETE /api/contestant-groups/[id]/members`: the panel parses the body first, so a bodyless request is
+/// the caught-parse 500, a body without integer ids is a 400, and only then is the group looked up.
+pub fn remove_members(request: &Request, session: &Session, url: &str, raw_id: &str) -> Answer {
+    let Ok(group_id) = raw_id.parse::<i32>() else {
+        return Answer::json("400 Bad Request", INVALID_ID.to_owned());
+    };
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if let Err(answer) = gate.require("contestant_group:update") {
+        return answer;
+    }
+    let Some(serde_json::Value::Object(data)) = db::parsed_body(request) else {
+        return db::failure();
+    };
+    let user_ids: Vec<i32> = data
+        .get("user_ids")
+        .and_then(|value| value.as_array())
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| item.as_i64())
+                .map(|id| id as i32)
+                .collect()
+        })
+        .unwrap_or_default();
+    if user_ids.is_empty() {
+        return Answer::json("400 Bad Request", NO_USER_IDS.to_owned());
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let group_name = match read_group_name(&mut client, &claim, group_id) {
+        Ok(Some(name)) => name,
+        Ok(None) => return Answer::json("404 Not Found", GROUP_NOT_FOUND.to_owned()),
+        Err(_) => return db::failure(),
+    };
+    let removed = match remove_memberships(&mut client, &claim, group_id, &user_ids) {
+        Ok(count) => count,
+        Err(_) => return db::failure(),
+    };
+    let entry = crate::audit::Entry {
+        verb: "contestant_group:update",
+        entity: "contestant_group",
+        entity_id: Some(group_id.to_string()),
+        before: None,
+        after: Some(serde_json::json!({ "removedUserIds": user_ids })),
+    };
+    let _ = group_name;
+    if let Err(answer) = crate::audit::record(&mut client, &claim, session, &entry) {
+        return answer;
+    }
+    Answer::json(
+        "200 OK",
+        format!("{{\"success\":true,\"removed\":{removed}}}"),
+    )
+}
+
+fn read_group_name(client: &mut postgres::Client, claim: &str, group_id: i32) -> Result<Option<String>, ()> {
+    let mut transaction = db::as_actor(client, claim).map_err(|_| ())?;
+    let rows = transaction
+        .query("SELECT name FROM contestant_groups WHERE id = $1", &[&group_id])
+        .map_err(|_| ())?;
+    transaction.commit().map_err(|_| ())?;
+    Ok(rows.first().map(|row| row.get::<_, String>(0)))
+}
+
+fn remove_memberships(
+    client: &mut postgres::Client,
+    claim: &str,
+    group_id: i32,
+    user_ids: &[i32],
+) -> Result<i64, ()> {
+    let mut transaction = db::as_actor(client, claim).map_err(|_| ())?;
+    let removed = transaction
+        .execute(
+            "DELETE FROM contestant_group_memberships WHERE group_id = $1 AND user_id = ANY($2)",
+            &[&group_id, &user_ids],
+        )
+        .map_err(|_| ())?;
+    transaction.commit().map_err(|_| ())?;
+    Ok(removed as i64)
+}

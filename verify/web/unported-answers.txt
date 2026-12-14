@@ -1,5 +1,3 @@
-DIFF DELETE /api/contestant-groups/1/members: status 401, captured 400
-DIFF DELETE /api/contestant-groups/1/members: status 401, captured 500
 DIFF DELETE /api/datasets/1: status 401, captured 500
 DIFF DELETE /api/datasets/1: status 401, captured 500
 DIFF GET /api/backups/1: status 401, captured 404
