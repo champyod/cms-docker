@@ -102,9 +102,14 @@ moving_census() {
   ( cd "$ROOT" && bash verify/control-plane/census.sh --check >/dev/null )
 }
 
+verb_inventory() {
+  ( cd "$ROOT" && bash verify/control-plane/verbs.sh --check >/dev/null )
+}
+
 main() {
   step "deletion gate" retire_gate
   step "control plane census matches the tree" moving_census
+  step "verb inventory matches cms" verb_inventory
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
   step "type table regenerates" types_deterministic
