@@ -268,3 +268,100 @@ pub fn delete(session: &Session, url: &str, raw_id: &str) -> Answer {
     }
     Answer::json("200 OK", DELETED.to_owned())
 }
+
+const NOT_FOUND: &str = "{\"success\":false,\"error\":\"Contest not found\"}";
+
+/// `GET /api/contests/[id]`: prisma's row object, which is the table minus the interval columns it cannot
+/// represent, in the model's own order, with timestamps in `toISOString` shape and arrays as JSON.
+pub fn one(session: &Session, url: &str, raw_id: &str) -> Answer {
+    let Ok(id) = raw_id.parse::<i32>() else {
+        return Answer::json("400 Bad Request", INVALID_ID.to_owned());
+    };
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if let Err(answer) = gate.require("contest:read") {
+        return answer;
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let body = {
+        let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
+            return db::failure();
+        };
+        let select = format!(
+            "SELECT {} FROM contests WHERE id = $1",
+            CONTEST_FIELDS
+                .iter()
+                // `to_json` of a NULL column is SQL NULL, not the JSON `null` prisma emits, so every
+                // expression is coalesced to the literal.
+                .map(|(_, expression)| format!("coalesce({expression}, 'null')"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+        let rows = transaction.query(&select, &[&id]);
+        if transaction.commit().is_err() {
+            return db::failure();
+        }
+        match rows {
+            Ok(rows) if rows.is_empty() => {
+                return Answer::json("404 Not Found", NOT_FOUND.to_owned());
+            }
+            Ok(rows) => {
+                let row = &rows[0];
+                let mut parts = Vec::new();
+                for (index, (name, _)) in CONTEST_FIELDS.iter().enumerate() {
+                    parts.push(format!("\"{name}\":{}", row.get::<_, String>(index)));
+                }
+                format!("{{{}}}", parts.join(","))
+            }
+            Err(_) => return db::failure(),
+        }
+    };
+    Answer::json(
+        "200 OK",
+        format!("{{\"success\":true,\"contest\":{body}}}"),
+    )
+}
+const CONTEST_FIELDS: [(&str, &str); 35] = [
+    ("id", "to_json(id)::text"),
+    ("name", "to_json(name)::text"),
+    ("description", "to_json(description)::text"),
+    ("allowed_localizations", "to_json(allowed_localizations)::text"),
+    ("languages", "to_json(languages)::text"),
+    ("submissions_download_allowed", "to_json(submissions_download_allowed)::text"),
+    ("allow_questions", "to_json(allow_questions)::text"),
+    ("allow_user_tests", "to_json(allow_user_tests)::text"),
+    ("allow_unofficial_submission_before_analysis_mode", "to_json(allow_unofficial_submission_before_analysis_mode)::text"),
+    ("block_hidden_participations", "to_json(block_hidden_participations)::text"),
+    ("allow_password_authentication", "to_json(allow_password_authentication)::text"),
+    ("allow_registration", "to_json(allow_registration)::text"),
+    ("ip_restriction", "to_json(ip_restriction)::text"),
+    ("ip_autologin", "to_json(ip_autologin)::text"),
+    ("token_mode", "to_json(token_mode::text)::text"),
+    ("token_max_number", "to_json(token_max_number)::text"),
+    ("token_gen_initial", "to_json(token_gen_initial)::text"),
+    ("token_gen_number", "to_json(token_gen_number)::text"),
+    ("token_gen_max", "to_json(token_gen_max)::text"),
+    ("start", "to_json(to_char(start, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'))::text"),
+    ("stop", "to_json(to_char(stop, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'))::text"),
+    ("analysis_enabled", "to_json(analysis_enabled)::text"),
+    ("analysis_start", "to_json(to_char(analysis_start, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'))::text"),
+    ("analysis_stop", "to_json(to_char(analysis_stop, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'))::text"),
+    ("timezone", "to_json(timezone)::text"),
+    ("max_submission_number", "to_json(max_submission_number)::text"),
+    ("max_user_test_number", "to_json(max_user_test_number)::text"),
+    ("queue_fairness_penalty_seconds", "to_json(queue_fairness_penalty_seconds)::text"),
+    ("evaluation_throttle_delay_s", "to_json(evaluation_throttle_delay_s)::text"),
+    ("evaluation_throttle_window_s", "to_json(evaluation_throttle_window_s)::text"),
+    ("evaluation_throttle_max", "to_json(evaluation_throttle_max)::text"),
+    ("evaluation_final_open", "to_json(evaluation_final_open)::text"),
+    ("evaluation_final_open_at", "to_json(to_char(evaluation_final_open_at, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'))::text"),
+    ("is_active", "to_json(is_active)::text"),
+    ("score_precision", "to_json(score_precision)::text"),
+];
+

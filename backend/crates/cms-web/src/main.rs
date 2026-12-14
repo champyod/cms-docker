@@ -68,6 +68,12 @@ fn dispatch(request: &Request, url: &str, secret: Option<&str>) -> Answer {
     shapes::answer(&request.method, &request.target, !request.body.is_empty())
 }
 
+/// A route whose last segment is an id must not swallow a literal sibling (`/api/contests/batch`): when the
+/// segment is not a number the request falls through to the shape table, which is what the panel answers.
+fn numeric(segment: &str) -> bool {
+    !segment.is_empty() && segment.chars().all(|c| c.is_ascii_digit())
+}
+
 fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
     let parts = shapes::parts_of(request.path());
     let method = request.method.as_str();
@@ -85,16 +91,19 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         ("DELETE", ["api", "ranking", "avatars", _]) => {
             Some(ranking::delete_avatar(request, session, url))
         }
-        ("DELETE", ["api", "users", id]) => Some(users::delete(session, url, id)),
-        ("DELETE", ["api", "contests", id]) => Some(contests::delete(session, url, id)),
-        ("DELETE", ["api", "tasks", id]) => Some(tasks::delete(session, url, id)),
-        ("GET", ["api", "users", "credentials", token]) => Some(users::credentials(session, url, token)),
-        ("GET", ["api", "contestant-groups", id]) => Some(groups::one(session, url, id)),
-        ("DELETE", ["api", "contestant-groups", id]) => Some(groups::delete(session, url, id)),
+        ("DELETE", ["api", "users", id]) => numeric(id).then(|| users::delete(session, url, id)),
+        ("DELETE", ["api", "contests", id]) => numeric(id).then(|| contests::delete(session, url, id)),
+        ("DELETE", ["api", "tasks", id]) => numeric(id).then(|| tasks::delete(session, url, id)),
+        ("GET", ["api", "users", "credentials", token]) => {
+            numeric(token).then(|| users::credentials(session, url, token))
+        },
+        ("GET", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::one(session, url, id)),
+        ("GET", ["api", "contests", id]) => numeric(id).then(|| contests::one(session, url, id)),
+        ("DELETE", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::delete(session, url, id)),
         ("DELETE", ["api", "contestant-groups", id, "members"]) => {
-            Some(groups::remove_members(request, session, url, id))
+            numeric(id).then(|| groups::remove_members(request, session, url, id))
         }
-        ("DELETE", ["api", "datasets", id]) => Some(datasets::delete(session, url, id)),
+        ("DELETE", ["api", "datasets", id]) => numeric(id).then(|| datasets::delete(session, url, id)),
         ("DELETE", ["api", "attachments", id]) => {
             Some(records::delete(session, url, id, &records::ATTACHMENT))
         }
