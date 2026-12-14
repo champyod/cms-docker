@@ -117,11 +117,17 @@ route_inventory() {
 config_bytes() {
   ( cd "$ROOT" && bash verify/config/byte-diff.sh >/dev/null )
 }
+
+destructive_guard() {
+  ( cd "$ROOT" && bash verify/control-plane/destructive.sh check >/dev/null )
+}
+
 main() {
   step "deletion gate" retire_gate
   step "control plane census matches the tree" moving_census
   step "verb inventory matches cms" verb_inventory
   step "config writer matches the captured answers" config_bytes
+  step "destructive gate answers like the shell" destructive_guard
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
   step "dispatch table matches the catalog" dispatch_inventory

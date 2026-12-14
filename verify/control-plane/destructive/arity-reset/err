@@ -1,0 +1,3 @@
+Error: unexpected arguments after 'db reset' (got: db reset extra).
+Refusing to forward this shape to the destructive teardown path.
+The only accepted form is: ./cms db reset
