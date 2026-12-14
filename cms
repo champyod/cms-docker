@@ -25,6 +25,33 @@ done
 _ARGS=(); for _a in "$@"; do [[ "$_a" == "--no-tui" ]] || _ARGS+=("$_a"); done
 set -- "${_ARGS[@]}"
 
+# Every verb the shim answers itself is Rust now (`backend/crates/cms-cli`). Resolve the entry point,
+# build it once when it is missing, and refuse rather than routing around a binary that cannot be built.
+resolve_rust_bin() {
+  local bin="$1" cand
+  for cand in "backend/target/release/$bin" "backend/target/debug/$bin"; do
+    if [[ -x "$cand" ]]; then
+      printf '%s' "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
+rust_bin() {
+  local bin="$1" crate="$2" path
+  path="$(resolve_rust_bin "$bin" || true)"
+  if [[ -z "$path" ]] && command -v cargo >/dev/null 2>&1; then
+    ( cd backend && cargo build --release -p "$crate" --bin "$bin" ) >&2
+    path="$(resolve_rust_bin "$bin" || true)"
+  fi
+  if [[ -z "$path" ]]; then
+    echo "Error: $bin is not built (backend/crates/$crate)." >&2
+    return 1
+  fi
+  printf '%s' "$path"
+}
+
 # ---- subcommand dispatch ----
 # Run the Rust TUI/CLI — vendored binary first (no cargo needed on prod),
 # then local build, then cargo build. No gum fallback.
@@ -77,21 +104,8 @@ run_tui() {
 # answers the two refusals itself and hands the switch to scripts/__db_use.sh, the single authority for
 # config.toml -> config sync -> stack restart.
 if [[ $# -ge 2 && "$1" == "db" && "$2" == "use" ]]; then
-  _db_bin=""
-  for cand in backend/target/release/cms-db backend/target/debug/cms-db; do
-    [[ -x "$cand" ]] && { _db_bin="$cand"; break; }
-  done
-  if [[ -z "$_db_bin" ]] && command -v cargo >/dev/null 2>&1; then
-    ( cd backend && cargo build --release -p cms-cli --bin cms-db ) >&2
-    for cand in backend/target/release/cms-db backend/target/debug/cms-db; do
-      [[ -x "$cand" ]] && { _db_bin="$cand"; break; }
-    done
-  fi
-  if [[ -z "$_db_bin" ]]; then
-    echo "Error: the db entry is not built (backend/crates/cms-cli)." >&2
-    exit 1
-  fi
-  CMS_REPO_ROOT="$PWD" exec "$_db_bin" use "${3:-}"
+  _bin="$(rust_bin cms-db cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" use "${3:-}"
 fi
 
 # The gate is Rust (`backend/crates/cms-guard`): it holds the policy the shell script used to hold. A missing
@@ -138,21 +152,8 @@ fi
 # hands every other shape to scripts/__db_admin.sh, which stays the one authority for the container-side
 # SQL, the CONFIRM_DB_ADMIN policy and the exit codes until that path is ported.
 if [[ $# -ge 2 && "$1" == "db" && ( "${2:-}" == "create" || "${2:-}" == "rename" ) ]]; then
-  _db_bin=""
-  for cand in backend/target/release/cms-db backend/target/debug/cms-db; do
-    [[ -x "$cand" ]] && { _db_bin="$cand"; break; }
-  done
-  if [[ -z "$_db_bin" ]] && command -v cargo >/dev/null 2>&1; then
-    ( cd backend && cargo build --release -p cms-cli --bin cms-db ) >&2
-    for cand in backend/target/release/cms-db backend/target/debug/cms-db; do
-      [[ -x "$cand" ]] && { _db_bin="$cand"; break; }
-    done
-  fi
-  if [[ -z "$_db_bin" ]]; then
-    echo "Error: the db entry is not built (backend/crates/cms-cli)." >&2
-    exit 1
-  fi
-  CMS_REPO_ROOT="$PWD" exec "$_db_bin" "${@:2}"
+  _bin="$(rust_bin cms-db cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
 # `panel <area> <verb> [args]` performs a panel action itself, in-process, with no panel server
@@ -168,42 +169,15 @@ fi
 # `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up. The verb
 # is Rust (`backend/crates/cms-cli`): the binary answers it and runs the harness, reporting its exit code.
 if [[ $# -ge 1 && "$1" == "verify" ]]; then
-  _verify_bin=""
-  for cand in backend/target/release/cms-verify backend/target/debug/cms-verify; do
-    [[ -x "$cand" ]] && { _verify_bin="$cand"; break; }
-  done
-  if [[ -z "$_verify_bin" ]] && command -v cargo >/dev/null 2>&1; then
-    ( cd backend && cargo build --release -p cms-cli --bin cms-verify ) >&2
-    for cand in backend/target/release/cms-verify backend/target/debug/cms-verify; do
-      [[ -x "$cand" ]] && { _verify_bin="$cand"; break; }
-    done
-  fi
-  if [[ -z "$_verify_bin" ]]; then
-    echo "Error: the verify entry is not built (backend/crates/cms-cli)." >&2
-    exit 1
-  fi
-  CMS_REPO_ROOT="$PWD" exec "$_verify_bin" "${@:2}"
+  _bin="$(rust_bin cms-verify cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
 # The verb table is Rust (`backend/crates/cms-cli`): it owns the text the shell used to print. A missing
 # binary is built once; when it cannot be built the shim refuses rather than printing a retired copy.
 if [[ $# -eq 1 && "$1" == "help" ]]; then
-  _help_bin=""
-  for cand in backend/target/release/cms-help backend/target/debug/cms-help; do
-    [[ -x "$cand" ]] && { _help_bin="$cand"; break; }
-  done
-  if [[ -z "$_help_bin" ]] && command -v cargo >/dev/null 2>&1; then
-    ( cd backend && cargo build --release -p cms-cli --bin cms-help ) >&2
-    for cand in backend/target/release/cms-help backend/target/debug/cms-help; do
-      [[ -x "$cand" ]] && { _help_bin="$cand"; break; }
-    done
-  fi
-  if [[ -z "$_help_bin" ]]; then
-    echo "Error: the verb table is not built (backend/crates/cms-cli)." >&2
-    echo "Refusing to print a retired copy of it." >&2
-    exit 1
-  fi
-  exec "$_help_bin"
+  _bin="$(rust_bin cms-help cms-cli)" || exit 1
+  exec "$_bin"
 fi
 
 # One source for the shell helpers, resolved before any subcommand is routed.
