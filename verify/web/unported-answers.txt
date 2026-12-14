@@ -6,8 +6,6 @@ DIFF GET /api/submissions/1/testcase/1: status 401, captured 404
 DIFF GET /api/username-policies: status 401, captured 500
 DIFF POST /api/backups/upload: status 401, captured 500
 DIFF POST /api/backups/upload: status 401, captured 500
-DIFF POST /api/contests/batch: status 401, captured 400
-DIFF POST /api/contests/batch: status 401, captured 500
 DIFF POST /api/datasets/1/clone: status 401, captured 404
 DIFF POST /api/datasets/1/clone: status 401, captured 500
 DIFF POST /api/datasets/1/managers: status 401, captured 400
@@ -28,10 +26,6 @@ DIFF POST /api/users/bulk: status 401, captured 500
 DIFF POST /api/users: status 401, captured 400
 DIFF POST /api/users: status 401, captured 500
 DIFF POST /api/users: status 401, captured 500
-DIFF PUT /api/contest-usernames: status 401, captured 400
-DIFF PUT /api/contest-usernames: status 401, captured 500
-DIFF PUT /api/contestant-groups/1: status 401, captured 400
-DIFF PUT /api/contestant-groups/1: status 401, captured 500
 DIFF PUT /api/datasets/1: status 401, captured 500
 DIFF PUT /api/datasets/1: status 401, captured 500
 DIFF PUT /api/submissions/1: status 401, captured 400

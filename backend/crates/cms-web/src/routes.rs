@@ -3,7 +3,10 @@
 
 use crate::auth::Session;
 use crate::http::{Answer, Request};
-use crate::{access, assets, contests, datasets, groups, ranking, records, shapes, tasks, teams, users};
+use crate::{
+    access, assets, contests, datasets, groups, ranking, records, shapes, tasks, teams, users,
+    validation,
+};
 
 /// A route whose last segment is an id must not swallow a literal sibling (`/api/contests/batch`): when
 /// the segment is not a number the request falls through to the shape table, which is what the panel
@@ -35,6 +38,11 @@ pub fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer
         ("DELETE", ["api", "users", id]) => numeric(id).then(|| users::delete(session, url, id)),
         ("POST", ["api", "attachments"]) => assets::create_attachment(request, session, url),
         ("POST", ["api", "statements"]) => assets::create_statement(request, session, url),
+        ("PUT", ["api", "contest-usernames"]) => validation::contest_usernames(request, session, url),
+        ("PUT", ["api", "contestant-groups", id]) => {
+            validation::contestant_group_update(request, session, url, id)
+        }
+        ("POST", ["api", "contests", "batch"]) => validation::contests_batch(request, session, url),
         ("DELETE", ["api", "contests", id]) => numeric(id).then(|| contests::delete(session, url, id)),
         ("DELETE", ["api", "tasks", id]) => numeric(id).then(|| tasks::delete(session, url, id)),
         ("GET", ["api", "users", "credentials", token]) => {

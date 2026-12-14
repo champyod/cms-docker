@@ -23,6 +23,7 @@ mod shapes;
 mod tasks;
 mod teams;
 mod users;
+mod validation;
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
