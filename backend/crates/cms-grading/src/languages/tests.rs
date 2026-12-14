@@ -105,3 +105,12 @@ fn a_template_that_asks_for_a_missing_source_is_an_error() {
         Err(ExpandError::MissingSource(0))
     );
 }
+
+#[test]
+fn the_table_is_the_frozen_reference() {
+    use sha2::{Digest, Sha256};
+    const DIGEST: &str = "281076c64dc4c26b2c19798fe109358b194055503f0905453d875d5d67dfe640";
+    let digest = Sha256::digest(super::TABLE.as_bytes());
+    let hex: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+    assert_eq!(hex, DIGEST, "languages.toml is the reference now; a deliberate change pins this digest");
+}

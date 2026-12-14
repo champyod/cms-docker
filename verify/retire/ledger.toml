@@ -31,3 +31,10 @@ path = "src/cms/grading/tasktypes/OutputOnly.py"
 node = "R.5.4"
 state = "deleted"
 proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading output_only::tests --quiet"
+
+[[candidate]]
+path = "verify/data/languages.sh"
+node = "R.5.4"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading languages::tests --quiet"
+min = 9

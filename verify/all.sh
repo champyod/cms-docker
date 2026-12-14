@@ -98,10 +98,6 @@ retire_gate() {
   ( cd "$ROOT" && bash verify/retire/gate.sh >/dev/null )
 }
 
-language_table() {
-  ( cd "$ROOT" && bash verify/data/languages.sh --check >/dev/null )
-}
-
 main() {
   step "deletion gate" retire_gate
   step "shellcheck every verify script" shellcheck_all
@@ -115,7 +111,6 @@ main() {
   step "the React page serves as captured" react_page
   step "measurement spec is fresh" training_spec
   step "logged service methods replay equal" rpc_parity
-  step "language table matches the tree" language_table
   if [[ "$WITH_DOCKER" -eq 1 ]]; then
     step "schema builds from Rust migrations" bash "$ROOT/verify/data/rust-migrate.sh"
     step "order rule holds on a fixture" bash "$ROOT/verify/data/order.sh"
