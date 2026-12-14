@@ -5,7 +5,7 @@ use crate::auth::Session;
 use crate::http::{Answer, Request};
 use crate::{
     access, assets, contests, dataset_create, datasets, groups, ops, ranking, records, shapes,
-    tasks, teams, users, validation,
+    tasks, teams, throws, users, validation,
 };
 
 /// A route whose last segment is an id must not swallow a literal sibling (`/api/contests/batch`): when
@@ -56,6 +56,22 @@ pub fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer
             ops::deploy_status(session, url, operation)
         }
         ("PUT", ["api", "submissions", id]) => ops::submission_update(request, session, url, id),
+        ("PUT", ["api", "teams", id]) => {
+            throws::record_update(request, session, url, id, &throws::TEAM)
+        }
+        ("PUT", ["api", "testcases", id]) => {
+            throws::record_update(request, session, url, id, &throws::TESTCASE)
+        }
+        ("PUT", ["api", "datasets", id]) => {
+            throws::record_update(request, session, url, id, &throws::DATASET)
+        }
+        ("POST", ["api", "ranking", "logo"]) => throws::upload(request, session, url, "ranking:update"),
+        ("POST", ["api", "ranking", "avatars", _]) => {
+            throws::upload(request, session, url, "ranking:update")
+        }
+        ("POST", ["api", "backups", "upload"]) => {
+            throws::upload(request, session, url, "backup:restore")
+        }
         ("DELETE", ["api", "contests", id]) => numeric(id).then(|| contests::delete(session, url, id)),
         ("DELETE", ["api", "tasks", id]) => numeric(id).then(|| tasks::delete(session, url, id)),
         ("GET", ["api", "users", "credentials", token]) => {

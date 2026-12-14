@@ -24,6 +24,7 @@ mod routes;
 mod shapes;
 mod tasks;
 mod teams;
+mod throws;
 mod users;
 mod validation;
 
