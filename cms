@@ -141,12 +141,24 @@ if [[ $# -ge 1 && "$1" == "panel" ]]; then
   exit "$_panel_rc"
 fi
 
-# `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up and
-# must not depend on the TUI catalog, so it is routed here before that dispatch.
+# `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up. The verb
+# is Rust (`backend/crates/cms-cli`): the binary answers it and runs the harness, reporting its exit code.
 if [[ $# -ge 1 && "$1" == "verify" ]]; then
-  _verify_rc=0
-  bash verify/verify.sh "${@:2}" || _verify_rc=$?
-  exit "$_verify_rc"
+  _verify_bin=""
+  for cand in backend/target/release/cms-verify backend/target/debug/cms-verify; do
+    [[ -x "$cand" ]] && { _verify_bin="$cand"; break; }
+  done
+  if [[ -z "$_verify_bin" ]] && command -v cargo >/dev/null 2>&1; then
+    ( cd backend && cargo build --release -p cms-cli --bin cms-verify ) >&2
+    for cand in backend/target/release/cms-verify backend/target/debug/cms-verify; do
+      [[ -x "$cand" ]] && { _verify_bin="$cand"; break; }
+    done
+  fi
+  if [[ -z "$_verify_bin" ]]; then
+    echo "Error: the verify entry is not built (backend/crates/cms-cli)." >&2
+    exit 1
+  fi
+  CMS_REPO_ROOT="$PWD" exec "$_verify_bin" "${@:2}"
 fi
 
 # The verb table is Rust (`backend/crates/cms-cli`): it owns the text the shell used to print. A missing

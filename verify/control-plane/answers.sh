@@ -13,6 +13,7 @@ readonly ROOT="$HERE/../.."
 readonly CAPTURES="$HERE/answers"
 readonly SHELL_CLI="${CMS_CLI:-$ROOT/cms}"
 readonly HELP_BIN="${CMS_HELP_BIN:-$ROOT/backend/target/debug/cms-help}"
+readonly VERIFY_BIN="${CMS_VERIFY_BIN:-$ROOT/backend/target/debug/cms-verify}"
 
 fail() {
   echo "answers: $1" >&2
@@ -25,15 +26,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
-capture_help() {
-  mkdir -p "$CAPTURES/help"
-  local code
+capture_shape() {
+  local name="$1" code
+  shift
+  mkdir -p "$CAPTURES/$name"
   set +e
-  bash "$SHELL_CLI" help >"$CAPTURES/help/stdout" 2>"$CAPTURES/help/stderr"
+  bash "$SHELL_CLI" "$@" >"$CAPTURES/$name/stdout" 2>"$CAPTURES/$name/stderr"
   code=$?
   set -e
-  printf '%s\n' "$code" >"$CAPTURES/help/exit"
-  printf 'answers: captured help (exit %s)\n' "$code"
+  printf '%s\n' "$code" >"$CAPTURES/$name/exit"
+  printf 'answers: captured %s (exit %s)\n' "$name" "$code"
+}
+
+# `help` is not re-captured: its reference is the text the shell printed before the move, and the shim now
+# execs the binary — capturing it again would compare the binary with itself.
+capture_all() {
+  capture_shape verify-none verify
+  capture_shape verify-nope verify nope
 }
 
 compare() {
@@ -56,20 +65,33 @@ compare() {
   return "$failed"
 }
 
-check() {
-  [[ -x "$HELP_BIN" ]] || fail "the verb table is not built at $HELP_BIN"
+check_shape() {
+  local name="$1" bin="$2" code rc
+  shift 2
+  [[ -x "$bin" ]] || fail "not built: $bin"
   workdir="$(mktemp -d)"
-  local code
   set +e
-  "$HELP_BIN" >"$workdir/stdout" 2>"$workdir/stderr"
+  ( cd "$ROOT" && CMS_REPO_ROOT="$ROOT" "$bin" "$@" >"$workdir/stdout" 2>"$workdir/stderr" )
   code=$?
   set -e
-  compare help "$code"
+  compare "$name" "$code"
+  rc=$?
+  rm -rf "$workdir"
+  workdir=""
+  return "$rc"
+}
+
+check() {
+  local failed=0
+  check_shape help "$HELP_BIN" || failed=1
+  check_shape verify-none "$VERIFY_BIN" || failed=1
+  check_shape verify-nope "$VERIFY_BIN" nope || failed=1
+  return "$failed"
 }
 
 main() {
   case "${1:-}" in
-    capture) capture_help ;;
+    capture) capture_all ;;
     check) check ;;
     *) fail "usage: answers.sh capture|check" ;;
   esac

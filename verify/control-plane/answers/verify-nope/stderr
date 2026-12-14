@@ -1,0 +1,7 @@
+verify: unknown verb 'nope'
+cms verify <verb>
+
+Verbs:
+  spec          print the spec generated from this tree now
+  spec-write    regenerate verify/spec/rust-migration.toml in place
+  spec-fresh    regenerate to a temp file and diff against the committed spec
