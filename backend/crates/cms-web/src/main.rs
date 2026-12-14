@@ -83,6 +83,7 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         ("DELETE", ["api", "ranking", "avatars", _]) => {
             Some(ranking::delete_avatar(request, session, url))
         }
+        ("DELETE", ["api", "users", id]) => Some(users::delete(session, url, id)),
         ("PUT", ["api", "contests", _]) => Some(contests::update(request, session, url)),
         _ => None,
     }

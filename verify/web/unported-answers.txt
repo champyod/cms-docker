@@ -18,8 +18,6 @@ DIFF DELETE /api/teams/1: status 401, captured 500
 DIFF DELETE /api/teams/1: status 401, captured 500
 DIFF DELETE /api/testcases/1: status 401, captured 500
 DIFF DELETE /api/testcases/1: status 401, captured 500
-DIFF DELETE /api/users/1: status 401, captured 403
-DIFF DELETE /api/users/1: status 401, captured 403
 DIFF GET /api/backups/1: status 401, captured 404
 DIFF GET /api/backups/export: status 401, captured 400
 DIFF GET /api/contestant-groups/1: status 401, captured 404

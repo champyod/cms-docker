@@ -242,3 +242,76 @@ fn participation_rows(
     }
     Ok(grouped)
 }
+
+const INVALID_ID: &str = "{\"success\":false,\"error\":\"Invalid ID\"}";
+const DELETED: &str = "{\"success\":true,\"message\":\"User deleted successfully\"}";
+
+/// `DELETE /api/users/[id]`: gated by `user:delete`; the audit entry carries the person's name, so a
+/// deleted row is still identifiable in the chain.
+pub fn delete(session: &Session, url: &str, raw_id: &str) -> Answer {
+    let Ok(id) = raw_id.parse::<i32>() else {
+        return Answer::json("400 Bad Request", INVALID_ID.to_owned());
+    };
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if let Err(answer) = gate.require("user:delete") {
+        return answer;
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let Some(before) = before_values(&mut client, &claim, id) else {
+        return db::failure();
+    };
+    if !delete_row(&mut client, &claim, id) {
+        return db::failure();
+    }
+    let entry = crate::audit::Entry {
+        verb: "user:delete",
+        entity: "user",
+        entity_id: Some(id.to_string()),
+        before: Some(before),
+        after: None,
+    };
+    if let Err(answer) = crate::audit::record(&mut client, &claim, session, &entry) {
+        return answer;
+    }
+    Answer::json("200 OK", DELETED.to_owned())
+}
+
+fn before_values(client: &mut Client, claim: &str, id: i32) -> Option<serde_json::Value> {
+    let mut transaction = db::as_actor(client, claim).ok()?;
+    let rows = transaction
+        .query(
+            "SELECT username, first_name, last_name FROM users WHERE id = $1",
+            &[&id],
+        )
+        .ok()?;
+    transaction.commit().ok()?;
+    let row = rows.first()?;
+    let username: String = row.get(0);
+    let first_name: String = row.get(1);
+    let last_name: String = row.get(2);
+    Some(serde_json::json!({
+        "username": username,
+        "first_name": first_name,
+        "last_name": last_name,
+    }))
+}
+
+fn delete_row(client: &mut Client, claim: &str, id: i32) -> bool {
+    let Ok(mut transaction) = db::as_actor(client, claim) else {
+        return false;
+    };
+    if transaction
+        .execute("DELETE FROM users WHERE id = $1", &[&id])
+        .is_err()
+    {
+        return false;
+    }
+    transaction.commit().is_ok()
+}
