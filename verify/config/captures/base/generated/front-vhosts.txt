@@ -1,0 +1,3 @@
+primary|cms.local|/ /ranking /login /ws|/=CONTEST_ROUTE_PATH /ranking=RANKING_ROUTE_PATH /login=- /ws=-
+admin|admin.cms.local|/ /classic|/=ADMIN_ROUTE_PATH /classic=ADMIN_CLASSIC_ROUTE_PATH
+ranking|ranking.cms.local|/|/=RANKING_ROUTE_PATH
