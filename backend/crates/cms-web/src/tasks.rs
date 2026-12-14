@@ -6,6 +6,7 @@ use crate::{access, audit, db};
 
 const INVALID_ID: &str = "{\"success\":false,\"error\":\"Invalid ID\"}";
 const MISSING_DELETE: &str = "{\"success\":false,\"error\":\"Unauthorized: Missing task:delete permission\"}";
+const RECORD_NOT_FOUND: &str = "{\"success\":false,\"error\":\"Record not found\"}";
 const DELETED: &str = "{\"success\":true,\"message\":\"Task deleted successfully\"}";
 
 pub fn delete(session: &Session, url: &str, raw_id: &str) -> Answer {
@@ -43,10 +44,14 @@ pub fn delete(session: &Session, url: &str, raw_id: &str) -> Answer {
         let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
             return db::failure();
         };
-        if transaction.execute("DELETE FROM tasks WHERE id = $1", &[&id]).is_err()
-            || transaction.commit().is_err()
-        {
+        let affected = transaction.execute("DELETE FROM tasks WHERE id = $1", &[&id]);
+        if affected.is_err() || transaction.commit().is_err() {
             return db::failure();
+        }
+        // A delete that matched no row is the panel's caught-prisma failure, not a success for a row that
+        // was never there.
+        if affected.ok() == Some(0) {
+            return Answer::json("500 Internal Server Error", RECORD_NOT_FOUND.to_owned());
         }
     }
     let entry = audit::Entry {
