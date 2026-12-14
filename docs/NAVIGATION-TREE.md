@@ -120,7 +120,7 @@ Siblings ✅ (groups + module rail) · Back: record landings declare parentId an
 | 3 | ~~panel~~ | **RESOLVED** — palette ⊂ sidebar | `visibleRoutes(effective, surface)` is the only gate; Groups/Audit/Appearance are palette-eligible like every other page | one list + per-surface filter |
 | 4 | ~~panel~~ | **RESOLVED** — third divergent list, "Active Contest" vs "Deployments" | one `labelKey` per descriptor, resolved from `en.json`/`th.json`; the duplicate `useShortcuts` list is gone | single registry; label authored once |
 | 5 | cms | **Worker promoted to top-level while peers admin/contest are buried** in the Stacks menu | route.rs:8 + tui/mod.rs:77 vs menus.rs:52-86 | catalog `group` field drives route set + menu nesting |
-| 6 | cms | `cmd_usage()` (cms:29-78) and `usage()` (cms:135-151) have NO reachable call site — advertised command list is dead, drifting text | cms:127-129 execs run_tui for any arg | render `--help` from the Rust catalog |
+| 6 | cms | the verb table moved to Rust (`backend/crates/cms-cli/usage.txt`, printed by `cms-help`) and `./cms help` execs it; only lifecycle `usage()` is still shell text | `verify/control-plane/answers.sh check` compares the Rust answer to the captured shell one | the remaining verbs of R.7.4 |
 | 7 | cms | `./cms expose` advertised (cms:60) but **linked-but-broken** | Expose→`__domain.sh`, ARGS_NONE (table_fleet.rs:91-98); no verb → usage + exit 1 (__domain.sh:827) | registry entry must carry its verb/args or be absent |
 | 8 | py | `/admins` is an action (a name), not a sibling section | base.html:71 | section list generated from route metadata |
 | 9 | py | On contest pages the server-level siblings (global Tasks/Users lists) vanish | base.html:219-235 has no `url("tasks")`/`url("users")` | render both levels from one registry with `scope` |
@@ -160,7 +160,7 @@ Siblings ✅ (groups + module rail) · Back: record landings declare parentId an
   — **RESOLVED for this epic**: `/people/users/[id]` exists with profile / teams / history tabs.
 - py `/admins` — reachable only via the greeting name (base.html:71).
 - `./cms expose` — reachable but **broken**: binds to `__domain.sh` with no verb → usage + exit 1.
-- `./cms` `cmd_usage()` / `usage()` — dead text (cms:29,135).
+- `./cms help` — Rust now (`backend/crates/cms-cli`); only the lifecycle `usage()` text is still shell.
 
 **Expected but not implemented**
 - py: **no Groups / Permissions / Overrides CRUD** — CONFIRMED, no such routes in HANDLERS. Models + assignment exist; Groups appear only as a read-only column (admins.html:16,31,48-49). No groups.html.

@@ -127,12 +127,18 @@ destructive_guard() {
   ( cd "$ROOT" && bash verify/control-plane/destructive.sh check >/dev/null )
 }
 
+cli_answers() {
+  ( cd "$ROOT/backend" && cargo build --quiet -p cms-cli --bin cms-help ) || return 1
+  ( cd "$ROOT" && bash verify/control-plane/answers.sh check >/dev/null )
+}
+
 main() {
   step "deletion gate" retire_gate
   step "control plane census matches the tree" moving_census
   step "verb inventory matches cms" verb_inventory
   step "config writer matches the captured answers" config_bytes
   step "destructive gate answers like the shell" destructive_guard
+  step "the CLI's help answers like the shell" cli_answers
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
   step "dispatch table matches the catalog" dispatch_inventory

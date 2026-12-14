@@ -11,17 +11,16 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly HERE
 readonly ROOT="$HERE/../.."
 readonly OUT="$HERE/verbs.tsv"
-readonly CLI="${CMS_CLI:-$ROOT/cms}"
+readonly CLI="${CMS_CLI:-$ROOT/backend/crates/cms-cli/usage.txt}"
 
 fail() {
   echo "verbs: $1" >&2
   exit 2
 }
 
-# The advertised list sits in the heredoc cmd_usage prints, between "Commands:" and "Examples:".
-# A verb line is two spaces, a verb, then its arguments and description separated by a run of
-# spaces; a deeper indent is the rest of the previous description. Lines outside that block belong
-# to other heredocs, so they are not verbs.
+# The advertised list is the text the Rust CLI owns (`backend/crates/cms-cli/usage.txt`), between
+# "Commands:" and the next block header. A verb line is two spaces, a verb, then its arguments and
+# description separated by a run of spaces; a deeper indent is the rest of the previous description.
 collect() {
   printf 'verb\targs\tdescription\n'
   awk '
