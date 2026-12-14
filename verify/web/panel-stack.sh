@@ -99,6 +99,16 @@ seed_access() {
   rm -f "$sql"
 }
 
+# Optional domain rows: a capture of a positive answer needs the row the request names. Named by the
+# caller, so the seeded stack stays exactly what each capture needs.
+seed_domain_rows() {
+  local file="${CMS_SEED_SQL:-}"
+  [[ -n "$file" ]] || return 0
+  [[ -r "$file" ]] || fail "CMS_SEED_SQL names no readable file: $file"
+  docker exec -i "$DB" psql -U "$USER" -d "$NAME" -v ON_ERROR_STOP=1 -q < "$file" ||
+    fail "$(basename "$file") did not seed"
+}
+
 b64url() {
   openssl base64 -A | tr '+/' '-_' | tr -d '='
 }
@@ -138,6 +148,7 @@ main() {
   wait_for_db
   apply_migrations
   seed_access
+  seed_domain_rows
   docker run -d --name "$PANEL" --network "$NET" -p "127.0.0.1:$PORT:3000" \
     -e "DATABASE_URL=postgresql://$USER:$PASS@$DB:5432/$NAME" \
     -e "AUTH_SECRET=$AUTH_SECRET" \
