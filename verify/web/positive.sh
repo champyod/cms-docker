@@ -41,11 +41,18 @@ fetch() {
     -b "session=$SESSION_TOKEN" -X "$method" "${args[@]}" "${BASE}${url}"
 }
 
+# A probe's capture directory: the url's shape, unless the tsv names a label — two probes on one path
+# would otherwise overwrite each other's answer.
+probe_slug() {
+  local url="$1" label="${2:-}"
+  if [[ -n "$label" ]]; then printf '%s' "$label"; else printf '%s' "$url" | tr '/?' '__'; fi
+}
+
 capture_all() {
-  local method url body slug code
-  while IFS=$'\t' read -r method url body; do
+  local method url body label slug code
+  while IFS=$'\t' read -r method url body label; do
     [[ -n "$method" ]] || continue
-    slug="$(printf '%s' "$url" | tr '/?' '__')"
+    slug="$(probe_slug "$url" "$label")"
     mkdir -p "$CAPTURES/$slug"
     code="$(fetch "$method" "$url" "${body:-}" "$CAPTURES/$slug/capture")"
     printf '%s\n' "$code" >"$CAPTURES/$slug/capture.code"
@@ -70,13 +77,13 @@ start_web() {
 }
 
 check_all() {
-  local method url body slug code work found
+  local method url body label slug code work found
   start_web
   work="$(mktemp -d)"
   found="$(mktemp)"
-  while IFS=$'\t' read -r method url body; do
+  while IFS=$'\t' read -r method url body label; do
     [[ -n "$method" ]] || continue
-    slug="$(printf '%s' "$url" | tr '/?' '__')"
+    slug="$(probe_slug "$url" "$label")"
     local args=()
     [[ -z "$body" ]] || args=(-H 'Content-Type: application/json' -d "$body")
     code="$(curl -s -o "$work/body" -w '%{http_code}' -b "session=$SESSION_TOKEN" -X "$method" "${args[@]}" "${WEB_BASE}${url}")"

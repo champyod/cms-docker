@@ -11,6 +11,10 @@ const CODE_REQUIRED: &str = "Team code is required";
 const CODE_SHAPE: &str = "Team code must contain only letters, numbers, hyphens and underscores";
 const NAME_REQUIRED: &str = "Team name is required";
 const NAME_LIMIT: &str = "Team name must be at most 200 characters";
+/// Not the panel's own `Team code already exists` line: its check looks for a lowercase `unique
+/// constraint`, and prisma's message says `Unique constraint failed`, so that branch never fires and the
+/// duplicate falls through to `apiError`'s P2002 answer at the default 500.
+const DUPLICATE: &str = "{\"success\":false,\"error\":\"A record with these details already exists\"}";
 const CREATED: &str = "{\"success\":true,\"message\":\"Team created successfully\"}";
 
 pub fn create(request: &Request, session: &Session, url: &str) -> Answer {
@@ -40,6 +44,9 @@ pub fn create(request: &Request, session: &Session, url: &str) -> Answer {
     let claim = db::admin_claim(session.admin_id);
     let id = match insert(&mut client, &claim, &code, &name, registerable) {
         Ok(id) => id,
+        Err(error) if db::is_duplicate(&error) => {
+            return Answer::json("500 Internal Server Error", DUPLICATE.to_owned())
+        }
         Err(_) => return db::failure(),
     };
     let entry = audit::Entry {
@@ -86,15 +93,15 @@ fn insert(
     code: &str,
     name: &str,
     registerable: bool,
-) -> Result<i32, ()> {
-    let mut transaction = db::as_actor(client, claim).map_err(|_| ())?;
+) -> Result<i32, postgres::Error> {
+    let mut transaction = db::as_actor(client, claim)?;
     let row = transaction
         .query_one(
-            "INSERT INTO teams (code, name, registerable) VALUES ($1, $2, $3) RETURNING id",
+            "INSERT INTO teams (code, name, registerable) VALUES (($1::text)::codename, $2, $3) \
+             RETURNING id",
             &[&code, &name, &registerable],
-        )
-        .map_err(|_| ())?;
-    transaction.commit().map_err(|_| ())?;
+        )?;
+    transaction.commit()?;
     Ok(row.get(0))
 }
 

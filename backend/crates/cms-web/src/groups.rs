@@ -460,6 +460,9 @@ pub fn create(request: &Request, session: &Session, url: &str) -> Answer {
     let claim = db::admin_claim(session.admin_id);
     let (id, created_at) = match insert(&mut client, &claim, &name, &description) {
         Ok(row) => row,
+        Err(error) if db::is_duplicate(&error) => {
+            return Answer::refused("Group name already exists")
+        }
         Err(_) => return db::failure(),
     };
     let entry = crate::audit::Entry {
@@ -507,8 +510,8 @@ fn insert(
     claim: &str,
     name: &str,
     description: &str,
-) -> Result<(i32, String), ()> {
-    let mut transaction = db::as_actor(client, claim).map_err(|_| ())?;
+) -> Result<(i32, String), postgres::Error> {
+    let mut transaction = db::as_actor(client, claim)?;
     let described = if description.is_empty() {
         None
     } else {
@@ -519,9 +522,8 @@ fn insert(
             "INSERT INTO contestant_groups (name, description) VALUES ($1, $2) \
              RETURNING id, to_char(created_at, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"')",
             &[&name, &described],
-        )
-        .map_err(|_| ())?;
-    transaction.commit().map_err(|_| ())?;
+        )?;
+    transaction.commit()?;
     Ok((row.get(0), row.get(1)))
 }
 

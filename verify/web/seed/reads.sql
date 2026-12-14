@@ -20,3 +20,4 @@ INSERT INTO contests (
  '2026-01-02 03:04:05', '2026-01-02 04:04:05', false, '2026-01-02 05:04:05', '2026-01-02 06:04:05',
  0, 0, 0, false, 0, 2, true
 );
+INSERT INTO teams (id, code, name, registerable) VALUES (1, 'alpha', 'Alpha', true);

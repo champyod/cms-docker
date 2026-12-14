@@ -70,3 +70,10 @@ pub fn text_field(data: &serde_json::Map<String, serde_json::Value>, key: &str) 
         .unwrap_or_default()
         .to_owned()
 }
+
+/// The one test both create routes make of a failed insert: the panel branches on prisma's `P2002`, which
+/// is the database's own unique violation, so this relay branches on that SQLSTATE rather than on message
+/// text — the text the panel compares is never the database's.
+pub fn is_duplicate(error: &postgres::Error) -> bool {
+    error.code() == Some(&postgres::error::SqlState::UNIQUE_VIOLATION)
+}
