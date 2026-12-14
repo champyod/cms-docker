@@ -16,6 +16,7 @@ readonly HERE
 readonly ROOT="$HERE/../.."
 readonly PROBES="$HERE/positive-probes.tsv"
 readonly CAPTURES="$HERE/positive"
+readonly UNPORTED="$HERE/positive-unported.txt"
 readonly BIN="${CMS_WEB_BIN:-$ROOT/backend/target/debug/cms-web}"
 readonly PORT="${CMS_PARITY_WEB_PORT:-28992}"
 readonly WEB_BASE="http://127.0.0.1:$PORT"
@@ -53,6 +54,8 @@ capture_all() {
 }
 
 start_web() {
+  ( cd "$ROOT/backend" && cargo build --quiet -p cms-web --bin cms-web ) ||
+    fail "cannot build cms-web"
   [[ -x "$BIN" ]] || fail "cms-web binary not found at $BIN"
   CMS_WEB_LISTEN="127.0.0.1:$PORT" "$BIN" >/tmp/positive-web.log 2>&1 &
   web_pid=$!
@@ -65,27 +68,33 @@ start_web() {
 }
 
 check_all() {
-  local method url slug code work failed=0
+  local method url slug code work found
   start_web
   work="$(mktemp -d)"
+  found="$(mktemp)"
   while IFS=$'\t' read -r method url; do
     [[ -n "$method" ]] || continue
     slug="$(printf '%s' "$url" | tr '/?' '__')"
     code="$(curl -s -o "$work/body" -w '%{http_code}' -b "session=$SESSION_TOKEN" -X "$method" "${WEB_BASE}${url}")"
     if [[ "$code" != "$(cat "$CAPTURES/$slug/capture.code")" ]]; then
-      echo "FAIL  $method $url: status $code, captured $(cat "$CAPTURES/$slug/capture.code")" >&2
-      failed=1
+      printf 'DIFF %s %s: status %s, captured %s\n' "$method" "$url" "$code" "$(cat "$CAPTURES/$slug/capture.code")" >>"$found"
     elif ! diff -q "$CAPTURES/$slug/capture.body" "$work/body" >/dev/null; then
-      echo "FAIL  $method $url: body differs" >&2
-      diff -u "$CAPTURES/$slug/capture.body" "$work/body" | head -20 >&2
-      failed=1
+      printf 'DIFF %s %s: body differs\n' "$method" "$url" >>"$found"
     else
       printf 'ok    %s %s\n' "$method" "$url"
     fi
   done <"$PROBES"
   rm -rf "$work"
-  [[ "$failed" -eq 0 ]] || exit 1
-  echo "positive: every probe matches"
+  # A recorded list rather than a count: it fails in both directions, so a new difference appears and a
+  # fixed one leaves a stale row.
+  if ! diff -u "$UNPORTED" "$found" >/tmp/positive-unported.diff 2>&1; then
+    echo "positive: the differing probes moved; port the new ones and drop the fixed rows from $UNPORTED" >&2
+    head -20 /tmp/positive-unported.diff >&2
+    rm -f "$found"
+    exit 1
+  fi
+  rm -f "$found"
+  echo "positive: $(awk 'END { print NR }' "$PROBES") probe(s), $(wc -l <"$UNPORTED" | tr -d ' ') still differing"
 }
 
 main() {

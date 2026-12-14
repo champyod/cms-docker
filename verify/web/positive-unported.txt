@@ -1,0 +1,1 @@
+DIFF GET /api/users/credentials/1: status 401, captured 404

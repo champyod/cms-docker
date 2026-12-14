@@ -1,7 +1,5 @@
 DIFF GET /api/backups/1: status 401, captured 404
 DIFF GET /api/backups/export: status 401, captured 400
-DIFF GET /api/contestant-groups/1: status 401, captured 404
-DIFF GET /api/contestant-groups/1: status 401, captured 404
 DIFF GET /api/contests/1: status 401, captured 404
 DIFF GET /api/contests/1: status 401, captured 404
 DIFF GET /api/deploy/status/1: status 401, captured 400

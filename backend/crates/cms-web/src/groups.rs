@@ -266,3 +266,91 @@ fn remove_memberships(
     transaction.commit().map_err(|_| ())?;
     Ok(removed as i64)
 }
+
+/// `GET /api/contestant-groups/[id]`: the panel answers the whole row plus every member, ordered by username;
+/// reading before refusing keeps an unknown group a 404 rather than an empty envelope.
+pub fn one(session: &Session, url: &str, raw_id: &str) -> Answer {
+    let Ok(id) = raw_id.parse::<i32>() else {
+        return Answer::json("400 Bad Request", INVALID_ID.to_owned());
+    };
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if let Err(answer) = gate.require("contestant_group:read") {
+        return answer;
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let group = {
+        let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
+            return db::failure();
+        };
+        // Postgres renders the fractional seconds itself: the panel's JSON is prisma's `.toISOString()`
+        // shape, and a hand-rolled formatter would have to match it byte for byte anyway.
+        let rows = transaction.query(
+            "SELECT id, name, description, to_char(created_at, 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') \
+               FROM contestant_groups WHERE id = $1",
+            &[&id],
+        );
+        if transaction.commit().is_err() {
+            return db::failure();
+        }
+        match rows {
+            Ok(rows) if rows.is_empty() => {
+                return Answer::json("404 Not Found", GROUP_NOT_FOUND.to_owned());
+            }
+            Ok(rows) => {
+                let row = &rows[0];
+                let group_id: i32 = row.get(0);
+                let name: String = row.get(1);
+                let description: Option<String> = row.get(2);
+                let created_at: String = row.get(3);
+                format!(
+                    "{{\"id\":{group_id},\"name\":{},\"description\":{},\"created_at\":{}}}",
+                    crate::json::string(&name),
+                    crate::json::optional_string(description.as_deref()),
+                    crate::json::string(&created_at)
+                )
+            }
+            Err(_) => return db::failure(),
+        }
+    };
+    let members = {
+        let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
+            return db::failure();
+        };
+        let rows = transaction.query(
+            "SELECT u.id, u.username, u.first_name, u.last_name FROM users u \
+               JOIN contestant_group_memberships m ON m.user_id = u.id \
+             WHERE m.group_id = $1 ORDER BY u.username",
+            &[&id],
+        );
+        if transaction.commit().is_err() {
+            return db::failure();
+        }
+        match rows {
+            Ok(rows) => rows
+                .iter()
+                .map(|row| {
+                    format!(
+                        "{{\"id\":{},\"username\":{},\"first_name\":{},\"last_name\":{}}}",
+                        row.get::<_, i32>(0),
+                        crate::json::string(&row.get::<_, String>(1)),
+                        crate::json::string(&row.get::<_, String>(2)),
+                        crate::json::string(&row.get::<_, String>(3))
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(","),
+            Err(_) => return db::failure(),
+        }
+    };
+    Answer::json(
+        "200 OK",
+        format!("{{\"success\":true,\"group\":{group},\"members\":[{members}]}}"),
+    )
+}
