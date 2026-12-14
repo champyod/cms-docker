@@ -36,6 +36,42 @@ const CASES = [
     expect: ["ada", "Ada Lovelace", "ada@example.org"],
   },
   {
+    path: "/users",
+    api: "/api/users",
+    answer: {
+      success: true,
+      users: [
+        {
+          id: 1,
+          username: "ada",
+          first_name: "Ada",
+          last_name: "Lovelace",
+          email: "ada@example.org",
+          timezone: "UTC",
+          preferred_languages: ["en"],
+          status: "enabled",
+          organization: "Analytical",
+          country: "UK",
+        },
+      ],
+      total: 1,
+      totalPages: 1,
+      currentPage: 1,
+      perPage: 20,
+      search: "",
+    },
+    act: (window) => {
+      const button = [...window.document.querySelectorAll("button.sort-button")].find(
+        (candidate) => candidate.textContent.trim() === "Username",
+      );
+      if (button === undefined) throw new Error("no Username sort button");
+      button.click();
+    },
+    expectRequests: ["sort=username", "dir=asc"],
+    expectAria: { selector: "th:nth-child(2)", attribute: "aria-sort", value: "ascending" },
+    expect: ["ada"],
+  },
+  {
     path: "/groups",
     api: "/api/contestant-groups",
     answer: {
@@ -94,6 +130,32 @@ async function runCase(spec) {
 
   window.eval(bundle);
 
+  if (typeof spec.act === "function") {
+    const ready = spec.actReady ?? "button.sort-button";
+    const until = Date.now() + 5000;
+    while (Date.now() < until && window.document.querySelector(ready) === null) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    spec.act(window);
+  }
+
+  if (typeof spec.expectAria === "object" && spec.expectAria !== null) {
+    const { selector, attribute, value } = spec.expectAria;
+    const until = Date.now() + 5000;
+    let element = null;
+    while (Date.now() < until) {
+      element = window.document.querySelector(selector);
+      if (element !== null && element.getAttribute(attribute) === value) break;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    if (element === null || element.getAttribute(attribute) !== value) {
+      console.error(`render: ${spec.path}: ${selector} ${attribute} is not ${value}`);
+      server.close();
+      window.close();
+      return false;
+    }
+  }
+
   const deadline = Date.now() + 5000;
   const wanted = spec.expect[spec.expect.length - 1];
   while (Date.now() < deadline) {
@@ -107,6 +169,9 @@ async function runCase(spec) {
 
   const missing = [];
   if (!seen.some((url) => url.includes(spec.api))) missing.push(`no ${spec.api} request: ${seen.join(", ")}`);
+  for (const fragment of spec.expectRequests ?? []) {
+    if (!seen.some((url) => url.includes(fragment))) missing.push(`no request carrying ${fragment}: ${seen.join(", ")}`);
+  }
   for (const fragment of spec.expect) {
     if (!text.includes(fragment)) missing.push(`${fragment} not rendered`);
   }
