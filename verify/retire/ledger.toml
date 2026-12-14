@@ -5,29 +5,29 @@
 [[candidate]]
 path = "src/cms/grading/steps/whitediff.py"
 node = "R.5.3"
-state = "candidate"
+state = "deleted"
 proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading whitediff::tests::replays_every_captured_case --quiet"
 
 [[candidate]]
 path = "src/cms/grading/steps/stats.py"
 node = "R.5.3"
-state = "candidate"
+state = "deleted"
 proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading stats::tests::replays_every_captured_stats_case --quiet"
 
 [[candidate]]
 path = "src/cms/grading/languages/cpp11_gpp.py"
 node = "R.5.4"
-state = "candidate"
+state = "deleted"
 proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading languages::tests --quiet"
 
 [[candidate]]
 path = "src/cms/grading/scoretypes/Sum.py"
 node = "R.5.4"
-state = "candidate"
+state = "deleted"
 proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading tests::reproduces_every_captured_case --quiet"
 
 [[candidate]]
 path = "src/cms/grading/tasktypes/OutputOnly.py"
 node = "R.5.4"
-state = "candidate"
+state = "deleted"
 proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading output_only::tests --quiet"
