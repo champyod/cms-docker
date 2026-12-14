@@ -17,6 +17,7 @@ mod http;
 mod json;
 mod ranking;
 mod records;
+mod routes;
 mod shapes;
 mod tasks;
 mod teams;
@@ -25,7 +26,6 @@ mod users;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 
-use crate::auth::Session;
 use crate::http::{Answer, Request};
 
 /// The request a connection carries, or nothing when the exchange is unusable.
@@ -62,92 +62,11 @@ fn read_request(stream: &mut TcpStream) -> Option<Request> {
 fn dispatch(request: &Request, url: &str, secret: Option<&str>) -> Answer {
     let session = secret.and_then(|secret| auth::read(request, secret));
     if let Some(session) = session {
-        if let Some(answer) = handler(request, &session, url) {
+        if let Some(answer) = routes::handler(request, &session, url) {
             return answer;
         }
     }
     shapes::answer(&request.method, &request.target, !request.body.is_empty())
-}
-
-/// A route whose last segment is an id must not swallow a literal sibling (`/api/contests/batch`): when the
-/// segment is not a number the request falls through to the shape table, which is what the panel answers.
-fn numeric(segment: &str) -> bool {
-    !segment.is_empty() && segment.chars().all(|c| c.is_ascii_digit())
-}
-
-fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
-    let parts = shapes::parts_of(request.path());
-    let method = request.method.as_str();
-    match (method, parts.as_slice()) {
-        ("GET", ["api", "users"]) => Some(users::list(request, session, url)),
-        ("GET", ["api", "contestant-groups"]) => Some(groups::groups(request, session, url)),
-        ("GET", ["api", "contest-usernames"]) => {
-            Some(groups::contest_username(request, session, url))
-        }
-        ("GET", ["api", "datasets", _, "managers"]) => {
-            Some(datasets::managers(request, session, url))
-        }
-        ("GET", ["api", "ranking", "logo"]) => Some(ranking::read_logo(request, session, url)),
-        ("DELETE", ["api", "ranking", "logo"]) => Some(ranking::delete_logo(request, session, url)),
-        ("DELETE", ["api", "ranking", "avatars", _]) => {
-            Some(ranking::delete_avatar(request, session, url))
-        }
-        ("PUT", ["api", "users", id]) => {
-            numeric(id).then(|| users::update(request, session, url, id))
-        }
-        ("DELETE", ["api", "users", id]) => numeric(id).then(|| users::delete(session, url, id)),
-        ("DELETE", ["api", "contests", id]) => numeric(id).then(|| contests::delete(session, url, id)),
-        ("DELETE", ["api", "tasks", id]) => numeric(id).then(|| tasks::delete(session, url, id)),
-        ("GET", ["api", "users", "credentials", token]) => {
-            numeric(token).then(|| users::credentials(session, url, token))
-        },
-        ("GET", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::one(session, url, id)),
-        ("GET", ["api", "contests", id]) => numeric(id).then(|| contests::one(session, url, id)),
-        ("POST", ["api", "contestant-groups"]) => Some(groups::create(request, session, url)),
-        ("POST", ["api", "teams"]) => Some(teams::create(request, session, url)),
-        // Gated-only routes: the refusal is ported and the granted path is a service call this relay has
-        // not ported, so it falls through rather than inventing an answer.
-        ("POST", ["api", "contests"]) => {
-            access::refuse_only(session, url, "contest:create", access::Wording::Route)
-        }
-        ("POST", ["api", "tasks"]) => {
-            access::refuse_only(session, url, "task:create", access::Wording::Route)
-        }
-        ("POST", ["api", "tasks", "batch"]) => {
-            access::refuse_only(session, url, "task:update", access::Wording::Route)
-        }
-        ("PUT", ["api", "tasks", id]) => numeric(id)
-            .then(|| access::refuse_only(session, url, "task:update", access::Wording::Route))
-            .flatten(),
-        ("GET", ["api", "tasks", id, "diagnostics"]) => numeric(id)
-            .then(|| access::refuse_only(session, url, "task:read", access::Wording::Service))
-            .flatten(),
-        ("DELETE", ["api", "contestant-groups", id]) => numeric(id).then(|| groups::delete(session, url, id)),
-        ("POST", ["api", "contestant-groups", id, "members"]) => {
-            numeric(id).then(|| groups::add_members(request, session, url, id))
-        }
-        ("DELETE", ["api", "contestant-groups", id, "members"]) => {
-            numeric(id).then(|| groups::remove_members(request, session, url, id))
-        }
-        ("DELETE", ["api", "datasets", id]) => numeric(id).then(|| datasets::delete(session, url, id)),
-        ("DELETE", ["api", "attachments", id]) => {
-            Some(records::delete(session, url, id, &records::ATTACHMENT))
-        }
-        ("DELETE", ["api", "managers", id]) => {
-            Some(records::delete(session, url, id, &records::MANAGER))
-        }
-        ("DELETE", ["api", "statements", id]) => {
-            Some(records::delete(session, url, id, &records::STATEMENT))
-        }
-        ("DELETE", ["api", "teams", id]) => {
-            Some(records::delete(session, url, id, &records::TEAM))
-        }
-        ("DELETE", ["api", "testcases", id]) => {
-            Some(records::delete(session, url, id, &records::TESTCASE))
-        }
-        ("PUT", ["api", "contests", _]) => Some(contests::update(request, session, url)),
-        _ => None,
-    }
 }
 
 fn serve(mut stream: TcpStream, url: &str, secret: Option<&str>) {
