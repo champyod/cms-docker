@@ -1,0 +1,1 @@
+DIFF GET /api/contests/1: status 401, captured 200

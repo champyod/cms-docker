@@ -1,2 +1,3 @@
 GET	/api/contestant-groups/1
 GET	/api/users/credentials/1
+GET	/api/contests/1
