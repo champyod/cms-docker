@@ -113,7 +113,7 @@ main() {
   mv "$generated" "$OUT"
   printf 'census: %s rows in %s\n' "$rows" "$OUT"
   for destination in rust-cli rust-service deleted-with-proof; do
-    printf '  %-19s %s\n' "$destination" "$(awk -F'\t' -v d="$destination" '$4 == d' "$OUT" | tail -n +2 | wc -l | tr -d ' ')"
+    printf '  %-19s %s\n' "$destination" "$(awk -F'\t' -v d="$destination" '$4 == d' "$OUT" | wc -l | tr -d ' ')"
   done
 }
 
