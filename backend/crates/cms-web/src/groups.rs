@@ -106,3 +106,74 @@ fn whole_number(raw: Option<&str>) -> Option<i32> {
     }
     i32::try_from(value as i64).ok()
 }
+
+const INVALID_ID: &str = "{\"success\":false,\"error\":\"Invalid ID\"}";
+const GROUP_NOT_FOUND: &str = "{\"success\":false,\"error\":\"Group not found\"}";
+const DELETED: &str = "{\"success\":true,\"message\":\"Group deleted\"}";
+
+/// `DELETE /api/contestant-groups/[id]`: unlike the single-row deletes, this route looks before it deletes,
+/// so an absent group is a 404 with its own words rather than the panel's caught-prisma 500.
+pub fn delete(session: &Session, url: &str, raw_id: &str) -> Answer {
+    let Ok(id) = raw_id.parse::<i32>() else {
+        return Answer::json("400 Bad Request", INVALID_ID.to_owned());
+    };
+    let mut client = match db::connect(url) {
+        Ok(client) => client,
+        Err(_) => return db::failure(),
+    };
+    let gate = match access::load(&mut client, session.admin_id) {
+        Ok(gate) => gate,
+        Err(answer) => return answer,
+    };
+    if let Err(answer) = gate.require("contestant_group:delete") {
+        return answer;
+    }
+    let claim = db::admin_claim(session.admin_id);
+    let before = {
+        let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
+            return db::failure();
+        };
+        let rows = transaction.query(
+            "SELECT name, description FROM contestant_groups WHERE id = $1",
+            &[&id],
+        );
+        if transaction.commit().is_err() {
+            return db::failure();
+        }
+        match rows {
+            Ok(rows) if rows.is_empty() => {
+                return Answer::json("404 Not Found", GROUP_NOT_FOUND.to_owned());
+            }
+            Ok(rows) => {
+                let row = &rows[0];
+                let name: String = row.get(0);
+                let description: Option<String> = row.get(1);
+                serde_json::json!({ "name": name, "description": description })
+            }
+            Err(_) => return db::failure(),
+        }
+    };
+    {
+        let Ok(mut transaction) = db::as_actor(&mut client, &claim) else {
+            return db::failure();
+        };
+        if transaction
+            .execute("DELETE FROM contestant_groups WHERE id = $1", &[&id])
+            .is_err()
+            || transaction.commit().is_err()
+        {
+            return db::failure();
+        }
+    }
+    let entry = crate::audit::Entry {
+        verb: "contestant_group:delete",
+        entity: "contestant_group",
+        entity_id: Some(id.to_string()),
+        before: Some(before),
+        after: None,
+    };
+    if let Err(answer) = crate::audit::record(&mut client, &claim, session, &entry) {
+        return answer;
+    }
+    Answer::json("200 OK", DELETED.to_owned())
+}
