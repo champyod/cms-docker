@@ -7,6 +7,7 @@ pub mod env;
 pub mod generated;
 pub mod prepare;
 pub mod quote;
+pub mod secrets;
 
 use std::fs;
 use std::path::Path;
@@ -20,11 +21,12 @@ pub struct Report {
 
 pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     let config = root.join("config.toml");
-    let text = fs::read_to_string(&config)
+    let mut text = fs::read_to_string(&config)
         .map_err(|error| format!("cannot read {}: {error}", config.display()))?;
     let limits = root.join("admin-panel/src/lib/testcase-limits.ts");
     let limits_src = fs::read_to_string(&limits).unwrap_or_default();
     let mut doc = doc::Doc::parse(&text);
+    let generated = secrets::generate(&mut doc, &mut text)?;
     prepare::prepare(&mut doc, &limits_src)?;
     let env_text = env::render_env(&doc);
     let panel_text = env::render_admin_env(&doc);
@@ -32,6 +34,9 @@ pub fn sync(root: &Path, dry_run: bool) -> Result<Report, String> {
     let mut generated_files = 0;
     if !dry_run {
         write_secret(&root.join(".env"), &env_text)?;
+        if generated > 0 {
+            write(&config, &text)?;
+        }
         write_secret(&root.join("admin-panel/.env"), &panel_text)?;
         write(&root.join("config/cms.toml"), &cms_toml_text)?;
         generated_files = generated::write(root, &doc)?;

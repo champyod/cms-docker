@@ -42,6 +42,8 @@ esac
 exit 1
 STUB
   chmod +x "$bin/docker"
+  cp "$HERE/stub/openssl" "$bin/openssl"
+  chmod +x "$bin/openssl"
 }
 
 render() {
@@ -57,7 +59,7 @@ render() {
     # shellcheck source=/dev/null
     . "$case_dir/run.env"
     set +a
-    PATH="$tree/.verify-bin:$PATH" bash scripts/__config_sync.sh >"$tree/.run.log" 2>&1
+    PATH="$tree/.verify-bin:$PATH" CMS_STUB_DIR="$tree/.stub" bash scripts/__config_sync.sh >"$tree/.run.log" 2>&1
   ) || fail "writer failed for $(basename "$case_dir"): $(tail -3 "$tree/.run.log")"
 }
 

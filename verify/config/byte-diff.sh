@@ -101,18 +101,22 @@ check_case() {
   mkdir -p "$tree"
   git -C "$ROOT" archive --format=tar HEAD | tar -x -C "$tree"
   cp "$CASES/$name/config.toml" "$tree/config.toml"
+  mkdir -p "$tree/.verify-bin" "$tree/.stub"
+  cp "$HERE/stub/openssl" "$tree/.verify-bin/openssl"
+  chmod +x "$tree/.verify-bin/openssl"
   (
     set -a
     # shellcheck source=/dev/null
     . "$CASES/$name/run.env"
     set +a
-    "$BACKEND/target/debug/cms-config-sync" --root "$tree"
+    PATH="$tree/.verify-bin:$PATH" CMS_STUB_DIR="$tree/.stub" \
+      "$BACKEND/target/debug/cms-config-sync" --root "$tree"
   ) >"$tree/.writer.log" 2>&1 || fail "$name: the Rust writer failed: $(tail -3 "$tree/.writer.log")"
 
   compare_env "$CAPTURES/$name/env" "$tree/.env" "$name" ".env" || status=1
   compare_file "$CAPTURES/$name/admin-panel.env" "$tree/admin-panel/.env" "$name" "admin-panel/.env" || status=1
   compare_file "$CAPTURES/$name/cms.toml" "$tree/config/cms.toml" "$name" "config/cms.toml" || status=1
-  compare_file "$CAPTURES/$name/config.toml" "$tree/config.toml" "$name" "config.toml untouched" || status=1
+  compare_file "$CAPTURES/$name/config.toml" "$tree/config.toml" "$name" "config.toml" || status=1
   compare_tree "$CAPTURES/$name/generated" "$tree/config/generated" "$name" "config/generated" || status=1
   return "$status"
 }
