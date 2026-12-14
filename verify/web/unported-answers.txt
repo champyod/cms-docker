@@ -1,7 +1,4 @@
 DIFF GET /api/backups/1: status 401, captured 404
-DIFF GET /api/submissions/1/files/zip: status 401, captured 404
-DIFF GET /api/submissions/1/testcase/1: status 401, captured 404
-DIFF GET /api/username-policies: status 401, captured 500
 DIFF POST /api/users/batch: status 401, captured 400
 DIFF POST /api/users/batch: status 401, captured 500
 DIFF POST /api/users/bulk: status 401, captured 400
@@ -9,5 +6,3 @@ DIFF POST /api/users/bulk: status 401, captured 500
 DIFF POST /api/users: status 401, captured 400
 DIFF POST /api/users: status 401, captured 500
 DIFF POST /api/users: status 401, captured 500
-DIFF PUT /api/username-policies: status 401, captured 400
-DIFF PUT /api/username-policies: status 401, captured 500

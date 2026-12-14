@@ -4,8 +4,8 @@
 use crate::auth::Session;
 use crate::http::{Answer, Request};
 use crate::{
-    access, assets, contests, dataset_create, datasets, groups, ops, ranking, records, shapes,
-    tasks, teams, throws, users, validation,
+    access, assets, contests, dataset_create, datasets, groups, ops, policies, ranking, records,
+    shapes, submission_reads, tasks, teams, throws, users, validation,
 };
 
 /// A route whose last segment is an id must not swallow a literal sibling (`/api/contests/batch`): when
@@ -56,6 +56,14 @@ pub fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer
             ops::deploy_status(session, url, operation)
         }
         ("PUT", ["api", "submissions", id]) => ops::submission_update(request, session, url, id),
+        ("GET", ["api", "username-policies"]) => policies::policies(request, session, url),
+        ("PUT", ["api", "username-policies"]) => policies::put_policy(request, session, url),
+        ("GET", ["api", "submissions", id, "files", "zip"]) => {
+            submission_reads::files_zip(session, url, id)
+        }
+        ("GET", ["api", "submissions", id, "testcase", testcase]) => {
+            submission_reads::testcase(session, url, id, testcase)
+        }
         ("PUT", ["api", "teams", id]) => {
             throws::record_update(request, session, url, id, &throws::TEAM)
         }
