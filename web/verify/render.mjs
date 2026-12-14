@@ -72,6 +72,26 @@ const CASES = [
     expect: ["ada"],
   },
   {
+    path: "/ranking/logo",
+    api: "/api/ranking/logo",
+    answer: { success: true, exists: false, fallback: true },
+    byMethod: { DELETE: { answer: { success: true, reverted: true } } },
+    actReady: 'button[data-action="remove"]',
+    act: (window) => {
+      window.document.querySelector('button[data-action="remove"]').click();
+    },
+    expectRequests: ["DELETE /api/ranking/logo"],
+    expect: ["Logo removed"],
+  },
+  {
+    path: "/ranking/logo",
+    api: "/api/ranking/logo",
+    contentType: "image/png",
+    rawBody: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    expect: ["Ranking logo"],
+    expectSelector: 'img[data-role="logo"]',
+  },
+  {
     path: "/contest-usernames",
     api: "/api/contest-usernames",
     answer: { success: true, username: "ada" },
@@ -134,8 +154,14 @@ async function runCase(spec) {
       response.writeHead(404).end();
       return;
     }
+    const entry = (spec.byMethod ?? {})[request.method] ?? spec;
+    if (typeof entry.rawBody === "string") {
+      response.writeHead(200, { "content-type": entry.contentType ?? "application/octet-stream" });
+      response.end(Buffer.from(entry.rawBody, "base64"));
+      return;
+    }
     response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify(spec.answer));
+    response.end(JSON.stringify(entry.answer));
   });
   const port = await new Promise((resolve) => {
     server.listen(0, "127.0.0.1", () => resolve(server.address().port));
@@ -157,7 +183,7 @@ async function runCase(spec) {
 
   const seen = [];
   window.fetch = (input, init) => {
-    seen.push(String(input));
+    seen.push(`${init?.method ?? "GET"} ${String(input)}`);
     return fetch(new URL(String(input), base).toString(), init);
   };
 
@@ -199,6 +225,13 @@ async function runCase(spec) {
 
   server.close();
   window.close();
+
+  if (typeof spec.expectSelector === "string" && window.document.querySelector(spec.expectSelector) === null) {
+    console.error(`render: ${spec.path}: no element ${spec.expectSelector}`);
+    server.close();
+    window.close();
+    return false;
+  }
 
   const missing = [];
   if (!seen.some((url) => url.includes(spec.api))) missing.push(`no ${spec.api} request: ${seen.join(", ")}`);
