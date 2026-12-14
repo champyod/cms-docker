@@ -92,6 +92,7 @@ fn handler(request: &Request, session: &Session, url: &str) -> Option<Answer> {
         ("DELETE", ["api", "contestant-groups", id, "members"]) => {
             Some(groups::remove_members(request, session, url, id))
         }
+        ("DELETE", ["api", "datasets", id]) => Some(datasets::delete(session, url, id)),
         ("DELETE", ["api", "attachments", id]) => {
             Some(records::delete(session, url, id, &records::ATTACHMENT))
         }
