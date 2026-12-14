@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# R.7.2 proof: the Rust writer renders the same bytes the captured answers hold.
+# R.7.2 proof: the Rust writer renders the same bytes the captured answers hold — every artifact the
+# capture carries is compared, so an artifact that is not yet ported fails here instead of being
+# announced as unported by a string that nobody checks.
 #
-# One artifact cannot be compared byte for byte yet: the reference appends the keys of the active
-# database profile to the core block in bash associative-array order, so their position differs
-# between bash builds. That difference is not an answer — the values are — so a byte difference is
-# admitted only when every moved line is a key listed in order-hash.txt, and the two files must then
-# be identical once each block is sorted. A key that moves and is not listed fails.
-#
-# Only the two env files are ported so far; config/cms.toml and config/generated are named on the
-# report line, so an unported artifact stays visible instead of quietly missing.
+# One artifact cannot be compared byte for byte: the reference appends the keys of the active database
+# profile to the core block of .env in bash associative-array order, so their position differs between
+# bash builds. That position is not an answer — the values are — so a byte difference is admitted only
+# when every moved line is a key listed in order-hash.txt, and the two files must then be identical once
+# each block is sorted. A key that moves and is not listed fails.
 
 set -euo pipefail
 LC_ALL=C
@@ -38,6 +37,7 @@ canonical() {
     LC_ALL=C sort -k1,1 -k2,2 |
     awk -F '\t' '{ if ($1 != previous) { print $1; previous = $1 } print $2 }'
 }
+
 # Ordinal comparison, not a diff of the lines: a reordering leaves most lines unchanged, so a line
 # diff names only the few that fell outside a hunk and would let an unlisted key move silently.
 moved_keys() {
@@ -66,22 +66,54 @@ compare_env() {
   printf 'config byte-diff: %s %s equal once block order is set aside\n' "$name" "$label"
 }
 
+compare_file() {
+  local expected="$1" actual="$2" name="$3" label="$4"
+  if [[ ! -e "$actual" ]]; then
+    echo "config byte-diff: $name produced no $label" >&2
+    return 1
+  fi
+  if ! diff -u "$expected" "$actual" >"$actual.diff"; then
+    echo "config byte-diff: $name differs in $label" >&2
+    head -40 "$actual.diff" >&2
+    return 1
+  fi
+  printf 'config byte-diff: %s %s equal byte for byte\n' "$name" "$label"
+}
+
+compare_tree() {
+  local expected="$1" actual="$2" name="$3" label="$4"
+  if [[ ! -d "$actual" ]]; then
+    echo "config byte-diff: $name produced no $label" >&2
+    return 1
+  fi
+  if ! diff -r "$expected" "$actual" >"$actual.diff"; then
+    echo "config byte-diff: $name differs in $label" >&2
+    head -40 "$actual.diff" >&2
+    return 1
+  fi
+  printf 'config byte-diff: %s %s equal byte for byte (%s files)\n' "$name" "$label" \
+    "$(find "$actual" -type f | wc -l | tr -d ' ')"
+}
+
 check_case() {
-  local name="$1" tree="$2"
+  local name="$1" tree="$2" status=0
   rm -rf "$tree"
   mkdir -p "$tree"
   git -C "$ROOT" archive --format=tar HEAD | tar -x -C "$tree"
   cp "$CASES/$name/config.toml" "$tree/config.toml"
-  "$BACKEND/target/debug/cms-config-sync" --root "$tree" >"$tree/.writer.log" 2>&1 ||
-    fail "$name: the Rust writer failed: $(tail -3 "$tree/.writer.log")"
+  (
+    set -a
+    # shellcheck source=/dev/null
+    . "$CASES/$name/run.env"
+    set +a
+    "$BACKEND/target/debug/cms-config-sync" --root "$tree"
+  ) >"$tree/.writer.log" 2>&1 || fail "$name: the Rust writer failed: $(tail -3 "$tree/.writer.log")"
 
-  local status=0
   compare_env "$CAPTURES/$name/env" "$tree/.env" "$name" ".env" || status=1
-  compare_env "$CAPTURES/$name/admin-panel.env" "$tree/admin-panel/.env" "$name" "admin-panel/.env" || status=1
-  if ! diff -q "$CAPTURES/$name/config.toml" "$tree/config.toml" >/dev/null; then
-    echo "config byte-diff: $name rewrote config.toml" >&2
-    status=1
-  fi
+  compare_file "$CAPTURES/$name/admin-panel.env" "$tree/admin-panel/.env" "$name" "admin-panel/.env" || status=1
+  compare_file "$CAPTURES/$name/cms.toml" "$tree/config/cms.toml" "$name" "config/cms.toml" || status=1
+  compare_file "$CAPTURES/$name/config.toml" "$tree/config.toml" "$name" "config.toml untouched" || status=1
+  compare_tree "$CAPTURES/$name/generated" "$tree/config/generated" "$name" "config/generated" || status=1
   return "$status"
 }
 
@@ -100,7 +132,7 @@ main() {
     cases=$((cases + 1))
   done
   [[ "$cases" -gt 0 ]] || fail "no captures under $CAPTURES"
-  echo "config byte-diff: $cases case(s) equal; unported: config/cms.toml, config/generated"
+  echo "config byte-diff: $cases case(s) match all five captured artifacts"
 }
 
 main "$@"
