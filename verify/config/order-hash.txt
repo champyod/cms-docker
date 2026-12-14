@@ -1,0 +1,17 @@
+# Keys whose position inside .env the reference decides by bash associative-array order.
+#
+# Measured from the capture: config.toml lists these in [db_default] as HOST, PORT, PORT_EXTERNAL,
+# DB, USER, PASSWORD, BACKUP_PASSWORD, HOST_AUTH_METHOD, and the writer emits them in the core block
+# as PASSWORD, DB, PORT, PORT_EXTERNAL, USER, BACKUP_PASSWORD, HOST, HOST_AUTH_METHOD — the order of
+# an associative array, not of the file. Their values are the answer; their position is not.
+#
+# A key that moves and is not named here fails the byte diff, so this list cannot quietly grow.
+# If the reference becomes order-stable, remove this file and the byte diff becomes exact.
+POSTGRES_BACKUP_PASSWORD
+POSTGRES_DB
+POSTGRES_HOST
+POSTGRES_HOST_AUTH_METHOD
+POSTGRES_PASSWORD
+POSTGRES_PORT
+POSTGRES_PORT_EXTERNAL
+POSTGRES_USER
