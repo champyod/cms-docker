@@ -23,10 +23,16 @@ entries() {
   find "$ROOT/scripts" -mindepth 2 -name '*.sh' -print
 }
 
+matches() {
+  local count
+  count="$(grep -c -- "$1" 2>/dev/null || true)"
+  [[ "${count:-0}" -gt 0 ]]
+}
+
 callers_of() {
   local base=$1 self=$2
   local found=""
-  if sed -n '/^[[:space:]]*#/d; p' "$ROOT/cms" | grep -q -- "$base"; then
+  if sed -n '/^[[:space:]]*#/d; p' "$ROOT/cms" | matches "$base"; then
     found+="cms,"
   fi
   # A Rust binary calling a script is a caller too: without this the census calls a script that only the
@@ -41,7 +47,7 @@ callers_of() {
   # A comment naming a script is not a caller: strip comment lines before counting, or a retired name in a
   # stale comment keeps a deleted script looking reachable forever.
   if find "$ROOT/scripts" -type f -name '*.sh' ! -name "$(basename "$self")" -print0 2>/dev/null |
-    xargs -0 -r sed -n '/^[[:space:]]*#/d; p' | grep -q -- "$base"; then
+    xargs -0 -r sed -n '/^[[:space:]]*#/d; p' | matches "$base"; then
     found+="scripts,"
   fi
   if [[ -f "$ROOT/Makefile" ]] && grep -q -- "$base" "$ROOT/Makefile"; then
