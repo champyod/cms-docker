@@ -1,0 +1,9 @@
+[INFO] Secrets audit — scanning .env files and config
+
+[INFO] OK:   AUTH_SECRET in admin-panel/.env
+[INFO] OK:   SECRET_KEY in admin-panel/.env
+[INFO] OK:   config/cms.ranking.sample.toml ships no credential
+
+[INFO] Audit complete: 6 weak out of 9 checked
+
+[INFO] Remote worker RPC check

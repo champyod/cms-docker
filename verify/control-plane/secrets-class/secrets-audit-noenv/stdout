@@ -1,0 +1,8 @@
+[INFO] Secrets audit — scanning .env files and config
+
+[INFO] OK:   no config/cms.ranking.toml — no classic ranking credential is deployed
+
+[INFO] Audit complete: 5 weak out of 6 checked
+
+[INFO] Remote worker RPC check
+[INFO]   No remote worker references found — rotation is safe

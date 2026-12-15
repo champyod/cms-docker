@@ -1,3 +1,4 @@
 class	verb	binary	directory	verb_arg
 db	db	backend/target/debug/cms-db	db-class	yes
 doctor	doctor	backend/target/debug/cms-doctor	doctor-class	no
+secrets	secrets	backend/target/debug/cms-secrets	secrets-class	no

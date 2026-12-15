@@ -188,6 +188,14 @@ if [[ $# -ge 1 && "$1" == "doctor" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `secrets [args]` is Rust (`backend/crates/cms-cli`): the binary answers the argument surface and the
+# read-only `--audit` itself, and relays `--generate`/`--apply` to scripts/__secrets-rotate.sh, which
+# stays the one authority for writing secrets until those modes are ported.
+if [[ $# -ge 1 && "$1" == "secrets" ]]; then
+  _bin="$(rust_bin cms-secrets cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # The verb table is Rust (`backend/crates/cms-cli`): it owns the text the shell used to print. A missing
 # binary is built once; when it cannot be built the shim refuses rather than printing a retired copy.
 if [[ $# -eq 1 && "$1" == "help" ]]; then

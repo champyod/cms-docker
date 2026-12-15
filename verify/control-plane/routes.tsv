@@ -15,7 +15,7 @@ monitor	no	yes	yes
 panel	yes	no	yes
 pull	no	yes	yes
 restore	no	yes	yes
-secrets	no	yes	yes
+secrets	yes	yes	yes
 setup	no	yes	yes
 status	no	yes	yes
 stop	no	yes	yes

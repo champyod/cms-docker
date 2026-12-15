@@ -15,6 +15,8 @@
 # The `doctor` captures are re-baselined: the script's usage line names its own `$0` basename
 # (`__preflight.sh`), but the operator types `./cms doctor`, so the capture says `./cms doctor`.
 # That is the one approved difference between the shell answer and the Rust one.
+# The `secrets` captures are re-baselined the same way: the script's usage line names `__secrets-rotate.sh`
+# and the operator types `./cms secrets`.
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
 # from; a capture is never taken by running the binary under test, which is the thing those captures

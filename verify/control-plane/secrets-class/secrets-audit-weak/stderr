@@ -1,0 +1,9 @@
+[WARN] WEAK: POSTGRES_PASSWORD in .env — default/placeholder value
+[WARN] WEAK: AUTH_SECRET in .env — default/placeholder value
+[WARN] WEAK: CMS_SECRET_KEY in config/cms.toml is default/empty
+[WARN] WEAK: config/funnel.htpasswd has default or missing credentials
+[WARN] WEAK: ranking credential in config/cms.ranking.toml is empty or a placeholder
+[WARN] WEAK: config/htpasswd_rws has default or missing credentials
+[WARN]   fleet references remote 10.0.0.5 — push new secrets or RPC breaks
+[WARN]   After rotation, push to each remote: --push user@host:/remote/repo/path (repeatable)
+[WARN] Run --generate --out .env.new to create new secrets, then --apply to deploy

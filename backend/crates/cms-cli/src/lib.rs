@@ -5,6 +5,8 @@ pub mod db;
 pub mod dbaddr;
 pub mod docker;
 pub mod dotenv;
+pub mod secrets;
+pub mod secrets_audit;
 
 /// `./cms help`'s answer, verbatim. The shell's copy was the reference when this moved; the capture in
 /// `verify/control-plane/answers/help/` is that reference, and the check compares the two.

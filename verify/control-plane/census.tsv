@@ -54,12 +54,12 @@ scripts/__owner_url.sh	28	makefile,docs,tests	rust-cli
 scripts/__panel_action.sh	35	cms,panel	rust-cli
 scripts/__pr_comment.sh	68	tests,workflows/ci.yml	rust-service
 scripts/__preflight.sh	1068	backend,tui,scripts,makefile,docs,tests	rust-cli
-scripts/__ranking_credentials.sh	309	scripts,tests	rust-cli
+scripts/__ranking_credentials.sh	309	backend,scripts,tests	rust-cli
 scripts/__record_deploy_digest.sh	76	makefile,docs,tests	rust-cli
 scripts/__render_expose.sh	95	makefile,docs,tests	rust-cli
 scripts/__resolve_tool.sh	167	makefile,tests	rust-cli
 scripts/__restore.sh	388	tui,scripts,docs,tests	rust-cli
-scripts/__secrets-rotate.sh	497	tui,scripts,docs,tests,docker-compose.vault.yml	rust-service
+scripts/__secrets-rotate.sh	497	backend,tui,scripts,docs,tests,docker-compose.vault.yml	rust-service
 scripts/__security-agent.sh	241	makefile,docs	rust-cli
 scripts/__security_headers.sh	311	scripts,docs,tests	rust-cli
 scripts/__security_stack.sh	668	makefile,docs,tests,docker-compose.security.yml	rust-service
