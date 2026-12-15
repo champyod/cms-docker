@@ -57,6 +57,15 @@ capture_script() {
 # execs the binary — capturing it again would compare the binary with itself.
 capture_all() {
   capture_script db-init-no-env scripts/__cms-db-init.sh
+  capture_shape db-create-bad db create Demo
+  capture_shape db-create-reserved db create postgres
+  capture_shape db-create-dry-bad db create Demo --dry-run
+  capture_shape db-rename-bad-source db rename Demo x
+  capture_shape db-rename-bad-target db rename x Demo
+  capture_shape db-rename-same db rename same same
+  capture_shape db-create-arity db create a b
+  capture_shape db-rename-arity db rename a
+  capture_shape db-create-help db create --help
 }
 
 compare() {
@@ -107,6 +116,15 @@ check() {
   check_shape db-use-bad "$DB_BIN" use 'bad!name' || failed=1
   check_shape db-use-unknown "$DB_BIN" use nosuch || failed=1
   check_shape db-init-no-env "$DB_BIN" init || failed=1
+  check_shape db-create-bad "$DB_BIN" create Demo || failed=1
+  check_shape db-create-reserved "$DB_BIN" create postgres || failed=1
+  check_shape db-create-dry-bad "$DB_BIN" create Demo --dry-run || failed=1
+  check_shape db-rename-bad-source "$DB_BIN" rename Demo x || failed=1
+  check_shape db-rename-bad-target "$DB_BIN" rename x Demo || failed=1
+  check_shape db-rename-same "$DB_BIN" rename same same || failed=1
+  check_shape db-create-arity "$DB_BIN" create a b || failed=1
+  check_shape db-rename-arity "$DB_BIN" rename a || failed=1
+  check_shape db-create-help "$DB_BIN" create --help || failed=1
   return "$failed"
 }
 

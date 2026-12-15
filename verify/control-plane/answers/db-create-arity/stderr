@@ -1,0 +1,27 @@
+Usage:
+  __db_admin.sh create <name> [--dry-run]
+  __db_admin.sh rename <old> <new> [--dry-run]
+
+  create  CREATE DATABASE <name> OWNER <POSTGRES_USER> if it does not already
+          exist (idempotent).
+  rename  ALTER DATABASE <old> RENAME TO <new> (no overwrite, no drop).
+
+  --dry-run          print the exact SQL and exit 0 without touching docker.
+  CONFIRM_DB_ADMIN=yes  authorise non-interactively (scripts/CI). On a
+                        terminal you are otherwise asked to type "yes".
+
+Notes:
+  The statement runs in SINGLE-USER MODE: the cluster is stopped, the statement
+  is applied by a one-off container on the same volume, and cms-database is
+  started again — on success and on failure alike. That is a brief outage of
+  every service that uses this database; schedule it.
+  WHY: no role holds CREATEDB (the bootstrap superuser was demoted by
+  20260912000500_owner_hardening), and single-user mode grants implicit
+  superuser powers with no credential, so nothing has to be left standing.
+
+  OWNER is load-bearing: in a fresh PostgreSQL 15 database CREATE on schema
+  "public" is no longer granted to PUBLIC, so the application role must own the
+  database to build its schema.
+
+  Neither verb updates .env or config.toml — repoint the db_<profile>
+  POSTGRES_DB yourself, then run: ./cms config sync

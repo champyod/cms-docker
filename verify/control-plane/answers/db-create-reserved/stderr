@@ -1,0 +1,1 @@
+[FAIL] 'postgres' is not a database — 'template0', 'template1', 'postgres' and 'all' are not valid targets for database name.

@@ -1,0 +1,1 @@
+[FAIL] invalid database name 'Demo' — database identifiers must match ^[a-z_][a-z0-9_]{0,50}$ (lower-case letters, digits, '_'; cannot start with a digit; max 51 chars).
