@@ -190,9 +190,16 @@ fn sync() -> ExitCode {
     run_at_root("make", &["prisma-sync"])
 }
 
+/// `db migrate --dry-run`'s five lines, verbatim; `verify/control-plane/db-class/db-migrate-dry/` is the
+/// capture this text was taken from.
+const MIGRATE_PLAN: &str = include_str!("../../migrate-dry.txt");
+
 /// `db migrate`'s first precondition: the active database is read from `.env`. A flag shape is the script's
 /// own (`--dry-run`, `--help`, an unknown argument) and stays with the relay.
 fn migrate(rest: &[&str]) -> Option<ExitCode> {
+    if rest == ["--dry-run"] {
+        return Some(print(MIGRATE_PLAN));
+    }
     if !rest.is_empty() {
         return None;
     }
