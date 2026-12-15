@@ -13,13 +13,11 @@ readonly ROOT="$HERE/../.."
 readonly OUT="$HERE/census.tsv"
 readonly TUI="$ROOT/tools/cms-tui/src"
 
-# A script kept on the shell path on purpose is named here with its reason: its row says `shell`
-# and the check refuses a `shell` row whose reason is empty.
+# A script kept on the shell path by decision is named here with its reason: its row says `shell`
+# and the check fails when an entry here names no script, comes out as another destination, or
+# carries no reason.
 declare -rA KEPT_SHELL=(
-  ["scripts/__cms-db-init.sh"]='db init hands off from cms-db to this script; the script does the database work'
-  ["scripts/__db_admin.sh"]='db create|rename hand off from cms-db; waits for the container start/stop class (R.7.4.1)'
-  ["scripts/__db_migrate.sh"]='db migrate hands off from cms-db to this script; the script does the migration'
-  ["scripts/__db_use.sh"]='db use hands off from cms-db to this script for the profile switch'
+  ["scripts/__db_admin.sh"]='kept on shell by decision: db create|rename stop the container and run the postgres binary in single-user mode on the volume'
 )
 
 fail() {
@@ -132,6 +130,7 @@ collect() {
 validate() {
   local file=$1
   local path lines callers destination reason
+  local kept_rows=""
   while IFS=$'\t' read -r path lines callers destination reason; do
     [[ -n "$path" && "$path" != "path" ]] || continue
     if [[ -z "$destination" ]]; then
@@ -146,6 +145,7 @@ validate() {
           echo "census: $path is kept on shell without a reason" >&2
           return 1
         fi
+        kept_rows+="$path"$'\n'
         ;;
       *)
         echo "census: $path has unknown destination '$destination'" >&2
@@ -153,6 +153,17 @@ validate() {
         ;;
     esac
   done <"$file"
+  local key
+  for key in "${!KEPT_SHELL[@]}"; do
+    if [[ ! -f "$ROOT/$key" ]]; then
+      echo "census: KEPT_SHELL entry $key names no script in the tree" >&2
+      return 1
+    fi
+    if [[ "$kept_rows" != *"$key"$'\n'* ]]; then
+      echo "census: KEPT_SHELL entry $key did not come out as shell" >&2
+      return 1
+    fi
+  done
 }
 
 main() {
