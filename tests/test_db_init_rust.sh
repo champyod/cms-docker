@@ -216,11 +216,12 @@ cat > "${SB}/expected" <<'EOF'
 [INFO] Database Maintenance: Starting robust initialization...
 [INFO] Checking database connectivity...
 [INFO] Database connection verified.
-[INFO] CMS Core Schema not found. Running cmsInitDB...
+[INFO] CMS Core Schema not found. Applying the Rust migration set...
 [INFO] Applying Admin UI schema patches...
 [INFO] Database Maintenance: Complete.
 EOF
-stream_is "the script's six lines print in that order" "${SB}/expected"
+stream_is "the six lines print in that order, with the operator's schema sentence" "${SB}/expected"
+hasnt "no INFO line names cmsInitDB any more" "cmsInitDB"
 if [[ "$(call_count)" -eq 5 ]]; then
   ok "exactly five docker calls"
 else
@@ -245,8 +246,9 @@ export STUB_CONTESTS=1
 run_init
 unset STUB_CONTESTS
 if [[ "$RC" -eq 0 ]]; then ok "the run exits 0"; else no "the run exits 0 (got ${RC})"; fi
-has "the detected schema is announced" "[INFO] CMS Core Schema detected. Skipping cmsInitDB."
-hasnt "cmsInitDB is not announced as running" "[INFO] CMS Core Schema not found."
+has "the detected schema is announced, without naming cmsInitDB" "[INFO] CMS Core Schema detected. Skipping schema creation."
+hasnt "the missing-schema sentence is not announced" "[INFO] CMS Core Schema not found."
+hasnt "no INFO line names cmsInitDB any more" "cmsInitDB"
 if [[ "$(call_count)" -eq 3 ]]; then
   ok "three calls: probe, table check, patch"
 else

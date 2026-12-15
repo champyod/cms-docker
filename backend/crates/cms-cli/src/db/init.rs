@@ -1,7 +1,7 @@
 //! `db init`'s whole flow, run here instead of in the bash script that ran it: the connectivity probe, the
 //! password sync the probe falls back to, the `contests` check, the schema step and the Admin UI patch, in
 //! that script's order. The schema step applies the Rust migration set, not the container's `cmsInitDB`
-//! (the user's decision); the sentences below stay that script's verbatim until the wording decision is made.
+//! (the user's decision); its two INFO sentences are the operator's wording, every other line is verbatim.
 
 use std::process::ExitCode;
 
@@ -25,12 +25,12 @@ pub fn run() -> ExitCode {
     println!("[INFO] Checking database connectivity...");
     target.verify_connection();
     if !target.has_core_schema() {
-        println!("[INFO] CMS Core Schema not found. Running cmsInitDB...");
+        println!("[INFO] CMS Core Schema not found. Applying the Rust migration set...");
         if let Err(answer) = apply_schema(&target) {
             return answer;
         }
     } else {
-        println!("[INFO] CMS Core Schema detected. Skipping cmsInitDB.");
+        println!("[INFO] CMS Core Schema detected. Skipping schema creation.");
     }
     println!("[INFO] Applying Admin UI schema patches...");
     if !apply_patch(&target) {
