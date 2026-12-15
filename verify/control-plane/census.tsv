@@ -53,7 +53,7 @@ scripts/__offsite-sync.sh	376	tui,docs,tests	rust-cli
 scripts/__owner_url.sh	28	makefile,docs,tests	rust-cli
 scripts/__panel_action.sh	35	cms,panel	rust-cli
 scripts/__pr_comment.sh	68	tests,workflows/ci.yml	rust-service
-scripts/__preflight.sh	1068	tui,scripts,makefile,docs,tests	rust-cli
+scripts/__preflight.sh	1068	backend,tui,scripts,makefile,docs,tests	rust-cli
 scripts/__ranking_credentials.sh	309	scripts,tests	rust-cli
 scripts/__record_deploy_digest.sh	76	makefile,docs,tests	rust-cli
 scripts/__render_expose.sh	95	makefile,docs,tests	rust-cli

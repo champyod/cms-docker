@@ -1,0 +1,1 @@
+[FAIL] invalid --stack value: nope (expected core|admin|contest|worker|monitor|all)

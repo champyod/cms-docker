@@ -6,7 +6,7 @@ config	no	yes	yes
 contest	no	yes	yes
 db	yes	yes	yes
 deploy	no	yes	yes
-doctor	no	yes	yes
+doctor	yes	yes	yes
 domain	no	yes	yes
 fix	no	yes	yes
 funnel	no	yes	yes

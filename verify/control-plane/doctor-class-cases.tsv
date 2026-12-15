@@ -1,0 +1,5 @@
+leaf	row	verb	env	ref	binary_args
+doctor-answers	doctor-help	doctor	none	scripts/__preflight.sh	--help
+doctor-answers	doctor-arg	doctor	none	scripts/__preflight.sh	--nope
+doctor-answers	doctor-stack-missing	doctor	none	scripts/__preflight.sh	--stack
+doctor-answers	doctor-stack-bad	doctor	none	scripts/__preflight.sh	--stack nope

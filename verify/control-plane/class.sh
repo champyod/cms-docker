@@ -5,20 +5,26 @@
 #
 # Usage: class.sh <capture|check> --class <name> [--leaf <id>]
 #
-# A class is named in `classes.tsv` (`class  verb  binary  directory`, one tab-separated row per class
-# plus its header): its rows are `verify/control-plane/<directory>-cases.tsv` and its captures live
-# under `<directory>/<row>/` (`stdout`, `stderr`, `exit`, `order`). `CMS_CLASS_BIN` overrides the binary
-# path for one run; a relative path is resolved against the repo root.
+# A class is named in `classes.tsv` (`class  verb  binary  directory  verb_arg`, one tab-separated row
+# per class plus its header): its rows are `verify/control-plane/<directory>-cases.tsv` and its
+# captures live under `<directory>/<row>/` (`stdout`, `stderr`, `exit`, `order`). `CMS_CLASS_BIN`
+# overrides the binary path for one run; a relative path is resolved against the repo root.
+# `verb_arg` says whether the binary takes the verb word as its first argument: `yes` for `cms-db`
+# (`cms-db migrate --help`), `no` for `cms-doctor` (`cms-doctor --help`), where the verb is the shim's
+# and the binary's first argument is the operator's.
+# The `doctor` captures are re-baselined: the script's usage line names its own `$0` basename
+# (`__preflight.sh`), but the operator types `./cms doctor`, so the capture says `./cms doctor`.
+# That is the one approved difference between the shell answer and the Rust one.
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
 # from; a capture is never taken by running the binary under test, which is the thing those captures
-# are the approved baseline for. `env` is the tree the row runs in: `none` is the repo root, `no-env`
-# a throwaway tree with the scripts but no `.env`, and `stub-<scenario>` whatever
-# `classes/<class>/sandbox.sh <scenario>` builds (it prints the tree as `TREE` and the scenario's stub
-# switches as `NAME=value`); a class with no sandbox answers `env=none` rows only.
+# are the approved baseline for. `binary_args` is appended to the ref in a capture and to the binary
+# in a check, so a row's two runs see the same arguments. `env` is the tree the row runs in: `none` is
+# the repo root, `no-env` a throwaway tree with the scripts but no `.env`, and `stub-<scenario>`
+# whatever `classes/<class>/sandbox.sh <scenario>` builds (it prints the tree as `TREE` and the
+# scenario's stub switches as `NAME=value`); a class with no sandbox answers `env=none` rows only.
 #
 # `--leaf <id>` narrows either mode to one leaf's rows.
-
 set -euo pipefail
 LC_ALL=C
 export LC_ALL
@@ -38,6 +44,7 @@ label=""
 bin=""
 captures=""
 cases=""
+verb_arg="yes"
 workdir=""
 tree=""
 SCENARIO_STUB_RUNNING=""
@@ -55,13 +62,14 @@ trap cleanup EXIT
 # The class row holds everything the engine needs; a name absent from the table is a typo, never a guess
 # at a path.
 load_class() {
-  local name="$1" found=0 c exe d
-  while IFS=$'\t' read -r c _ exe d; do
+  local name="$1" found=0 c exe d take
+  while IFS=$'\t' read -r c _ exe d take; do
     [[ "$c" == "$name" ]] || continue
     found=1
     cases="$HERE/${d}-cases.tsv"
     captures="$HERE/$d"
     label="$d"
+    verb_arg="${take:-yes}"
     break
   done < <(tail -n +2 "$CLASSES")
   [[ "$found" -eq 1 ]] || fail "unknown class: $name"
@@ -153,13 +161,15 @@ write_order() {
 }
 
 capture_leaf() {
-  local leaf="$1" row verb2 env ref _ code
-  while IFS=$'\t' read -r row verb2 env ref _; do
+  local leaf="$1" row verb2 env ref args code
+  while IFS=$'\t' read -r row verb2 env ref args; do
+    local argv
+    read -r -a argv <<<"${args:-}"
     mkdir -p "$captures/$row"
     pick_where "$env"
     workdir="$(mktemp -d)"
     set +e
-    run_cmd "$env" "$(row_command "$where" "bash '$where/$ref'")"
+    run_cmd "$env" "$(row_command "$where" "bash '$where/$ref' ${argv[*]}")"
     code=$?
     set -e
     normalise "$workdir/stdout" >"$captures/$row/stdout"
@@ -180,7 +190,9 @@ check_row() {
   workdir="$(mktemp -d)"
   pick_where "$env"
   set +e
-  run_cmd "$env" "$(row_command "$where" "CMS_REPO_ROOT='$where' '$bin' '$verb2' ${argv[*]}")"
+  local word=""
+  [[ "$verb_arg" != "yes" ]] || word="'$verb2' "
+  run_cmd "$env" "$(row_command "$where" "CMS_REPO_ROOT='$where' '$bin' ${word}${argv[*]}")"
   code=$?
   set -e
   normalise "$workdir/stdout" >"$workdir/stdout.n"

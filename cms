@@ -181,6 +181,13 @@ if [[ $# -ge 1 && "$1" == "verify" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `doctor [args]` is Rust (`backend/crates/cms-cli`): the binary answers the argument surface itself and
+# relays every other shape to scripts/__preflight.sh, which stays the one authority for the checks.
+if [[ $# -ge 1 && "$1" == "doctor" ]]; then
+  _bin="$(rust_bin cms-doctor cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # The verb table is Rust (`backend/crates/cms-cli`): it owns the text the shell used to print. A missing
 # binary is built once; when it cannot be built the shim refuses rather than printing a retired copy.
 if [[ $# -eq 1 && "$1" == "help" ]]; then
