@@ -303,11 +303,13 @@ main() {
 
   run_step "cms-init (base schema)" "$MAKE_CMS_INIT"
   run_step "prisma-sync (roles, migration history, RLS, permissions)" "$MAKE_PRISMA_SYNC"
-  verify_migrated
+  if [[ -z "${CMS_VERIFY_DONE:-}" ]]; then
+    verify_migrated
 
-  printf '\n'
-  log_info "\"${DB_NAME}\" is migrated and verified."
-  log_info "Services that already run still hold the previous connection until they restart: ./cms deploy core"
+    printf '\n'
+    log_info "\"${DB_NAME}\" is migrated and verified."
+    log_info "Services that already run still hold the previous connection until they restart: ./cms deploy core"
+  fi
   return 0
 }
 

@@ -80,6 +80,7 @@ name = "cms-cli"
 version = "0.1.0"
 dependencies = [
  "cms-migrate",
+ "postgres",
 ]
 
 [[package]]

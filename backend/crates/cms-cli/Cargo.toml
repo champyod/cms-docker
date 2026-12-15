@@ -5,4 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
+postgres = "0.19"
 cms-migrate = { path = "../cms-migrate" }

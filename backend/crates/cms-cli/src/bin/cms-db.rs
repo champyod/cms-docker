@@ -45,7 +45,13 @@ fn main() -> ExitCode {
     if verb == "migrate" {
         match migrate(&rest) {
             Gate::Refused(answer) => return answer,
-            Gate::Guarded => return hand_off(&args, true),
+            Gate::Guarded => {
+                let status = hand_off(&args, true);
+                if status != ExitCode::SUCCESS {
+                    return status;
+                }
+                return cms_cli::db::migrate::run().unwrap_or_else(|| ExitCode::from(1));
+            }
             Gate::Plain => {}
         }
     }
@@ -423,7 +429,9 @@ fn hand_off(args: &[String], guard: bool) -> ExitCode {
     let mut command = Command::new("bash");
     command.arg(&script).args(passed);
     if guard {
-        command.env("CMS_GATE_DONE", "1");
+        command
+            .env("CMS_GATE_DONE", "1")
+            .env("CMS_VERIFY_DONE", "1");
     }
     match command.status() {
         Ok(status) => ExitCode::from(

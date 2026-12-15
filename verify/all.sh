@@ -156,6 +156,7 @@ main() {
   step "the db class answers like the shell" db_class
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"
+  step "db migrate verifies in Rust" bash "$ROOT/tests/test_db_migrate_verify_rust.sh"
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
   step "dispatch table matches the catalog" dispatch_inventory
