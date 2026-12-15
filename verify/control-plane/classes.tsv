@@ -1,0 +1,2 @@
+class	verb	binary	directory
+db	db	backend/target/debug/cms-db	db-class
