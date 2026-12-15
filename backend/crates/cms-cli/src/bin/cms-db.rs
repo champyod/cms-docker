@@ -155,9 +155,10 @@ fn print(text: &str) -> ExitCode {
 
 /// `db init` answers its two pre-database refusals here; anything past them is the script's work.
 fn init() -> ExitCode {
-    let text = match std::fs::read_to_string(".env") {
-        Ok(text) => text,
-        Err(_) => {
+    let env_file = repo_root().map(|root| root.join(".env"));
+    let text = match env_file.and_then(|path| std::fs::read_to_string(path).ok()) {
+        Some(text) => text,
+        None => {
             eprintln!(
                 "[FAIL] Error: .env not found — run 'make env' or './cms config sync' first."
             );

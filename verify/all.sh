@@ -39,6 +39,14 @@ shellcheck_all() {
   find "$ROOT/verify" -name '*.sh' -print0 | xargs -0 shellcheck
 }
 
+backend_bins() {
+  ( cd "$ROOT/backend" && cargo build --workspace --bins --quiet )
+}
+
+web_modules() {
+  [[ -d "$ROOT/web/node_modules" ]] || npm --prefix "$ROOT/web" ci --silent
+}
+
 rust_tests() {
   ( cd "$ROOT/backend" && cargo test --workspace --quiet )
 }
@@ -128,11 +136,13 @@ destructive_guard() {
 }
 
 cli_answers() {
-  ( cd "$ROOT/backend" && cargo build --quiet -p cms-cli --bin cms-help ) || return 1
+  ( cd "$ROOT/backend" && cargo build --quiet -p cms-cli ) || return 1
   ( cd "$ROOT" && bash verify/control-plane/answers.sh check >/dev/null )
 }
 
 main() {
+  step "backend binaries build" backend_bins
+  step "web dependencies installed" web_modules
   step "deletion gate" retire_gate
   step "control plane census matches the tree" moving_census
   step "verb inventory matches cms" verb_inventory

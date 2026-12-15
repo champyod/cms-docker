@@ -39,33 +39,58 @@ capture_shape() {
   printf 'answers: captured %s (exit %s)\n' "$name" "$code"
 }
 
-# `db init`'s pre-database refusals are the script's words; capture them from the script itself, never from
-# the binary that now answers them.
-capture_script() {
+# `db init` refuses before reading the database when the tree has no `.env`. Reference: the script's own
+# words, run in a throwaway tree, so the answer cannot depend on whether this checkout carries a live
+# `.env` — and a gate run in a deployed checkout never reaches a database at all.
+no_env_tree() {
+  local tree
+  tree="$(mktemp -d)"
+  mkdir -p "$tree/scripts/__lib"
+  cp "$ROOT/scripts/__cms-db-init.sh" "$tree/scripts/"
+  cp "$ROOT/scripts/__lib/common.sh" "$tree/scripts/__lib/"
+  printf '%s' "$tree"
+}
+
+capture_no_env() {
+  local name="$1" tree code
+  tree="$(no_env_tree)"
+  mkdir -p "$CAPTURES/$name"
+  set +e
+  ( cd "$tree" && bash "$tree/scripts/__cms-db-init.sh" ) >"$CAPTURES/$name/stdout" 2>"$CAPTURES/$name/stderr"
+  code=$?
+  set -e
+  rm -rf "$tree"
+  printf '%s\n' "$code" >"$CAPTURES/$name/exit"
+  printf 'answers: captured %s from the script (exit %s)\n' "$name" "$code"
+}
+
+# `db create|rename` answers come from `scripts/__db_admin.sh` itself, never through `./cms`: the shim now
+# execs the Rust binary, so capturing through it would compare the binary with itself.
+capture_admin() {
   local name="$1" code
   shift
   mkdir -p "$CAPTURES/$name"
   set +e
-  ( cd "$ROOT" && bash "$@" ) >"$CAPTURES/$name/stdout" 2>"$CAPTURES/$name/stderr"
+  ( cd "$ROOT" && bash scripts/__db_admin.sh "$@" ) >"$CAPTURES/$name/stdout" 2>"$CAPTURES/$name/stderr"
   code=$?
   set -e
   printf '%s\n' "$code" >"$CAPTURES/$name/exit"
   printf 'answers: captured %s from the script (exit %s)\n' "$name" "$code"
 }
 
-# `help` is not re-captured: its reference is the text the shell printed before the move, and the shim now
-# execs the binary — capturing it again would compare the binary with itself.
+# `help` and `verify` are not re-captured: their reference is the text the shell printed before the move,
+# and the shim now execs the binary.
 capture_all() {
-  capture_script db-init-no-env scripts/__cms-db-init.sh
-  capture_shape db-create-bad db create Demo
-  capture_shape db-create-reserved db create postgres
-  capture_shape db-create-dry-bad db create Demo --dry-run
-  capture_shape db-rename-bad-source db rename Demo x
-  capture_shape db-rename-bad-target db rename x Demo
-  capture_shape db-rename-same db rename same same
-  capture_shape db-create-arity db create a b
-  capture_shape db-rename-arity db rename a
-  capture_shape db-create-help db create --help
+  capture_no_env db-init-no-env
+  capture_admin db-create-bad create Demo
+  capture_admin db-create-reserved create postgres
+  capture_admin db-create-dry-bad create Demo --dry-run
+  capture_admin db-rename-bad-source rename Demo x
+  capture_admin db-rename-bad-target rename x Demo
+  capture_admin db-rename-same rename same same
+  capture_admin db-create-arity create a b
+  capture_admin db-rename-arity rename a
+  capture_admin db-create-help create --help
 }
 
 compare() {
@@ -104,6 +129,23 @@ check_shape() {
   return "$rc"
 }
 
+check_no_env() {
+  local name="$1" bin="$2" code rc tree
+  shift 2
+  [[ -x "$bin" ]] || fail "not built: $bin"
+  tree="$(no_env_tree)"
+  workdir="$(mktemp -d)"
+  set +e
+  ( cd "$tree" && CMS_REPO_ROOT="$tree" "$bin" "$@" >"$workdir/stdout" 2>"$workdir/stderr" )
+  code=$?
+  set -e
+  compare "$name" "$code"
+  rc=$?
+  rm -rf "$workdir" "$tree"
+  workdir=""
+  return "$rc"
+}
+
 check() {
   local failed=0
   check_shape help "$HELP_BIN" || failed=1
@@ -115,7 +157,7 @@ check() {
   check_shape db-use-none "$DB_BIN" use || failed=1
   check_shape db-use-bad "$DB_BIN" use 'bad!name' || failed=1
   check_shape db-use-unknown "$DB_BIN" use nosuch || failed=1
-  check_shape db-init-no-env "$DB_BIN" init || failed=1
+  check_no_env db-init-no-env "$DB_BIN" init || failed=1
   check_shape db-create-bad "$DB_BIN" create Demo || failed=1
   check_shape db-create-reserved "$DB_BIN" create postgres || failed=1
   check_shape db-create-dry-bad "$DB_BIN" create Demo --dry-run || failed=1
