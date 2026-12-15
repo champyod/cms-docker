@@ -38,6 +38,9 @@ fn main() -> ExitCode {
     if verb == "init" {
         return init();
     }
+    if verb == "sync" {
+        return sync();
+    }
     hand_off(&args)
 }
 
@@ -172,11 +175,18 @@ fn init() -> ExitCode {
     hand_off(&["init".to_owned()])
 }
 
+/// `db sync`'s first step is `scripts/__apply_sql.sh --bootstrap-roles`, which refuses when there is no
+/// `.env`; answering it here stops a missing `.env` before make starts.
+fn sync() -> ExitCode {
+    if !std::path::Path::new(".env").is_file() {
+        eprintln!("[FAIL] .env not found — run 'make env' or './cms config sync' first.");
+        return ExitCode::from(1);
+    }
+    run_at_root("make", &["prisma-sync"])
+}
+
 fn hand_off(args: &[String]) -> ExitCode {
     let verb = args.first().map(String::as_str).unwrap_or("");
-    if verb == "sync" {
-        return run_at_root("make", &["prisma-sync"]);
-    }
     let name = match verb {
         "use" => "__db_use.sh",
         "init" => "__cms-db-init.sh",

@@ -1,4 +1,5 @@
-leaf	row	args
-db-migrate-answers	db-migrate-dry	--dry-run
-db-migrate-answers	db-migrate-help	--help
-db-migrate-answers	db-migrate-arg	--nope
+leaf	row	verb	env	ref	binary_args
+db-migrate-answers	db-migrate-dry	migrate	none	scripts/__db_migrate.sh --dry-run	--dry-run
+db-migrate-answers	db-migrate-help	migrate	none	scripts/__db_migrate.sh --help	--help
+db-migrate-answers	db-migrate-arg	migrate	none	scripts/__db_migrate.sh --nope	--nope
+db-init-sync-refusals	db-sync-noenv	sync	no-env	scripts/__apply_sql.sh --bootstrap-roles	
