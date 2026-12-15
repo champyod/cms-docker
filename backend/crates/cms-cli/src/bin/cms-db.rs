@@ -202,7 +202,48 @@ fn migrate(rest: &[&str]) -> Option<ExitCode> {
         );
         return Some(ExitCode::from(1));
     }
+    if let Some(message) = containers_refusal() {
+        return Some(die(&message));
+    }
     None
+}
+
+/// The two containers every step needs: the database and the log service the base schema runs in.
+fn containers_refusal() -> Option<String> {
+    let database = env_or("CMS_DB_CONTAINER", "cms-database");
+    let logs = env_or("CMS_LOG_CONTAINER", "cms-log-service");
+    if Command::new("docker").arg("--version").output().is_err() {
+        return Some(format!(
+            "docker CLI not found — run this on the host that runs the {database} container."
+        ));
+    }
+    let mut missing: Vec<&str> = Vec::new();
+    for name in [&database, &logs] {
+        let exists = Command::new("docker")
+            .args(["inspect", name])
+            .output()
+            .is_ok_and(|out| out.status.success());
+        if !exists {
+            missing.push(name);
+            continue;
+        }
+        let running = Command::new("docker")
+            .args(["inspect", "-f", "{{.State.Running}}", name])
+            .output()
+            .ok()
+            .filter(|out| out.status.success())
+            .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_owned())
+            .unwrap_or_else(|| "false".to_owned());
+        if running != "true" {
+            missing.push(name);
+        }
+    }
+    (!missing.is_empty()).then(|| {
+        format!(
+            "not running: {} — bring the core stack up first: make core",
+            missing.join(" ")
+        )
+    })
 }
 
 fn hand_off(args: &[String]) -> ExitCode {
