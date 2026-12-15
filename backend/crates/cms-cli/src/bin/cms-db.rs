@@ -41,6 +41,11 @@ fn main() -> ExitCode {
     if verb == "sync" {
         return sync();
     }
+    if verb == "migrate" {
+        if let Some(answer) = migrate(&rest) {
+            return answer;
+        }
+    }
     hand_off(&args)
 }
 
@@ -183,6 +188,21 @@ fn sync() -> ExitCode {
         return ExitCode::from(1);
     }
     run_at_root("make", &["prisma-sync"])
+}
+
+/// `db migrate`'s first precondition: the active database is read from `.env`. A flag shape is the script's
+/// own (`--dry-run`, `--help`, an unknown argument) and stays with the relay.
+fn migrate(rest: &[&str]) -> Option<ExitCode> {
+    if !rest.is_empty() {
+        return None;
+    }
+    if !std::path::Path::new(".env").is_file() {
+        eprintln!(
+            "[FAIL] no .env — this step reads the active database from it. Run: ./cms config sync"
+        );
+        return Some(ExitCode::from(1));
+    }
+    None
 }
 
 fn hand_off(args: &[String]) -> ExitCode {
