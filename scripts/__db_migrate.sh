@@ -298,8 +298,8 @@ main() {
     require_containers
     require_active_profile
     require_database_exists
+    confirm_migrate
   fi
-  confirm_migrate
 
   run_step "cms-init (base schema)" "$MAKE_CMS_INIT"
   run_step "prisma-sync (roles, migration history, RLS, permissions)" "$MAKE_PRISMA_SYNC"

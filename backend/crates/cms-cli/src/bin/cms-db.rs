@@ -3,7 +3,7 @@
 //! reaches the cluster itself hands off to `scripts/__db_admin.sh`, which stays the one authority for a
 //! mutating path until it is ported.
 
-use std::io::Write;
+use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 
@@ -254,7 +254,40 @@ fn migrate(rest: &[&str]) -> Gate {
         "[INFO] target database: {} (user {}, port {})",
         target.name, target.user, target.port
     );
+    if let Some(answer) = confirm_migrate(&target.name) {
+        return answer;
+    }
     Gate::Guarded
+}
+
+/// The deliberate-moment gate: an explicit `CONFIRM_DB_MIGRATE=yes`, or the literal word typed at a terminal.
+fn confirm_migrate(name: &str) -> Option<Gate> {
+    let container = env_or("CMS_DB_CONTAINER", "cms-database");
+    let detail = format!("apply the migration history to \"{name}\" in {container}");
+    if std::env::var("CONFIRM_DB_MIGRATE").unwrap_or_else(|_| "no".to_owned()) == "yes" {
+        println!("[INFO] CONFIRM_DB_MIGRATE=yes — proceeding with: {detail}");
+        return None;
+    }
+    if !std::io::stdin().is_terminal() {
+        eprintln!(
+            "REFUSED: 'migrate' changes the database schema and there is no terminal to confirm on."
+        );
+        eprintln!();
+        eprintln!("To authorise it deliberately, re-run with:");
+        eprintln!("    CONFIRM_DB_MIGRATE=yes ./cms db migrate");
+        return Some(Gate::Refused(ExitCode::from(1)));
+    }
+    print!("Type \"yes\" to run: {detail} : ");
+    let _ = std::io::stdout().flush();
+    let mut answer = String::new();
+    let _ = std::io::stdin().read_line(&mut answer);
+    if answer.trim_end() == "yes" {
+        println!("[INFO] Confirmed — proceeding.");
+        return None;
+    }
+    eprintln!("Aborted. The database was not modified.");
+    eprintln!("To authorise non-interactively: CONFIRM_DB_MIGRATE=yes ./cms db migrate");
+    Some(Gate::Refused(ExitCode::from(1)))
 }
 
 fn active_profile_of() -> Option<String> {
