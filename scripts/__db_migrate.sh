@@ -294,9 +294,11 @@ main() {
     log_die "POSTGRES_PASSWORD is empty or missing in .env — nothing can authenticate to \"${DB_NAME}\". Run: ./cms config sync" 1
   fi
 
-  require_containers
-  require_active_profile
-  require_database_exists
+  if [[ -z "${CMS_GATE_DONE:-}" ]]; then
+    require_containers
+    require_active_profile
+    require_database_exists
+  fi
   confirm_migrate
 
   run_step "cms-init (base schema)" "$MAKE_CMS_INIT"

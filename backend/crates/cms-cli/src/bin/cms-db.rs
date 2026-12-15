@@ -42,11 +42,13 @@ fn main() -> ExitCode {
         return sync();
     }
     if verb == "migrate" {
-        if let Some(answer) = migrate(&rest) {
-            return answer;
+        match migrate(&rest) {
+            Gate::Refused(answer) => return answer,
+            Gate::Guarded => return hand_off(&args, true),
+            Gate::Plain => {}
         }
     }
-    hand_off(&args)
+    hand_off(&args, false)
 }
 
 /// `create` and `rename` answer everything that stops before the cluster: usage, the identifier and
@@ -177,7 +179,7 @@ fn init() -> ExitCode {
         eprintln!("[FAIL] POSTGRES_PASSWORD is empty or missing in .env");
         return ExitCode::from(1);
     }
-    hand_off(&["init".to_owned()])
+    hand_off(&["init".to_owned()], false)
 }
 
 /// `db sync`'s first step is `scripts/__apply_sql.sh --bootstrap-roles`, which refuses when there is no
@@ -199,41 +201,159 @@ const MIGRATE_USAGE: &str = include_str!("../../migrate-usage.txt");
 
 /// `db migrate`'s first precondition: the active database is read from `.env`. A flag shape is the script's
 /// own (`--dry-run`, `--help`, an unknown argument) and stays with the relay.
-fn migrate(rest: &[&str]) -> Option<ExitCode> {
+enum Gate {
+    Refused(ExitCode),
+    Guarded,
+    Plain,
+}
+
+fn migrate(rest: &[&str]) -> Gate {
     if rest == ["--dry-run"] {
-        return Some(print(MIGRATE_PLAN));
+        return Gate::Refused(print(MIGRATE_PLAN));
     }
     if rest == ["--help"] || rest == ["-h"] {
-        return Some(print(MIGRATE_USAGE));
+        return Gate::Refused(print(MIGRATE_USAGE));
     }
     if let [argument] = rest {
         eprintln!("Error: unknown argument '{argument}'.");
         eprint!("{MIGRATE_USAGE}");
-        return Some(ExitCode::from(1));
+        return Gate::Refused(ExitCode::from(1));
     }
     if !rest.is_empty() {
-        return None;
+        return Gate::Plain;
     }
     if !std::path::Path::new(".env").is_file() {
         eprintln!(
             "[FAIL] no .env — this step reads the active database from it. Run: ./cms config sync"
         );
-        return Some(ExitCode::from(1));
+        return Gate::Refused(ExitCode::from(1));
     }
     if let Some(message) = containers_refusal() {
-        return Some(die(&message));
+        return Gate::Refused(die(&message));
     }
-    if let Some(message) = profile_refusal() {
-        return Some(die(&message));
+    let Some(profile) = active_profile_of() else {
+        return Gate::Plain;
+    };
+    if let Some(message) = profile_refusal(&profile) {
+        return Gate::Refused(die(&message));
     }
-    None
+    println!("[INFO] active database profile: db_{profile}");
+    let Some(target) = database_check() else {
+        return Gate::Plain;
+    };
+    if !target.exists {
+        eprintln!("Create it and point a profile at it before migrating:");
+        eprintln!("    ./cms db create {}", target.name);
+        eprintln!("    ./cms db use <profile>");
+        return Gate::Refused(die(&format!(
+            "database \"{}\" does not exist — nothing to migrate.",
+            target.name
+        )));
+    }
+    println!(
+        "[INFO] target database: {} (user {}, port {})",
+        target.name, target.user, target.port
+    );
+    Gate::Guarded
+}
+
+fn active_profile_of() -> Option<String> {
+    let text = std::fs::read_to_string("config.toml").ok()?;
+    Some(active_profile(&text).unwrap_or_else(|| "default".to_owned()))
+}
+
+/// The probe runs inside the container, as the script's does. `None` leaves an unreadable answer to the relay.
+fn database_check() -> Option<Target> {
+    let text = std::fs::read_to_string(".env").unwrap_or_default();
+    let user = value_or(&text, "POSTGRES_USER", "cmsuser");
+    let name = value_or(&text, "POSTGRES_DB", "cmsdb");
+    let port = value_or(&text, "POSTGRES_PORT", "5432");
+    let pass = cms_cli::dotenv::value(&text, "POSTGRES_PASSWORD").unwrap_or_default();
+    let container = env_or("CMS_DB_CONTAINER", "cms-database");
+    let query = format!("SELECT 1 FROM pg_database WHERE datname = '{name}'");
+    let out = Command::new("docker")
+        .args([
+            "exec",
+            "-e",
+            &format!("PGPASSWORD={pass}"),
+            &container,
+            "psql",
+            "-U",
+            &user,
+            "-d",
+            "postgres",
+            "-tAc",
+            &query,
+        ])
+        .output()
+        .ok()?;
+    let answer: String = String::from_utf8_lossy(&out.stdout)
+        .chars()
+        .filter(|character| !character.is_whitespace())
+        .collect();
+    Some(Target {
+        exists: answer == "1",
+        name,
+        user,
+        port,
+    })
+}
+
+fn value_or(text: &str, key: &str, fallback: &str) -> String {
+    cms_cli::dotenv::value(text, key)
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| fallback.to_owned())
+}
+
+struct Target {
+    exists: bool,
+    name: String,
+    user: String,
+    port: String,
+}
+
+/// The two containers every step needs: the database and the log service the base schema runs in.
+fn containers_refusal() -> Option<String> {
+    let database = env_or("CMS_DB_CONTAINER", "cms-database");
+    let logs = env_or("CMS_LOG_CONTAINER", "cms-log-service");
+    if Command::new("docker").arg("--version").output().is_err() {
+        return Some(format!(
+            "docker CLI not found — run this on the host that runs the {database} container."
+        ));
+    }
+    let mut missing: Vec<&str> = Vec::new();
+    for name in [&database, &logs] {
+        let exists = Command::new("docker")
+            .args(["inspect", name])
+            .output()
+            .is_ok_and(|out| out.status.success());
+        if !exists {
+            missing.push(name);
+            continue;
+        }
+        let running = Command::new("docker")
+            .args(["inspect", "-f", "{{.State.Running}}", name])
+            .output()
+            .ok()
+            .filter(|out| out.status.success())
+            .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_owned())
+            .unwrap_or_else(|| "false".to_owned());
+        if running != "true" {
+            missing.push(name);
+        }
+    }
+    (!missing.is_empty()).then(|| {
+        format!(
+            "not running: {} — bring the core stack up first: make core",
+            missing.join(" ")
+        )
+    })
 }
 
 /// The profile `config.toml` declares active must carry `POSTGRES_DB`, or `.env` is describing some other
-/// database. A `config.toml` we cannot read is left to the script, which only warns.
-fn profile_refusal() -> Option<String> {
+/// database.
+fn profile_refusal(profile: &str) -> Option<String> {
     let text = std::fs::read_to_string("config.toml").ok()?;
-    let profile = active_profile(&text).unwrap_or_else(|| "default".to_owned());
     let section = format!("[db_{profile}]");
     if !text.lines().any(|line| line.starts_with(&section)) {
         return Some(format!(
@@ -286,45 +406,7 @@ fn section_has_postgres_db(text: &str, want: &str) -> bool {
     false
 }
 
-/// The two containers every step needs: the database and the log service the base schema runs in.
-fn containers_refusal() -> Option<String> {
-    let database = env_or("CMS_DB_CONTAINER", "cms-database");
-    let logs = env_or("CMS_LOG_CONTAINER", "cms-log-service");
-    if Command::new("docker").arg("--version").output().is_err() {
-        return Some(format!(
-            "docker CLI not found — run this on the host that runs the {database} container."
-        ));
-    }
-    let mut missing: Vec<&str> = Vec::new();
-    for name in [&database, &logs] {
-        let exists = Command::new("docker")
-            .args(["inspect", name])
-            .output()
-            .is_ok_and(|out| out.status.success());
-        if !exists {
-            missing.push(name);
-            continue;
-        }
-        let running = Command::new("docker")
-            .args(["inspect", "-f", "{{.State.Running}}", name])
-            .output()
-            .ok()
-            .filter(|out| out.status.success())
-            .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_owned())
-            .unwrap_or_else(|| "false".to_owned());
-        if running != "true" {
-            missing.push(name);
-        }
-    }
-    (!missing.is_empty()).then(|| {
-        format!(
-            "not running: {} — bring the core stack up first: make core",
-            missing.join(" ")
-        )
-    })
-}
-
-fn hand_off(args: &[String]) -> ExitCode {
+fn hand_off(args: &[String], guard: bool) -> ExitCode {
     let verb = args.first().map(String::as_str).unwrap_or("");
     let name = match verb {
         "use" => "__db_use.sh",
@@ -343,7 +425,12 @@ fn hand_off(args: &[String]) -> ExitCode {
         "migrate" => args.iter().skip(1).collect(),
         _ => args.iter().collect(),
     };
-    match Command::new("bash").arg(&script).args(passed).status() {
+    let mut command = Command::new("bash");
+    command.arg(&script).args(passed);
+    if guard {
+        command.env("CMS_GATE_DONE", "1");
+    }
+    match command.status() {
         Ok(status) => ExitCode::from(
             status
                 .code()
