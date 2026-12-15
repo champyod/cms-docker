@@ -2,6 +2,7 @@
 //! verb table has one author and the answer is compared byte for byte.
 
 pub mod db;
+pub mod dbaddr;
 pub mod docker;
 pub mod dotenv;
 
