@@ -31,7 +31,7 @@ scripts/__create_contests.sh	252	cms,tui,docs	rust-cli
 scripts/__db_admin.sh	485	backend,tui,scripts,docs,tests	rust-cli
 scripts/__db_migrate.sh	314	backend,makefile,docs,tests	rust-cli
 scripts/__db_use.sh	184	backend,tui,tests	rust-cli
-scripts/__domain.sh	2103	tui,scripts,panel,docs,tests,docker-compose.domain.yml	rust-service
+scripts/__domain.sh	2174	tui,scripts,panel,docs,tests,docker-compose.domain.yml	rust-service
 scripts/__domain_proxy_reload.sh	62	tui,scripts,makefile,panel,docs,tests	rust-cli
 scripts/__domain_routes.sh	519	backend,scripts,docs,tests	rust-cli
 scripts/__fail2ban-setup.sh	247	makefile,tests	rust-cli
@@ -39,7 +39,7 @@ scripts/__funnel.sh	159	tui,docs,tests	rust-cli
 scripts/__gates.sh	45	docs,tests,workflows/ci.yml	rust-service
 scripts/__generate_rls_sql.sh	497	scripts,makefile,panel,docs,tests	rust-cli
 scripts/__generate_role_sql.sh	337	panel,tests	rust-cli
-scripts/__image_scan.sh	552	scripts,docs,tests,workflows/image-scan.yml	rust-service
+scripts/__image_scan.sh	635	scripts,docs,tests,workflows/ci.yml,workflows/image-scan.yml	rust-service
 scripts/__image_scan_fix.sh	77	tests,workflows/image-scan.yml	rust-service
 scripts/__inject_config.sh	525	scripts,panel,docs,tests,docker-compose.yml	rust-service
 scripts/__lib/cert_chain.sh	76	scripts,tests	rust-cli
@@ -48,15 +48,16 @@ scripts/__lib/form.sh	84	scripts,panel,docs	rust-cli
 scripts/__lib/worker_secrets.sh	74	scripts	rust-cli
 scripts/__manage_workers.sh	130	panel,docs	rust-cli
 scripts/__monitor.sh	694	tui,panel,docs,tests,docker-compose.yml,workflows/ci.yml	rust-service
-scripts/__nginx-proxy-render.sh	243	docs,tests,docker-compose.yml	rust-service
+scripts/__nginx-proxy-render.sh	239	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_funnel_identity.sh	82	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_sse.sh	19	scripts,tests,docker-compose.yml	rust-service
 scripts/__offsite-sync.sh	376	tui,docs,tests	rust-cli
 scripts/__owner_url.sh	28	makefile,docs,tests	rust-cli
 scripts/__panel_action.sh	35	cms,panel	rust-cli
 scripts/__pr_comment.sh	68	tests,workflows/ci.yml	rust-service
-scripts/__preflight.sh	1014	tui,scripts,makefile,docs,tests	rust-cli
+scripts/__preflight.sh	1068	tui,scripts,makefile,docs,tests	rust-cli
 scripts/__ranking_credentials.sh	309	scripts,tests	rust-cli
+scripts/__record_deploy_digest.sh	76	makefile,docs,tests	rust-cli
 scripts/__render_expose.sh	95	makefile,docs,tests	rust-cli
 scripts/__resolve_tool.sh	167	makefile,tests	rust-cli
 scripts/__restore.sh	388	tui,scripts,docs,tests	rust-cli
@@ -76,6 +77,7 @@ scripts/__tui/menus/__update-server.sh	32	tui,scripts,panel,docs,tests	rust-cli
 scripts/__tui/runners/__simple.sh	65	scripts	rust-cli
 scripts/__update-server.sh	411	tui,scripts,panel,docs,tests	rust-cli
 scripts/__update_engine.sh	1013	tui,scripts,docs,tests	rust-cli
+scripts/__verify_db_guard_ws75_76.sh	578	-	deleted-with-proof
 scripts/__verify_images.sh	188	makefile,docs,tests	rust-cli
 scripts/__worker_cgroup_setup.sh	48	cms,tui,scripts,docs,docker-compose.yml	rust-service
 scripts/__worker_status_json.sh	186	scripts,panel,tests	rust-cli
