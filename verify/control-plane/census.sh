@@ -13,6 +13,15 @@ readonly ROOT="$HERE/../.."
 readonly OUT="$HERE/census.tsv"
 readonly TUI="$ROOT/tools/cms-tui/src"
 
+# A script kept on the shell path on purpose is named here with its reason: its row says `shell`
+# and the check refuses a `shell` row whose reason is empty.
+declare -rA KEPT_SHELL=(
+  ["scripts/__cms-db-init.sh"]='db init hands off from cms-db to this script; the script does the database work'
+  ["scripts/__db_admin.sh"]='db create|rename hand off from cms-db; waits for the container start/stop class (R.7.4.1)'
+  ["scripts/__db_migrate.sh"]='db migrate hands off from cms-db to this script; the script does the migration'
+  ["scripts/__db_use.sh"]='db use hands off from cms-db to this script for the profile switch'
+)
+
 fail() {
   echo "census: $1" >&2
   exit 2
@@ -79,9 +88,10 @@ callers_of() {
 }
 
 # A script still reached by compose or CI must become Rust (DoM-1 forbids it there); one reached only
-# by the CLI or the TUI becomes a Rust verb; one nothing reaches is deleted with this grep as proof.
+# by the CLI or the TUI becomes a Rust verb unless it is kept on shell with a reason; one nothing
+# reaches is deleted with this grep as proof.
 destination_of() {
-  local callers=$1
+  local path=$1 callers=$2
   if [[ -z "$callers" ]]; then
     printf 'deleted-with-proof'
     return
@@ -90,23 +100,59 @@ destination_of() {
     printf 'rust-service'
     return
   fi
+  if [[ -n "${KEPT_SHELL[$path]+kept}" ]]; then
+    printf 'shell'
+    return
+  fi
   printf 'rust-cli'
 }
 collect() {
   local path
   local rows=0
-  printf 'path\tlines\tcallers\tdestination\n'
+  printf 'path\tlines\tcallers\tdestination\treason\n'
   while IFS= read -r path; do
     local relative base lines callers destination
     relative="${path#"$ROOT"/}"
     base="$(basename "$path")"
     lines="$(wc -l <"$path" | tr -d ' ')"
     callers="$(callers_of "$base" "$path")"
-    destination="$(destination_of "$callers")"
-    printf '%s\t%s\t%s\t%s\n' "$relative" "$lines" "${callers:--}" "$destination"
+    destination="$(destination_of "$relative" "$callers")"
+    if [[ "$destination" == "shell" ]]; then
+      printf '%s\t%s\t%s\t%s\t%s\n' "$relative" "$lines" "${callers:--}" "$destination" "${KEPT_SHELL[$relative]}"
+    else
+      printf '%s\t%s\t%s\t%s\n' "$relative" "$lines" "${callers:--}" "$destination"
+    fi
     rows=$((rows + 1))
   done < <(entries | sort)
   printf 'ROWS\t%s\n' "$rows" >&2
+}
+
+# A row with no destination fails, and a `shell` row without a reason fails: keeping a script on the
+# shell path is a recorded decision, never a silent placeholder for a port that has not happened.
+validate() {
+  local file=$1
+  local path lines callers destination reason
+  while IFS=$'\t' read -r path lines callers destination reason; do
+    [[ -n "$path" && "$path" != "path" ]] || continue
+    if [[ -z "$destination" ]]; then
+      echo "census: $path has no destination" >&2
+      return 1
+    fi
+    case "$destination" in
+      rust-cli|rust-service|deleted-with-proof)
+        ;;
+      shell)
+        if [[ -z "${reason//[[:space:]]/}" ]]; then
+          echo "census: $path is kept on shell without a reason" >&2
+          return 1
+        fi
+        ;;
+      *)
+        echo "census: $path has unknown destination '$destination'" >&2
+        return 1
+        ;;
+    esac
+  done <"$file"
 }
 
 main() {
@@ -114,6 +160,10 @@ main() {
   generated="$(mktemp)"
   local rows
   rows="$( { collect >"$generated"; } 2>&1 >/dev/null | sed -n 's/^ROWS\t//p' )"
+  if ! validate "$generated"; then
+    rm -f "$generated"
+    exit 2
+  fi
   if [[ "${1:-}" == "--check" ]]; then
     if ! diff -u "$OUT" "$generated" >/dev/null; then
       echo "census: $OUT is stale; regenerate it" >&2
@@ -127,7 +177,7 @@ main() {
   fi
   mv "$generated" "$OUT"
   printf 'census: %s rows in %s\n' "$rows" "$OUT"
-  for destination in rust-cli rust-service deleted-with-proof; do
+  for destination in rust-cli rust-service shell deleted-with-proof; do
     printf '  %-19s %s\n' "$destination" "$(awk -F'\t' -v d="$destination" '$4 == d' "$OUT" | wc -l | tr -d ' ')"
   done
 }

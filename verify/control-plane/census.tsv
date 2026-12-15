@@ -1,4 +1,4 @@
-path	lines	callers	destination
+path	lines	callers	destination	reason
 scripts/__acme.sh	215	scripts,docs,tests	rust-cli
 scripts/__acme_tls_alpn.sh	282	scripts,docs,tests	rust-cli
 scripts/__admin_container.sh	20	scripts,makefile,docs,tests	rust-cli
@@ -23,14 +23,14 @@ scripts/__check_permission_parity.sh	155	scripts,makefile	rust-cli
 scripts/__check_rls_coverage.sh	161	scripts,makefile,panel,docs,tests	rust-cli
 scripts/__check_spec_parity.sh	43	scripts,makefile,docs	rust-cli
 scripts/__check_var_coverage.sh	47	scripts,makefile,docs	rust-cli
-scripts/__cms-db-init.sh	69	backend,makefile,docs,tests	rust-cli
+scripts/__cms-db-init.sh	69	backend,makefile,docs,tests	shell	db init hands off from cms-db to this script; the script does the database work
 scripts/__config_sync.sh	1828	backend,tui,scripts,makefile,panel,docs,tests,workflows/ci.yml	rust-service
 scripts/__contest_dns_refresh.sh	87	tui,makefile,panel,tests	rust-cli
 scripts/__contest_set_active.sh	138	tui,panel,docs,tests	rust-cli
 scripts/__create_contests.sh	252	cms,tui,docs	rust-cli
-scripts/__db_admin.sh	485	backend,tui,scripts,docs,tests	rust-cli
-scripts/__db_migrate.sh	314	backend,makefile,docs,tests	rust-cli
-scripts/__db_use.sh	184	backend,tui,tests	rust-cli
+scripts/__db_admin.sh	485	backend,tui,scripts,docs,tests	shell	db create|rename hand off from cms-db; waits for the container start/stop class (R.7.4.1)
+scripts/__db_migrate.sh	314	backend,makefile,docs,tests	shell	db migrate hands off from cms-db to this script; the script does the migration
+scripts/__db_use.sh	184	backend,tui,tests	shell	db use hands off from cms-db to this script for the profile switch
 scripts/__domain.sh	2103	tui,scripts,panel,docs,tests,docker-compose.domain.yml	rust-service
 scripts/__domain_proxy_reload.sh	62	tui,scripts,makefile,panel,docs,tests	rust-cli
 scripts/__domain_routes.sh	519	backend,scripts,docs,tests	rust-cli
