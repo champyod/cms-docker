@@ -1,7 +1,8 @@
 //! `./cms db …`: the answers that do not reach the cluster are made here, in Rust — the `--dry-run`
-//! plans, the identifier and same-name refusals, and the usage a wrong arity prints. `db init` runs its
-//! whole flow here (`cms_cli::db::init`); every other shape that reaches the cluster hands off to its
-//! script, which stays the one authority for a mutating path until it is ported.
+//! plans, the identifier and same-name refusals, and the usage a wrong arity prints. `db init` and
+//! `db sync` run their whole flow here (`cms_cli::db::init`, `cms_cli::db::sync`); every other shape
+//! that reaches the cluster hands off to its script, which stays the one authority for a mutating path
+//! until it is ported.
 
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
@@ -39,7 +40,7 @@ fn main() -> ExitCode {
         return cms_cli::db::init::run();
     }
     if verb == "sync" {
-        return sync();
+        return cms_cli::db::sync::run();
     }
     if verb == "migrate" {
         match migrate(&rest) {
@@ -161,16 +162,6 @@ fn print(text: &str) -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(_) => ExitCode::from(1),
     }
-}
-
-/// `db sync`'s first step is `scripts/__apply_sql.sh --bootstrap-roles`, which refuses when there is no
-/// `.env`; answering it here stops a missing `.env` before make starts.
-fn sync() -> ExitCode {
-    if !std::path::Path::new(".env").is_file() {
-        eprintln!("[FAIL] .env not found — run 'make env' or './cms config sync' first.");
-        return ExitCode::from(1);
-    }
-    run_at_root("make", &["prisma-sync"])
 }
 
 /// `db migrate --dry-run`'s five lines, verbatim; `verify/control-plane/db-class/db-migrate-dry/` is the
@@ -443,25 +434,6 @@ fn hand_off(args: &[String], guard: bool) -> ExitCode {
         ),
         Err(error) => {
             eprintln!("cms-db: cannot run {}: {error}", script.display());
-            ExitCode::from(2)
-        }
-    }
-}
-
-fn run_at_root(program: &str, args: &[&str]) -> ExitCode {
-    let Some(root) = repo_root() else {
-        eprintln!("cms-db: cannot locate the repo root (set CMS_REPO_ROOT)");
-        return ExitCode::from(2);
-    };
-    match Command::new(program).args(args).current_dir(root).status() {
-        Ok(status) => ExitCode::from(
-            status
-                .code()
-                .and_then(|code| u8::try_from(code).ok())
-                .unwrap_or(1),
-        ),
-        Err(error) => {
-            eprintln!("cms-db: cannot run {program}: {error}");
             ExitCode::from(2)
         }
     }

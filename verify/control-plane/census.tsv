@@ -7,7 +7,7 @@ scripts/__admin_panel_swap.sh	211	scripts,docs,tests	rust-cli
 scripts/__admin_panel_target.sh	72	scripts,tests,docker-compose.yml	rust-service
 scripts/__admin_worker_control.sh	58	panel,docs	rust-cli
 scripts/__apply_ranking_migrations.sh	132	docs,workflows/ci.yml	rust-service
-scripts/__apply_sql.sh	328	cms,backend,scripts,makefile,panel,docs,tests,workflows/ci.yml	rust-service
+scripts/__apply_sql.sh	328	cms,scripts,makefile,panel,docs,tests,workflows/ci.yml	rust-service
 scripts/__audit_owner_bootstrap.sh	174	makefile,panel,tests	rust-cli
 scripts/__audit_restore_proof.sh	175	makefile,tests	rust-cli
 scripts/__backup.sh	997	tui,scripts,makefile,panel,docs,tests,docker-compose.yml	rust-service
