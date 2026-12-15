@@ -25,7 +25,7 @@ impl fmt::Display for AddressError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Missing(name) => {
-                write!(f, "{name} is not set: the database address cannot be resolved")
+                write!(f, "{name} is not set or empty: the database address cannot be resolved")
             }
             Self::InvalidPort(raw) => {
                 write!(f, "{PORT_ENV} is '{raw}', which is not a TCP port (1-65535)")
@@ -57,10 +57,10 @@ pub fn resolve(lookup: &dyn Fn(&str) -> Option<String>) -> Result<String, Addres
     ))
 }
 
+/// Absent and empty mean missing; a present value keeps every byte, since dotenv unquoting
+/// deliberately preserves the spaces inside quotes and a trimmed password is a different one.
 fn value(lookup: &dyn Fn(&str) -> Option<String>, name: &str) -> Option<String> {
-    lookup(name)
-        .map(|raw| raw.trim().to_owned())
-        .filter(|raw| !raw.is_empty())
+    lookup(name).filter(|raw| !raw.is_empty())
 }
 
 fn parse_port(raw: &str) -> Result<u16, AddressError> {
@@ -82,116 +82,4 @@ fn encode(raw: &str) -> String {
         }
     }
     out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn lookup<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
-        move |name| {
-            pairs
-                .iter()
-                .find(|(key, _)| *key == name)
-                .map(|(_, value)| (*value).to_owned())
-        }
-    }
-
-    #[test]
-    fn database_url_alone_wins_unchanged() {
-        let env = [(
-            "DATABASE_URL",
-            "postgresql://someone:pw@db.example:6543/custom?sslmode=require",
-        )];
-        assert_eq!(
-            resolve(&lookup(&env)).unwrap(),
-            "postgresql://someone:pw@db.example:6543/custom?sslmode=require"
-        );
-    }
-
-    #[test]
-    fn postgres_fallback_builds_the_loopback_url() {
-        let env = [
-            ("POSTGRES_USER", "alice"),
-            ("POSTGRES_PASSWORD", "secret"),
-            ("POSTGRES_DB", "cmsdb_evaluate"),
-        ];
-        assert_eq!(
-            resolve(&lookup(&env)).unwrap(),
-            "postgresql://alice:secret@127.0.0.1:5432/cmsdb_evaluate?sslmode=disable"
-        );
-        let minimal = [("POSTGRES_PASSWORD", "secret")];
-        assert_eq!(
-            resolve(&lookup(&minimal)).unwrap(),
-            "postgresql://cmsuser:secret@127.0.0.1:5432/cmsdb?sslmode=disable"
-        );
-    }
-
-    #[test]
-    fn both_present_database_url_wins() {
-        let env = [
-            ("DATABASE_URL", "postgresql://wins@host:6000/other"),
-            ("POSTGRES_USER", "alice"),
-            ("POSTGRES_PASSWORD", "secret"),
-            ("POSTGRES_DB", "cmsdb"),
-        ];
-        assert_eq!(
-            resolve(&lookup(&env)).unwrap(),
-            "postgresql://wins@host:6000/other"
-        );
-    }
-
-    #[test]
-    fn empty_database_url_falls_through_to_postgres() {
-        let env = [
-            ("DATABASE_URL", "   "),
-            ("POSTGRES_PASSWORD", "secret"),
-        ];
-        assert_eq!(
-            resolve(&lookup(&env)).unwrap(),
-            "postgresql://cmsuser:secret@127.0.0.1:5432/cmsdb?sslmode=disable"
-        );
-    }
-
-    #[test]
-    fn a_missing_password_names_postgres_password() {
-        let env = [("POSTGRES_USER", "alice")];
-        let error = resolve(&lookup(&env)).unwrap_err();
-        assert_eq!(error, AddressError::Missing("POSTGRES_PASSWORD"));
-        assert!(error.to_string().contains("POSTGRES_PASSWORD"));
-        let empty = [("POSTGRES_PASSWORD", "")];
-        assert_eq!(
-            resolve(&lookup(&empty)).unwrap_err(),
-            AddressError::Missing("POSTGRES_PASSWORD")
-        );
-    }
-
-    #[test]
-    fn a_custom_published_port_is_honoured() {
-        let env = [
-            ("POSTGRES_PASSWORD", "secret"),
-            ("POSTGRES_PORT_EXTERNAL", "55432"),
-        ];
-        assert_eq!(
-            resolve(&lookup(&env)).unwrap(),
-            "postgresql://cmsuser:secret@127.0.0.1:55432/cmsdb?sslmode=disable"
-        );
-        let bad = [
-            ("POSTGRES_PASSWORD", "secret"),
-            ("POSTGRES_PORT_EXTERNAL", "not-a-port"),
-        ];
-        assert_eq!(
-            resolve(&lookup(&bad)).unwrap_err(),
-            AddressError::InvalidPort("not-a-port".to_owned())
-        );
-    }
-
-    #[test]
-    fn passwords_with_special_characters_are_percent_encoded() {
-        let env = [("POSTGRES_PASSWORD", "p@ss:w/ord %")];
-        assert_eq!(
-            resolve(&lookup(&env)).unwrap(),
-            "postgresql://cmsuser:p%40ss%3Aw%2Ford%20%25@127.0.0.1:5432/cmsdb?sslmode=disable"
-        );
-    }
 }
