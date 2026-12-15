@@ -156,6 +156,14 @@ if [[ $# -ge 2 && "$1" == "db" && ( "${2:-}" == "create" || "${2:-}" == "rename"
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `db init|sync|migrate` is Rust (`backend/crates/cms-cli`): the binary answers `db init`'s pre-database
+# refusals itself and hands the database work to the script that still owns it; `db sync` runs
+# `make prisma-sync` and `db migrate` runs scripts/__db_migrate.sh.
+if [[ $# -ge 2 && "$1" == "db" && ( "${2:-}" == "init" || "${2:-}" == "sync" || "${2:-}" == "migrate" ) ]]; then
+  _bin="$(rust_bin cms-db cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # `panel <area> <verb> [args]` performs a panel action itself, in-process, with no panel server
 # up — never by calling panel HTTP. scripts/__panel_action.sh is the single authority for how the
 # action runs (bun inside the panel package, importing the same module the panel's server actions

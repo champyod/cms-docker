@@ -39,11 +39,24 @@ capture_shape() {
   printf 'answers: captured %s (exit %s)\n' "$name" "$code"
 }
 
+# `db init`'s pre-database refusals are the script's words; capture them from the script itself, never from
+# the binary that now answers them.
+capture_script() {
+  local name="$1" code
+  shift
+  mkdir -p "$CAPTURES/$name"
+  set +e
+  ( cd "$ROOT" && bash "$@" ) >"$CAPTURES/$name/stdout" 2>"$CAPTURES/$name/stderr"
+  code=$?
+  set -e
+  printf '%s\n' "$code" >"$CAPTURES/$name/exit"
+  printf 'answers: captured %s from the script (exit %s)\n' "$name" "$code"
+}
+
 # `help` is not re-captured: its reference is the text the shell printed before the move, and the shim now
 # execs the binary — capturing it again would compare the binary with itself.
 capture_all() {
-  capture_shape verify-none verify
-  capture_shape verify-nope verify nope
+  capture_script db-init-no-env scripts/__cms-db-init.sh
 }
 
 compare() {
@@ -93,6 +106,7 @@ check() {
   check_shape db-use-none "$DB_BIN" use || failed=1
   check_shape db-use-bad "$DB_BIN" use 'bad!name' || failed=1
   check_shape db-use-unknown "$DB_BIN" use nosuch || failed=1
+  check_shape db-init-no-env "$DB_BIN" init || failed=1
   return "$failed"
 }
 

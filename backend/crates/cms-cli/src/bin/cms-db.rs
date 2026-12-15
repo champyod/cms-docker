@@ -25,6 +25,9 @@ fn main() -> ExitCode {
             }
         }
     }
+    if verb == "init" {
+        return init();
+    }
     hand_off(&args)
 }
 
@@ -78,25 +81,63 @@ fn print(text: &str) -> ExitCode {
     }
 }
 
+/// `db init` answers its two pre-database refusals here; anything past them is the script's work.
+fn init() -> ExitCode {
+    let text = match std::fs::read_to_string(".env") {
+        Ok(text) => text,
+        Err(_) => {
+            eprintln!("[FAIL] Error: .env not found — run 'make env' or './cms config sync' first.");
+            return ExitCode::from(1);
+        }
+    };
+    let password = cms_cli::dotenv::value(&text, "POSTGRES_PASSWORD").unwrap_or_default();
+    if password.is_empty() {
+        eprintln!("[FAIL] POSTGRES_PASSWORD is empty or missing in .env");
+        return ExitCode::from(1);
+    }
+    hand_off(&["init".to_owned()])
+}
+
 fn hand_off(args: &[String]) -> ExitCode {
     let verb = args.first().map(String::as_str).unwrap_or("");
+    if verb == "sync" {
+        return run_at_root("make", &["prisma-sync"]);
+    }
     let name = match verb {
         "use" => "__db_use.sh",
+        "init" => "__cms-db-init.sh",
+        "migrate" => "__db_migrate.sh",
         _ => "__db_admin.sh",
     };
     let Some(script) = repo_root().map(|root| root.join("scripts").join(name)) else {
         eprintln!("cms-db: cannot locate scripts/{name} (set CMS_REPO_ROOT)");
         return ExitCode::from(2);
     };
-    // `db use` takes a bare name; the admin verbs take the verb and their arguments.
+    // `db use` takes a bare name; `db init` none; the other verbs take the verb and their arguments.
     let passed: Vec<&String> = match verb {
         "use" => args.get(1).into_iter().collect(),
+        "init" => Vec::new(),
+        "migrate" => args.iter().skip(1).collect(),
         _ => args.iter().collect(),
     };
     match Command::new("bash").arg(&script).args(passed).status() {
         Ok(status) => ExitCode::from(status.code().and_then(|code| u8::try_from(code).ok()).unwrap_or(1)),
         Err(error) => {
             eprintln!("cms-db: cannot run {}: {error}", script.display());
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run_at_root(program: &str, args: &[&str]) -> ExitCode {
+    let Some(root) = repo_root() else {
+        eprintln!("cms-db: cannot locate the repo root (set CMS_REPO_ROOT)");
+        return ExitCode::from(2);
+    };
+    match Command::new(program).args(args).current_dir(root).status() {
+        Ok(status) => ExitCode::from(status.code().and_then(|code| u8::try_from(code).ok()).unwrap_or(1)),
+        Err(error) => {
+            eprintln!("cms-db: cannot run {program}: {error}");
             ExitCode::from(2)
         }
     }
