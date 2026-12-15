@@ -1,7 +1,7 @@
 //! `./cms db …`: the answers that do not reach the cluster are made here, in Rust — the `--dry-run`
-//! plans, the identifier and same-name refusals, and the usage a wrong arity prints. Every shape that
-//! reaches the cluster itself hands off to `scripts/__db_admin.sh`, which stays the one authority for a
-//! mutating path until it is ported.
+//! plans, the identifier and same-name refusals, and the usage a wrong arity prints. `db init` runs its
+//! whole flow here (`cms_cli::db::init`); every other shape that reaches the cluster hands off to its
+//! script, which stays the one authority for a mutating path until it is ported.
 
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
@@ -36,7 +36,7 @@ fn main() -> ExitCode {
         }
     }
     if verb == "init" {
-        return init();
+        return cms_cli::db::init::run();
     }
     if verb == "sync" {
         return sync();
@@ -163,25 +163,6 @@ fn print(text: &str) -> ExitCode {
     }
 }
 
-/// `db init` answers its two pre-database refusals here; anything past them is the script's work.
-fn init() -> ExitCode {
-    let text = match std::fs::read_to_string(".env") {
-        Ok(text) => text,
-        Err(_) => {
-            eprintln!(
-                "[FAIL] Error: .env not found — run 'make env' or './cms config sync' first."
-            );
-            return ExitCode::from(1);
-        }
-    };
-    let password = cms_cli::dotenv::value(&text, "POSTGRES_PASSWORD").unwrap_or_default();
-    if password.is_empty() {
-        eprintln!("[FAIL] POSTGRES_PASSWORD is empty or missing in .env");
-        return ExitCode::from(1);
-    }
-    hand_off(&["init".to_owned()], false)
-}
-
 /// `db sync`'s first step is `scripts/__apply_sql.sh --bootstrap-roles`, which refuses when there is no
 /// `.env`; answering it here stops a missing `.env` before make starts.
 fn sync() -> ExitCode {
@@ -295,31 +276,29 @@ fn active_profile_of() -> Option<String> {
     Some(active_profile(&text).unwrap_or_else(|| "default".to_owned()))
 }
 
-/// The probe runs inside the container, as the script's does. `None` leaves an unreadable answer to the relay.
+/// The probe runs inside the container, as the script's does, through the same `docker_exec_db` handover:
+/// a `PGPASSWORD=<value>` argument would put the secret on this process's command line. `None` leaves an
+/// unreadable answer to the relay.
 fn database_check() -> Option<Target> {
     let text = std::fs::read_to_string(".env").unwrap_or_default();
-    let user = value_or(&text, "POSTGRES_USER", "cmsuser");
-    let name = value_or(&text, "POSTGRES_DB", "cmsdb");
-    let port = value_or(&text, "POSTGRES_PORT", "5432");
+    let user = cms_cli::dotenv::value_or(&text, "POSTGRES_USER", "cmsuser");
+    let name = cms_cli::dotenv::value_or(&text, "POSTGRES_DB", "cmsdb");
+    let port = cms_cli::dotenv::value_or(&text, "POSTGRES_PORT", "5432");
     let pass = cms_cli::dotenv::value(&text, "POSTGRES_PASSWORD").unwrap_or_default();
     let container = env_or("CMS_DB_CONTAINER", "cms-database");
     let query = format!("SELECT 1 FROM pg_database WHERE datname = '{name}'");
-    let out = Command::new("docker")
-        .args([
-            "exec",
-            "-e",
-            &format!("PGPASSWORD={pass}"),
-            &container,
-            "psql",
-            "-U",
-            &user,
-            "-d",
-            "postgres",
-            "-tAc",
-            &query,
-        ])
-        .output()
-        .ok()?;
+    let exec = [
+        "-i",
+        container.as_str(),
+        "psql",
+        "-U",
+        user.as_str(),
+        "-d",
+        "postgres",
+        "-tAc",
+        query.as_str(),
+    ];
+    let out = cms_cli::docker::exec_db(&pass, &[], &exec, None).ok()?;
     let answer: String = String::from_utf8_lossy(&out.stdout)
         .chars()
         .filter(|character| !character.is_whitespace())
@@ -330,12 +309,6 @@ fn database_check() -> Option<Target> {
         user,
         port,
     })
-}
-
-fn value_or(text: &str, key: &str, fallback: &str) -> String {
-    cms_cli::dotenv::value(text, key)
-        .filter(|value| !value.is_empty())
-        .unwrap_or_else(|| fallback.to_owned())
 }
 
 struct Target {
@@ -443,7 +416,6 @@ fn hand_off(args: &[String], guard: bool) -> ExitCode {
     let verb = args.first().map(String::as_str).unwrap_or("");
     let name = match verb {
         "use" => "__db_use.sh",
-        "init" => "__cms-db-init.sh",
         "migrate" => "__db_migrate.sh",
         _ => "__db_admin.sh",
     };
@@ -451,10 +423,9 @@ fn hand_off(args: &[String], guard: bool) -> ExitCode {
         eprintln!("cms-db: cannot locate scripts/{name} (set CMS_REPO_ROOT)");
         return ExitCode::from(2);
     };
-    // `db use` takes a bare name; `db init` none; the other verbs take the verb and their arguments.
+    // `db use` takes a bare name; the other verbs take the verb and their arguments.
     let passed: Vec<&String> = match verb {
         "use" => args.get(1).into_iter().collect(),
-        "init" => Vec::new(),
         "migrate" => args.iter().skip(1).collect(),
         _ => args.iter().collect(),
     };

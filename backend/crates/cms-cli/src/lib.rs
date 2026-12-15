@@ -1,6 +1,8 @@
 //! The control plane's own text: the usage the shell `./cms` printed for `help`, now owned here so the
 //! verb table has one author and the answer is compared byte for byte.
 
+pub mod db;
+pub mod docker;
 pub mod dotenv;
 
 /// `./cms help`'s answer, verbatim. The shell's copy was the reference when this moved; the capture in

@@ -9,6 +9,13 @@ pub fn value(text: &str, key: &str) -> Option<String> {
     Some(unquote(&raw.replace('\r', "")))
 }
 
+/// A value with the default the scripts apply when the key is missing or empty.
+pub fn value_or(text: &str, key: &str, fallback: &str) -> String {
+    value(text, key)
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| fallback.to_owned())
+}
+
 fn unquote(raw: &str) -> String {
     let quoted = raw.len() >= 2
         && ((raw.starts_with('\'') && raw.ends_with('\''))

@@ -1,14 +1,8 @@
-//! Owns the schema: applies the ordered migration set to a database and records what ran.
+//! Applies the ordered migration set to a database and records what ran. The set itself lives in the
+//! library, so `db init` applies the same SQL.
 
+use cms_migrate::MIGRATIONS;
 use postgres::{Client, NoTls};
-
-const MIGRATIONS: &[(&str, &str)] = &[
-    ("0000_roles", include_str!("../migrations/0000_roles.sql")),
-    (
-        "0001_core_schema",
-        include_str!("../migrations/0001_core_schema.sql"),
-    ),
-];
 
 fn ensure_bookkeeping(client: &mut Client) -> Result<(), postgres::Error> {
     client.batch_execute(
