@@ -2,7 +2,7 @@
 
 `./cms db create <name>` and `./cms db rename <old> <new>` create and rename a PostgreSQL database inside the running `cms-database` container; `./cms db migrate` then applies the full migration history to whichever database is active (§6.5). All three are listed in `./cms help`.
 
-The first two are implemented in bash: `cms` intercepts them in a shim and delegates to `scripts/__db_admin.sh`, which is the single authority for the container-side SQL, the authorisation policy and the exit codes, because the Rust TUI's `db` subcommand predates them. `db migrate` goes the other way — it is a real Rust verb that runs `make db-migrate`, which delegates to `scripts/__db_migrate.sh`.
+The first two are implemented in bash: `cms` intercepts them in a shim and delegates to `scripts/__db_admin.sh`, which is the single authority for the container-side SQL, the authorisation policy and the exit codes, because the Rust TUI's `db` subcommand predates them. `db migrate` goes the other way — it is a real Rust verb (`backend/crates/cms-cli`) that runs `make cms-init` and `make prisma-sync` itself and then verifies the result.
 
 Read this document together with [`DB-MIGRATION-CUTOVER-RUNBOOK.md`](DB-MIGRATION-CUTOVER-RUNBOOK.md). That runbook owns schema, roles, RLS and the migration history; this one owns the database *name* and which profile points at it. Neither duplicates the other.
 
@@ -202,13 +202,13 @@ make cms-init
 make prisma-sync
 ```
 
-`make cms-init` runs `scripts/__cms-db-init.sh`, which on a genuinely empty database runs `cmsInitDB` (26 tables, 5 enums, 5 domains, 46 CHECK constraints) and applies `scripts/__fix_db_schema.sql`. `make prisma-sync` bootstraps the two roles and then runs `prisma migrate deploy` plus the permission seed. The two migrations that enable and force RLS on every application table run inside that history, so **a database that skipped them is not hardened** and must not be exposed.
+`make cms-init` runs `./cms db init`, which on a genuinely empty database applies the Rust core-schema migrations (26 tables, 5 enums, 5 domains, 46 CHECK constraints) and applies `scripts/__fix_db_schema.sql`. `make prisma-sync` bootstraps the two roles and then runs `prisma migrate deploy` plus the permission seed. The two migrations that enable and force RLS on every application table run inside that history, so **a database that skipped them is not hardened** and must not be exposed.
 
 [`DB-MIGRATION-CUTOVER-RUNBOOK.md`](DB-MIGRATION-CUTOVER-RUNBOOK.md) §3 owns the detail of both steps, §4 the verification queries, §5 the failure handling. Do not treat §6.4 as optional: services pointed at an unmigrated database fail at connect time with a missing-relation error.
 
 ### 6.5 Migrate: apply the schema to the active database
 
-`./cms db migrate` — also `make db-migrate`, or the **Migrate Database** row on the TUI Database page — runs §6.4 for you and then verifies the result. Its authority is `scripts/__db_migrate.sh`.
+`./cms db migrate` — also `make db-migrate`, or the **Migrate Database** row on the TUI Database page — runs §6.4 for you and then verifies the result. Its authority is the Rust `cms-db` binary (`backend/crates/cms-cli`).
 
 It migrates the database `.env` describes: the active `[db_<profile>]` that `./cms db use <profile>` selects. It never writes `config.toml`, never creates or renames a database and never switches profiles. The full rotation flow is therefore:
 
@@ -220,10 +220,10 @@ It migrates the database `.env` describes: the active `[db_<profile>]` that `./c
 
 `db use` has to come first: every step below reads `.env`.
 
-To see what it would run without running it, call the script directly — neither `make db-migrate` nor the Rust verb takes `--dry-run`:
+To see what it would run without running it, ask for the plan — `make db-migrate` does not take `--dry-run`, the verb does:
 
 ```bash
-bash scripts/__db_migrate.sh --dry-run
+./cms db migrate --dry-run
 ```
 
 **Hard-fails**, each naming the command to run:
@@ -237,7 +237,7 @@ bash scripts/__db_migrate.sh --dry-run
 | no terminal and no `CONFIRM_DB_MIGRATE=yes` | re-run with `CONFIRM_DB_MIGRATE=yes` |
 | base schema absent, or a table missing enabled+forced RLS | fix the failing step above, then re-run |
 
-**Handled on its own**, because both steps are idempotent: an empty database (`cms-init` runs `cmsInitDB`), a partially built one (the P3005 baseline resolve), an already migrated one, the old `POSTGRES_*`-in-`[core]` layout and the new `[db_*]` layout, and any custom `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_PORT` — every step reads them from `.env`.
+**Handled on its own**, because both steps are idempotent: an empty database (`cms-init` applies the core-schema migrations), a partially built one (the P3005 baseline resolve), an already migrated one, the old `POSTGRES_*`-in-`[core]` layout and the new `[db_*]` layout, and any custom `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_PORT` — every step reads them from `.env`.
 
 The verdict is the result, not the exit code: `to_regclass('public.contests')` must be true, and the §7.6 query must return nothing but `_prisma_migrations`. Anything else exits 1 and prints the gap.
 

@@ -1,7 +1,7 @@
 -- cmsInitDB compatibility patches for admin-panel and core schema drift
 -- WHY: cmsInitDB (Python) creates the core CMS tables but predates several
 -- admin-panel and performance columns; this script runs via `make cms-init`
--- (scripts/__cms-db-init.sh) to ensure those columns exist on fresh or
+-- (`./cms db init`) to ensure those columns exist on fresh or
 -- long-running databases. It is idempotent (ADD COLUMN IF NOT EXISTS) and
 -- safe to re-run.
 

@@ -129,3 +129,17 @@ node = "R.7.5"
 state = "deleted"
 proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify --exclude-dir=.worktrees -- '__db_destroy_guard.sh' ."
 min = 0
+
+[[candidate]]
+path = "scripts/__cms-db-init.sh"
+node = "R.7.4.2"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-cli --lib --quiet"
+min = 11
+
+[[candidate]]
+path = "scripts/__db_migrate.sh"
+node = "R.7.4.2"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-cli --test migrate_steps --quiet"
+min = 3

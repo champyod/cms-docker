@@ -14,7 +14,7 @@ How to take the production database from the pre-RBAC schema onto the Prisma-man
 
 ## 1. What the upgrade does to the database
 
-- **One target schema, two starting points.** A fresh install runs `cmsInitDB` (26 tables, 5 enums, 5 domains, 46 CHECK constraints); an upgrade skips `cmsInitDB` because the `contests` table already exists. Both paths then run the same guarded migrations and converge on the identical schema with identical grants.
+- **One target schema, two starting points.** A fresh install applies the Rust core-schema migrations, which create the 26 tables, 5 enums, 5 domains and 46 CHECK constraints; an upgrade skips them because the `contests` table already exists. Both paths then run the same guarded migrations and converge on the identical schema with identical grants.
 - The 6 RBAC tables — `permissions`, `groups`, `group_permissions`, `admin_groups`, `admin_permission_overrides`, `audit_log` — are created by the migration history only.
 - Every application table ends with ROW LEVEL SECURITY **enabled and forced**. `_prisma_migrations` (Prisma's own ledger) is the only table in `public` without RLS.
 - Exactly two database roles: `cmsuser` (owner, demoted) and `cms_backup` (BYPASSRLS, SELECT-only, no membership in `cmsuser`, used by `pg_dump`). On the current production database `cms_backup` does not exist yet — it is created during this upgrade.
@@ -59,10 +59,10 @@ It performs, in order:
 
 ### 3.1 `make cms-init`
 
-`scripts/__cms-db-init.sh`:
+`make cms-init` runs `./cms db init` (`backend/crates/cms-cli`), which:
 
 1. Verifies database connectivity using `.env`.
-2. **Skips `cmsInitDB` whenever the `contests` table exists** — the upgrade path always lands here. On a fresh database it runs `cmsInitDB`, which creates the 26 CMS tables, 5 enums, 5 domains and 46 CHECK constraints; the 6 RBAC tables are deliberately excluded.
+2. **Skips the core-schema migrations whenever the `contests` table exists** — the upgrade path always lands here. On a fresh database it applies the Rust role and core-schema migrations, which create the 26 CMS tables, 5 enums, 5 domains and 46 CHECK constraints; the 6 RBAC tables are deliberately excluded.
 3. Applies `scripts/__fix_db_schema.sql` — idempotent column patches (see §7).
 
 ### 3.2 `make prisma-sync`

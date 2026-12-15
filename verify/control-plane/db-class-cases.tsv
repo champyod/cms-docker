@@ -1,15 +1,15 @@
 leaf	row	verb	env	ref	binary_args
-db-migrate-answers	db-migrate-dry	migrate	none	scripts/__db_migrate.sh --dry-run	--dry-run
-db-migrate-answers	db-migrate-help	migrate	none	scripts/__db_migrate.sh --help	--help
-db-migrate-answers	db-migrate-arg	migrate	none	scripts/__db_migrate.sh --nope	--nope
+db-migrate-answers	db-migrate-dry	migrate	none	cms db migrate --dry-run	--dry-run
+db-migrate-answers	db-migrate-help	migrate	none	cms db migrate --help	--help
+db-migrate-answers	db-migrate-arg	migrate	none	cms db migrate --nope	--nope
 db-init-sync-refusals	db-sync-noenv	sync	no-env	scripts/__apply_sql.sh --bootstrap-roles	
-db-migrate-gate	db-migrate-noenv	migrate	no-env	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-stopped	migrate	stub-stopped	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-no-profile	migrate	stub-profile-missing	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-no-db-name	migrate	stub-profile-no-db	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-absent	migrate	stub-no-database	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-no-terminal	migrate	stub-no-terminal	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-ordered	migrate	stub-ordered	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-tty-yes	migrate	stub-tty-yes	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-tty-no	migrate	stub-tty-no	scripts/__db_migrate.sh	
-db-migrate-gate	db-migrate-tty-empty	migrate	stub-tty-empty	scripts/__db_migrate.sh	
+db-migrate-gate	db-migrate-noenv	migrate	no-env	cms db migrate	
+db-migrate-gate	db-migrate-stopped	migrate	stub-stopped	cms db migrate	
+db-migrate-gate	db-migrate-no-profile	migrate	stub-profile-missing	cms db migrate	
+db-migrate-gate	db-migrate-no-db-name	migrate	stub-profile-no-db	cms db migrate	
+db-migrate-gate	db-migrate-absent	migrate	stub-no-database	cms db migrate	
+db-migrate-gate	db-migrate-no-terminal	migrate	stub-no-terminal	cms db migrate	
+db-migrate-gate	db-migrate-ordered	migrate	stub-ordered	cms db migrate	
+db-migrate-gate	db-migrate-tty-yes	migrate	stub-tty-yes	cms db migrate	
+db-migrate-gate	db-migrate-tty-no	migrate	stub-tty-no	cms db migrate	
+db-migrate-gate	db-migrate-tty-empty	migrate	stub-tty-empty	cms db migrate	

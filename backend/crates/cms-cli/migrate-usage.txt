@@ -1,5 +1,5 @@
 Usage:
-  __db_migrate.sh [--dry-run]
+  ./cms db migrate [--dry-run]
 
   Applies the full migration history to the ACTIVE database: role bootstrap,
   base schema, prisma migrate deploy (RLS included) and the permission seed.

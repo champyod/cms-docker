@@ -566,8 +566,8 @@ ensure_generated_dir_perms() {
 # A call that needs a second secret in the container passes it the same way —
 # `NAME=VALUE` before the exec args arrives as both an assignment for the client
 # and a bare `-e NAME` for the container — so no caller reintroduces the `=value`
-# form for a variable of its own (e.g. CMS_DB_PWD for __cms-db-init.sh's
-# `bash -c`). A NAME=VALUE pair is unambiguous at the front of the argument list:
+# form for a variable of its own (e.g. CMS_DB_PWD for the `bash -c` that syncs
+# a password inside the container). A NAME=VALUE pair is unambiguous at the front of the argument list:
 # a docker exec flag starts with `-` and a container name cannot contain `=`.
 # This is also how a caller announces the identity it acts as: the database's policies
 # read `cms.actor`, libpq reads it from `PGOPTIONS`, and `PGOPTIONS=...` handed here

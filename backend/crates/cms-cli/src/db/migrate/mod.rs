@@ -1,6 +1,7 @@
-//! `db migrate`'s verify half, run here instead of through `scripts/__db_migrate.sh`'s
-//! `verify_migrated`: the same three probes in the same order, the same verdict sentences, over a TCP
-//! connection as the migrator role — `DATABASE_URL`, else the loopback address `.env` publishes for it.
+//! `db migrate`'s step half and verify half, run here: `make cms-init` then `make prisma-sync` in
+//! the deleted script's own framing (`steps`), then the same three read-only probes in the same
+//! order with the same verdict sentences, over a TCP connection as the migrator role — `DATABASE_URL`,
+//! else the loopback address `.env` publishes for it.
 
 use std::process::ExitCode;
 
@@ -8,8 +9,11 @@ use postgres::{Client, NoTls};
 
 use crate::dotenv;
 
+mod steps;
 mod verify;
 
+pub use steps::run as run_steps;
+pub use steps::{STEPS, failure};
 pub use verify::{Probes, Repo, Verdict, check, verify};
 
 /// The migrator-role connection: it opens at probe 1 and the same client answers the rest, so a
@@ -57,9 +61,10 @@ impl Probes for Link {
     }
 }
 
-/// The verify step `cms-db migrate` runs after the guarded relay, over `DATABASE_URL` or the migrator
-/// role's address from `.env`. `None` when neither resolves, so the command reports the refusal itself.
-pub fn run() -> Option<ExitCode> {
+/// The verify step `cms-db migrate` runs after the two make steps, over `DATABASE_URL` or the
+/// migrator role's address from `.env`. `None` when neither resolves, so the command reports the
+/// refusal itself.
+pub fn run_verify() -> Option<ExitCode> {
     let mut link = Link::open(address()?);
     let repo = Repo::on_disk();
     let answer = verify(&mut link, &repo);

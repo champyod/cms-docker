@@ -59,7 +59,7 @@ Examples:
   ./cms db create cmsdb_evaluate --dry-run
   ./cms db use evaluate
   ./cms db migrate
-  bash scripts/__db_migrate.sh --dry-run   # print the migration steps, change nothing
+  ./cms db migrate --dry-run   # print the migration steps, change nothing
   ./cms backup drill
   ./cms panel registry bind cms-proxy-1 --contest 9
   ./cms panel config show 9 --reason 'day two goes live'

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/test_db_init_rust.sh — pin what `cms-db init` runs itself: the connectivity probe, the password
 # sync the probe falls back to, the `contests` check, the two Rust migrations and the Admin UI patch, in
-# that order, with the password never on a command line and `scripts/__cms-db-init.sh` never executed.
+# that order, with the password never on a command line and no db-init shell marker ever executed.
 #
 # WHY stubs: every real step is DDL against a live database, which this gate must not touch. `docker` is
 # stubbed, so what is asserted is the decision the binary makes — which call, in which order, with which
@@ -96,11 +96,11 @@ new_sandbox() {
   mkdir -p "${SB}/bin" "${SB}/scripts" "${SB}/stdin"
   install_stubs
   cp "${REPO_ROOT}/scripts/__fix_db_schema.sql" "${SB}/scripts/"
-  cat > "${SB}/scripts/__cms-db-init.sh" <<'MARKER'
+  cat > "${SB}/scripts/__db_init_marker.sh" <<'MARKER'
 #!/usr/bin/env bash
-printf 'scripts/__cms-db-init.sh ran\n' >> "$(dirname "$0")/../db-init-marker"
+printf 'the db-init marker ran\n' >> "$(dirname "$0")/../db-init-marker"
 MARKER
-  chmod +x "${SB}/scripts/__cms-db-init.sh"
+  chmod +x "${SB}/scripts/__db_init_marker.sh"
   : > "${SB}/calls"
   : > "${SB}/env"
   : > "${SB}/make.log"
@@ -193,9 +193,9 @@ common_assertions() {
     ok "docker exec on cms-log-service cmsInitDB never happens"
   fi
   if [[ -e "${SB}/db-init-marker" ]]; then
-    no "scripts/__cms-db-init.sh is never executed"
+    no "the db-init shell marker is never executed"
   else
-    ok "scripts/__cms-db-init.sh is never executed"
+    ok "the db-init shell marker is never executed"
   fi
   if [[ -s "${SB}/make.log" ]]; then
     no "nothing shells out to make"

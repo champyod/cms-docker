@@ -209,14 +209,11 @@ printf '\n== scripts measured NOT to need an identity carry none ==\n'
 #   __apply_sql.sh       applies role/RLS/hardening files — DDL and role statements, which no policy
 #                        covers — and verifies them against pg_class. Its one DML path is
 #                        --pre-push, which writes cms_legacy and reads admins, whose SELECT is public.
-#   __cms-db-init.sh     SELECT 1, information_schema, and scripts/__fix_db_schema.sql, which is DDL.
-#   __db_migrate.sh      probes pg_database, to_regclass, _prisma_migrations (exempt from RLS) and
-#                        pg_class. Every schema step it runs is `make`, which acts as the core.
 #   __db_admin.sh        pg_database, plus single-user mode as the postgres superuser.
 #   __db_use.sh          pg_database only.
 #   __backup.sh          pg_dump as cms_backup, which is BYPASSRLS precisely so a dump sees all rows;
 #                        its one psql is SHOW server_version, which reads no table.
-for script in __apply_sql.sh __cms-db-init.sh __db_migrate.sh __db_admin.sh __db_use.sh __backup.sh; do
+for script in __apply_sql.sh __db_admin.sh __db_use.sh __backup.sh; do
   if grep -q 'PGOPTIONS' "${SCRIPTS}/${script}"; then
     no "${script}: carries an identity it was measured not to need — justify it or drop it"
   else
@@ -445,14 +442,6 @@ ${block}"
     no "restore: the owner's COPY reported '${copy_owner}', ${landed} row(s), FORCE='${force_back}' — expected COPY 1, 1, t"
   fi
 
-  # ── The scripts that were measured not to need an actor: their statements, run as cmsuser ──
-  probe="$(as_cmsuser "SELECT 1 FROM information_schema.tables WHERE table_name = 'contests';" | scalar)"
-  if [[ "$probe" == "1" ]]; then
-    ok "__cms-db-init.sh: its information_schema probe answers with no actor (a catalog, not a policy table)"
-  else
-    no "__cms-db-init.sh: the information_schema probe returned '${probe}' with no actor — expected 1"
-  fi
-
   ddl="$(as_cmsuser "ALTER TABLE public.contests ADD COLUMN IF NOT EXISTS actor_probe int;" 2>&1)"
   if ! grep -qi 'row-level security' <<<"$ddl"; then
     ok "__apply_sql.sh: DDL runs with no actor (no policy covers a schema change)"
@@ -471,7 +460,7 @@ ${block}"
 
   db_probe="$(as_cmsuser "SELECT 1 FROM pg_database WHERE datname = current_database();" | scalar)"
   if [[ "$db_probe" == "1" ]]; then
-    ok "__db_migrate.sh / __db_admin.sh / __db_use.sh: pg_database answers with no actor"
+    ok "__db_admin.sh / __db_use.sh: pg_database answers with no actor"
   else
     no "the pg_database probe returned '${db_probe}' with no actor — expected 1"
   fi

@@ -1,8 +1,8 @@
 //! `./cms db …`: the answers that do not reach the cluster are made here, in Rust — the `--dry-run`
-//! plans, the identifier and same-name refusals, and the usage a wrong arity prints. `db init` and
-//! `db sync` run their whole flow here (`cms_cli::db::init`, `cms_cli::db::sync`); every other shape
-//! that reaches the cluster hands off to its script, which stays the one authority for a mutating path
-//! until it is ported.
+//! plans, the identifier and same-name refusals, and the usage a wrong arity prints. `db init`,
+//! `db sync` and `db migrate` run their whole flow here (`cms_cli::db::init`, `cms_cli::db::sync`,
+//! `cms_cli::db::migrate`); the remaining verb shapes hand off to their script, which stays the one
+//! authority for a mutating path until it is ported.
 
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
@@ -44,18 +44,22 @@ fn main() -> ExitCode {
     }
     if verb == "migrate" {
         match migrate(&rest) {
-            Gate::Refused(answer) => return answer,
-            Gate::Guarded => {
-                let status = hand_off(&args, true);
-                if status != ExitCode::SUCCESS {
-                    return status;
-                }
-                return cms_cli::db::migrate::run().unwrap_or_else(|| ExitCode::from(1));
-            }
-            Gate::Plain => {}
+            None => {}
+            Some(Gate::Refused(answer)) => return answer,
+            Some(Gate::Guarded) => return guarded_migrate(),
         }
     }
-    hand_off(&args, false)
+    hand_off(&args)
+}
+
+/// The guarded run: `make cms-init`, then `make prisma-sync`, then the Rust verify half. A failed
+/// make step stops here and its `[FAIL]` sentence is the one the script printed.
+fn guarded_migrate() -> ExitCode {
+    let steps = cms_cli::db::migrate::run_steps();
+    if steps != ExitCode::SUCCESS {
+        return steps;
+    }
+    cms_cli::db::migrate::run_verify().unwrap_or_else(|| ExitCode::from(1))
 }
 
 /// `create` and `rename` answer everything that stops before the cluster: usage, the identifier and
@@ -177,65 +181,73 @@ const MIGRATE_PLAN: &str = include_str!("../../migrate-dry.txt");
 /// `db migrate --help`'s usage text, verbatim; `verify/control-plane/db-class/db-migrate-help/` is the capture.
 const MIGRATE_USAGE: &str = include_str!("../../migrate-usage.txt");
 
-/// `db migrate`'s first precondition: the active database is read from `.env`. A flag shape is the script's
-/// own (`--dry-run`, `--help`, an unknown argument) and stays with the relay.
+/// The migrate gate: the flags this binary answers, then the preconditions read from `.env` and the
+/// cluster. `None` returns the run to the caller.
 enum Gate {
     Refused(ExitCode),
     Guarded,
-    Plain,
 }
 
-fn migrate(rest: &[&str]) -> Gate {
+/// `db migrate`'s gate, in the order the answered things were asked: the flags this binary owns
+/// (`--dry-run`, `--help`, an unknown argument), then the preconditions. `None` when the guard cannot
+/// read an answer it has to trust, so the run continues instead of refusing a healthy database.
+fn migrate(rest: &[&str]) -> Option<Gate> {
     if rest == ["--dry-run"] {
-        return Gate::Refused(print(MIGRATE_PLAN));
+        return Some(Gate::Refused(print(MIGRATE_PLAN)));
     }
     if rest == ["--help"] || rest == ["-h"] {
-        return Gate::Refused(print(MIGRATE_USAGE));
+        return Some(Gate::Refused(print(MIGRATE_USAGE)));
     }
-    if let [argument] = rest {
-        eprintln!("Error: unknown argument '{argument}'.");
-        eprint!("{MIGRATE_USAGE}");
-        return Gate::Refused(ExitCode::from(1));
-    }
-    if !rest.is_empty() {
-        return Gate::Plain;
+    if let Some(answer) = flag_refusal(rest) {
+        return Some(Gate::Refused(answer));
     }
     if !std::path::Path::new(".env").is_file() {
         eprintln!(
             "[FAIL] no .env — this step reads the active database from it. Run: ./cms config sync"
         );
-        return Gate::Refused(ExitCode::from(1));
+        return Some(Gate::Refused(ExitCode::from(1)));
     }
     if let Some(message) = containers_refusal() {
-        return Gate::Refused(die(&message));
+        return Some(Gate::Refused(die(&message)));
     }
-    let Some(profile) = active_profile_of() else {
-        return Gate::Plain;
-    };
+    let profile = active_profile_of()?;
     if let Some(message) = profile_refusal(&profile) {
-        return Gate::Refused(die(&message));
+        return Some(Gate::Refused(die(&message)));
     }
     println!("[INFO] active database profile: db_{profile}");
-    let Some(target) = database_check() else {
-        return Gate::Plain;
-    };
+    let target = database_check()?;
     if !target.exists {
         eprintln!("Create it and point a profile at it before migrating:");
         eprintln!("    ./cms db create {}", target.name);
         eprintln!("    ./cms db use <profile>");
-        return Gate::Refused(die(&format!(
+        return Some(Gate::Refused(die(&format!(
             "database \"{}\" does not exist — nothing to migrate.",
             target.name
-        )));
+        ))));
     }
     println!(
         "[INFO] target database: {} (user {}, port {})",
         target.name, target.user, target.port
     );
     if let Some(answer) = confirm_migrate(&target.name) {
-        return answer;
+        return Some(answer);
     }
-    Gate::Guarded
+    Some(Gate::Guarded)
+}
+
+/// The script's own flag refusals: an unknown single argument, or any other argument list.
+fn flag_refusal(rest: &[&str]) -> Option<ExitCode> {
+    if let [argument] = rest {
+        eprintln!("Error: unknown argument '{argument}'.");
+        eprint!("{MIGRATE_USAGE}");
+        return Some(ExitCode::from(1));
+    }
+    if !rest.is_empty() {
+        eprintln!("Error: unknown argument '{}'.", rest.join(" "));
+        eprint!("{MIGRATE_USAGE}");
+        return Some(ExitCode::from(1));
+    }
+    None
 }
 
 /// The deliberate-moment gate: an explicit `CONFIRM_DB_MIGRATE=yes`, or the literal word typed at a terminal.
@@ -409,30 +421,27 @@ fn section_has_postgres_db(text: &str, want: &str) -> bool {
     false
 }
 
-fn hand_off(args: &[String], guard: bool) -> ExitCode {
+/// The remaining verb shapes hand off to their script: `db use` to `__db_use.sh` with the bare name,
+/// everything else to `__db_admin.sh` with the whole argument list. `db migrate` no longer comes here.
+fn hand_off(args: &[String]) -> ExitCode {
     let verb = args.first().map(String::as_str).unwrap_or("");
-    let name = match verb {
-        "use" => "__db_use.sh",
-        "migrate" => "__db_migrate.sh",
-        _ => "__db_admin.sh",
+    let name = if verb == "use" {
+        "__db_use.sh"
+    } else {
+        "__db_admin.sh"
     };
     let Some(script) = repo_root().map(|root| root.join("scripts").join(name)) else {
         eprintln!("cms-db: cannot locate scripts/{name} (set CMS_REPO_ROOT)");
         return ExitCode::from(2);
     };
     // `db use` takes a bare name; the other verbs take the verb and their arguments.
-    let passed: Vec<&String> = match verb {
-        "use" => args.get(1).into_iter().collect(),
-        "migrate" => args.iter().skip(1).collect(),
-        _ => args.iter().collect(),
+    let passed: Vec<&String> = if verb == "use" {
+        args.get(1).into_iter().collect()
+    } else {
+        args.iter().collect()
     };
     let mut command = Command::new("bash");
     command.arg(&script).args(passed);
-    if guard {
-        command
-            .env("CMS_GATE_DONE", "1")
-            .env("CMS_VERIFY_DONE", "1");
-    }
     match command.status() {
         Ok(status) => ExitCode::from(
             status

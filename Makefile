@@ -482,7 +482,7 @@ admin-dev-stop:
 
 # ---------------------------------------------------------------- infra / db / admin helpers
 cms-init:
-	@chmod +x scripts/__cms-db-init.sh && ./scripts/__cms-db-init.sh
+	@./cms db init
 
 prisma-sync:
 	@echo "Synchronizing Admin Panel schema via Prisma Migrate (forcing Prisma v6)..."
@@ -539,7 +539,7 @@ prisma-sync:
 
 # Migrate the ACTIVE database and verify the result.
 db-migrate:
-	@chmod +x scripts/__db_migrate.sh && ./scripts/__db_migrate.sh
+	@./cms db migrate
 
 admin-create:
 	@echo "Creating first Superadmin account..."

@@ -39,30 +39,22 @@ capture_shape() {
   printf 'answers: captured %s (exit %s)\n' "$name" "$code"
 }
 
-# `db init`'s pre-database refusals. Reference: the script's own words, run in a throwaway tree, so the
-# answer cannot depend on whether this checkout carries a live `.env` — and a gate run in a deployed
-# checkout never reaches a database at all.
+# `db init`'s pre-database refusals. The reference text was the script's own words, run in a
+# throwaway tree, so the answer cannot depend on whether this checkout carries a live `.env` — and a
+# gate run in a deployed checkout never reaches a database at all. The script is gone, so the two
+# `db-init-*` captures stand as the approved baseline and `capture_init` refuses to re-record them.
 init_tree() {
   local tree
   tree="$(mktemp -d)"
   mkdir -p "$tree/scripts/__lib"
-  cp "$ROOT/scripts/__cms-db-init.sh" "$tree/scripts/"
   cp "$ROOT/scripts/__lib/common.sh" "$tree/scripts/__lib/"
   printf '%s' "$tree"
 }
 
 capture_init() {
-  local name="$1" env_text="$2" tree code
-  tree="$(init_tree)"
-  [[ -z "$env_text" ]] || printf '%s\n' "$env_text" >"$tree/.env"
-  mkdir -p "$CAPTURES/$name"
-  set +e
-  ( cd "$tree" && bash "$tree/scripts/__cms-db-init.sh" ) >"$CAPTURES/$name/stdout" 2>"$CAPTURES/$name/stderr"
-  code=$?
-  set -e
-  rm -rf "$tree"
-  printf '%s\n' "$code" >"$CAPTURES/$name/exit"
-  printf 'answers: captured %s from the script (exit %s)\n' "$name" "$code"
+  local name="$1"
+  echo "answers: cannot re-capture $name — its reference script was retired; the committed capture is the baseline" >&2
+  exit 2
 }
 
 # `db create|rename` answers come from `scripts/__db_admin.sh` itself, never through `./cms`: the shim now
@@ -80,10 +72,9 @@ capture_admin() {
 }
 
 # `help` and `verify` are not re-captured: their reference is the text the shell printed before the move,
-# and the shim now execs the binary.
+# and the shim now execs the binary. `db init`'s two captures are not re-captured either, because the
+# script they were taken from is retired.
 capture_all() {
-  capture_init db-init-no-env ""
-  capture_init db-init-empty-password "POSTGRES_PASSWORD="
   capture_admin db-create-bad create Demo
   capture_admin db-create-reserved create postgres
   capture_admin db-create-dry-bad create Demo --dry-run

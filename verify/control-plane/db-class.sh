@@ -4,6 +4,9 @@
 # test — and a row is green only when stdout, stderr and the exit code are equal. A row whose `env` is
 # `no-env` or `stub-*` runs in a throwaway tree, so the answer cannot depend on whether this checkout
 # carries a `.env`; the stub tree also carries `.env`, `config.toml` and a stub `docker` on PATH.
+# The `db migrate` rows are check-only: their reference text used to come from the deleted migrate
+# script, so `ref` now names the verb, `capture` is not a way to re-record them, and the existing
+# captures under `db-class/` are the approved baseline.
 
 set -euo pipefail
 LC_ALL=C
@@ -39,11 +42,13 @@ rows() {
   awk -F'\t' -v leaf="$leaf" 'NR > 1 && (leaf == "" || $1 == leaf) { print $2 "\t" $3 "\t" $4 "\t" $5 "\t" $6 }' "$CASES"
 }
 
-# A throwaway tree with the scripts copied in, but never a `.env`.
+# A throwaway tree with the scripts that still exist copied in, but never a `.env`. The two db
+# scripts this class used to capture from are gone; `db migrate` runs its make steps in Rust now, so
+# the migrate rows are answered by the binary alone and `capture` cannot re-record them.
 make_tree() {
   tree="$(mktemp -d)"
   mkdir -p "$tree/scripts/__lib"
-  cp "$ROOT/scripts/__apply_sql.sh" "$ROOT/scripts/__cms-db-init.sh" "$ROOT/scripts/__db_migrate.sh" "$tree/scripts/"
+  cp "$ROOT/scripts/__apply_sql.sh" "$tree/scripts/"
   cp "$ROOT/scripts/__lib/common.sh" "$tree/scripts/__lib/"
 }
 
