@@ -39,10 +39,10 @@ capture_shape() {
   printf 'answers: captured %s (exit %s)\n' "$name" "$code"
 }
 
-# `db init` refuses before reading the database when the tree has no `.env`. Reference: the script's own
-# words, run in a throwaway tree, so the answer cannot depend on whether this checkout carries a live
-# `.env` — and a gate run in a deployed checkout never reaches a database at all.
-no_env_tree() {
+# `db init`'s pre-database refusals. Reference: the script's own words, run in a throwaway tree, so the
+# answer cannot depend on whether this checkout carries a live `.env` — and a gate run in a deployed
+# checkout never reaches a database at all.
+init_tree() {
   local tree
   tree="$(mktemp -d)"
   mkdir -p "$tree/scripts/__lib"
@@ -51,9 +51,10 @@ no_env_tree() {
   printf '%s' "$tree"
 }
 
-capture_no_env() {
-  local name="$1" tree code
-  tree="$(no_env_tree)"
+capture_init() {
+  local name="$1" env_text="$2" tree code
+  tree="$(init_tree)"
+  [[ -z "$env_text" ]] || printf '%s\n' "$env_text" >"$tree/.env"
   mkdir -p "$CAPTURES/$name"
   set +e
   ( cd "$tree" && bash "$tree/scripts/__cms-db-init.sh" ) >"$CAPTURES/$name/stdout" 2>"$CAPTURES/$name/stderr"
@@ -81,7 +82,8 @@ capture_admin() {
 # `help` and `verify` are not re-captured: their reference is the text the shell printed before the move,
 # and the shim now execs the binary.
 capture_all() {
-  capture_no_env db-init-no-env
+  capture_init db-init-no-env ""
+  capture_init db-init-empty-password "POSTGRES_PASSWORD="
   capture_admin db-create-bad create Demo
   capture_admin db-create-reserved create postgres
   capture_admin db-create-dry-bad create Demo --dry-run
@@ -129,11 +131,12 @@ check_shape() {
   return "$rc"
 }
 
-check_no_env() {
-  local name="$1" bin="$2" code rc tree
-  shift 2
+check_init() {
+  local name="$1" bin="$2" env_text="$3" code rc tree
+  shift 3
   [[ -x "$bin" ]] || fail "not built: $bin"
-  tree="$(no_env_tree)"
+  tree="$(init_tree)"
+  [[ -z "$env_text" ]] || printf '%s\n' "$env_text" >"$tree/.env"
   workdir="$(mktemp -d)"
   set +e
   ( cd "$tree" && CMS_REPO_ROOT="$tree" "$bin" "$@" >"$workdir/stdout" 2>"$workdir/stderr" )
@@ -157,7 +160,8 @@ check() {
   check_shape db-use-none "$DB_BIN" use || failed=1
   check_shape db-use-bad "$DB_BIN" use 'bad!name' || failed=1
   check_shape db-use-unknown "$DB_BIN" use nosuch || failed=1
-  check_no_env db-init-no-env "$DB_BIN" init || failed=1
+  check_init db-init-no-env "$DB_BIN" "" init || failed=1
+  check_init db-init-empty-password "$DB_BIN" "POSTGRES_PASSWORD=" init || failed=1
   check_shape db-create-bad "$DB_BIN" create Demo || failed=1
   check_shape db-create-reserved "$DB_BIN" create postgres || failed=1
   check_shape db-create-dry-bad "$DB_BIN" create Demo --dry-run || failed=1
