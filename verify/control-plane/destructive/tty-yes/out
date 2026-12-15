@@ -1,0 +1,2 @@
+yes
+Type "yes" to delete ALL CMS volumes (cms-database-data, cms-logs, cms-data, cms-cache, cms-ranking-data (and every other volume in the cms project)) and orphan containers: Confirmed — proceeding.

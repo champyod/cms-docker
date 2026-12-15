@@ -1,0 +1,34 @@
+{
+  "service": "log-service",
+  "type_name": "LogService",
+  "shard": 0,
+  "captured_from": "Python LogService of image ghcr.io/champyod/cms-docker-core, run alone with a throwaway config on 127.0.0.1",
+  "secret_value": "capture-secret-placeholder",
+  "frame_law": {
+    "terminator": "\\r\\n",
+    "max_message_size": 1048576,
+    "request_keys_required": ["__id", "__method", "__data"],
+    "request_keys_optional": ["__secret"],
+    "response_keys": ["__id", "__data", "__error"]
+  },
+  "frames": [
+    { "name": "echo_ok", "request": "echo_ok.req", "response": "echo_ok.resp" },
+    { "name": "echo_wrong_secret", "request": "echo_wrong_secret.req", "response": "echo_wrong_secret.resp" },
+    { "name": "echo_no_secret_field", "request": "echo_no_secret_field.req", "response": "echo_no_secret_field.resp" },
+    { "name": "unknown_method", "request": "unknown_method.req", "response": "unknown_method.resp" },
+    { "name": "last_messages", "request": "last_messages.req", "response": "last_messages.resp" },
+    {
+      "name": "missing_data",
+      "request": "missing_data.req",
+      "response": null,
+      "expected": "connection closed with no frame; the service logs 'Request is missing some fields, ignoring.'"
+    },
+    {
+      "name": "oversize",
+      "request": null,
+      "response": null,
+      "request_payload_bytes": 1048577,
+      "expected": "connection closed with no frame; the service logs 'The client sent a message larger than 1048576 bytes'"
+    }
+  ]
+}

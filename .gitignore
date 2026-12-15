@@ -19,6 +19,9 @@ test_logs/
 
 # Customizable CMS Configuration
 config.toml
+# R.7.2 config corpus: the fixture and the captured output are reviewed files, not live config.
+!verify/config/cases/*/config.toml
+!verify/config/captures/*/config.toml
 
 # Environment Configuration
 .env

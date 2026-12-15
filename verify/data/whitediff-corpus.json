@@ -1,0 +1,210 @@
+{
+  "diff": [
+    {
+      "admin_text": null,
+      "correct": "aGVsbG8K",
+      "name": "identical",
+      "outcome": 1.0,
+      "text": [
+        "Output is correct"
+      ],
+      "user": "aGVsbG8K"
+    },
+    {
+      "admin_text": null,
+      "correct": "YQliCg==",
+      "name": "whitespace-run",
+      "outcome": 1.0,
+      "text": [
+        "Output is correct"
+      ],
+      "user": "YSAgIGIK"
+    },
+    {
+      "admin_text": null,
+      "correct": "eAo=",
+      "name": "trailing-blank-lines",
+      "outcome": 1.0,
+      "text": [
+        "Output is correct"
+      ],
+      "user": "eAoKIAo="
+    },
+    {
+      "admin_text": null,
+      "correct": "YQpiCg==",
+      "name": "crlf",
+      "outcome": 1.0,
+      "text": [
+        "Output is correct"
+      ],
+      "user": "YQ0KYg0K"
+    },
+    {
+      "admin_text": null,
+      "correct": "YSBiIGMK",
+      "name": "tab-vt-ff",
+      "outcome": 1.0,
+      "text": [
+        "Output is correct"
+      ],
+      "user": "YQtiDGMK"
+    },
+    {
+      "admin_text": null,
+      "correct": "",
+      "name": "empty-both",
+      "outcome": 1.0,
+      "text": [
+        "Output is correct"
+      ],
+      "user": ""
+    },
+    {
+      "admin_text": "Contestant output too long",
+      "correct": "eAo=",
+      "name": "too-long",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "eAp5Cg=="
+    },
+    {
+      "admin_text": "Contestant output too short",
+      "correct": "eAp5Cg==",
+      "name": "too-short",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "eAo="
+    },
+    {
+      "admin_text": "Expected `1 3`, found `1 2` on line 1",
+      "correct": "MSAzCg==",
+      "name": "wrong-number",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "MSAyCg=="
+    },
+    {
+      "admin_text": "Expected `aaaacccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc...`, found `aaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...` on line 1",
+      "correct": "YWFhYWNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjYwo=",
+      "name": "long-line",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "YWFhYWJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYgo="
+    },
+    {
+      "admin_text": "Expected `other`, found `tail` on line 2",
+      "correct": "enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6egpvdGhlcgo=",
+      "name": "long-line-both-shapes",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6enp6egp0YWlsCg=="
+    },
+    {
+      "admin_text": "Expected `a\\x00c`, found `a\\x00b` on line 1",
+      "correct": "YQBjCg==",
+      "name": "nul-byte",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "YQBiCg=="
+    },
+    {
+      "admin_text": "Expected `caf\\xfe`, found `caf\\xff` on line 1",
+      "correct": "Y2Fm/go=",
+      "name": "invalid-utf8",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "Y2Fm/wo="
+    },
+    {
+      "admin_text": "Expected `hallo`, found `h\u00e9llo` on line 1",
+      "correct": "aGFsbG8K",
+      "name": "utf8-text",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "aMOpbGxvCg=="
+    },
+    {
+      "admin_text": null,
+      "correct": "Cg==",
+      "name": "only-blank",
+      "outcome": 1.0,
+      "text": [
+        "Output is correct"
+      ],
+      "user": "ICAKCQo="
+    },
+    {
+      "admin_text": "Expected `2 3`, found `2 2` on line 2",
+      "correct": "MSAxCjIgMwo=",
+      "name": "first-line-differs",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "MSAxCjIgMgo="
+    },
+    {
+      "admin_text": null,
+      "correct": "Nw==",
+      "name": "no-trailing-newline",
+      "outcome": 1.0,
+      "text": [
+        "Output is correct"
+      ],
+      "user": "Nw=="
+    },
+    {
+      "admin_text": "Expected `8`, found `7` on line 1",
+      "correct": "OA==",
+      "name": "missing-trailing-newline-wrong",
+      "outcome": 0.0,
+      "text": [
+        "Output isn't correct"
+      ],
+      "user": "Nw=="
+    }
+  ],
+  "outputonly": [
+    {
+      "files": [],
+      "name": "no-file",
+      "outcome": "0.0",
+      "plus": {},
+      "success": true,
+      "testcase": "023",
+      "text": [
+        "File not submitted"
+      ]
+    },
+    {
+      "files": [
+        "output_001.txt"
+      ],
+      "name": "other-testcase-only",
+      "outcome": "0.0",
+      "plus": {},
+      "success": true,
+      "testcase": "023",
+      "text": [
+        "File not submitted"
+      ]
+    }
+  ]
+}

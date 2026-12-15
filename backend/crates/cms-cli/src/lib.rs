@@ -1,0 +1,8 @@
+//! The control plane's own text: the usage the shell `./cms` printed for `help`, now owned here so the
+//! verb table has one author and the answer is compared byte for byte.
+
+pub mod dotenv;
+
+/// `./cms help`'s answer, verbatim. The shell's copy was the reference when this moved; the capture in
+/// `verify/control-plane/answers/help/` is that reference, and the check compares the two.
+pub const USAGE: &str = include_str!("../usage.txt");

@@ -1,0 +1,314 @@
+{
+  "census": "R.3.1 live schema census (Part 1 static PRISMA vs SQLALCHEMY + live third)",
+  "repo": "/mnt/dev/Coding/Github/Contest Management System/cms-docker/.worktrees/rust-migration",
+  "branch": "feat/rust-migration",
+  "commit": "45d8ae964175567f21464f1e533fc9f513ceccf9",
+  "generated": "2026-12-12",
+  "method": {
+    "live_db": "fresh throwaway postgres:15@sha256:5a407822929c3789ff5154d3d35bd7e2090318149344c8a3d4ca942b035822ed (pinned digest docker-compose.yml:133), PostgreSQL 15.20, dedicated container cms-database on fresh volume cms-census-data, loopback 127.0.0.1:5432, throwaway credentials via env only; existing containers/volumes untouched; container+volume deleted after dump",
+    "migrate_path": "./cms db migrate equivalent: make cms-init (src/cms/db/init.py create_all excluding 13 Prisma-owned tables + scripts/__fix_db_schema.sql) then make prisma-sync (role bootstrap via scripts/__apply_sql.sh --bootstrap-roles + prisma migrate deploy 72 migrations + permission seed). Two repo-path defects worked around on the throwaway DB only (see notes.known_path_defects); no repo file changed by the workaround.",
+    "migrate_result": "cms-init exit 0. prisma-sync: role bootstrap complete; all 72 migrations applied (deploy exit 0); final permission-seed step failed with 'seed-permissions: no admin panel image found' (no admin image on this host; row inserts only, zero schema effect).",
+    "live_read": "read-only transactions (BEGIN TRANSACTION READ ONLY) SELECTs only: pg_class/pg_namespace tables+owners+RLS, information_schema.columns (ordinal, data_type, udt_name, is_nullable, column_default, lengths), pg_constraint definitions (PK/FK/unique/check), pg_indexes definitions (incl. partial contests_single_active_key), pg_enum labels, information_schema.sequences, information_schema.views (0), pg_proc public functions, pg_policy RLS policies, _prisma_migrations rows",
+    "strict_rule": "same = same table name + identical scalar column set + nullability agrees on every shared column; dialect type spellings (varchar/text, integer/bigint for serials, timestamp precision) are not drift. Any column-only-on-one-side or nullability mismatch = drift. Classification is static Prisma-vs-SQLAlchemy; live column is the third list and every live-only difference must be explained.",
+    "static_sources": "Prisma admin-panel/prisma/schema.prisma (63 models, 1271 lines); SQLAlchemy src/cms/db/** (__tablename__ = 40)"
+  },
+  "counts": {
+    "prisma_models": 63,
+    "sqlalchemy_tables": 40,
+    "live_base_tables": 64,
+    "distinct_table_names_static": 63,
+    "classification": {
+      "same": 30,
+      "drift": 10,
+      "python_only": 0,
+      "prisma_only": 23
+    },
+    "unexplained_drift": 0,
+    "live_only_objects_explained": [
+      "_prisma_migrations (Prisma migrate-deploy bookkeeping table; R.3.1 static scope excludes it; 72 finished rows)",
+      "16 public functions: cms_admin_security_audit (trigger fn, owner cms_platform_owner), ranking_control_notify / ranking_notify (notify triggers), cms_actor* helpers, cms_audit* guards/prune, cms_revoke_ranking_sessions_* (see live.functions); functions are not tables so outside the 63-name universe",
+      "45 sequences: 44 <table>_id_seq owned serial sequences + security_blocks_id_seq (bigint); 19 tables use composite PKs and have no sequence",
+      "8 enum types / 20 labels (see live.enums): token_mode(3), feedback_level(3), score_mode(3), compilation_outcome(2), evaluation_outcome(2), question_resolution_kind(2), username_policy(2), username_policy_scope(3)",
+      "0 views in public schema",
+      "189 constraints: 64 PK, 64 FK, 21 unique, 40 check; 56 of 64 tables have RLS enabled+forced (8 exempt: _prisma_migrations + 7 others per tables list rls_enabled flags)",
+      "throttle/queue columns on contests+tasks: present live via BOTH the SQLAlchemy models (contest.py/task.py declare them) AND Prisma (@default(0) in schema.prisma:94-105,358) AND scripts/__fix_db_schema.sql ADD COLUMN IF NOT EXISTS (idempotent, already-exists notices). Live NOT NULL with NO column default (ORM-created); default exists only in the patch file for pre-existing DBs. Explained, not drift."
+    ]
+  },
+  "drift_tables": [
+    "admins",
+    "contests",
+    "evaluations",
+    "participations",
+    "security_blocks",
+    "submission_results",
+    "tasks",
+    "teams",
+    "user_test_results",
+    "users"
+  ],
+  "drift_items": [
+    {
+      "column": "admins.last_login_at",
+      "kind": "prisma_only_column",
+      "evidence": "Prisma schema.prisma:23 DateTime?; absent from SA admin.py (5 cols); live: timestamp YES (added by migration 20260912000050_prisma_columns_in_cms_tables)"
+    },
+    {
+      "column": "users.status",
+      "kind": "prisma_only_column",
+      "evidence": "Prisma schema.prisma:587; absent from SA user.py User; live: text YES"
+    },
+    {
+      "column": "users.organization",
+      "kind": "prisma_only_column",
+      "evidence": "Prisma schema.prisma:588; absent from SA; live: text YES"
+    },
+    {
+      "column": "users.country",
+      "kind": "prisma_only_column",
+      "evidence": "Prisma schema.prisma:589; absent from SA; live: text YES"
+    },
+    {
+      "column": "teams.organization",
+      "kind": "prisma_only_column",
+      "evidence": "Prisma schema.prisma:392; absent from SA Team (user.py, 4 cols); live: text YES"
+    },
+    {
+      "column": "teams.leader_id",
+      "kind": "prisma_only_column",
+      "evidence": "Prisma schema.prisma:393 + FK teams_leader_id_fkey -> users.id ON DELETE SET NULL (migration 20260912000050); absent from SA; live: integer YES"
+    },
+    {
+      "column": "security_blocks.surface_id",
+      "kind": "prisma_only_column",
+      "evidence": "Prisma schema.prisma:842; absent from SA security_block.py (12 cols); live: integer YES (13th column)"
+    },
+    {
+      "column": "evaluations.admin_text",
+      "kind": "python_only_column",
+      "evidence": "SA submission.py:770 only; absent from Prisma schema.prisma evaluations model; live: varchar YES (also re-asserted by scripts/__fix_db_schema.sql:25); the single python-only COLUMN in the whole census (0 python-only TABLES)"
+    },
+    {
+      "column": "contests.token_min_interval",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:77 nullable (interval?); SA contest.py:171 NOT NULL; live: NO (SQLAlchemy-created, so SA wins live)"
+    },
+    {
+      "column": "contests.token_gen_interval",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:80 nullable; SA contest.py:190 NOT NULL; live: NO"
+    },
+    {
+      "column": "evaluations.evaluation_sandbox_paths",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:157 required String[]; SA submission.py:789 nullable; live: YES (SA wins)"
+    },
+    {
+      "column": "evaluations.evaluation_sandbox_digests",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:158 required; SA submission.py:792 nullable; live: YES"
+    },
+    {
+      "column": "participations.ip",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:230 required _cidr[]; SA user.py:195 nullable; live: YES ARRAY(_cidr)"
+    },
+    {
+      "column": "submission_results.compilation_sandbox_paths",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:297 required; SA submission.py:365 nullable; live: YES"
+    },
+    {
+      "column": "submission_results.compilation_sandbox_digests",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:298 required; SA submission.py:368 nullable; live: YES"
+    },
+    {
+      "column": "submission_results.ranking_score_details",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:306 required; SA submission.py:416 nullable; live: YES"
+    },
+    {
+      "column": "tasks.allowed_languages",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:344 required String[]; SA task.py:117 nullable; live: YES"
+    },
+    {
+      "column": "user_test_results.compilation_sandbox_paths",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:487 required; SA usertest.py:315 nullable; live: YES"
+    },
+    {
+      "column": "user_test_results.compilation_sandbox_digests",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:488 required; SA usertest.py:318 nullable; live: YES"
+    },
+    {
+      "column": "user_test_results.evaluation_sandbox_paths",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:496 required; SA usertest.py:358 nullable; live: YES"
+    },
+    {
+      "column": "user_test_results.evaluation_sandbox_digests",
+      "kind": "nullability",
+      "evidence": "Prisma schema.prisma:497 required; SA usertest.py:361 nullable; live: YES"
+    }
+  ],
+  "prisma_only_tables": [
+    "audit_log_retention",
+    "backup_runs",
+    "backup_schedules",
+    "contest_exposures",
+    "login_surfaces",
+    "monitor_targets",
+    "ranking_config",
+    "ranking_contests",
+    "ranking_hidden",
+    "ranking_overrides",
+    "ranking_sessions",
+    "ranking_settings",
+    "ranking_subchanges",
+    "ranking_submissions",
+    "ranking_tasks",
+    "ranking_teams",
+    "ranking_users",
+    "security_finding_flips",
+    "security_findings",
+    "security_host_modules",
+    "security_waivers",
+    "services",
+    "wirings"
+  ],
+  "live": {
+    "tables": 64,
+    "table_names_sorted": [
+      "_prisma_migrations",
+      "admin_groups",
+      "admin_permission_overrides",
+      "admins",
+      "announcements",
+      "attachments",
+      "audit_log",
+      "audit_log_retention",
+      "backup_runs",
+      "backup_schedules",
+      "contest_exposures",
+      "contest_tasks",
+      "contest_teams",
+      "contest_usernames",
+      "contest_usernames_history",
+      "contestant_group_memberships",
+      "contestant_groups",
+      "contests",
+      "datasets",
+      "evaluations",
+      "executables",
+      "files",
+      "fsobjects",
+      "group_permissions",
+      "groups",
+      "login_surfaces",
+      "managers",
+      "messages",
+      "monitor_targets",
+      "participations",
+      "permissions",
+      "questions",
+      "ranking_config",
+      "ranking_contests",
+      "ranking_hidden",
+      "ranking_overrides",
+      "ranking_sessions",
+      "ranking_settings",
+      "ranking_subchanges",
+      "ranking_submissions",
+      "ranking_tasks",
+      "ranking_teams",
+      "ranking_users",
+      "security_blocks",
+      "security_finding_flips",
+      "security_findings",
+      "security_host_modules",
+      "security_waivers",
+      "services",
+      "statements",
+      "submission_results",
+      "submissions",
+      "tasks",
+      "teams",
+      "testcases",
+      "tokens",
+      "user_test_executables",
+      "user_test_files",
+      "user_test_managers",
+      "user_test_results",
+      "user_tests",
+      "username_policies",
+      "users",
+      "wirings"
+    ],
+    "views": 0,
+    "enums": {
+      "compilation_outcome": ["ok", "fail"],
+      "evaluation_outcome": ["ok", "fail"],
+      "feedback_level": ["full", "restricted", "oi_restricted"],
+      "question_resolution_kind": ["clarification_needed", "settled_by_statement"],
+      "score_mode": ["max_tokened_last", "max", "max_subtask"],
+      "token_mode": ["disabled", "finite", "infinite"],
+      "username_policy": ["allow", "deny"],
+      "username_policy_scope": ["contest", "user", "group"]
+    },
+    "enums_note": "schema.prisma declares 8 enums (token_mode, feedback_level, score_mode, compilation_outcome, evaluation_outcome, question_resolution_kind, username_policy, username_policy_scope — order by declaration varies); live labels above. token_mode live labels = disabled/finite/infinite (3) — Prisma token_mode enum has the same 3; SA token-mode constants in cms/__init__.py TOKEN_MODE_* = disabled/finite/infinite/mixed (4th 'mixed' is an aggregation-only pseudo-value, not a DB enum label; not drift).",
+    "partial_indexes": [
+      {
+        "name": "contests_single_active_key",
+        "table": "contests",
+        "definition": "CREATE UNIQUE INDEX contests_single_active_key ON public.contests USING btree (is_active) WHERE is_active",
+        "source": "admin-panel/prisma/migrations/20261015153000_single_active_contest/migration.sql:30"
+      }
+    ],
+    "constraints": {
+      "total": 189,
+      "primary_key": 64,
+      "foreign_key": 64,
+      "unique": 21,
+      "check": 40
+    },
+    "rls": {
+      "tables_enabled_and_forced": 56,
+      "tables_total_base": 64,
+      "note": "8 tables without RLS per live tables list (incl. _prisma_migrations); per-table flags in the raw dump retained by census.sh regeneration"
+    },
+    "owners": ["cms_platform_migrator", "cms_platform_owner", "cmsuser"],
+    "functions_count": 16,
+    "functions": [
+      "cms_actor",
+      "cms_actor_admin_id",
+      "cms_actor_any",
+      "cms_actor_is_staff",
+      "cms_actor_is_staff_or_auth",
+      "cms_admin_security_audit",
+      "cms_audit_anchor_guard",
+      "cms_audit_log_guard",
+      "cms_audit_log_statement_guard",
+      "cms_audit_prune",
+      "cms_audit_retention_cutoff",
+      "cms_audit_retention_days",
+      "cms_revoke_ranking_sessions_for_admin_row",
+      "cms_revoke_ranking_sessions_for_member",
+      "ranking_control_notify",
+      "ranking_notify"
+    ],
+    "migrations_applied": 72,
+    "migrations_dir_count": 73,
+    "migrations_note": "73 entries in admin-panel/prisma/migrations/ including migration_lock.toml (not a migration); 72 SQL migrations, all finished. Baseline marker 20260910000000_baseline_marker resolved-applied by prisma-sync (P3005 mitigation) because cmsInitDB had already created tables."
+  },
+  "notes": {
+    "known_path_defects": [
+      "make prisma-sync on a FRESH database fails twice before any migration applies (throwaway-DB workarounds applied, none committed): (1) 'permission denied for schema public' — cms_platform_migrator lacked CREATE on public schema (pg_database_owner-owned in PG15); fixed with GRANT CREATE,USAGE ON SCHEMA public. (2) Owner separation file 20260820130000_admin_owner_separation.sql GRANTs UPDATE(last_login_at) on admins BEFORE the column exists (column arrives in migration 20260912000050) — on a fresh DB the file errors at line 44; applied the file's remaining DDL (owner transfer to cms_platform_owner + SELECT grant to cmsuser) minus the premature column grant. Then 20260912000000_admin_panel_objects FK to admins needed the migrator's membership grants (GRANT cms_platform_owner/cmsuser TO cms_platform_migrator, also from that file) before deploy could pass. Failed-migration partials were rolled back via prisma migrate resolve --rolled-back + dropping partial CREATEs, then re-applied cleanly; final state: all 72 migrations finished, 64 base tables.",
+      "Permission seed step needs an admin panel image or host node_modules (scripts/__seed_permissions.sh: 'no admin panel image found'); row inserts only, no schema effect; census unaffected.",
+      "contests/tasks throttle+queue columns: NOT NULL live with no DB default because the ORM created the tables; scripts/__fix_db_schema.sql declares DEFAULT 0/FALSE for pre-existing DBs. Same columns, same nullability — explained difference in defaults only, counted as explained not drift.",
+      "cmsInitDB needs a CMS venv + toml config (cms.conf refuses the shipped default web_server.secret_key); throwaway run used a python:3.14-slim stub named cms-log-service with the repo src bind-mounted read-only and a /tmp throwaway config.toml (never committed). pg-learn and oph26-api-api-1 untouched throughout."
+    ],
+    "three_way_reconciliation": "Static union 63 = live 64 minus _prisma_migrations (explained). Every drift10 table's live columns match the union of its two static sides (verified per-column above: e.g. users 12 live = 9 SA + last_login_at shared + status/organization/country Prisma-added; teams 6 live = 4 SA + organization/leader_id; evaluations 13 live = 12 Prisma + admin_text SA; security_blocks 13 live = 12 SA + surface_id; admins 6 live = 5 SA + last_login_at). All 13 nullability drifts resolve live to the SQLAlchemy side (ORM-created tables) — participations.ip YES proves the contestant-username-era tables created by cmsInitDB carry SA nullability. Unexplained drift = 0."
+  }
+}

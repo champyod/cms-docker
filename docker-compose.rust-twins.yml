@@ -1,0 +1,39 @@
+# Rust twin override (R.1.4): adds a second instance of one service, built from backend/, so a
+# Python service and its Rust twin can run on one stack and one database while the twin is proved.
+# It is never started implicitly: the twin sits behind the rust-twin profile, and the base stack
+# stays exactly as docker-compose.yml defines it. The twin's Dockerfile lands with the first
+# service port (R.4.1); until then this file proves the harness shape, not a running port.
+
+services:
+  scoring-service-twin:
+    profiles:
+      - rust-twin
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ghcr.io/champyod/cms-rust-twin:${IMG_TAG:-unpinned}
+    container_name: cms-scoring-service-twin
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+      log-service:
+        condition: service_healthy
+    environment:
+      CMS_CONFIG: ${CMS_CONFIG:-/usr/local/etc/cms.toml}
+      SERVICE_TYPE: ScoringService
+      SERVICE_SHARD: ${SCORING_SERVICE_SHARD:-0}
+    ports:
+      - "${INNER_IP:-127.0.0.1}:28501:28500"
+    volumes:
+      - ./config/cms.toml:/usr/local/etc/cms.toml:ro
+      - cms-rust-twin-logs:/var/local/log/cms
+      - cms-rust-twin-cache:/var/local/cache/cms
+      - cms-rust-twin-data:/var/local/lib/cms
+    networks:
+      - cms-network
+
+volumes:
+  cms-rust-twin-logs:
+  cms-rust-twin-cache:
+  cms-rust-twin-data:

@@ -1,0 +1,25 @@
+key	target	value	about
+Setup	script.__update_engine.sh	First-time guided setup
+Update	script.__update_engine.sh	Interactive config update wizard
+UpdateAll	script.__update-server.sh	Full server update
+Fix	script.__update_engine.sh	Non-interactive repair
+DbInit	make.cms-init	Database init
+DbReset	make.db-reset	Database reset
+DbClean	make.db-clean	Database clean
+DbSync	make.prisma-sync	Prisma sync
+DbMigrate	make.db-migrate	Migrate database (schema + roles + RLS)
+DbCreate	script.__db_admin.sh	Create a database
+DbRename	script.__db_admin.sh	Rename a database
+DbUse	script.__db_use.sh	Switch the active database profile
+AdminCreate	make.admin-create	Create superadmin
+Status	script.__status.sh	Live service status
+Monitor	script.__monitor.sh	Monitoring UI
+Backup	make.backup	Run backup now
+BackupDrill	script.__backup_drill.sh	Backup drill
+BackupOffsite	script.__offsite-sync.sh	Offsite sync
+Restore	script.__restore.sh	Restore archive
+SecretsRotate	script.__secrets-rotate.sh	Rotate secrets
+SecretsAudit	script.__secrets-rotate.sh	Audit secrets
+SecretsGenerate	script.__secrets-rotate.sh	Generate secrets
+Doctor	script.__preflight.sh	Preflight checks
+Test	script.__smoke-test.sh	Smoke-test

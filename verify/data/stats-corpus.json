@@ -1,0 +1,285 @@
+{
+  "merge": [
+    {
+      "concurrent": true,
+      "first": {
+        "execution_memory": 1000,
+        "execution_time": 0.5,
+        "execution_wall_clock_time": 0.6,
+        "exit_status": "ok"
+      },
+      "merged": {
+        "execution_memory": 1500,
+        "execution_time": 0.75,
+        "execution_wall_clock_time": 0.7,
+        "exit_status": "ok"
+      },
+      "name": "both-ok-concurrent",
+      "second": {
+        "execution_memory": 500,
+        "execution_time": 0.25,
+        "execution_wall_clock_time": 0.7,
+        "exit_status": "ok"
+      }
+    },
+    {
+      "concurrent": false,
+      "first": {
+        "execution_memory": 1000,
+        "execution_time": 0.5,
+        "execution_wall_clock_time": 0.6,
+        "exit_status": "ok"
+      },
+      "merged": {
+        "execution_memory": 1000,
+        "execution_time": 0.75,
+        "execution_wall_clock_time": 1.2999999999999998,
+        "exit_status": "ok"
+      },
+      "name": "both-ok-sequential",
+      "second": {
+        "execution_memory": 500,
+        "execution_time": 0.25,
+        "execution_wall_clock_time": 0.7,
+        "exit_status": "ok"
+      }
+    },
+    {
+      "concurrent": true,
+      "first": {
+        "execution_memory": null,
+        "execution_time": null,
+        "execution_wall_clock_time": null,
+        "exit_status": "ok"
+      },
+      "merged": {
+        "execution_memory": 300,
+        "execution_time": 0.1,
+        "execution_wall_clock_time": 0.2,
+        "exit_status": "ok"
+      },
+      "name": "null-times",
+      "second": {
+        "execution_memory": 300,
+        "execution_time": 0.1,
+        "execution_wall_clock_time": 0.2,
+        "exit_status": "ok"
+      }
+    },
+    {
+      "concurrent": true,
+      "first": {
+        "execution_memory": 1000,
+        "execution_time": 0.5,
+        "execution_wall_clock_time": 0.6,
+        "exit_status": "ok"
+      },
+      "merged": {
+        "execution_memory": 1000,
+        "execution_time": 0.6,
+        "execution_wall_clock_time": 0.6,
+        "exit_status": "signal",
+        "signal": 9
+      },
+      "name": "second-signal",
+      "second": {
+        "execution_memory": 0,
+        "execution_time": 0.1,
+        "execution_wall_clock_time": 0.2,
+        "exit_status": "signal",
+        "signal": 9
+      }
+    },
+    {
+      "concurrent": true,
+      "first": {
+        "execution_memory": 10,
+        "execution_time": 2.0,
+        "execution_wall_clock_time": 2.0,
+        "exit_status": "timeout"
+      },
+      "merged": {
+        "execution_memory": 10,
+        "execution_time": 2.1,
+        "execution_wall_clock_time": 2.0,
+        "exit_status": "timeout"
+      },
+      "name": "first-timeout",
+      "second": {
+        "execution_memory": 0,
+        "execution_time": 0.1,
+        "execution_wall_clock_time": 0.2,
+        "exit_status": "ok"
+      }
+    },
+    {
+      "concurrent": true,
+      "first": {
+        "execution_memory": 1000,
+        "execution_time": 0.5,
+        "execution_wall_clock_time": 0.6,
+        "exit_status": "ok",
+        "stdout": "first out"
+      },
+      "merged": {
+        "execution_memory": 1000,
+        "execution_time": 0.6,
+        "execution_wall_clock_time": 0.6,
+        "exit_status": "ok",
+        "stderr": "second err",
+        "stdout": "first out"
+      },
+      "name": "outputs-joined",
+      "second": {
+        "execution_memory": 0,
+        "execution_time": 0.1,
+        "execution_wall_clock_time": 0.2,
+        "exit_status": "ok",
+        "stderr": "second err"
+      }
+    },
+    {
+      "concurrent": true,
+      "first": null,
+      "merged": {
+        "execution_memory": 300,
+        "execution_time": 0.1,
+        "execution_wall_clock_time": 0.2,
+        "exit_status": "ok",
+        "stdout": "copied"
+      },
+      "name": "first-none",
+      "second": {
+        "execution_memory": 300,
+        "execution_time": 0.1,
+        "execution_wall_clock_time": 0.2,
+        "exit_status": "ok",
+        "stdout": "copied"
+      }
+    }
+  ],
+  "stats": [
+    {
+      "collect": true,
+      "name": "ok-plain",
+      "result": {
+        "execution_memory": 1024,
+        "execution_time": 0.25,
+        "execution_wall_clock_time": 0.4,
+        "exit_status": "ok",
+        "stderr": "",
+        "stdout": "hello"
+      },
+      "sandbox": {
+        "memory": 1024,
+        "signal": null,
+        "status": "ok",
+        "stderr": "",
+        "stdout": "aGVsbG8K",
+        "time": 0.25,
+        "wall": 0.4
+      }
+    },
+    {
+      "collect": false,
+      "name": "no-numbers",
+      "result": {
+        "exit_status": "ok"
+      },
+      "sandbox": {
+        "memory": null,
+        "signal": null,
+        "status": "ok",
+        "stderr": "",
+        "stdout": "",
+        "time": null,
+        "wall": null
+      }
+    },
+    {
+      "collect": true,
+      "name": "signal",
+      "result": {
+        "execution_memory": 2048,
+        "execution_time": 0.1,
+        "execution_wall_clock_time": 0.2,
+        "exit_status": "signal",
+        "signal": 11,
+        "stderr": "",
+        "stdout": ""
+      },
+      "sandbox": {
+        "memory": 2048,
+        "signal": 11,
+        "status": "signal",
+        "stderr": "",
+        "stdout": "",
+        "time": 0.1,
+        "wall": 0.2
+      }
+    },
+    {
+      "collect": true,
+      "name": "control-chars",
+      "result": {
+        "execution_memory": 0,
+        "execution_time": 1.0,
+        "execution_wall_clock_time": 1.0,
+        "exit_status": "ok",
+        "stderr": "\ufffd\ufffd",
+        "stdout": "\ufffd\ufffda\ufffdb\ufffd\ufffd end"
+      },
+      "sandbox": {
+        "memory": 0,
+        "signal": null,
+        "status": "ok",
+        "stderr": "CwwK",
+        "stdout": "AQdhf2LAwSBlbmQgIAo=",
+        "time": 1.0,
+        "wall": 1.0
+      }
+    },
+    {
+      "collect": true,
+      "name": "invalid-utf8",
+      "result": {
+        "execution_memory": 512,
+        "execution_time": 0.5,
+        "execution_wall_clock_time": 0.5,
+        "exit_status": "ok",
+        "stderr": "\ufffd",
+        "stdout": "caf\ufffd\ufffd"
+      },
+      "sandbox": {
+        "memory": 512,
+        "signal": null,
+        "status": "ok",
+        "stderr": "/w==",
+        "stdout": "Y2Fm//4K",
+        "time": 0.5,
+        "wall": 0.5
+      }
+    },
+    {
+      "collect": true,
+      "name": "unicode-kept",
+      "result": {
+        "execution_memory": 512,
+        "execution_time": 0.5,
+        "execution_wall_clock_time": 0.5,
+        "exit_status": "ok",
+        "stderr": "",
+        "stdout": "h\u00e9llo"
+      },
+      "sandbox": {
+        "memory": 512,
+        "signal": null,
+        "status": "ok",
+        "stderr": "ICAJCg==",
+        "stdout": "aMOpbGxvCg==",
+        "time": 0.5,
+        "wall": 0.5
+      }
+    }
+  ]
+}

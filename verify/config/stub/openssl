@@ -1,0 +1,14 @@
+#!/bin/sh
+# Deterministic stand-in for openssl in the config corpus. The writer's generated secrets have to be
+# compared, not pinned from whatever the first run happened to print, so the same call order yields the
+# same values and a second render can prove it.
+dir="${CMS_STUB_DIR:?CMS_STUB_DIR must name a counter directory}"
+mkdir -p "$dir"
+n=$(cat "$dir/openssl.count" 2>/dev/null || printf 0)
+n=$((n + 1))
+printf '%s' "$n" >"$dir/openssl.count"
+case "${1:-} ${2:-}" in
+  "rand -hex") printf '%064d\n' "$n" ;;
+  "rand -base64") printf 'fixturepass%05d\n' "$n" ;;
+  *) exit 1 ;;
+esac

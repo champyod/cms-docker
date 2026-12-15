@@ -1,0 +1,1 @@
+{"__id": 18, "__method": "Log", "__data": {"msg": "parity exception", "levelname": "WARNING", "levelno": 30, "created": 1700000002, "exc_text": "Traceback (most recent call last):\n  File \"x.py\", line 1"}, "__secret": "capture-secret-placeholder"}

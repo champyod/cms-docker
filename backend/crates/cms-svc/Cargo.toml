@@ -1,0 +1,11 @@
+[package]
+name = "cms-svc"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+cms-rpc = { path = "../cms-rpc" }
+cms-shared = { path = "../cms-shared" }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.9"

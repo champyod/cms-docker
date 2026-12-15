@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# One gate over everything proven so far. Each step is an existing check; this script only runs
+# them in order and stops the report on the first failure, naming what broke.
+# Docker steps are opt-in with --with-docker because they start throwaway stacks.
+
+set -uo pipefail
+LC_ALL=C
+export LC_ALL
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly HERE
+readonly ROOT="$HERE/.."
+WITH_DOCKER=0
+if [[ "${1:-}" == "--with-docker" ]]; then
+  WITH_DOCKER=1
+fi
+
+FAILED=0
+SKIPPED=0
+
+step() {
+  local name=$1
+  shift
+  printf '... %s\n' "$name"
+  if "$@" >/dev/null 2>&1; then
+    printf 'PASS %s\n' "$name"
+  else
+    printf 'FAIL %s\n' "$name"
+    FAILED=$((FAILED + 1))
+  fi
+}
+
+skip() {
+  printf 'SKIP %s (%s)\n' "$1" "$2"
+  SKIPPED=$((SKIPPED + 1))
+}
+
+shellcheck_all() {
+  find "$ROOT/verify" -name '*.sh' -print0 | xargs -0 shellcheck
+}
+
+rust_tests() {
+  ( cd "$ROOT/backend" && cargo test --workspace --quiet )
+}
+
+types_deterministic() {
+  ( cd "$ROOT" && bash verify/data/types.sh >/dev/null && git diff --exit-code -- verify/data/types.toml >/dev/null )
+}
+
+order_census() {
+  ( cd "$ROOT" && bash verify/data/order-census.sh >/dev/null && git diff --exit-code -- verify/data/order-census.toml >/dev/null )
+}
+
+training_spec() {
+  ( cd "$ROOT" && ./cms verify spec-fresh )
+}
+
+corpus_is_fresh() {
+  local script=$1
+  local file=$2
+  ( cd "$ROOT" && bash "verify/data/$script" >/dev/null && git diff --exit-code -- "verify/data/$file" >/dev/null )
+}
+
+web_census() {
+  ( cd "$ROOT" && bash verify/web/census.sh --check >/dev/null )
+}
+
+web_parity() {
+  ( cd "$ROOT" && bash verify/web/parity.sh --check >/dev/null )
+}
+
+web_queue() {
+  ( cd "$ROOT" && bash verify/web/queue.sh --check >/dev/null )
+}
+
+api_shapes() {
+  ( cd "$ROOT" && bash verify/web/api-shapes.sh --check >/dev/null )
+}
+
+panel_api_corpus() {
+  ( cd "$ROOT" && bash verify/web/panel-stack.sh bash verify/web/api-corpus.sh capture >/dev/null &&
+    git diff --exit-code -- verify/web/captures/api-shapes.json >/dev/null )
+}
+
+react_page() {
+  ( cd "$ROOT" && bash verify/web/react.sh >/dev/null )
+}
+
+rpc_parity() {
+  ( cd "$ROOT" && bash verify/rpc/parity.sh >/dev/null )
+}
+
+auth_reads() {
+  ( cd "$ROOT" && bash verify/web/panel-stack.sh bash verify/web/auth-parity.sh >/dev/null )
+}
+
+positive_reads() {
+  ( cd "$ROOT" && CMS_SEED_SQL="$ROOT/verify/web/seed/reads.sql" \
+      bash verify/web/panel-stack.sh bash verify/web/positive.sh check >/dev/null )
+}
+
+retire_gate() {
+  ( cd "$ROOT" && bash verify/retire/gate.sh >/dev/null )
+}
+
+moving_census() {
+  ( cd "$ROOT" && bash verify/control-plane/census.sh --check >/dev/null )
+}
+
+verb_inventory() {
+  ( cd "$ROOT" && bash verify/control-plane/verbs.sh --check >/dev/null )
+}
+
+dispatch_inventory() {
+  ( cd "$ROOT" && bash verify/control-plane/dispatch.sh --check >/dev/null )
+}
+
+route_inventory() {
+  ( cd "$ROOT" && bash verify/control-plane/routes.sh --check >/dev/null )
+}
+
+config_bytes() {
+  ( cd "$ROOT" && bash verify/config/byte-diff.sh >/dev/null )
+}
+
+destructive_guard() {
+  ( cd "$ROOT" && bash verify/control-plane/destructive.sh check >/dev/null )
+}
+
+cli_answers() {
+  ( cd "$ROOT/backend" && cargo build --quiet -p cms-cli --bin cms-help ) || return 1
+  ( cd "$ROOT" && bash verify/control-plane/answers.sh check >/dev/null )
+}
+
+main() {
+  step "deletion gate" retire_gate
+  step "control plane census matches the tree" moving_census
+  step "verb inventory matches cms" verb_inventory
+  step "config writer matches the captured answers" config_bytes
+  step "destructive gate answers like the shell" destructive_guard
+  step "the CLI's help answers like the shell" cli_answers
+  step "shellcheck every verify script" shellcheck_all
+  step "backend test suite" rust_tests
+  step "dispatch table matches the catalog" dispatch_inventory
+  step "routing inventory matches cms and the TUI binary" route_inventory
+  step "type table regenerates" types_deterministic
+  step "order census regenerates" order_census
+  step "panel census matches the tree" web_census
+  step "port queue matches the tree" web_queue
+  step "parity checklist matches the tree" web_parity
+  step "api shapes match the tree" api_shapes
+  step "the React page serves as captured" react_page
+  step "measurement spec is fresh" training_spec
+  step "logged service methods replay equal" rpc_parity
+  if [[ "$WITH_DOCKER" -eq 1 ]]; then
+    step "schema builds from Rust migrations" bash "$ROOT/verify/data/rust-migrate.sh"
+    step "order rule holds on a fixture" bash "$ROOT/verify/data/order.sh"
+    step "white diff corpus is fresh" corpus_is_fresh whitediff-corpus.sh whitediff-corpus.json
+    step "stats corpus is fresh" corpus_is_fresh stats-corpus.sh stats-corpus.json
+    step "skeleton twin rule" bash "$ROOT/verify/twin/stack.sh"
+    step "API answers match the panel" panel_api_corpus
+    step "signed-in reads match the panel" auth_reads
+    step "positive reads match the panel" positive_reads
+  else
+    skip "schema from Rust migrations" "needs --with-docker"
+    skip "order rule on a fixture" "needs --with-docker"
+    skip "API answers against the panel" "needs --with-docker"
+    skip "signed-in reads against the panel" "needs --with-docker"
+    skip "positive reads against the panel" "needs --with-docker"
+    skip "skeleton twin rule" "needs --with-docker"
+    skip "white diff corpus" "needs --with-docker"
+    skip "stats corpus" "needs --with-docker"
+  fi
+  printf 'gate: %s failed, %s skipped\n' "$FAILED" "$SKIPPED"
+  [[ "$FAILED" -eq 0 ]]
+}
+
+main "$@"

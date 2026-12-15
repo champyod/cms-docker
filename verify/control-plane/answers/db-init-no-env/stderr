@@ -1,0 +1,1 @@
+[FAIL] Error: .env not found — run 'make env' or './cms config sync' first.

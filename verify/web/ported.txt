@@ -1,0 +1,6 @@
+# Routes whose Rust home already answers the captured corpus: verify/web/route.sh is green
+# against backend/crates/cms-web for every path listed here. A path is added only after that run.
+/
+/api/users
+/api/contests
+/api/notifications/stream

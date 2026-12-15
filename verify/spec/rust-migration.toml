@@ -1,0 +1,127 @@
+# Rust-migration measurement spec (R.1.2). Generated file: do not edit by hand.
+# Regenerate: ./cms verify spec-write   Prove it fresh: ./cms verify spec-fresh
+# A stale file means the tree moved, not that the file needs an edit.
+
+[spec]
+generator = "verify/spec/gen.sh"
+oracle = "static"
+
+[conventions]
+rule = "DoM-1 blocked vocabulary; declared here, enforced by ./cms verify no-scripts"
+blocked_patterns = ["bash","sh -c","python","python3","wait-for-it","pgrep"]
+
+[services]
+count = 8
+
+[[services.list]]
+name = "log-service"
+type = "LogService"
+port = 29000
+rpc_methods = 2
+
+[[services.list]]
+name = "resource-service"
+type = "ResourceService"
+port = 28000
+rpc_methods = 3
+
+[[services.list]]
+name = "scoring-service"
+type = "ScoringService"
+port = 28500
+rpc_methods = 2
+
+[[services.list]]
+name = "checker-service"
+type = "Checker"
+port = 22000
+rpc_methods = 0
+
+[[services.list]]
+name = "evaluation-service"
+type = "EvaluationService"
+port = 25000
+rpc_methods = 7
+
+[[services.list]]
+name = "proxy-service"
+type = "ProxyService"
+port = 28600
+rpc_methods = 4
+
+[[services.list]]
+name = "contest-web-server"
+type = "ContestWebServer"
+port = 8888
+rpc_methods = 0
+
+[[services.list]]
+name = "worker"
+type = "Worker"
+port = 26000
+rpc_methods = 2
+
+[rpc]
+total = 27
+service = 20
+base = 6
+admin = 1
+
+[[rpc.module]]
+path = "src/cms/io/service.py"
+methods = ["echo", "quit", "start_backdoor", "stop_backdoor"]
+
+[[rpc.module]]
+path = "src/cms/io/triggeredservice.py"
+methods = ["queue_status", "search_operations_not_done"]
+
+[[rpc.module]]
+path = "src/cms/server/admin/server.py"
+methods = ["submissions_status"]
+
+[[rpc.module]]
+path = "src/cms/service/EvaluationService.py"
+methods = ["disable_worker", "enable_worker", "invalidate_submission", "new_submission", "new_user_test", "queue_status", "workers_status"]
+
+[[rpc.module]]
+path = "src/cms/service/LogService.py"
+methods = ["Log", "last_messages"]
+
+[[rpc.module]]
+path = "src/cms/service/ProxyService.py"
+methods = ["dataset_updated", "reinitialize", "submission_scored", "submission_tokened"]
+
+[[rpc.module]]
+path = "src/cms/service/ResourceService.py"
+methods = ["get_resources", "kill_service", "toggle_autorestart"]
+
+[[rpc.module]]
+path = "src/cms/service/ScoringService.py"
+methods = ["invalidate_submission", "new_evaluation"]
+
+[[rpc.module]]
+path = "src/cms/service/Worker.py"
+methods = ["execute_job_group", "precache_files"]
+
+[routes]
+panel_app = 53
+panel_api = 52
+classic_admin = 76
+classic_handler_classes = 71
+classic_handler_modules = 15
+panel_api_paths = ["api/attachments/[id]/route.ts","api/attachments/route.ts","api/audit/stream/route.ts","api/backups/[name]/route.ts","api/backups/export/route.ts","api/backups/upload/route.ts","api/containers/stream/route.ts","api/contest-usernames/route.ts","api/contestant-groups/[id]/members/route.ts","api/contestant-groups/[id]/route.ts","api/contestant-groups/route.ts","api/contests/[id]/route.ts","api/contests/batch/route.ts","api/contests/route.ts","api/datasets/[id]/clone/route.ts","api/datasets/[id]/managers/route.ts","api/datasets/[id]/route.ts","api/datasets/route.ts","api/deploy/status/[operationId]/route.ts","api/evaluation/lanes/stream/route.ts","api/managers/[id]/route.ts","api/notifications/stream/route.ts","api/questions/stream/route.ts","api/ranking/avatars/[user]/route.ts","api/ranking/logo/route.ts","api/ranking/stream/route.ts","api/resources/stream/route.ts","api/security/findings/route.ts","api/statements/[id]/route.ts","api/statements/route.ts","api/submissions/[id]/files/zip/route.ts","api/submissions/[id]/route.ts","api/submissions/[id]/stream/route.ts","api/submissions/[id]/testcase/[testcaseId]/route.ts","api/submissions/stream/route.ts","api/tasks/[id]/diagnostics/route.ts","api/tasks/[id]/route.ts","api/tasks/batch/route.ts","api/tasks/route.ts","api/teams/[id]/route.ts","api/teams/route.ts","api/teams/stream/route.ts","api/testcases/[id]/route.ts","api/testcases/route.ts","api/username-policies/route.ts","api/users/[id]/route.ts","api/users/batch/route.ts","api/users/bulk/route.ts","api/users/credentials/[token]/route.ts","api/users/route.ts","api/users/stream/route.ts","api/workers/stream/route.ts"]
+classic_paths = ["/","/admin/([0-9]+)","/admins","/admins/add","/contest/([0-9]+)","/contest/([0-9]+)/announcement/([0-9]+)","/contest/([0-9]+)/announcements","/contest/([0-9]+)/announcements/add","/contest/([0-9]+)/overview","/contest/([0-9]+)/question/([0-9]+)/claim","/contest/([0-9]+)/question/([0-9]+)/ignore","/contest/([0-9]+)/question/([0-9]+)/reply","/contest/([0-9]+)/questions","/contest/([0-9]+)/ranking","/contest/([0-9]+)/ranking/([a-z]+)","/contest/([0-9]+)/resourceslist","/contest/([0-9]+)/submissions","/contest/([0-9]+)/tasks","/contest/([0-9]+)/tasks/add","/contest/([0-9]+)/user/([0-9]+)/edit","/contest/([0-9]+)/user/([0-9]+)/message","/contest/([0-9]+)/user/([0-9]+)/remove","/contest/([0-9]+)/user_tests","/contest/([0-9]+)/users","/contest/([0-9]+)/users/add","/contests","/contests/([0-9]+)/remove","/contests/add","/credits","/dataset/([0-9]+)","/dataset/([0-9]+)/activate","/dataset/([0-9]+)/autojudge","/dataset/([0-9]+)/clone","/dataset/([0-9]+)/delete","/dataset/([0-9]+)/manager/([0-9]+)/delete","/dataset/([0-9]+)/managers/add","/dataset/([0-9]+)/rename","/dataset/([0-9]+)/testcase/([0-9]+)/delete","/dataset/([0-9]+)/testcases/add","/dataset/([0-9]+)/testcases/add_multiple","/dataset/([0-9]+)/testcases/download","/file/([a-f0-9]+)/([a-zA-Z0-9_.-]+)","/login","/logout","/notifications","/render_markdown","/resources","/resources/([0-9]+|all)","/resources/([0-9]+|all)/([0-9]+)","/resourceslist","/submission/([0-9]+)(?:/([0-9]+))?","/submission/([0-9]+)(?:/([0-9]+))?/comment","/submission/([0-9]+)(?:/([0-9]+))?/official","/submission_diff/([0-9]+)/([0-9]+)","/submission_file/([0-9]+)","/task/([0-9]+)","/task/([0-9]+)/add_dataset","/task/([0-9]+)/attachment/([0-9]+)","/task/([0-9]+)/attachments/add","/task/([0-9]+)/statement/([0-9]+)","/task/([0-9]+)/statements/add","/tasks","/tasks/([0-9]+)/remove","/tasks/add","/team/([0-9]+)","/teams","/teams/([0-9]+)/remove","/teams/add","/user/([0-9]+)","/user/([0-9]+)/add_participation","/user/([0-9]+)/edit_participation","/user_test/([0-9]+)(?:/([0-9]+))?","/user_test_file/([0-9]+)","/users","/users/([0-9]+)/remove","/users/add"]
+
+[settings]
+rule = "assignments: non-comment lines holding an equals sign; tables: lines opening a bracket header"
+config_toml_assignments = 285
+config_toml_tables = 8
+cms_toml_assignments = 66
+cms_toml_tables = 13
+
+[grading]
+tasktypes = 5
+tasktype_names = ["Batch","BatchAndOutput","Communication","OutputOnly","TwoSteps"]
+scoretypes = 4
+scoretype_names = ["GroupMin","GroupMul","GroupThreshold","Sum"]
+

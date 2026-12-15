@@ -1,0 +1,1172 @@
+# Language registry, the reference for the Rust registry since the Python classes were deleted.
+# Each command template is the argv the class built, with the scenario's values replaced by the
+# token that stands for them:
+#   {exe} executable filename, {exe_q} the same quoted for the shell, {main} main class,
+#   {sources} every source in order, {args} every argument, {src:N} source N as given,
+#   {base:N} its basename, {stem:N} its basename without extension, {cap:N} that basename
+#   capitalised, {packaged:fixed:suffix} the packaged file list (fixed for the first source,
+#   stem plus suffix for each later one).
+# repeat = "once" emits one command, repeat = "rest" one per source after the first, with the
+# bare tokens {src} {base} {stem} {cap} bound to that source.
+# A row under replay is the argv the Python class produced for that scenario, verbatim.
+
+[meta]
+generated_by = "verify/data/languages.sh"
+registry = "src/setup.py"
+class_files = 13
+registered = 13
+replay_rows = 78
+
+[[language]]
+key = "C++11 / g++"
+module = "cms.grading.languages.cpp11_gpp"
+class = "Cpp11Gpp"
+name = "C++11 / g++"
+base = "CompiledLanguage"
+source_extension = ".cpp"
+executable_extension = ""
+requires_multithreading = false
+source_extensions = [".cpp", ".cc", ".cxx", ".c++", ".C"]
+header_extensions = [".h"]
+object_extensions = [".o"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/g++", "-DEVAL", "-std=gnu++11", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}"]
+argv_no_eval = ["/usr/bin/g++", "-std=gnu++11", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["./{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.cpp", "sub/bravo.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-std=gnu++11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp"]]
+run = [["./executable name"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "sub/alpha.cpp"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++11", "-O2", "-pipe", "-static", "-s", "-o", "sub/alpha.cpp", "sub/alpha.cpp"]]
+run = [["./sub/alpha.cpp", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "C++14 / g++"
+module = "cms.grading.languages.cpp14_gpp"
+class = "Cpp14Gpp"
+name = "C++14 / g++"
+base = "CompiledLanguage"
+source_extension = ".cpp"
+executable_extension = ""
+requires_multithreading = false
+source_extensions = [".cpp", ".cc", ".cxx", ".c++", ".C"]
+header_extensions = [".h"]
+object_extensions = [".o"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/g++", "-DEVAL", "-std=gnu++14", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}"]
+argv_no_eval = ["/usr/bin/g++", "-std=gnu++14", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["./{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++14", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.cpp", "sub/bravo.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++14", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++14", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-std=gnu++14", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++14", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp"]]
+run = [["./executable name"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "sub/alpha.cpp"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++14", "-O2", "-pipe", "-static", "-s", "-o", "sub/alpha.cpp", "sub/alpha.cpp"]]
+run = [["./sub/alpha.cpp", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "C++17 / g++"
+module = "cms.grading.languages.cpp17_gpp"
+class = "Cpp17Gpp"
+name = "C++17 / g++"
+base = "CompiledLanguage"
+source_extension = ".cpp"
+executable_extension = ""
+requires_multithreading = false
+source_extensions = [".cpp", ".cc", ".cxx", ".c++", ".C"]
+header_extensions = [".h"]
+object_extensions = [".o"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/g++", "-DEVAL", "-std=gnu++17", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}"]
+argv_no_eval = ["/usr/bin/g++", "-std=gnu++17", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["./{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++17", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.cpp", "sub/bravo.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++17", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++17", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-std=gnu++17", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++17", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp"]]
+run = [["./executable name"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "sub/alpha.cpp"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++17", "-O2", "-pipe", "-static", "-s", "-o", "sub/alpha.cpp", "sub/alpha.cpp"]]
+run = [["./sub/alpha.cpp", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "C++20 / g++"
+module = "cms.grading.languages.cpp20_gpp"
+class = "Cpp20Gpp"
+name = "C++20 / g++"
+base = "CompiledLanguage"
+source_extension = ".cpp"
+executable_extension = ""
+requires_multithreading = false
+source_extensions = [".cpp", ".cc", ".cxx", ".c++", ".C"]
+header_extensions = [".h"]
+object_extensions = [".o"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/g++", "-DEVAL", "-std=gnu++20", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}"]
+argv_no_eval = ["/usr/bin/g++", "-std=gnu++20", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["./{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++20", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.cpp", "sub/bravo.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++20", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++20", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-std=gnu++20", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp", "sub/bravo.cpp", "sub/charlie.cpp"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "executable name"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++20", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.cpp"]]
+run = [["./executable name"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.cpp"]
+executable = "sub/alpha.cpp"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/g++", "-DEVAL", "-std=gnu++20", "-O2", "-pipe", "-static", "-s", "-o", "sub/alpha.cpp", "sub/alpha.cpp"]]
+run = [["./sub/alpha.cpp", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "C11 / gcc"
+module = "cms.grading.languages.c11_gcc"
+class = "C11Gcc"
+name = "C11 / gcc"
+base = "CompiledLanguage"
+source_extension = ".c"
+executable_extension = ""
+requires_multithreading = false
+source_extensions = [".c"]
+header_extensions = [".h"]
+object_extensions = [".o"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/gcc", "-DEVAL", "-std=gnu11", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}", "-lm"]
+argv_no_eval = ["/usr/bin/gcc", "-std=gnu11", "-O2", "-pipe", "-static", "-s", "-o", "{exe}", "{sources}", "-lm"]
+
+[[language.run]]
+repeat = "once"
+argv = ["./{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.c"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/gcc", "-DEVAL", "-std=gnu11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.c", "-lm"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.c", "sub/bravo.c"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/gcc", "-DEVAL", "-std=gnu11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.c", "sub/bravo.c", "-lm"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.c", "sub/bravo.c", "sub/charlie.c"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/gcc", "-DEVAL", "-std=gnu11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.c", "sub/bravo.c", "sub/charlie.c", "-lm"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.c", "sub/bravo.c", "sub/charlie.c"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/gcc", "-std=gnu11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.c", "sub/bravo.c", "sub/charlie.c", "-lm"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.c"]
+executable = "executable name"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/gcc", "-DEVAL", "-std=gnu11", "-O2", "-pipe", "-static", "-s", "-o", "executable name", "sub/alpha.c", "-lm"]]
+run = [["./executable name"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.c"]
+executable = "sub/alpha.c"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/gcc", "-DEVAL", "-std=gnu11", "-O2", "-pipe", "-static", "-s", "-o", "sub/alpha.c", "sub/alpha.c", "-lm"]]
+run = [["./sub/alpha.c", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "C# / Mono"
+module = "cms.grading.languages.csharp_mono"
+class = "CSharpMono"
+name = "C# / Mono"
+base = "Language"
+source_extension = ".cs"
+executable_extension = ".exe"
+requires_multithreading = true
+source_extensions = [".cs"]
+header_extensions = []
+object_extensions = []
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/mcs", "-out:{exe}", "-optimize+", "{sources}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["/usr/bin/mono", "{exe}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.cs"]
+executable = "executable name.exe"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/mcs", "-out:executable name.exe", "-optimize+", "sub/alpha.cs"]]
+run = [["/usr/bin/mono", "executable name.exe"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.cs", "sub/bravo.cs"]
+executable = "executable name.exe"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/mcs", "-out:executable name.exe", "-optimize+", "sub/alpha.cs", "sub/bravo.cs"]]
+run = [["/usr/bin/mono", "executable name.exe"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.cs", "sub/bravo.cs", "sub/charlie.cs"]
+executable = "executable name.exe"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/mcs", "-out:executable name.exe", "-optimize+", "sub/alpha.cs", "sub/bravo.cs", "sub/charlie.cs"]]
+run = [["/usr/bin/mono", "executable name.exe"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.cs", "sub/bravo.cs", "sub/charlie.cs"]
+executable = "executable name.exe"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/mcs", "-out:executable name.exe", "-optimize+", "sub/alpha.cs", "sub/bravo.cs", "sub/charlie.cs"]]
+run = [["/usr/bin/mono", "executable name.exe"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.cs"]
+executable = "executable name.exe"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/mcs", "-out:executable name.exe", "-optimize+", "sub/alpha.cs"]]
+run = [["/usr/bin/mono", "executable name.exe"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.cs"]
+executable = "sub/alpha.cs"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/mcs", "-out:sub/alpha.cs", "-optimize+", "sub/alpha.cs"]]
+run = [["/usr/bin/mono", "sub/alpha.cs"]]
+
+[[language]]
+key = "Haskell / ghc"
+module = "cms.grading.languages.haskell_ghc"
+class = "HaskellGhc"
+name = "Haskell / ghc"
+base = "CompiledLanguage"
+source_extension = ".hs"
+executable_extension = ""
+requires_multithreading = false
+source_extensions = [".hs"]
+header_extensions = []
+object_extensions = [".o"]
+
+[[language.compile]]
+repeat = "rest"
+argv = ["/bin/ln", "-s", "{base}", "{cap}"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/ghc", "-static", "-O2", "-Wall", "-o", "{exe}", "{src:0}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["./{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.hs"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/ghc", "-static", "-O2", "-Wall", "-o", "executable name", "sub/alpha.hs"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.hs", "sub/bravo.hs"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/bin/ln", "-s", "bravo.hs", "sub/Bravo.hs"], ["/usr/bin/ghc", "-static", "-O2", "-Wall", "-o", "executable name", "sub/alpha.hs"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.hs", "sub/bravo.hs", "sub/charlie.hs"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/bin/ln", "-s", "bravo.hs", "sub/Bravo.hs"], ["/bin/ln", "-s", "charlie.hs", "sub/Charlie.hs"], ["/usr/bin/ghc", "-static", "-O2", "-Wall", "-o", "executable name", "sub/alpha.hs"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.hs", "sub/bravo.hs", "sub/charlie.hs"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/bin/ln", "-s", "bravo.hs", "sub/Bravo.hs"], ["/bin/ln", "-s", "charlie.hs", "sub/Charlie.hs"], ["/usr/bin/ghc", "-static", "-O2", "-Wall", "-o", "executable name", "sub/alpha.hs"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.hs"]
+executable = "executable name"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/ghc", "-static", "-O2", "-Wall", "-o", "executable name", "sub/alpha.hs"]]
+run = [["./executable name"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.hs"]
+executable = "sub/alpha.hs"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/ghc", "-static", "-O2", "-Wall", "-o", "sub/alpha.hs", "sub/alpha.hs"]]
+run = [["./sub/alpha.hs", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "Java / JDK"
+module = "cms.grading.languages.java_jdk"
+class = "JavaJDK"
+name = "Java / JDK"
+base = "Language"
+source_extension = ".java"
+executable_extension = ".jar"
+requires_multithreading = true
+source_extensions = [".java"]
+header_extensions = []
+object_extensions = []
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/javac", "{sources}"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/bin/sh", "-c", "jar cf {exe_q} *.class"]
+
+[[language.run]]
+repeat = "once"
+argv = ["/usr/bin/java", "-Deval=true", "-Xmx512M", "-Xss64M", "-cp", "{exe}", "{main}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.java"]
+executable = "executable name.jar"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/javac", "sub/alpha.java"], ["/bin/sh", "-c", "jar cf 'executable name.jar' *.class"]]
+run = [["/usr/bin/java", "-Deval=true", "-Xmx512M", "-Xss64M", "-cp", "executable name.jar", "MainClass", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.java", "sub/bravo.java"]
+executable = "executable name.jar"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/javac", "sub/alpha.java", "sub/bravo.java"], ["/bin/sh", "-c", "jar cf 'executable name.jar' *.class"]]
+run = [["/usr/bin/java", "-Deval=true", "-Xmx512M", "-Xss64M", "-cp", "executable name.jar", "MainClass", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.java", "sub/bravo.java", "sub/charlie.java"]
+executable = "executable name.jar"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/javac", "sub/alpha.java", "sub/bravo.java", "sub/charlie.java"], ["/bin/sh", "-c", "jar cf 'executable name.jar' *.class"]]
+run = [["/usr/bin/java", "-Deval=true", "-Xmx512M", "-Xss64M", "-cp", "executable name.jar", "MainClass", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.java", "sub/bravo.java", "sub/charlie.java"]
+executable = "executable name.jar"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/javac", "sub/alpha.java", "sub/bravo.java", "sub/charlie.java"], ["/bin/sh", "-c", "jar cf 'executable name.jar' *.class"]]
+run = [["/usr/bin/java", "-Deval=true", "-Xmx512M", "-Xss64M", "-cp", "executable name.jar", "MainClass", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.java"]
+executable = "executable name.jar"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/javac", "sub/alpha.java"], ["/bin/sh", "-c", "jar cf 'executable name.jar' *.class"]]
+run = [["/usr/bin/java", "-Deval=true", "-Xmx512M", "-Xss64M", "-cp", "executable name.jar", "MainClass"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.java"]
+executable = "sub/alpha.java"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/javac", "sub/alpha.java"], ["/bin/sh", "-c", "jar cf sub/alpha.java *.class"]]
+run = [["/usr/bin/java", "-Deval=true", "-Xmx512M", "-Xss64M", "-cp", "sub/alpha.java", "MainClass", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "Pascal / fpc"
+module = "cms.grading.languages.pascal_fpc"
+class = "PascalFpc"
+name = "Pascal / fpc"
+base = "CompiledLanguage"
+source_extension = ".pas"
+executable_extension = ""
+requires_multithreading = false
+source_extensions = [".pas"]
+header_extensions = ["lib.pas"]
+object_extensions = [".o"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/fpc", "-dEVAL", "-O2", "-XSs", "-o{exe}", "{src:0}"]
+argv_no_eval = ["/usr/bin/fpc", "-O2", "-XSs", "-o{exe}", "{src:0}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["./{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.pas"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/fpc", "-dEVAL", "-O2", "-XSs", "-oexecutable name", "sub/alpha.pas"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.pas", "sub/bravo.pas"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/fpc", "-dEVAL", "-O2", "-XSs", "-oexecutable name", "sub/alpha.pas"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.pas", "sub/bravo.pas", "sub/charlie.pas"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/fpc", "-dEVAL", "-O2", "-XSs", "-oexecutable name", "sub/alpha.pas"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.pas", "sub/bravo.pas", "sub/charlie.pas"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/fpc", "-O2", "-XSs", "-oexecutable name", "sub/alpha.pas"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.pas"]
+executable = "executable name"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/fpc", "-dEVAL", "-O2", "-XSs", "-oexecutable name", "sub/alpha.pas"]]
+run = [["./executable name"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.pas"]
+executable = "sub/alpha.pas"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/fpc", "-dEVAL", "-O2", "-XSs", "-osub/alpha.pas", "sub/alpha.pas"]]
+run = [["./sub/alpha.pas", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "PHP"
+module = "cms.grading.languages.php"
+class = "Php"
+name = "PHP"
+base = "Language"
+source_extension = ".php"
+executable_extension = ".php"
+requires_multithreading = false
+source_extensions = [".php"]
+header_extensions = []
+object_extensions = []
+
+[[language.compile]]
+repeat = "once"
+argv = ["/bin/cp", "{src:0}", "{exe}"]
+argv_same_name = ["/bin/true"]
+
+[[language.run]]
+repeat = "once"
+argv = ["/usr/bin/php", "-d", "memory_limit=-1", "{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.php"]
+executable = "executable name.php"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/bin/cp", "sub/alpha.php", "executable name.php"]]
+run = [["/usr/bin/php", "-d", "memory_limit=-1", "executable name.php", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.php", "sub/bravo.php"]
+executable = "executable name.php"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/bin/cp", "sub/alpha.php", "executable name.php"]]
+run = [["/usr/bin/php", "-d", "memory_limit=-1", "executable name.php", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.php", "sub/bravo.php", "sub/charlie.php"]
+executable = "executable name.php"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/bin/cp", "sub/alpha.php", "executable name.php"]]
+run = [["/usr/bin/php", "-d", "memory_limit=-1", "executable name.php", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.php", "sub/bravo.php", "sub/charlie.php"]
+executable = "executable name.php"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/bin/cp", "sub/alpha.php", "executable name.php"]]
+run = [["/usr/bin/php", "-d", "memory_limit=-1", "executable name.php", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.php"]
+executable = "executable name.php"
+main = "MainClass"
+args = []
+compile = [["/bin/cp", "sub/alpha.php", "executable name.php"]]
+run = [["/usr/bin/php", "-d", "memory_limit=-1", "executable name.php"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.php"]
+executable = "sub/alpha.php"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/bin/true"]]
+run = [["/usr/bin/php", "-d", "memory_limit=-1", "sub/alpha.php", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "Python 3 / CPython"
+module = "cms.grading.languages.python3_cpython"
+class = "Python3CPython"
+name = "Python 3 / CPython"
+base = "CompiledLanguage"
+source_extension = ".py"
+executable_extension = ".pyz"
+requires_multithreading = false
+source_extensions = [".py"]
+header_extensions = []
+object_extensions = []
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/python3", "-m", "compileall", "-b", "."]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/bin/mv", "{stem:0}.pyc", "__main__.pyc"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/zip", "{exe}", "{packaged:__main__.pyc:.pyc}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["/usr/bin/python3", "{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/python3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc"]]
+run = [["/usr/bin/python3", "executable name.pyz", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.py", "sub/bravo.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/python3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc", "bravo.pyc"]]
+run = [["/usr/bin/python3", "executable name.pyz", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.py", "sub/bravo.py", "sub/charlie.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/python3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc", "bravo.pyc", "charlie.pyc"]]
+run = [["/usr/bin/python3", "executable name.pyz", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.py", "sub/bravo.py", "sub/charlie.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/python3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc", "bravo.pyc", "charlie.pyc"]]
+run = [["/usr/bin/python3", "executable name.pyz", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/python3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc"]]
+run = [["/usr/bin/python3", "executable name.pyz"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.py"]
+executable = "sub/alpha.py"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/python3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "sub/alpha.py", "__main__.pyc"]]
+run = [["/usr/bin/python3", "sub/alpha.py", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "Python 3 / PyPy"
+module = "cms.grading.languages.python3_pypy"
+class = "Python3PyPy"
+name = "Python 3 / PyPy"
+base = "CompiledLanguage"
+source_extension = ".py"
+executable_extension = ".pyz"
+requires_multithreading = false
+source_extensions = [".py"]
+header_extensions = []
+object_extensions = []
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/pypy3", "-m", "compileall", "-b", "."]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/bin/mv", "{stem:0}.pyc", "__main__.pyc"]
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/zip", "{exe}", "{packaged:__main__.pyc:.pyc}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["/usr/bin/pypy3", "{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/pypy3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc"]]
+run = [["/usr/bin/pypy3", "executable name.pyz", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.py", "sub/bravo.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/pypy3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc", "bravo.pyc"]]
+run = [["/usr/bin/pypy3", "executable name.pyz", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.py", "sub/bravo.py", "sub/charlie.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/pypy3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc", "bravo.pyc", "charlie.pyc"]]
+run = [["/usr/bin/pypy3", "executable name.pyz", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.py", "sub/bravo.py", "sub/charlie.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/pypy3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc", "bravo.pyc", "charlie.pyc"]]
+run = [["/usr/bin/pypy3", "executable name.pyz", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.py"]
+executable = "executable name.pyz"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/pypy3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "executable name.pyz", "__main__.pyc"]]
+run = [["/usr/bin/pypy3", "executable name.pyz"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.py"]
+executable = "sub/alpha.py"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/pypy3", "-m", "compileall", "-b", "."], ["/bin/mv", "alpha.pyc", "__main__.pyc"], ["/usr/bin/zip", "sub/alpha.py", "__main__.pyc"]]
+run = [["/usr/bin/pypy3", "sub/alpha.py", "argumentone", "argumenttwo"]]
+
+[[language]]
+key = "Rust"
+module = "cms.grading.languages.rust"
+class = "Rust"
+name = "Rust"
+base = "CompiledLanguage"
+source_extension = ".rs"
+executable_extension = ""
+requires_multithreading = false
+source_extensions = [".rs"]
+header_extensions = []
+object_extensions = []
+
+[[language.compile]]
+repeat = "once"
+argv = ["/usr/bin/rustc", "-O", "-o", "{exe}", "{src:0}"]
+
+[[language.run]]
+repeat = "once"
+argv = ["./{exe}", "{args}"]
+
+[[language.replay]]
+id = "one"
+for_evaluation = true
+sources = ["sub/alpha.rs"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/rustc", "-O", "-o", "executable name", "sub/alpha.rs"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "two"
+for_evaluation = true
+sources = ["sub/alpha.rs", "sub/bravo.rs"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/rustc", "-O", "-o", "executable name", "sub/alpha.rs"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "three"
+for_evaluation = true
+sources = ["sub/alpha.rs", "sub/bravo.rs", "sub/charlie.rs"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/rustc", "-O", "-o", "executable name", "sub/alpha.rs"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "plain"
+for_evaluation = false
+sources = ["sub/alpha.rs", "sub/bravo.rs", "sub/charlie.rs"]
+executable = "executable name"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/rustc", "-O", "-o", "executable name", "sub/alpha.rs"]]
+run = [["./executable name", "argumentone", "argumenttwo"]]
+
+[[language.replay]]
+id = "quiet"
+for_evaluation = true
+sources = ["sub/alpha.rs"]
+executable = "executable name"
+main = "MainClass"
+args = []
+compile = [["/usr/bin/rustc", "-O", "-o", "executable name", "sub/alpha.rs"]]
+run = [["./executable name"]]
+
+[[language.replay]]
+id = "same"
+for_evaluation = true
+sources = ["sub/alpha.rs"]
+executable = "sub/alpha.rs"
+main = "MainClass"
+args = ["argumentone", "argumenttwo"]
+compile = [["/usr/bin/rustc", "-O", "-o", "sub/alpha.rs", "sub/alpha.rs"]]
+run = [["./sub/alpha.rs", "argumentone", "argumenttwo"]]
+
+[[residual]]
+language = "C++11 / g++"
+kind = "for_evaluation"
+note = "compiling with for_evaluation false drops the evaluation define"
+
+[[residual]]
+language = "C++14 / g++"
+kind = "for_evaluation"
+note = "compiling with for_evaluation false drops the evaluation define"
+
+[[residual]]
+language = "C++17 / g++"
+kind = "for_evaluation"
+note = "compiling with for_evaluation false drops the evaluation define"
+
+[[residual]]
+language = "C++20 / g++"
+kind = "for_evaluation"
+note = "compiling with for_evaluation false drops the evaluation define"
+
+[[residual]]
+language = "C11 / gcc"
+kind = "for_evaluation"
+note = "compiling with for_evaluation false drops the evaluation define"
+
+[[residual]]
+language = "C# / Mono"
+kind = "run command"
+note = "the class spells its own run command instead of the compiled-language default"
+
+[[residual]]
+language = "Haskell / ghc"
+kind = "capitalised name"
+note = "symlinks rename a source by capitalising its basename, keeping the directory prefix"
+
+[[residual]]
+language = "Java / JDK"
+kind = "run command"
+note = "the class spells its own run command instead of the compiled-language default"
+
+[[residual]]
+language = "Java / JDK"
+kind = "packaging"
+note = "the class's USE_JAR is true, so its zip and unzip branch is unreachable and is not in this table"
+
+[[residual]]
+language = "Pascal / fpc"
+kind = "for_evaluation"
+note = "compiling with for_evaluation false drops the evaluation define"
+
+[[residual]]
+language = "PHP"
+kind = "source is the executable"
+note = "the compilation differs when the first source filename is also the executable filename"
+
+[[residual]]
+language = "PHP"
+kind = "run command"
+note = "the class spells its own run command instead of the compiled-language default"
+
+[[residual]]
+language = "Python 3 / CPython"
+kind = "packaged list"
+note = "the packaged file list is not a literal template: the first source becomes one fixed name and each later source its own stem plus suffix"
+
+[[residual]]
+language = "Python 3 / PyPy"
+kind = "packaged list"
+note = "the packaged file list is not a literal template: the first source becomes one fixed name and each later source its own stem plus suffix"

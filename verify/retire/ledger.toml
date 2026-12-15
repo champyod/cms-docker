@@ -1,0 +1,131 @@
+# R.9.1 deletion ledger, one row per file that a ported node replaced. A row becomes state
+# "deleted" only in the commit that removes the file, and the gate re-runs every proof at that
+# moment: a red proof blocks the deletion, it is never trusted from an earlier report.
+
+[[candidate]]
+path = "src/cms/grading/steps/whitediff.py"
+node = "R.5.3"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading whitediff::tests::replays_every_captured_case --quiet"
+
+[[candidate]]
+path = "src/cms/grading/steps/stats.py"
+node = "R.5.3"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading stats::tests::replays_every_captured_stats_case --quiet"
+
+[[candidate]]
+path = "src/cms/grading/languages/cpp11_gpp.py"
+node = "R.5.4"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading languages::tests --quiet"
+
+[[candidate]]
+path = "src/cms/grading/scoretypes/Sum.py"
+node = "R.5.4"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading tests::reproduces_every_captured_case --quiet"
+
+[[candidate]]
+path = "src/cms/grading/tasktypes/OutputOnly.py"
+node = "R.5.4"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading output_only::tests --quiet"
+
+[[candidate]]
+path = "verify/data/languages.sh"
+node = "R.5.4"
+state = "deleted"
+proof = "cargo test --manifest-path backend/Cargo.toml -p cms-grading languages::tests --quiet"
+min = 9
+
+[[candidate]]
+path = "scripts/__cert_reload.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__cert_reload.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__firewall-setup.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__firewall-setup.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__test_config_sync.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__test_config_sync.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/__main.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__main.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/__smoke-p1.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__smoke-p1.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/runners/__fleet-actions.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__fleet-actions.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/wizards/__server.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__server.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/wizards/__setup-update.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__setup-update.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/__fleet.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__fleet.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/menus/__tailscale.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__tailscale.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/runners/__stacks.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__stacks.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/wizards/__expose.sh"
+node = "R.7.1"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__expose.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__db_destroy_guard.sh"
+node = "R.7.5"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify -- '__db_destroy_guard.sh' ."
+min = 0

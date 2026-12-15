@@ -1,0 +1,8 @@
+REFUSED: 'make db-clean' deletes cms-database-data, cms-logs, cms-data, cms-cache, cms-ranking-data (and every other volume in the cms project).
+This cannot be undone and there is no terminal to confirm on.
+
+To authorise it deliberately, re-run with:
+    CONFIRM_DB_DESTROY=yes make db-clean
+
+For a teardown that keeps the database volume, use a per-stack target:
+    make core-stop | admin-clean | contest-clean | worker-clean | infra-clean

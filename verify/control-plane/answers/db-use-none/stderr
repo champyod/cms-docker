@@ -1,0 +1,5 @@
+Usage:
+  __db_use.sh <name>
+
+  Switches the active database profile: rewrites [core] ACTIVE_DATABASE, runs
+  ./cms config sync, and restarts any running stacks that read the database.
