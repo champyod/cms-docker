@@ -88,6 +88,7 @@ STUB
     no-database) STUB_PSQL="" ;;
     no-terminal) : ;;
     ordered) STUB_LOG="$tree/order" STUB_CONFIRM=yes STUB_FAIL_TARGET=prisma-sync ;;
+    tty-yes | tty-no | tty-empty) STUB_LOG="$tree/order" STUB_CONFIRM=tty STUB_FAIL_TARGET=prisma-sync ;;
     *) fail "unknown scenario: $scenario" ;;
   esac
 }
@@ -101,6 +102,25 @@ pick_where() {
   esac
 }
 
+# Runs one command in the tree. A `stub-tty-*` row is driven through a pseudo-terminal with its answer on
+# stdin, exactly as the destructive harness does, so both streams end up in one file.
+run_cmd() {
+  local env="$1" cmd="$2" answer=""
+  case "$env" in
+    stub-tty-yes) answer="yes" ;;
+    stub-tty-no) answer="no" ;;
+    stub-tty-empty) answer="" ;;
+  esac
+  local code=0
+  if [[ "$env" == stub-tty-* ]]; then
+    printf '%s\n' "$answer" | script -qec "$cmd" /dev/null >"$workdir/stdout" 2>&1 || code=$?
+    : >"$workdir/stderr"
+  else
+    bash -c "$cmd" >"$workdir/stdout" 2>"$workdir/stderr" || code=$?
+  fi
+  return "$code"
+}
+
 capture_leaf() {
   local leaf="$1" row verb env ref argv code where
   while IFS=$'\t' read -r row verb env ref _; do
@@ -109,9 +129,7 @@ capture_leaf() {
     pick_where "$env"
     workdir="$(mktemp -d)"
     set +e
-    ( cd "$where" && PATH="$where/bin:$PATH" STUB_RUNNING="$STUB_RUNNING" STUB_PSQL="$STUB_PSQL" \
-      STUB_LOG="$STUB_LOG" STUB_FAIL_TARGET="$STUB_FAIL_TARGET" CONFIRM_DB_MIGRATE="$STUB_CONFIRM" \
-      bash "$where/${argv[0]}" "${argv[@]:1}" ) >"$workdir/stdout" 2>"$workdir/stderr"
+    run_cmd "$env" "cd '$where' && PATH='$where/bin:$PATH' STUB_RUNNING='$STUB_RUNNING' STUB_PSQL='$STUB_PSQL' STUB_LOG='$STUB_LOG' STUB_FAIL_TARGET='$STUB_FAIL_TARGET' CONFIRM_DB_MIGRATE='$STUB_CONFIRM' bash '$where/${argv[0]}' ${argv[*]:1}"
     code=$?
     set -e
     sed "s#$where#<tree>#g" "$workdir/stdout" >"$CAPTURES/$row/stdout"
@@ -132,9 +150,7 @@ check_row() {
   workdir="$(mktemp -d)"
   pick_where "$env"
   set +e
-  ( cd "$where" && PATH="$where/bin:$PATH" STUB_RUNNING="$STUB_RUNNING" STUB_PSQL="$STUB_PSQL" \
-    STUB_LOG="$STUB_LOG" STUB_FAIL_TARGET="$STUB_FAIL_TARGET" CONFIRM_DB_MIGRATE="$STUB_CONFIRM" \
-    CMS_REPO_ROOT="$where" "$DB_BIN" "$verb" "${argv[@]}" ) >"$workdir/stdout" 2>"$workdir/stderr"
+  run_cmd "$env" "cd '$where' && PATH='$where/bin:$PATH' STUB_RUNNING='$STUB_RUNNING' STUB_PSQL='$STUB_PSQL' STUB_LOG='$STUB_LOG' STUB_FAIL_TARGET='$STUB_FAIL_TARGET' CONFIRM_DB_MIGRATE='$STUB_CONFIRM' CMS_REPO_ROOT='$where' '$DB_BIN' '$verb' ${argv[*]}"
   code=$?
   set -e
   sed "s#$where#<tree>#g" "$workdir/stdout" >"$workdir/stdout.n"

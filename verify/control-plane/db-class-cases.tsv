@@ -10,3 +10,6 @@ db-migrate-gate	db-migrate-no-db-name	migrate	stub-profile-no-db	scripts/__db_mi
 db-migrate-gate	db-migrate-absent	migrate	stub-no-database	scripts/__db_migrate.sh	
 db-migrate-gate	db-migrate-no-terminal	migrate	stub-no-terminal	scripts/__db_migrate.sh	
 db-migrate-gate	db-migrate-ordered	migrate	stub-ordered	scripts/__db_migrate.sh	
+db-migrate-gate	db-migrate-tty-yes	migrate	stub-tty-yes	scripts/__db_migrate.sh	
+db-migrate-gate	db-migrate-tty-no	migrate	stub-tty-no	scripts/__db_migrate.sh	
+db-migrate-gate	db-migrate-tty-empty	migrate	stub-tty-empty	scripts/__db_migrate.sh	

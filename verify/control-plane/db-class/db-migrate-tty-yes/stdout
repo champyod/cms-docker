@@ -1,0 +1,10 @@
+yes
+[INFO] active database profile: db_default
+[INFO] target database: cmsdb (user cmsuser, port 5432)
+Type "yes" to run: apply the migration history to "cmsdb" in cms-database : [INFO] Confirmed — proceeding.
+
+== [cms-init (base schema)] ==
+[INFO] cms-init (base schema) OK
+
+== [prisma-sync (roles, migration history, RLS, permissions)] ==
+[FAIL] "make prisma-sync" failed — cmsdb may be PARTIALLY migrated. Re-run after fixing the error; both steps are idempotent.

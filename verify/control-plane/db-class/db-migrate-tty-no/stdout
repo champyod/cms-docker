@@ -1,0 +1,5 @@
+no
+[INFO] active database profile: db_default
+[INFO] target database: cmsdb (user cmsuser, port 5432)
+Type "yes" to run: apply the migration history to "cmsdb" in cms-database : Aborted. The database was not modified.
+To authorise non-interactively: CONFIRM_DB_MIGRATE=yes <tree>/scripts/__db_migrate.sh
