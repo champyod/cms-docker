@@ -3,3 +3,4 @@ db-migrate-answers	db-migrate-dry	migrate	none	scripts/__db_migrate.sh --dry-run
 db-migrate-answers	db-migrate-help	migrate	none	scripts/__db_migrate.sh --help	--help
 db-migrate-answers	db-migrate-arg	migrate	none	scripts/__db_migrate.sh --nope	--nope
 db-init-sync-refusals	db-sync-noenv	sync	no-env	scripts/__apply_sql.sh --bootstrap-roles	
+db-migrate-gate	db-migrate-noenv	migrate	no-env	scripts/__db_migrate.sh	

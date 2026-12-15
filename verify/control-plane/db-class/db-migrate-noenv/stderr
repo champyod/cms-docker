@@ -1,0 +1,1 @@
+[FAIL] no .env — this step reads the active database from it. Run: ./cms config sync

@@ -68,7 +68,7 @@ check_row() {
   read -r -a argv <<<"$args"
   workdir="$(mktemp -d)"
   if [[ "$env" == "no-env" ]]; then
-    tree="$(mktemp -d)"
+    make_tree
     where="$tree"
   else
     where="$ROOT"
