@@ -1,0 +1,4 @@
+REFUSED: 'migrate' changes the database schema and there is no terminal to confirm on.
+
+To authorise it deliberately, re-run with:
+    CONFIRM_DB_MIGRATE=yes <tree>/scripts/__db_migrate.sh

@@ -1,0 +1,4 @@
+Create it and point a profile at it before migrating:
+    ./cms db create cmsdb
+    ./cms db use <profile>
+[FAIL] database "cmsdb" does not exist — nothing to migrate.

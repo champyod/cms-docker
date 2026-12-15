@@ -2,7 +2,8 @@
 # The `db` class's answers: what the shell printed for a shape, replayed against the Rust `cms-db`.
 # A capture is taken from the script itself — never through `./cms`, whose shim now execs the binary under
 # test — and a row is green only when stdout, stderr and the exit code are equal. A row whose `env` is
-# `no-env` runs in a throwaway tree, so the answer cannot depend on whether this checkout carries a `.env`.
+# `no-env` or `stub-*` runs in a throwaway tree, so the answer cannot depend on whether this checkout
+# carries a `.env`; the stub tree also carries `.env`, `config.toml` and a stub `docker` on PATH.
 
 set -euo pipefail
 LC_ALL=C
@@ -22,6 +23,8 @@ fail() {
 
 workdir=""
 tree=""
+STUB_RUNNING=true
+STUB_PSQL=1
 cleanup() {
   [[ -z "$workdir" ]] || rm -rf "$workdir"
   [[ -z "$tree" ]] || rm -rf "$tree"
@@ -41,21 +44,65 @@ make_tree() {
   cp "$ROOT/scripts/__lib/common.sh" "$tree/scripts/__lib/"
 }
 
+# The scenario picks which precondition the script should see failing.
+make_sandbox() {
+  local scenario="$1"
+  make_tree
+  printf 'POSTGRES_USER=cmsuser\nPOSTGRES_PASSWORD=secret\nPOSTGRES_DB=cmsdb\nPOSTGRES_PORT=5432\n' >"$tree/.env"
+  printf '[core]\nACTIVE_DATABASE = "default"\n\n[db_default]\nPOSTGRES_DB = "cmsdb"\n' >"$tree/config.toml"
+  mkdir -p "$tree/bin"
+  cat >"$tree/bin/docker" <<'STUB'
+#!/usr/bin/env bash
+case "${1:-}" in
+  inspect)
+    if [[ "${2:-}" == "-f" ]]; then printf '%s\n' "${STUB_RUNNING:-false}"; fi
+    exit 0
+    ;;
+  exec)
+    printf '%s' "${STUB_PSQL-1}"
+    exit 0
+    ;;
+esac
+exit 0
+STUB
+  chmod +x "$tree/bin/docker"
+  STUB_RUNNING=true
+  STUB_PSQL=1
+  case "$scenario" in
+    stopped) STUB_RUNNING=false ;;
+    profile-missing) printf '[core]\nACTIVE_DATABASE = "ghost"\n' >"$tree/config.toml" ;;
+    profile-no-db) printf '[core]\nACTIVE_DATABASE = "default"\n\n[db_default]\nPOSTGRES_USER = "cmsuser"\n' >"$tree/config.toml" ;;
+    no-database) STUB_PSQL="" ;;
+    no-terminal) : ;;
+    *) fail "unknown scenario: $scenario" ;;
+  esac
+}
+
+pick_where() {
+  case "$1" in
+    none) where="$ROOT" ;;
+    no-env) make_tree; where="$tree" ;;
+    stub-*) make_sandbox "${1#stub-}"; where="$tree" ;;
+    *) fail "unknown env: $1" ;;
+  esac
+}
+
 capture_leaf() {
   local leaf="$1" row verb env ref argv code where
   while IFS=$'\t' read -r row verb env ref _; do
     read -r -a argv <<<"$ref"
     mkdir -p "$CAPTURES/$row"
-    if [[ "$env" == "no-env" ]]; then
-      make_tree
-      where="$tree"
-    else
-      where="$ROOT"
-    fi
+    pick_where "$env"
+    workdir="$(mktemp -d)"
     set +e
-    ( cd "$where" && bash "$where/${argv[0]}" "${argv[@]:1}" ) >"$CAPTURES/$row/stdout" 2>"$CAPTURES/$row/stderr"
+    ( cd "$where" && PATH="$where/bin:$PATH" STUB_RUNNING="$STUB_RUNNING" STUB_PSQL="$STUB_PSQL" \
+      bash "$where/${argv[0]}" "${argv[@]:1}" ) >"$workdir/stdout" 2>"$workdir/stderr"
     code=$?
     set -e
+    sed "s#$where#<tree>#g" "$workdir/stdout" >"$CAPTURES/$row/stdout"
+    sed "s#$where#<tree>#g" "$workdir/stderr" >"$CAPTURES/$row/stderr"
+    rm -rf "$workdir"
+    workdir=""
     [[ -z "$tree" ]] || rm -rf "$tree"
     tree=""
     printf '%s\n' "$code" >"$CAPTURES/$row/exit"
@@ -67,22 +114,20 @@ check_row() {
   local row="$1" verb="$2" env="$3" args="$4" argv code failed=0 where
   read -r -a argv <<<"$args"
   workdir="$(mktemp -d)"
-  if [[ "$env" == "no-env" ]]; then
-    make_tree
-    where="$tree"
-  else
-    where="$ROOT"
-  fi
+  pick_where "$env"
   set +e
-  ( cd "$where" && CMS_REPO_ROOT="$where" "$DB_BIN" "$verb" "${argv[@]}" >"$workdir/stdout" 2>"$workdir/stderr" )
+  ( cd "$where" && PATH="$where/bin:$PATH" STUB_RUNNING="$STUB_RUNNING" STUB_PSQL="$STUB_PSQL" \
+    CMS_REPO_ROOT="$where" "$DB_BIN" "$verb" "${argv[@]}" ) >"$workdir/stdout" 2>"$workdir/stderr"
   code=$?
   set -e
-  if ! cmp -s "$CAPTURES/$row/stdout" "$workdir/stdout"; then
+  sed "s#$where#<tree>#g" "$workdir/stdout" >"$workdir/stdout.n"
+  sed "s#$where#<tree>#g" "$workdir/stderr" >"$workdir/stderr.n"
+  if ! cmp -s "$CAPTURES/$row/stdout" "$workdir/stdout.n"; then
     echo "DIFF $row: stdout differs"
     diff -u "$CAPTURES/$row/stdout" "$workdir/stdout" | head -20 || true
     failed=1
   fi
-  if ! cmp -s "$CAPTURES/$row/stderr" "$workdir/stderr"; then
+  if ! cmp -s "$CAPTURES/$row/stderr" "$workdir/stderr.n"; then
     echo "DIFF $row: stderr differs"
     diff -u "$CAPTURES/$row/stderr" "$workdir/stderr" | head -20 || true
     failed=1

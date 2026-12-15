@@ -1,0 +1,1 @@
+[FAIL] [db_default] has no POSTGRES_DB, so .env cannot name a database to migrate. Add it (see config.toml.example), then run: ./cms config sync

@@ -1,0 +1,1 @@
+[FAIL] [core] ACTIVE_DATABASE is "ghost" but config.toml has no [db_ghost] section, so .env cannot describe it. Fix [core], or run: ./cms db use <profile>
