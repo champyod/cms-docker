@@ -1,0 +1,5 @@
+# Order: role bootstrap + base schema, then the migration history (RLS lands here), then verify.
+make cms-init
+make prisma-sync
+# verify: to_regclass('public.contests') and ENABLE+FORCE RLS on every table but _prisma_migrations.
+[INFO] Dry run — nothing was migrated.

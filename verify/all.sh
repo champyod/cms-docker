@@ -140,6 +140,10 @@ cli_answers() {
   ( cd "$ROOT" && bash verify/control-plane/answers.sh check >/dev/null )
 }
 
+db_class() {
+  ( cd "$ROOT" && bash verify/control-plane/db-class.sh check >/dev/null )
+}
+
 main() {
   step "backend binaries build" backend_bins
   step "web dependencies installed" web_modules
@@ -149,6 +153,7 @@ main() {
   step "config writer matches the captured answers" config_bytes
   step "destructive gate answers like the shell" destructive_guard
   step "the CLI's help answers like the shell" cli_answers
+  step "the db class answers like the shell" db_class
   step "shellcheck every verify script" shellcheck_all
   step "backend test suite" rust_tests
   step "dispatch table matches the catalog" dispatch_inventory

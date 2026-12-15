@@ -1,0 +1,14 @@
+Error: unknown argument '--nope'.
+Usage:
+  __db_migrate.sh [--dry-run]
+
+  Applies the full migration history to the ACTIVE database: role bootstrap,
+  base schema, prisma migrate deploy (RLS included) and the permission seed.
+
+  --dry-run            print the steps and exit 0 without touching docker.
+  CONFIRM_DB_MIGRATE=yes  authorise non-interactively (scripts/CI).
+
+Notes:
+  The active database is the one .env describes (see: ./cms db use <profile>).
+  This command creates nothing: `./cms db create <name>` first, then
+  `./cms db use <profile>`, then this.

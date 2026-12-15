@@ -1,0 +1,4 @@
+leaf	row	args
+db-migrate-answers	db-migrate-dry	--dry-run
+db-migrate-answers	db-migrate-help	--help
+db-migrate-answers	db-migrate-arg	--nope
