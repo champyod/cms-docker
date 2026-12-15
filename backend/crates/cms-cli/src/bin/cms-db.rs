@@ -205,7 +205,67 @@ fn migrate(rest: &[&str]) -> Option<ExitCode> {
     if let Some(message) = containers_refusal() {
         return Some(die(&message));
     }
+    if let Some(message) = profile_refusal() {
+        return Some(die(&message));
+    }
     None
+}
+
+/// The profile `config.toml` declares active must carry `POSTGRES_DB`, or `.env` is describing some other
+/// database. A `config.toml` we cannot read is left to the script, which only warns.
+fn profile_refusal() -> Option<String> {
+    let text = std::fs::read_to_string("config.toml").ok()?;
+    let profile = active_profile(&text).unwrap_or_else(|| "default".to_owned());
+    let section = format!("[db_{profile}]");
+    if !text.lines().any(|line| line.starts_with(&section)) {
+        return Some(format!(
+            "[core] ACTIVE_DATABASE is \"{profile}\" but config.toml has no {section} section, so .env cannot describe it. Fix [core], or run: ./cms db use <profile>"
+        ));
+    }
+    if !section_has_postgres_db(&text, &section) {
+        return Some(format!(
+            "{section} has no POSTGRES_DB, so .env cannot name a database to migrate. Add it (see config.toml.example), then run: ./cms config sync"
+        ));
+    }
+    None
+}
+
+fn active_profile(text: &str) -> Option<String> {
+    let mut in_core = false;
+    for line in text.lines() {
+        if line.starts_with('[') {
+            in_core = line == "[core]";
+            continue;
+        }
+        if !in_core || !line.starts_with("ACTIVE_DATABASE") {
+            continue;
+        }
+        let rest = line["ACTIVE_DATABASE".len()..].trim_start();
+        if !rest.starts_with('=') {
+            continue;
+        }
+        let value = rest[1..].trim_start();
+        let after_open = value.find('"').map(|start| &value[start + 1..])?;
+        return after_open.find('"').map(|end| after_open[..end].to_owned());
+    }
+    None
+}
+
+fn section_has_postgres_db(text: &str, want: &str) -> bool {
+    let mut in_section = false;
+    for line in text.lines() {
+        if line.starts_with('[') {
+            in_section = line == want;
+            continue;
+        }
+        if in_section
+            && line.starts_with("POSTGRES_DB")
+            && line["POSTGRES_DB".len()..].trim_start().starts_with('=')
+        {
+            return true;
+        }
+    }
+    false
 }
 
 /// The two containers every step needs: the database and the log service the base schema runs in.
