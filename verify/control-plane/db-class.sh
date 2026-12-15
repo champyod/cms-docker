@@ -25,6 +25,9 @@ workdir=""
 tree=""
 STUB_RUNNING=true
 STUB_PSQL=1
+STUB_LOG=""
+STUB_CONFIRM=no
+STUB_FAIL_TARGET=""
 cleanup() {
   [[ -z "$workdir" ]] || rm -rf "$workdir"
   [[ -z "$tree" ]] || rm -rf "$tree"
@@ -66,14 +69,25 @@ esac
 exit 0
 STUB
   chmod +x "$tree/bin/docker"
+  cat >"$tree/bin/make" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"${STUB_LOG:-/dev/null}"
+if [[ "${1:-}" == "${STUB_FAIL_TARGET:-}" ]]; then exit 1; fi
+exit 0
+STUB
+  chmod +x "$tree/bin/make"
   STUB_RUNNING=true
   STUB_PSQL=1
+  STUB_LOG=""
+  STUB_CONFIRM=no
+  STUB_FAIL_TARGET=""
   case "$scenario" in
     stopped) STUB_RUNNING=false ;;
     profile-missing) printf '[core]\nACTIVE_DATABASE = "ghost"\n' >"$tree/config.toml" ;;
     profile-no-db) printf '[core]\nACTIVE_DATABASE = "default"\n\n[db_default]\nPOSTGRES_USER = "cmsuser"\n' >"$tree/config.toml" ;;
     no-database) STUB_PSQL="" ;;
     no-terminal) : ;;
+    ordered) STUB_LOG="$tree/order" STUB_CONFIRM=yes STUB_FAIL_TARGET=prisma-sync ;;
     *) fail "unknown scenario: $scenario" ;;
   esac
 }
@@ -96,11 +110,13 @@ capture_leaf() {
     workdir="$(mktemp -d)"
     set +e
     ( cd "$where" && PATH="$where/bin:$PATH" STUB_RUNNING="$STUB_RUNNING" STUB_PSQL="$STUB_PSQL" \
+      STUB_LOG="$STUB_LOG" STUB_FAIL_TARGET="$STUB_FAIL_TARGET" CONFIRM_DB_MIGRATE="$STUB_CONFIRM" \
       bash "$where/${argv[0]}" "${argv[@]:1}" ) >"$workdir/stdout" 2>"$workdir/stderr"
     code=$?
     set -e
     sed "s#$where#<tree>#g" "$workdir/stdout" >"$CAPTURES/$row/stdout"
     sed "s#$where#<tree>#g" "$workdir/stderr" >"$CAPTURES/$row/stderr"
+    if [[ -n "$STUB_LOG" && -f "$STUB_LOG" ]]; then sed "s#$where#<tree>#g" "$STUB_LOG" >"$CAPTURES/$row/order"; else : >"$CAPTURES/$row/order"; fi
     rm -rf "$workdir"
     workdir=""
     [[ -z "$tree" ]] || rm -rf "$tree"
@@ -117,11 +133,18 @@ check_row() {
   pick_where "$env"
   set +e
   ( cd "$where" && PATH="$where/bin:$PATH" STUB_RUNNING="$STUB_RUNNING" STUB_PSQL="$STUB_PSQL" \
+    STUB_LOG="$STUB_LOG" STUB_FAIL_TARGET="$STUB_FAIL_TARGET" CONFIRM_DB_MIGRATE="$STUB_CONFIRM" \
     CMS_REPO_ROOT="$where" "$DB_BIN" "$verb" "${argv[@]}" ) >"$workdir/stdout" 2>"$workdir/stderr"
   code=$?
   set -e
   sed "s#$where#<tree>#g" "$workdir/stdout" >"$workdir/stdout.n"
   sed "s#$where#<tree>#g" "$workdir/stderr" >"$workdir/stderr.n"
+  if [[ -n "$STUB_LOG" && -f "$STUB_LOG" ]]; then sed "s#$where#<tree>#g" "$STUB_LOG" >"$workdir/order.n"; else : >"$workdir/order.n"; fi
+  if ! cmp -s "$CAPTURES/$row/order" "$workdir/order.n"; then
+    echo "DIFF $row: order differs"
+    diff -u "$CAPTURES/$row/order" "$workdir/order.n" | head -20 || true
+    failed=1
+  fi
   if ! cmp -s "$CAPTURES/$row/stdout" "$workdir/stdout.n"; then
     echo "DIFF $row: stdout differs"
     diff -u "$CAPTURES/$row/stdout" "$workdir/stdout" | head -20 || true

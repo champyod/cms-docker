@@ -9,3 +9,4 @@ db-migrate-gate	db-migrate-no-profile	migrate	stub-profile-missing	scripts/__db_
 db-migrate-gate	db-migrate-no-db-name	migrate	stub-profile-no-db	scripts/__db_migrate.sh	
 db-migrate-gate	db-migrate-absent	migrate	stub-no-database	scripts/__db_migrate.sh	
 db-migrate-gate	db-migrate-no-terminal	migrate	stub-no-terminal	scripts/__db_migrate.sh	
+db-migrate-gate	db-migrate-ordered	migrate	stub-ordered	scripts/__db_migrate.sh	

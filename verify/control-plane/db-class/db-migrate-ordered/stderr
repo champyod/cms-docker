@@ -1,0 +1,1 @@
+[FAIL] "make prisma-sync" failed — cmsdb may be PARTIALLY migrated. Re-run after fixing the error; both steps are idempotent.
