@@ -194,11 +194,22 @@ fn sync() -> ExitCode {
 /// capture this text was taken from.
 const MIGRATE_PLAN: &str = include_str!("../../migrate-dry.txt");
 
+/// `db migrate --help`'s usage text, verbatim; `verify/control-plane/db-class/db-migrate-help/` is the capture.
+const MIGRATE_USAGE: &str = include_str!("../../migrate-usage.txt");
+
 /// `db migrate`'s first precondition: the active database is read from `.env`. A flag shape is the script's
 /// own (`--dry-run`, `--help`, an unknown argument) and stays with the relay.
 fn migrate(rest: &[&str]) -> Option<ExitCode> {
     if rest == ["--dry-run"] {
         return Some(print(MIGRATE_PLAN));
+    }
+    if rest == ["--help"] || rest == ["-h"] {
+        return Some(print(MIGRATE_USAGE));
+    }
+    if let [argument] = rest {
+        eprintln!("Error: unknown argument '{argument}'.");
+        eprint!("{MIGRATE_USAGE}");
+        return Some(ExitCode::from(1));
     }
     if !rest.is_empty() {
         return None;
