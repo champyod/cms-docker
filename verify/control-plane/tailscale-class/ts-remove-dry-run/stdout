@@ -1,0 +1,6 @@
+[INFO] removing serve on :9443 (admin-panel)
+  would run: tailscale serve --https=9443 off
+[INFO] removing serve on :9444 (classic-admin)
+  would run: tailscale serve --https=9444 off
+[INFO] removing serve on :9445 (ranking)
+  would run: tailscale serve --https=9445 off

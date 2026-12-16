@@ -210,6 +210,14 @@ if [[ $# -ge 1 && "$1" == "funnel" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `tailscale <setup [--hide-ports] [--redeploy]|remove|status>` is Rust (`backend/crates/cms-cli`):
+# the binary answers every sub-verb itself — the `.env` serve map, the tailscale serve calls, the
+# `--hide-ports` config.toml bind rewrite with its config sync and redeploy.
+if [[ $# -ge 1 && "$1" == "tailscale" ]]; then
+  _bin="$(rust_bin cms-tailscale cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # Bare `backup` is Rust (`backend/crates/cms-cli`): the `make backup` dispatcher — a running
 # `cms-monitor` container takes the backup through `docker exec`, otherwise `scripts/__backup.sh`
 # runs directly under `BACKUP_HOST_DIR` (default `<repo>/backups`), otherwise the recipe's refusal.
@@ -403,7 +411,7 @@ run_step admin "" 'make admin'
 # which `make env` above has already rendered into .env)
 if [[ "$(awk -F= '$1=="TAILSCALE_SERVE"{gsub(/[ \r]/,"",$2);print $2}' .env 2>/dev/null || true)" == 1* ]]; then
   if command -v tailscale >/dev/null 2>&1; then
-    run_step tailscale-serve soft 'bash scripts/__tailscale_serve.sh setup'
+    run_step tailscale-serve soft './cms tailscale setup'
   else
     record "tailscale-serve" "SKIPPED — tailscale CLI not found"
   fi

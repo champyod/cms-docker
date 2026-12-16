@@ -1,0 +1,2 @@
+tailscale status
+tailscale status --json

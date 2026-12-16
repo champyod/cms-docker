@@ -1,0 +1,1 @@
+[FAIL] RANKING_BIND_IP is absent from config.toml — run './cms config sync' to add it, then retry --hide-ports

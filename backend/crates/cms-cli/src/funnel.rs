@@ -142,7 +142,7 @@ fn ensure_htpasswd(root: &Path) -> Result<(), ExitCode> {
 }
 
 /// `is_root` in `scripts/__lib/common.sh`: the uid read as a string, `0` alone is root.
-fn is_root() -> bool {
+pub fn is_root() -> bool {
     Command::new("id")
         .arg("-u")
         .stderr(Stdio::null())

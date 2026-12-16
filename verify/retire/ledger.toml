@@ -220,3 +220,10 @@ node = "R.7.4.5.1"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class funnel"
 min = 0
+
+[[candidate]]
+path = "scripts/__tailscale_serve.sh"
+node = "R.7.4.5.2"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class tailscale"
+min = 0

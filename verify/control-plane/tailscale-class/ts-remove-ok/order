@@ -1,0 +1,4 @@
+tailscale status
+tailscale serve --https=9443 off
+tailscale serve --https=9444 off
+tailscale serve --https=9445 off

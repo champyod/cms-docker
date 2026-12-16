@@ -1,8 +1,8 @@
 use super::{
     CommandSpec, ARGS_CONTEST_ID, ARGS_DOMAIN_SETUP, ARGS_DOMAIN_VERB, ARGS_FUNNEL, ARGS_NONE,
-    ARGS_TAILSCALE, ARGS_WORKER, MAKE_CERT_TIMER_INSTALL, SCRIPT_DOMAIN,
-    SCRIPT_TAILSCALE_SERVE, SCRIPT_UPDATE_SERVER, SCRIPT_WORKER_CGROUP, SCRIPT_WORKER_TUI,
-    VERB_CONFIG_SYNC, VERB_CONTEST_CREATE, VERB_CONTEST_SET_ACTIVE, VERB_FUNNEL,
+    ARGS_TAILSCALE, ARGS_WORKER, MAKE_CERT_TIMER_INSTALL, SCRIPT_DOMAIN, SCRIPT_UPDATE_SERVER,
+    SCRIPT_WORKER_CGROUP, SCRIPT_WORKER_TUI, VERB_CONFIG_SYNC, VERB_CONTEST_CREATE,
+    VERB_CONTEST_SET_ACTIVE, VERB_FUNNEL, VERB_TAILSCALE,
 };
 use crate::core::dispatch::{DispatchKey, DispatchTarget};
 
@@ -63,7 +63,7 @@ pub const FLEET_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::TailscaleSetup,
-        target: DispatchTarget::Script(SCRIPT_TAILSCALE_SERVE),
+        target: DispatchTarget::Verb(VERB_TAILSCALE),
         args: ARGS_TAILSCALE,
         about: "Tailscale setup",
         requires_tty: false,
@@ -72,7 +72,7 @@ pub const FLEET_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::TailscaleStatus,
-        target: DispatchTarget::Script(SCRIPT_TAILSCALE_SERVE),
+        target: DispatchTarget::Verb(VERB_TAILSCALE),
         args: ARGS_TAILSCALE,
         about: "Tailscale status",
         requires_tty: false,
@@ -81,7 +81,7 @@ pub const FLEET_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::TailscaleRemove,
-        target: DispatchTarget::Script(SCRIPT_TAILSCALE_SERVE),
+        target: DispatchTarget::Verb(VERB_TAILSCALE),
         args: ARGS_TAILSCALE,
         about: "Tailscale remove",
         requires_tty: true,

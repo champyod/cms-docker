@@ -1,0 +1,33 @@
+leaf	row	verb	env	ref	binary_args
+tailscale-setup	ts-setup-ok	setup	stub-setup-ok	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-no-arg	setup	stub-setup-ok	scripts/__tailscale_serve.sh	
+tailscale-setup	ts-setup-dry-run	setup	stub-setup-dry-run	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-partial	setup	stub-setup-partial	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-defaults	setup	stub-setup-defaults	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-dotted	setup	stub-setup-dotted	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-no-fqdn	setup	stub-setup-no-fqdn	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-fail-classic	setup	stub-setup-fail-classic	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-escalate	setup	stub-setup-escalate	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-no-tailscale	setup	stub-setup-no-tailscale	scripts/__tailscale_serve.sh	setup
+tailscale-setup	ts-setup-daemon-down	setup	stub-setup-daemon-down	scripts/__tailscale_serve.sh	setup
+tailscale-hide	ts-hide-loopback	setup	stub-hide-loopback	scripts/__tailscale_serve.sh	setup x --hide-ports
+tailscale-hide	ts-hide-rewrite	setup	stub-hide-rewrite	scripts/__tailscale_serve.sh	setup x --hide-ports
+tailscale-hide	ts-hide-sync-fails	setup	stub-hide-sync-fails	scripts/__tailscale_serve.sh	setup x --hide-ports
+tailscale-hide	ts-hide-missing-key	setup	stub-hide-missing-key	scripts/__tailscale_serve.sh	setup x --hide-ports
+tailscale-hide	ts-hide-no-config	setup	stub-hide-no-config	scripts/__tailscale_serve.sh	setup x --hide-ports
+tailscale-hide	ts-hide-redeploy	setup	stub-hide-redeploy	scripts/__tailscale_serve.sh	setup x --hide-ports --redeploy
+tailscale-hide	ts-hide-redeploy-retry	setup	stub-hide-redeploy-retry	scripts/__tailscale_serve.sh	setup x --hide-ports --redeploy
+tailscale-hide	ts-hide-redeploy-both-fail	setup	stub-hide-redeploy-both-fail	scripts/__tailscale_serve.sh	setup x --hide-ports --redeploy
+tailscale-hide	ts-hide-redeploy-wrong-order	setup	stub-hide-loopback	scripts/__tailscale_serve.sh	setup x --redeploy --hide-ports
+tailscale-remove	ts-remove-ok	remove	stub-remove-ok	scripts/__tailscale_serve.sh	remove
+tailscale-remove	ts-remove-dry-run	remove	stub-remove-dry-run	scripts/__tailscale_serve.sh	remove
+tailscale-remove	ts-remove-defaults	remove	stub-remove-defaults	scripts/__tailscale_serve.sh	remove
+tailscale-status	ts-status-ok	status	stub-status-ok	scripts/__tailscale_serve.sh	status
+tailscale-status	ts-status-partial	status	stub-status-partial	scripts/__tailscale_serve.sh	status
+tailscale-status	ts-status-defaults	status	stub-status-defaults	scripts/__tailscale_serve.sh	status
+tailscale-status	ts-status-escalate	status	stub-status-escalate	scripts/__tailscale_serve.sh	status
+tailscale-status	ts-status-fail	status	stub-status-fail	scripts/__tailscale_serve.sh	status
+tailscale-status	ts-status-no-tailscale	status	stub-setup-no-tailscale	scripts/__tailscale_serve.sh	status
+tailscale-usage	ts-unknown-verb	setup	stub-unknown-verb	scripts/__tailscale_serve.sh	nope
+tailscale-hide	ts-hide-word2-ignored	setup	stub-hide-rewrite	scripts/__tailscale_serve.sh	setup --hide-ports
+tailscale-hide	ts-hide-redeploy-word-unreachable	setup	stub-hide-redeploy	scripts/__tailscale_serve.sh	setup --hide-ports --redeploy

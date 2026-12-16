@@ -177,6 +177,10 @@ funnel_class() {
   ( cd "$ROOT" && bash verify/control-plane/class.sh check --class funnel >/dev/null )
 }
 
+tailscale_class() {
+  ( cd "$ROOT" && bash verify/control-plane/class.sh check --class tailscale >/dev/null )
+}
+
 main() {
   step "backend binaries build" backend_bins
   step "web dependencies installed" web_modules
@@ -207,6 +211,8 @@ main() {
   step "host privilege signal answers from cms-status" bash "$ROOT/tests/test_host_privilege_signal.sh"
   step "the funnel class answers like the shell" funnel_class
   step "funnel is answered by Rust" bash "$ROOT/tests/test_funnel_rust.sh"
+  step "the tailscale class answers like the shell" tailscale_class
+  step "tailscale is answered by Rust" bash "$ROOT/tests/test_tailscale_rust.sh"
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"
   step "db migrate verifies in Rust" bash "$ROOT/tests/test_db_migrate_verify_rust.sh"

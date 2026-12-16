@@ -1,0 +1,6 @@
+tailscale status
+tailscale status --json
+tailscale serve --bg --https=9443 http://127.0.0.1:9901
+tailscale serve --bg --https=9444 http://127.0.0.1:9902
+tailscale serve --bg --https=9445 http://127.0.0.1:9903
+tailscale serve status

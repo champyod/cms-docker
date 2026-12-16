@@ -1,0 +1,6 @@
+https://node.tailnet.ts.net (tailnet only)
+
+Planned mapping:
+  https://<node>.ts.net:8843   -> 127.0.0.1:       (admin-panel)
+  https://<node>.ts.net:8844   -> 127.0.0.1:       (classic-admin)
+  https://<node>.ts.net:8845   -> 127.0.0.1:       (ranking)

@@ -19,6 +19,8 @@ pub mod secrets_clock;
 pub mod secrets_fragment;
 pub mod secrets_generate;
 pub mod secrets_openssl;
+pub mod tailscale;
+pub mod tailscale_script;
 pub mod secrets_sed;
 pub mod secrets_source;
 pub mod status;

@@ -19,7 +19,7 @@ secrets	yes	yes	yes
 setup	no	yes	yes
 status	yes	yes	yes
 stop	no	yes	yes
-tailscale	no	yes	yes
+tailscale	yes	yes	yes
 test	no	yes	yes
 update	no	yes	yes
 update-server	no	yes	yes

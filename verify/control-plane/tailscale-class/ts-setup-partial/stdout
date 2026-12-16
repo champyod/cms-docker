@@ -1,0 +1,4 @@
+[INFO] tailscale serve --https=9443 -> 127.0.0.1:9901  (admin-panel)
+[INFO] tailscale serve --https=8844 -> 127.0.0.1:9902  (classic-admin)
+[INFO] tailscale serve --https=8845 -> 127.0.0.1:8891  (ranking)
+[INFO] URL base: https://nodetailnettsnet:<port> per mapping above

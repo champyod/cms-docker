@@ -1,0 +1,6 @@
+[INFO] tailscale serve --https=9443 -> 127.0.0.1:9901  (admin-panel)
+  would run: tailscale serve --bg --https=9443 http://127.0.0.1:9901
+[INFO] tailscale serve --https=9444 -> 127.0.0.1:9902  (classic-admin)
+  would run: tailscale serve --bg --https=9444 http://127.0.0.1:9902
+[INFO] tailscale serve --https=9445 -> 127.0.0.1:9903  (ranking)
+  would run: tailscale serve --bg --https=9445 http://127.0.0.1:9903

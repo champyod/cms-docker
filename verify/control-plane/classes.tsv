@@ -9,3 +9,4 @@ tool	tool	backend/target/debug/cms-tool	tool-class	yes
 backup	backup	backend/target/debug/cms-backup	backup-class	no
 status	status	backend/target/debug/cms-status	status-class	no
 funnel	funnel	backend/target/debug/cms-funnel	funnel-class	no
+tailscale	tailscale	backend/target/debug/cms-tailscale	tailscale-class	no
