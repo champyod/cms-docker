@@ -8,7 +8,12 @@ use std::path::Path;
 use crate::doc::Doc;
 
 /// The fragment a vhost includes by exact name when the registry names no exposure for it.
-const PLACEHOLDER: &str = "# No registry exposure answers on this vhost. This file exists because the vhost includes it by exact name.\n";
+pub const PLACEHOLDER: &str = "# No registry exposure answers on this vhost. This file exists because the vhost includes it by exact name.\n";
+
+/// The published map lines for the tree's own config.toml, with no environment lookup.
+pub fn vhost_lines(root: &Path, doc: &Doc) -> Result<String, String> {
+    routes::vhost_lines(root, doc)
+}
 
 pub fn write(root: &Path, doc: &Doc) -> Result<usize, String> {
     // One file on disk: the label that names a fragment and the paths it answers on cannot drift.

@@ -76,7 +76,7 @@ fn serves(row: &Placed, domain_var: &str, is_primary: bool) -> bool {
 
 /// `front_config_hostnames`: every hostname a server block in the rendered front claims, lower-cased
 /// and deduplicated. The reference sorts under `LC_ALL=C`, so the byte order is the published one.
-fn claimed_hostnames(text: &str) -> Vec<String> {
+pub(super) fn claimed_hostnames(text: &str) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
     for line in text.lines() {
         let Some(rest) = line.trim_start().strip_prefix("server_name") else {

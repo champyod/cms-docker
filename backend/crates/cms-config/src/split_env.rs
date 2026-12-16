@@ -18,24 +18,43 @@ const FILES: [(&str, &str); 6] = [
 
 pub fn migrate(
     root: &Path,
-    doc: &Doc,
+    _doc: &Doc,
     config: &mut String,
     env: &mut String,
 ) -> Result<usize, String> {
     let mut migrated = 0;
-    for (file, section) in FILES {
-        let path = root.join(file);
-        let Ok(text) = fs::read_to_string(&path) else {
+    for (file, _) in FILES {
+        if !root.join(file).exists() {
             continue;
-        };
-        let pairs = collect(&text, env);
-        apply_env(env, &pairs);
-        promote(config, doc, section, &pairs)?;
-        migrated += pairs.len();
-        fs::remove_file(&path)
-            .map_err(|error| format!("cannot delete {}: {error}", path.display()))?;
+        }
+        let mut doc = Doc::parse(config);
+        migrated += migrate_file(root, file, &mut doc, config, env)?;
     }
     Ok(migrated)
+}
+
+/// One retired file: its values move into `env`, are promoted into `config`, and the file is
+/// deleted. The caller keeps the file when this refuses.
+pub fn migrate_file(
+    root: &Path,
+    file: &str,
+    doc: &mut Doc,
+    config: &mut String,
+    env: &mut String,
+) -> Result<usize, String> {
+    let path = root.join(file);
+    let text = fs::read_to_string(&path)
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    let section = FILES
+        .iter()
+        .find(|(name, _)| *name == file)
+        .map(|(_, section)| *section)
+        .unwrap_or("core");
+    let pairs = collect(&text, env);
+    apply_env(env, &pairs);
+    promote(config, doc, section, &pairs)?;
+    fs::remove_file(&path).map_err(|error| format!("cannot delete {}: {error}", path.display()))?;
+    Ok(pairs.len())
 }
 
 /// Only a key `.env` carries no value for is collected: an empty line must not displace a real value.

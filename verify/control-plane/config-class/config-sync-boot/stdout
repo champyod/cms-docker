@@ -1,0 +1,9 @@
+[INFO] Created config.toml from config.toml.example
+[INFO] Created config/cms.toml from sample
+Active database profile: db_default
+[INFO] Would publish a front-vhost fragment placeholder for every mapped vhost in config/generated/
+[INFO] proxy body cap 100M keeps the panel's 52428800-byte upload cap below the refusal
+Would write unified .env from config.toml (all sections)
+Would write admin-panel/.env: DATABASE_URL=postgresql://...
+[INFO] RANKING_LOGO_PATH empty — skipping logo sync (fallback static logo)
+[INFO] Would run: bash scripts/__inject_config.sh

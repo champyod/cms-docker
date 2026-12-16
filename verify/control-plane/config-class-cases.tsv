@@ -1,0 +1,6 @@
+leaf	row	verb	env	ref	binary_args
+config-answers	config-sync-dry-run	config	stub-dry-run	scripts/__config_sync.sh	--dry-run --no-secrets
+config-answers	config-sync-dry-run-secrets	config	stub-dry-run-secrets	scripts/__config_sync.sh	--dry-run
+config-answers	config-sync-unknown-flag	config	stub-dry-run	scripts/__config_sync.sh	--nope
+config-answers	config-sync-boot	config	stub-boot	scripts/__config_sync.sh	--dry-run --no-secrets
+config-answers	config-sync-broken-inject	config	stub-broken-inject	scripts/__config_sync.sh	--no-secrets

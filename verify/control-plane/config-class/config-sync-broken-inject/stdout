@@ -1,0 +1,4 @@
+[INFO] Created config/cms.toml from sample
+[INFO] proxy body cap 100M keeps the panel's 52428800-byte upload cap below the refusal
+[INFO] RANKING_LOGO_PATH empty — skipping logo sync (fallback static logo)
+[INFO] Running config injection...

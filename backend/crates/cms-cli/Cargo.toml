@@ -6,4 +6,5 @@ publish = false
 
 [dependencies]
 postgres = "0.19"
+cms-config = { path = "../cms-config" }
 cms-migrate = { path = "../cms-migrate" }

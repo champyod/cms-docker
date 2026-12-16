@@ -152,6 +152,10 @@ secrets_class() {
   ( cd "$ROOT" && bash verify/control-plane/class.sh check --class secrets >/dev/null )
 }
 
+config_class() {
+  ( cd "$ROOT" && bash verify/control-plane/class.sh check --class config >/dev/null )
+}
+
 main() {
   step "backend binaries build" backend_bins
   step "web dependencies installed" web_modules
@@ -166,6 +170,8 @@ main() {
   step "doctor is answered by Rust" bash "$ROOT/tests/test_doctor_rust.sh"
   step "the secrets class answers like the shell" secrets_class
   step "secrets audit is answered by Rust" bash "$ROOT/tests/test_secrets_rust.sh"
+  step "the config class answers like the shell" config_class
+  step "config sync runs in Rust" bash "$ROOT/tests/test_config_sync_rust.sh"
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"
   step "db migrate verifies in Rust" bash "$ROOT/tests/test_db_migrate_verify_rust.sh"

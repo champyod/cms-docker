@@ -18,10 +18,21 @@ pub struct Doc {
 
 impl Doc {
     pub fn parse(text: &str) -> Doc {
+        Doc::parse_quiet(text, false)
+    }
+
+    /// `parse_toml` with its two duplicate-key warnings on stderr, in the reference's own words.
+    pub fn parse_warn(text: &str) -> Doc {
+        Doc::parse_quiet(text, true)
+    }
+
+    fn parse_quiet(text: &str, warn: bool) -> Doc {
         let mut doc = Doc::default();
         let mut first_section: BTreeMap<String, String> = BTreeMap::new();
+        let mut first_line: BTreeMap<(String, String), usize> = BTreeMap::new();
         let mut section = String::new();
-        for raw in text.lines() {
+        for (index, raw) in text.lines().enumerate() {
+            let lineno = index + 1;
             let line = raw.trim();
             if line.is_empty() || line.starts_with('#') {
                 continue;
@@ -37,21 +48,27 @@ impl Doc {
                 continue;
             };
             if !section.starts_with("db_") {
-                let seen_elsewhere = first_section
-                    .get(&name)
-                    .is_some_and(|earlier| earlier != &section);
-                if seen_elsewhere {
+                if let Some(earlier) = first_section.get(&name)
+                    && earlier != &section
+                {
+                    if warn {
+                        eprintln!(
+                            "[WARN] duplicate key '{name}' in [{section}] at line {lineno} — already defined in [{earlier}]; keeping that section's value, ignoring this one"
+                        );
+                    }
                     continue;
                 }
                 first_section.insert(name.clone(), section.clone());
             }
-            if doc
-                .keys
-                .iter()
-                .any(|k| k.section == section && k.name == name)
-            {
+            if let Some(first) = first_line.get(&(section.clone(), name.clone())) {
+                if warn {
+                    eprintln!(
+                        "[WARN] duplicate key [{section}] {name} at line {lineno} — already defined at line {first}; keeping the first value, ignoring this one"
+                    );
+                }
                 continue;
             }
+            first_line.insert((section.clone(), name.clone()), lineno);
             doc.keys.push(Key {
                 section: section.clone(),
                 name,
@@ -132,6 +149,11 @@ impl Doc {
 pub fn toml_entry(key: &str, value: &str) -> String {
     let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
     format!("{key} = \"{escaped}\"")
+}
+
+/// The value of the text after the `=`: a quoted string is decoded, a bare one ends at a comment.
+pub fn value_of(raw: &str) -> String {
+    toml_value(raw)
 }
 
 fn header_name(line: &str) -> Option<String> {

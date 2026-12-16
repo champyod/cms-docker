@@ -17,6 +17,10 @@
 # That is the one approved difference between the shell answer and the Rust one.
 # The `secrets` captures are re-baselined the same way: the script's usage line names `__secrets-rotate.sh`
 # and the operator types `./cms secrets`.
+# The `config` captures carry no approved difference: `scripts/__config_sync.sh` prints only its own log
+# lines, so every row of that class is the script's bytes verbatim. Its rows run in the class's sandbox
+# trees (`classes/config/sandbox.sh`, scenario `dry-run`) and the stub `openssl` there is driven by
+# `CMS_STUB_DIR`, which the sandbox prints beside `TREE` so both sides of a row read the same counter.
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
 # from; a capture is never taken by running the binary under test, which is the thing those captures
@@ -54,6 +58,7 @@ SCENARIO_STUB_PSQL=""
 SCENARIO_STUB_LOG=""
 SCENARIO_STUB_CONFIRM=""
 SCENARIO_STUB_FAIL_TARGET=""
+SCENARIO_STUB_DIR=""
 
 cleanup() {
   [[ -z "$workdir" ]] || rm -rf "$workdir"
@@ -111,6 +116,7 @@ make_sandbox() {
       STUB_LOG) SCENARIO_STUB_LOG="$value" ;;
       STUB_CONFIRM) SCENARIO_STUB_CONFIRM="$value" ;;
       STUB_FAIL_TARGET) SCENARIO_STUB_FAIL_TARGET="$value" ;;
+      CMS_STUB_DIR) SCENARIO_STUB_DIR="$value" ;;
       *) fail "sandbox $class printed an unknown name: $key" ;;
     esac
   done < <(bash "$script" "$scenario")
@@ -149,9 +155,9 @@ run_cmd() {
 # the scenario's switches as variables, and the repo root pinned for the binary.
 row_command() {
   local where="$1" target="$2"
-  printf "cd '%s' && PATH='%s/bin:$PATH' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' %s" \
+  printf "cd '%s' && PATH='%s/bin:$PATH' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' %s" \
     "$where" "$where" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
-    "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$target"
+    "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$target"
 }
 
 normalise() {

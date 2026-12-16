@@ -2,7 +2,7 @@ verb	shim	tui	reachable
 admin-create	no	yes	yes
 backup	no	yes	yes
 clean	no	yes	yes
-config	no	yes	yes
+config	yes	yes	yes
 contest	no	yes	yes
 db	yes	yes	yes
 deploy	no	yes	yes

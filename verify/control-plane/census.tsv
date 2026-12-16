@@ -39,9 +39,9 @@ scripts/__generate_rls_sql.sh	497	scripts,makefile,panel,docs,tests	rust-cli
 scripts/__generate_role_sql.sh	337	panel,tests	rust-cli
 scripts/__image_scan.sh	635	scripts,docs,tests,workflows/ci.yml,workflows/image-scan.yml	rust-service
 scripts/__image_scan_fix.sh	77	tests,workflows/image-scan.yml	rust-service
-scripts/__inject_config.sh	525	scripts,panel,docs,tests,docker-compose.yml	rust-service
+scripts/__inject_config.sh	525	backend,scripts,panel,docs,tests,docker-compose.yml	rust-service
 scripts/__lib/cert_chain.sh	76	scripts,tests	rust-cli
-scripts/__lib/common.sh	881	cms,scripts,makefile,panel,docs,tests,docker-compose.monitoring.yml	rust-service
+scripts/__lib/common.sh	881	cms,backend,scripts,makefile,panel,docs,tests,docker-compose.monitoring.yml	rust-service
 scripts/__lib/form.sh	84	scripts,panel,docs	rust-cli
 scripts/__lib/worker_secrets.sh	74	scripts	rust-cli
 scripts/__manage_workers.sh	130	panel,docs	rust-cli

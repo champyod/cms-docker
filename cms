@@ -196,6 +196,15 @@ if [[ $# -ge 1 && "$1" == "secrets" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `config sync [--dry-run] [--no-secrets]` is Rust (`backend/crates/cms-cli`): the whole verb — the
+# config.toml migrations, the env files, the registry renders, the logo, the injections and the
+# permission fixes — runs in `cms-config`, which spawns the same docker and script argv the shell
+# did. `config edit` and `config show` stay on the TUI path below.
+if [[ $# -ge 2 && "$1" == "config" && "$2" == "sync" ]]; then
+  _bin="$(rust_bin cms-config cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:3}"
+fi
+
 # The verb table is Rust (`backend/crates/cms-cli`): it owns the text the shell used to print. A missing
 # binary is built once; when it cannot be built the shim refuses rather than printing a retired copy.
 if [[ $# -eq 1 && "$1" == "help" ]]; then

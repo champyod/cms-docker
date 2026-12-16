@@ -1,18 +1,40 @@
 //! `./cms config sync` in Rust: read `config.toml`, derive the values the writer owns, and write the
 //! files the stack reads — `.env`, `admin-panel/.env`, `config/cms.toml` and `config/generated/`.
 
+pub mod base_compose;
 pub mod cms_toml;
 pub mod db_migrate;
 pub mod doc;
 pub mod env;
 pub mod generated;
+pub mod log;
+pub mod logo;
+pub mod logo_volume;
 pub mod missing;
+pub mod perms;
+pub mod perms_ranking;
 pub mod prepare;
 pub mod quote;
 pub mod retired;
 pub mod secrets;
 pub mod split_env;
 pub mod stale;
+pub mod sync_env;
+pub mod sync_flow;
+pub mod sync_flow_after;
+pub mod sync_flow_boot;
+pub mod sync_flow_migrate;
+pub mod sync_flow_relay;
+pub mod sync_log;
+pub mod sync_log_data;
+pub mod sync_missing;
+pub mod sync_secrets;
+pub mod sync_split;
+pub mod toml_lines;
+pub mod wiring;
+pub mod wiring_db;
+pub mod wiring_files;
+pub mod wiring_parse;
 
 use std::fs;
 use std::path::Path;

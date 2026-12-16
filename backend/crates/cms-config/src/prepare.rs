@@ -3,6 +3,9 @@
 
 use crate::doc::Doc;
 
+/// The module the panel's upload limits live in; the reference's refusal names it by absolute path.
+const LIMITS: &str = "admin-panel/src/lib/testcase-limits.ts";
+
 pub fn prepare(doc: &mut Doc, panel_limits: &str) -> Result<(), String> {
     resolve_active_db_profile(doc)?;
     let cms_domain = doc
@@ -54,12 +57,12 @@ fn derive_proxy_body_size(doc: &mut Doc, panel_limits: &str) -> Result<(), Strin
         Ok(value) if value > 0 => value,
         _ => panel_constant(panel_limits, "DEFAULT_UPLOAD_BYTES").ok_or_else(|| {
             format!(
-                "MAX_TESTCASE_UPLOAD_BYTES='{raw_cap}' is not a byte count and the panel limits module names no default — the proxy body cap is derived from the panel's upload cap"
+                "MAX_TESTCASE_UPLOAD_BYTES='{raw_cap}' is not a byte count and {LIMITS} names no default — the proxy body cap is derived from the panel's upload cap"
             )
         })?,
     };
     let overhead = panel_constant(panel_limits, "MULTIPART_OVERHEAD_BYTES").ok_or_else(|| {
-        "MULTIPART_OVERHEAD_BYTES could not be read from the panel limits module — the proxy body cap is derived from the panel's upload boundary".to_string()
+        format!("MULTIPART_OVERHEAD_BYTES could not be read from {LIMITS} — the proxy body cap is derived from the panel's upload boundary")
     })?;
     let floor_bytes = cap + overhead + 1;
     let floor_size = format!("{}M", floor_bytes.div_ceil(1_048_576));
@@ -69,6 +72,9 @@ fn derive_proxy_body_size(doc: &mut Doc, panel_limits: &str) -> Result<(), Strin
         .to_string();
     if configured.is_empty() {
         doc.set("infra", "PROXY_MAX_BODY_SIZE", &floor_size);
+        crate::log::info(&format!(
+            "proxy body cap {floor_size} derived from the panel's {cap}-byte upload cap"
+        ));
         return Ok(());
     }
     let bytes = nginx_size_bytes(&configured).ok_or_else(|| {
@@ -79,6 +85,9 @@ fn derive_proxy_body_size(doc: &mut Doc, panel_limits: &str) -> Result<(), Strin
             "PROXY_MAX_BODY_SIZE='{configured}' is below {floor_size}, the floor the panel's {cap}-byte upload cap needs: an upload between the two is refused by nginx with no explanation from the panel. Raise it to {floor_size} or more."
         ));
     }
+    crate::log::info(&format!(
+        "proxy body cap {configured} keeps the panel's {cap}-byte upload cap below the refusal"
+    ));
     Ok(())
 }
 
