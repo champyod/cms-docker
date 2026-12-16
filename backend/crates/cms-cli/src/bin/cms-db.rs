@@ -1,8 +1,8 @@
 //! `./cms db …`: the answers that do not reach the cluster are made here, in Rust — the `--dry-run`
 //! plans, the identifier and same-name refusals, and the usage a wrong arity prints. `db init`,
-//! `db sync` and `db migrate` run their whole flow here (`cms_cli::db::init`, `cms_cli::db::sync`,
-//! `cms_cli::db::migrate`); the remaining verb shapes hand off to their script, which stays the one
-//! authority for a mutating path until it is ported.
+//! `db sync`, `db migrate` and `db use` run their whole flow here (`cms_cli::db::init`,
+//! `cms_cli::db::sync`, `cms_cli::db::migrate`, `cms_cli::db::use`); `create` and `rename` hand off
+//! to `scripts/__db_admin.sh`, which stays the one authority for the single-user container path.
 
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
@@ -30,11 +30,7 @@ fn main() -> ExitCode {
         return answer;
     }
     if verb == "use" {
-        if let Some(name) = args.get(1).filter(|name| !name.is_empty()) {
-            if let Some(message) = switch_refusal(name) {
-                return announce(&message);
-            }
-        }
+        return switch_profile(rest.first().copied().unwrap_or(""));
     }
     if verb == "init" {
         return cms_cli::db::init::run();
@@ -421,27 +417,15 @@ fn section_has_postgres_db(text: &str, want: &str) -> bool {
     false
 }
 
-/// The remaining verb shapes hand off to their script: `db use` to `__db_use.sh` with the bare name,
-/// everything else to `__db_admin.sh` with the whole argument list. `db migrate` no longer comes here.
+/// `db create|rename`: the shapes `admin` did not answer itself go to `scripts/__db_admin.sh` with
+/// the whole argument list; `db use` is answered here and no longer comes here.
 fn hand_off(args: &[String]) -> ExitCode {
-    let verb = args.first().map(String::as_str).unwrap_or("");
-    let name = if verb == "use" {
-        "__db_use.sh"
-    } else {
-        "__db_admin.sh"
-    };
-    let Some(script) = repo_root().map(|root| root.join("scripts").join(name)) else {
-        eprintln!("cms-db: cannot locate scripts/{name} (set CMS_REPO_ROOT)");
+    let Some(script) = repo_root().map(|root| root.join("scripts").join("__db_admin.sh")) else {
+        eprintln!("cms-db: cannot locate scripts/__db_admin.sh (set CMS_REPO_ROOT)");
         return ExitCode::from(2);
     };
-    // `db use` takes a bare name; the other verbs take the verb and their arguments.
-    let passed: Vec<&String> = if verb == "use" {
-        args.get(1).into_iter().collect()
-    } else {
-        args.iter().collect()
-    };
     let mut command = Command::new("bash");
-    command.arg(&script).args(passed);
+    command.arg(&script).args(args);
     match command.status() {
         Ok(status) => ExitCode::from(
             status
@@ -456,53 +440,25 @@ fn hand_off(args: &[String]) -> ExitCode {
     }
 }
 
+/// The tree the scripts and `config.toml` live in: `CMS_REPO_ROOT` (the shim pins it to its own
+/// directory), else the directory the binary was started in — a relay run in a throwaway tree must
+/// reach that tree's script, never the build-time path.
 fn repo_root() -> Option<PathBuf> {
-    std::env::var("CMS_REPO_ROOT")
-        .ok()
-        .map(PathBuf::from)
-        .or_else(|| option_env!("CARGO_MANIFEST_DIR").map(|at| PathBuf::from(at).join("../../..")))
+    match std::env::var("CMS_REPO_ROOT") {
+        Ok(root) => Some(PathBuf::from(root)),
+        Err(_) => std::env::current_dir().ok(),
+    }
 }
 
-/// `db use`: the two refusals the script makes when it reads `config.toml` — a name the profile pattern
-/// rejects, and a name no `[db_…]` section carries. A name that does carry one is the switch this relay has
-/// not ported, so it hands off.
-fn switch_refusal(name: &str) -> Option<String> {
-    if !name
-        .chars()
-        .all(|character| character.is_ascii_alphanumeric() || character == '_' || character == '-')
-    {
-        return Some(format!(
-            "Error: invalid profile name '{name}' (allowed: letters, digits, '_', '-').\n"
-        ));
-    }
-    let config = repo_root()?.join("config.toml");
-    let text = std::fs::read_to_string(config).ok()?;
-    let profiles = profiles(&text);
-    if profiles.iter().any(|profile| profile == name) {
-        return None;
-    }
-    let mut message =
-        format!("Error: no [db_{name}] section in config.toml.\nAvailable profiles:\n");
-    for profile in &profiles {
-        message.push_str(profile);
-        message.push('\n');
-    }
-    Some(message)
-}
-
-fn profiles(config: &str) -> Vec<String> {
-    config
-        .lines()
-        .filter_map(|line| {
-            let heading = line.trim().strip_prefix("[db_")?.strip_suffix(']')?;
-            Some(heading.to_owned())
-        })
-        .collect()
-}
-
-fn announce(message: &str) -> ExitCode {
-    eprintln!("{}", message.trim_end_matches('\n'));
-    ExitCode::from(1)
+/// `db use <name>`: the whole switch, in the tree `CMS_REPO_ROOT` names (the shim pins it to its own
+/// directory), else the directory the binary was started in — never the build-time path, so a run in
+/// a throwaway tree reads and rewrites that tree.
+fn switch_profile(name: &str) -> ExitCode {
+    let root = repo_root().unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
+    cms_cli::db::r#use::run(&cms_cli::db::r#use::Request {
+        name: name.to_owned(),
+        root,
+    })
 }
 
 fn env_or(name: &str, fallback: &str) -> String {

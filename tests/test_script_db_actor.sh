@@ -231,10 +231,10 @@ printf '\n== scripts measured NOT to need an identity carry none ==\n'
 #                        covers — and verifies them against pg_class. Its one DML path is
 #                        --pre-push, which writes cms_legacy and reads admins, whose SELECT is public.
 #   __db_admin.sh        pg_database, plus single-user mode as the postgres superuser.
-#   __db_use.sh          pg_database only.
 #   __backup.sh          pg_dump as cms_backup, which is BYPASSRLS precisely so a dump sees all rows;
 #                        its one psql is SHOW server_version, which reads no table.
-for script in __apply_sql.sh __db_admin.sh __db_use.sh __backup.sh; do
+# `__db_use.sh` was retired into Rust (`cms-db use`), so the three remaining scripts are measured.
+for script in __apply_sql.sh __db_admin.sh __backup.sh; do
   if grep -q 'PGOPTIONS' "${SCRIPTS}/${script}"; then
     no "${script}: carries an identity it was measured not to need — justify it or drop it"
   else
@@ -481,7 +481,7 @@ ${block}"
 
   db_probe="$(as_cmsuser "SELECT 1 FROM pg_database WHERE datname = current_database();" | scalar)"
   if [[ "$db_probe" == "1" ]]; then
-    ok "__db_admin.sh / __db_use.sh: pg_database answers with no actor"
+    ok "__db_admin.sh: pg_database answers with no actor (__db_use.sh is gone: Rust cms-db use reads pg_database the same way)"
   else
     no "the pg_database probe returned '${db_probe}' with no actor — expected 1"
   fi

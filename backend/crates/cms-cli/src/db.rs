@@ -3,3 +3,4 @@
 pub mod init;
 pub mod migrate;
 pub mod sync;
+pub mod r#use;

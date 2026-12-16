@@ -1,0 +1,6 @@
+./cms config sync
+core
+infra
+admin
+contest
+worker

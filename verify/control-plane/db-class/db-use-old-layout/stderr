@@ -1,0 +1,4 @@
+config.toml uses the old layout (no [db_*] sections yet) — migrating POSTGRES_* into [db_default] first.
+Running './cms config sync' as the migration step...
+Error: migration finished but config.toml still has no [db_evaluate] section.
+Available profiles:

@@ -1,0 +1,6 @@
+./cms config sync
+-e DEPLOYMENT_TYPE_OVERRIDE=img core
+-e DEPLOYMENT_TYPE_OVERRIDE=img infra
+-e DEPLOYMENT_TYPE_OVERRIDE=img admin
+-e DEPLOYMENT_TYPE_OVERRIDE=img contest
+-e DEPLOYMENT_TYPE_OVERRIDE=img worker

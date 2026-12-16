@@ -1,0 +1,2 @@
+Error: no ACTIVE_DATABASE key in the [core] section of config.toml (or its value is not a quoted string) — ACTIVE_DATABASE was NOT switched to "evaluate".
+Add/fix the key (see config.toml.example) or run './cms config sync' to merge missing keys, then retry.

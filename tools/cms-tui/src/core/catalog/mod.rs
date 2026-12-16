@@ -24,7 +24,7 @@ pub(crate) const SCRIPT_CONTEST_SET_ACTIVE: &str = "__contest_set_active.sh";
 pub(crate) const VERB_CONFIG_SYNC: &str = "config sync";
 pub(crate) const VERB_SECRETS: &str = "secrets";
 pub(crate) const SCRIPT_DB_ADMIN: &str = "__db_admin.sh";
-pub(crate) const SCRIPT_DB_USE: &str = "__db_use.sh";
+pub(crate) const VERB_DB_USE: &str = "db use";
 
 pub(crate) const MAKE_CMS_INIT: &str = "cms-init";
 pub(crate) const MAKE_DB_RESET: &str = "db-reset";

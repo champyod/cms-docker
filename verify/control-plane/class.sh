@@ -66,6 +66,9 @@ SCENARIO_STUB_CONFIRM=""
 SCENARIO_STUB_FAIL_TARGET=""
 SCENARIO_STUB_DIR=""
 SCENARIO_STUB_CODE=""
+SCENARIO_STUB_SYNC_CODE=""
+SCENARIO_STUB_OLD_LAYOUT=""
+SCENARIO_STUB_PS=""
 SCENARIO_SANDBOX_HOME=""
 SCENARIO_SANDBOX_PATH=""
 NO_BUN_GUARD=""
@@ -128,6 +131,9 @@ make_sandbox() {
       STUB_FAIL_TARGET) SCENARIO_STUB_FAIL_TARGET="$value" ;;
       CMS_STUB_DIR) SCENARIO_STUB_DIR="$value" ;;
       STUB_CODE) SCENARIO_STUB_CODE="$value" ;;
+      STUB_SYNC_CODE) SCENARIO_STUB_SYNC_CODE="$value" ;;
+      STUB_OLD_LAYOUT) SCENARIO_STUB_OLD_LAYOUT="$value" ;;
+      STUB_PS) SCENARIO_STUB_PS="$value" ;;
       CMS_SANDBOX_HOME) SCENARIO_SANDBOX_HOME="$value" ;;
       # A sandbox that prints CMS_SANDBOX_PATH runs the row with exactly that PATH instead of the
       # tree's `bin` first on the caller's PATH: a row that asks what happens with no `openssl`
@@ -153,6 +159,9 @@ reset_switches() {
   SCENARIO_STUB_FAIL_TARGET=""
   SCENARIO_STUB_DIR=""
   SCENARIO_STUB_CODE=""
+  SCENARIO_STUB_SYNC_CODE=""
+  SCENARIO_STUB_OLD_LAYOUT=""
+  SCENARIO_STUB_PS=""
   SCENARIO_SANDBOX_HOME=""
   SCENARIO_SANDBOX_PATH=""
   NO_BUN_GUARD=""
@@ -200,9 +209,10 @@ row_command() {
   # A sandbox that prints CMS_SANDBOX_HOME pins HOME there (and unsets BUN_INSTALL) for the row, so a
   # lookup of `$BUN_INSTALL/bin/bun` or `~/.bun/bin/bun` finds nothing on a box where bun is installed.
   [[ -z "$SCENARIO_SANDBOX_HOME" ]] || home_set="env -u BUN_INSTALL HOME='$SCENARIO_SANDBOX_HOME' "
-  printf "cd '%s' && %s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' %s" \
+  printf "cd '%s' && %s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' %s" \
     "$where" "$bun_guard" "$home_set" "$path_value" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
-    "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$SCENARIO_STUB_CODE" "$target"
+    "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$SCENARIO_STUB_CODE" \
+    "$SCENARIO_STUB_SYNC_CODE" "$SCENARIO_STUB_OLD_LAYOUT" "$SCENARIO_STUB_PS" "$target"
 }
 
 normalise() {
@@ -222,7 +232,7 @@ capture_leaf() {
     # A row whose `ref` is `-` has no shell run to take its answer from: the answer comes from the
     # entry's own source (`admin-panel/src/cli/panel.ts` / `main.ts`, which need node_modules to
     # run), so its capture is a recorded baseline and a recapture leaves it where it is.
-    if [[ "$ref" == "-" ]]; then
+    if [[ "$ref" == "-" || "$ref" == "cms" ]]; then
       printf '%s: %s kept (no shell reference)\n' "$label" "$row"
       continue
     fi

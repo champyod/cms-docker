@@ -100,9 +100,9 @@ run_tui() {
 # Single source: cli/mod.rs + core/dispatch.rs. No bash duplication.
 # Lifecycle below only runs for no-args non-TTY bootstrap.
 
-# `db use <name>` switches the active database profile. The verb is Rust (`backend/crates/cms-cli`): it
-# answers the two refusals itself and hands the switch to scripts/__db_use.sh, the single authority for
-# config.toml -> config sync -> stack restart.
+# `db use <name>` switches the active database profile. The verb is Rust (`backend/crates/cms-cli`):
+# `cms-db use` answers the whole switch itself — config.toml, the config sync call and the stack
+# restarts.
 if [[ $# -ge 2 && "$1" == "db" && "$2" == "use" ]]; then
   _bin="$(rust_bin cms-db cms-cli)" || exit 1
   CMS_REPO_ROOT="$PWD" exec "$_bin" use "${3:-}"

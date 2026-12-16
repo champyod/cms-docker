@@ -10,7 +10,7 @@ DbSync	make.prisma-sync	Prisma sync
 DbMigrate	make.db-migrate	Migrate database (schema + roles + RLS)
 DbCreate	script.__db_admin.sh	Create a database
 DbRename	script.__db_admin.sh	Rename a database
-DbUse	script.__db_use.sh	Switch the active database profile
+DbUse	verb.VERB_DB_USE	Switch the active database profile
 AdminCreate	make.admin-create	Create superadmin
 Status	script.__status.sh	Live service status
 Monitor	script.__monitor.sh	Monitoring UI

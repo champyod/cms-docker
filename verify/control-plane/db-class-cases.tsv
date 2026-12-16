@@ -13,3 +13,14 @@ db-migrate-gate	db-migrate-ordered	migrate	stub-ordered	cms db migrate
 db-migrate-gate	db-migrate-tty-yes	migrate	stub-tty-yes	cms db migrate	
 db-migrate-gate	db-migrate-tty-no	migrate	stub-tty-no	cms db migrate	
 db-migrate-gate	db-migrate-tty-empty	migrate	stub-tty-empty	cms db migrate	
+db-use-switch	db-use-ok	use	stub-use-ok	-	evaluate
+db-use-switch	db-use-already	use	stub-use-already	-	default
+db-use-switch	db-use-old-layout	use	stub-use-old-layout	-	evaluate
+db-use-switch	db-use-old-layout-migrated	use	stub-use-old-layout-migrated	-	evaluate
+db-use-switch	db-use-db-missing	use	stub-use-db-missing	-	evaluate
+db-use-switch	db-use-db-present	use	stub-use-db-present	-	evaluate
+db-use-switch	db-use-stacks	use	stub-use-stacks	-	evaluate
+db-use-switch	db-use-stacks-img	use	stub-use-stacks-img	-	evaluate
+db-use-switch	db-use-sync-fail	use	stub-use-sync-fail	-	evaluate
+db-use-switch	db-use-make-fail	use	stub-use-make-fail	-	evaluate
+db-use-switch	db-use-no-core-key	use	stub-use-no-core-key	-	evaluate

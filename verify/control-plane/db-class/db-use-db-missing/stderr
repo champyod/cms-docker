@@ -1,0 +1,3 @@
+WARNING: [db_evaluate] points at database 'cmsdb_evaluate', which does not exist on cms-database.
+         Switching would repoint every service at a database that cannot answer.
+         Create it first, or fix POSTGRES_DB in [db_evaluate].

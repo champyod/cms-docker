@@ -1,0 +1,1 @@
+Error: ACTIVE_DATABASE is now "evaluate" in config.toml, but './cms config sync' failed — .env may still describe the previous profile. Fix the error above, then run './cms config sync'.
