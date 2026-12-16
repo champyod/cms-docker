@@ -124,7 +124,7 @@ new_sandbox() {
   cp "${SQL_SRC}"/*.sql "${SB}/admin-panel/prisma/sql/"
 
   # Every path the shell used to exec: a run that reaches one writes a marker.
-  for script in __apply_sql.sh __seed_permissions.sh __resolve_tool.sh __owner_url.sh __admin_container.sh; do
+  for script in __apply_sql.sh __seed_permissions.sh; do
     cat > "${SB}/scripts/${script}" <<'MARKER'
 #!/usr/bin/env bash
 printf '%s ran\n' "$(basename "$0")" >> "$(dirname "$0")/../script-marker"

@@ -1,0 +1,6 @@
+ERROR: no usable 'prisma' found for the migration path.
+  Tried, in order:
+    - host:admin-panel: admin-panel/node_modules/.bin/prisma
+    - host:admin-panel: prisma (not on PATH)
+  The admin container is not running. Start the stack, or install the
+    panel dependencies on this host (cd admin-panel && bun install).

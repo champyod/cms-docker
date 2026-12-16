@@ -493,20 +493,20 @@ prisma-sync:
 	@# deploy reports success — the exact outcome the catalog check exists to prevent.
 	@bash scripts/__apply_sql.sh --bootstrap-roles || { echo "REFUSED: role bootstrap failed — cms_backup's read-only state is unproven, so prisma-sync stops before migrate. Fix the role bootstrap (start the database / run the one-time superuser revoke) and re-run." >&2; exit 1; }
 	@set -a; [ -f .env ] && . ./.env; set +a; \
-	OWNER_URL_NET="$$(bash scripts/__owner_url.sh container)"; \
-	OWNER_URL_LOCAL="$$(bash scripts/__owner_url.sh host)"; \
+	OWNER_URL_NET="$$(./cms tool owner-url container)"; \
+	OWNER_URL_LOCAL="$$(./cms tool owner-url host)"; \
 	export PATH="$$HOME/.bun/bin:$$PATH"; \
 	run_tool() { \
 		if [ "$$1" = "container" ]; then \
-			docker exec -e DATABASE_URL="$$OWNER_URL_NET" "$$(bash scripts/__admin_container.sh)" sh -lc "cd $$2 && $$3"; \
+			docker exec -e DATABASE_URL="$$OWNER_URL_NET" "$$(./cms tool admin-container)" sh -lc "cd $$2 && $$3"; \
 		else \
 			( cd "$$2" && DATABASE_URL="$$OWNER_URL_LOCAL" $$3 ); \
 		fi; \
 	}; \
-	SEED_RESOLVE="$$(bash scripts/__resolve_tool.sh tsx)" || exit 1; \
+	SEED_RESOLVE="$$(./cms tool resolve tsx)" || exit 1; \
 	IFS=$$'\t' read -r SEED_WHERE SEED_DIR SEED_CMD <<< "$$SEED_RESOLVE"; \
 	echo "  Permission seed: $$SEED_CMD prisma/seed-permissions.ts (cwd $$SEED_DIR, $$SEED_WHERE)"; \
-	PRISMA_RESOLVE="$$(bash scripts/__resolve_tool.sh prisma)" || exit 1; \
+	PRISMA_RESOLVE="$$(./cms tool resolve prisma)" || exit 1; \
 	IFS=$$'\t' read -r PRISMA_WHERE PRISMA_DIR PRISMA_CMD <<< "$$PRISMA_RESOLVE"; \
 	echo "  Prisma CLI: $$PRISMA_CMD (cwd $$PRISMA_DIR, $$PRISMA_WHERE)"; \
 	PRISMA_SCHEMA="./prisma/schema.prisma"; \

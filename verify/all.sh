@@ -163,6 +163,9 @@ panel_class() {
 contest_class() {
   ( cd "$ROOT" && bash verify/control-plane/class.sh check --class contest >/dev/null )
 }
+tool_class() {
+  ( cd "$ROOT" && bash verify/control-plane/class.sh check --class tool >/dev/null )
+}
 
 main() {
   step "backend binaries build" backend_bins
@@ -185,6 +188,8 @@ main() {
   step "the contest class answers like the shell" contest_class
   step "contest set-active is answered by Rust" bash "$ROOT/tests/test_contest_set_active.sh"
   step "contest create is answered by Rust" bash "$ROOT/tests/test_contest_create.sh"
+  step "the tool class answers like the shell" tool_class
+  step "tool helpers are answered by Rust" bash "$ROOT/tests/test_owner_url.sh"
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"
   step "db migrate verifies in Rust" bash "$ROOT/tests/test_db_migrate_verify_rust.sh"

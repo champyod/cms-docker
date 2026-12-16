@@ -1,0 +1,3 @@
+docker ps --format {{.Names}}
+docker ps --format {{.Names}}
+timeout 15 admin-panel/node_modules/.bin/prisma --version

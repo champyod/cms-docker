@@ -1,0 +1,13 @@
+ERROR: no usable 'prisma' found for the migration path.
+  Tried, in order:
+    - container:/repo-root/admin-panel: /repo-root/admin-panel/node_modules/.bin/prisma
+    - container:/repo-root/admin-panel: /repo-root/admin-panel/node_modules/.bin/prisma
+    - container:/repo-root/admin-panel: prisma (not on PATH)
+    - container:/repo-root/admin-panel: pnpm (not installed)
+    - container:/repo-root/admin-panel: bun (not installed)
+    - container:/repo-root/admin-panel: npx (not installed)
+    - host:admin-panel: admin-panel/node_modules/.bin/prisma
+    - host:admin-panel: prisma (not on PATH)
+  Most likely fix: rebuild the admin image so it ships the tool
+    (docker compose --profile core --profile admin up -d --build cms-admin-panel-next),
+    or pull a newer admin image tag.

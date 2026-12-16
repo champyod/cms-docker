@@ -18,6 +18,7 @@ pub mod secrets_generate;
 pub mod secrets_openssl;
 pub mod secrets_sed;
 pub mod secrets_source;
+pub mod tool;
 
 /// `./cms help`'s answer, verbatim. The shell's copy was the reference when this moved; the capture in
 /// `verify/control-plane/answers/help/` is that reference, and the check compares the two.

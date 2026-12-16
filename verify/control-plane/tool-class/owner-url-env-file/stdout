@@ -1,0 +1,1 @@
+postgresql://migrator_from_env:envpass@10.20.30.40:6543/envdb

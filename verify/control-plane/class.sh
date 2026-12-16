@@ -39,6 +39,14 @@
 #   new: Usage: ./cms contest create [OPTIONS]
 # (the example lines re-baselined the same way). The `no-yq` / `no-jq` rows run with a PATH holding
 # the script's coreutils and the stub `python3` but neither extractor (`CMS_SANDBOX_PATH`).
+# The `tool` rows carry the three Makefile helper scripts' answers verbatim (`scripts/__owner_url.sh`,
+# `scripts/__admin_container.sh`, `scripts/__resolve_tool.sh`), captured before their deletion in the
+# class's sandbox (`classes/tool/sandbox.sh`). `cms-tool` takes the sub-verb first (`cms-tool
+# owner-url host`, `cms-tool admin-container`, `cms-tool resolve prisma`), so the class is
+# `verb_arg = yes` and the verb column is the sub-verb the row names. The stub `docker` reads the
+# scenario's `STUB_DOCKER_*` switches and the `timeout` stub records the probe argv on `STUB_LOG`, so
+# a row's `order` is the same list the shell produced.
+#
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
 # from; a capture is never taken by running the binary under test, which is the thing those captures
@@ -91,6 +99,18 @@ SCENARIO_STUB_COUNT=""
 SCENARIO_STUB_ACTIVE=""
 SCENARIO_STUB_TABLE=""
 SCENARIO_STUB_SERVICES=""
+# The `tool` class's switches: the stub `docker`'s `ps` list and the container-side answers to
+# `test -f` / `command -v X` / a probe's `--version`, the `CMS_ADMIN_CONTAINER` override, and the
+# tree PATH a row runs with instead of `$tree/bin:$PATH`.
+SCENARIO_STUB_DOCKER_PS=""
+SCENARIO_STUB_DOCKER_FILES=""
+SCENARIO_STUB_DOCKER_TOOLS=""
+SCENARIO_STUB_DOCKER_PROBES=""
+SCENARIO_STUB_ADMIN_CONTAINER=""
+SCENARIO_STUB_PATH=""
+# A `tool`-class scenario's extra environment as `NAME=value` assignments (space-separated), e.g.
+# the inherited value a `.env` has to win over.
+SCENARIO_STUB_ENV=""
 
 cleanup() {
   [[ -z "$workdir" ]] || rm -rf "$workdir"
@@ -158,6 +178,13 @@ make_sandbox() {
       STUB_ACTIVE) SCENARIO_STUB_ACTIVE="$value" ;;
       STUB_TABLE) SCENARIO_STUB_TABLE="$value" ;;
       STUB_SERVICES) SCENARIO_STUB_SERVICES="$value" ;;
+      STUB_DOCKER_PS) SCENARIO_STUB_DOCKER_PS="$value" ;;
+      STUB_DOCKER_FILES) SCENARIO_STUB_DOCKER_FILES="$value" ;;
+      STUB_DOCKER_TOOLS) SCENARIO_STUB_DOCKER_TOOLS="$value" ;;
+      STUB_DOCKER_PROBES) SCENARIO_STUB_DOCKER_PROBES="$value" ;;
+      STUB_ADMIN_CONTAINER) SCENARIO_STUB_ADMIN_CONTAINER="$value" ;;
+      CMS_SANDBOX_STUB_PATH) SCENARIO_STUB_PATH="$value" ;;
+      STUB_ENV) SCENARIO_STUB_ENV="$value" ;;
       CMS_SANDBOX_HOME) SCENARIO_SANDBOX_HOME="$value" ;;
       # A sandbox that prints CMS_SANDBOX_PATH runs the row with exactly that PATH instead of the
       # tree's `bin` first on the caller's PATH: a row that asks what happens with no `openssl`
@@ -194,6 +221,13 @@ reset_switches() {
   SCENARIO_STUB_ACTIVE=""
   SCENARIO_STUB_TABLE=""
   SCENARIO_STUB_SERVICES=""
+  SCENARIO_STUB_DOCKER_PS=""
+  SCENARIO_STUB_DOCKER_FILES=""
+  SCENARIO_STUB_DOCKER_TOOLS=""
+  SCENARIO_STUB_DOCKER_PROBES=""
+  SCENARIO_STUB_ADMIN_CONTAINER=""
+  SCENARIO_STUB_PATH=""
+  SCENARIO_STUB_ENV=""
 }
 
 pick_where() {
@@ -229,8 +263,18 @@ run_cmd() {
 # the scenario's switches as variables, and the repo root pinned for the binary.
 row_command() {
   local where="$1" target="$2" home_set="" bun_guard="" path_value
-  # The scenario's own PATH wins whole: the tree's `bin` first is the default only.
-  if [[ -n "$SCENARIO_SANDBOX_PATH" ]]; then path_value="$SCENARIO_SANDBOX_PATH"; else path_value="$where/bin:$PATH"; fi
+  local admin_set="" env_set=""
+  # A `tool`-class scenario's extra environment: each `NAME=value` becomes an assignment in front
+  # of the row's own variables (used for the inherited value a `.env` has to win over).
+  local pair
+  for pair in $SCENARIO_STUB_ENV; do
+    env_set+="$pair "
+  done
+  # A `tool` row whose scenario sets `CMS_ADMIN_CONTAINER` gets the override in its environment.
+  [[ -z "$SCENARIO_STUB_ADMIN_CONTAINER" ]] || admin_set="CMS_ADMIN_CONTAINER='$SCENARIO_STUB_ADMIN_CONTAINER' "
+  # The scenario's own PATH wins whole: the tree's `bin` first is the default only. A `tool` row's
+  # scenario names a tree PATH (its `minbin` + `bin`) so the box's own runners are never the answer.
+  if [[ -n "$SCENARIO_STUB_PATH" ]]; then path_value="$SCENARIO_STUB_PATH"; elif [[ -n "$SCENARIO_SANDBOX_PATH" ]]; then path_value="$SCENARIO_SANDBOX_PATH"; else path_value="$where/bin:$PATH"; fi
   # A row whose answer depends on which `bun` is resolved runs with the real installs cleared, so
   # the sandbox stub is the only candidate; BUN_INSTALL is unset rather than emptied because the
   # script tests `${BUN_INSTALL:+...}`, which an empty value passes.
@@ -238,11 +282,11 @@ row_command() {
   # A sandbox that prints CMS_SANDBOX_HOME pins HOME there (and unsets BUN_INSTALL) for the row, so a
   # lookup of `$BUN_INSTALL/bin/bun` or `~/.bun/bin/bun` finds nothing on a box where bun is installed.
   [[ -z "$SCENARIO_SANDBOX_HOME" ]] || home_set="env -u BUN_INSTALL HOME='$SCENARIO_SANDBOX_HOME' "
-  printf "cd '%s' && %s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' STUB_BOUND='%s' STUB_COUNT='%s' STUB_ACTIVE='%s' STUB_TABLE='%s' STUB_SERVICES='%s' %s" \
-    "$where" "$bun_guard" "$home_set" "$path_value" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
+  printf "cd '%s' && %s%s%s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' STUB_BOUND='%s' STUB_COUNT='%s' STUB_ACTIVE='%s' STUB_TABLE='%s' STUB_SERVICES='%s' STUB_DOCKER_PS='%s' STUB_DOCKER_FILES='%s' STUB_DOCKER_TOOLS='%s' STUB_DOCKER_PROBES='%s' %s" \
+    "$where" "$bun_guard" "$home_set" "$admin_set" "$env_set" "$path_value" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
     "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$SCENARIO_STUB_CODE" \
     "$SCENARIO_STUB_SYNC_CODE" "$SCENARIO_STUB_OLD_LAYOUT" "$SCENARIO_STUB_PS" "$SCENARIO_STUB_BOUND" \
-    "$SCENARIO_STUB_COUNT" "$SCENARIO_STUB_ACTIVE" "$SCENARIO_STUB_TABLE" "$SCENARIO_STUB_SERVICES" "$target"
+    "$SCENARIO_STUB_COUNT" "$SCENARIO_STUB_ACTIVE" "$SCENARIO_STUB_TABLE" "$SCENARIO_STUB_SERVICES" "$SCENARIO_STUB_DOCKER_PS" "$SCENARIO_STUB_DOCKER_FILES" "$SCENARIO_STUB_DOCKER_TOOLS" "$SCENARIO_STUB_DOCKER_PROBES" "$target"
 }
 
 normalise() {

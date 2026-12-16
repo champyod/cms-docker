@@ -1,0 +1,1 @@
+postgresql://cms_platform_migrator:@127.0.0.1:5432/cmsdb

@@ -1,0 +1,5 @@
+docker ps --format {{.Names}}
+docker ps --format {{.Names}}
+docker exec cms-admin-panel-next test -f /app/prisma/schema.prisma
+timeout 15 docker exec cms-admin-panel-next sh -lc cd '/repo-root/admin-panel' 2>/dev/null && [ -f 'prisma/schema.prisma' ] && /repo-root/admin-panel/node_modules/.bin/prisma --version
+docker exec cms-admin-panel-next sh -lc cd '/repo-root/admin-panel' 2>/dev/null && [ -f 'prisma/schema.prisma' ] && /repo-root/admin-panel/node_modules/.bin/prisma --version

@@ -173,6 +173,14 @@ if [[ $# -ge 1 && "$1" == "panel" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `tool <owner-url|admin-container|resolve> [args]` is Rust (`backend/crates/cms-cli`): the three
+# Makefile helper scripts the migration path asked (`__owner_url.sh`, `__admin_container.sh`,
+# `__resolve_tool.sh`) answer here. Not a user-facing verb in the help table; the Makefile calls it.
+if [[ $# -ge 1 && "$1" == "tool" ]]; then
+  _bin="$(rust_bin cms-tool cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up. The verb
 # is Rust (`backend/crates/cms-cli`): the binary answers it and runs the harness, reporting its exit code.
 if [[ $# -ge 1 && "$1" == "verify" ]]; then

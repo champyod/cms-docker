@@ -1,7 +1,6 @@
 path	lines	callers	destination	reason
 scripts/__acme.sh	215	scripts,docs,tests	rust-cli
 scripts/__acme_tls_alpn.sh	282	scripts,docs,tests	rust-cli
-scripts/__admin_container.sh	20	scripts,makefile,docs,tests	rust-cli
 scripts/__admin_panel_deploy.sh	112	makefile,docs,tests	rust-cli
 scripts/__admin_panel_swap.sh	211	scripts,docs,tests	rust-cli
 scripts/__admin_panel_target.sh	72	scripts,tests,docker-compose.yml	rust-service
@@ -46,13 +45,11 @@ scripts/__nginx-proxy-render.sh	239	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_funnel_identity.sh	82	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_sse.sh	19	scripts,tests,docker-compose.yml	rust-service
 scripts/__offsite-sync.sh	376	tui,docs,tests	rust-cli
-scripts/__owner_url.sh	28	makefile,docs,tests	rust-cli
 scripts/__pr_comment.sh	68	tests,workflows/ci.yml	rust-service
 scripts/__preflight.sh	1068	backend,tui,scripts,makefile,docs,tests	rust-cli
 scripts/__ranking_credentials.sh	309	backend,tests	rust-cli
 scripts/__record_deploy_digest.sh	76	makefile,docs,tests	rust-cli
 scripts/__render_expose.sh	95	makefile,docs,tests	rust-cli
-scripts/__resolve_tool.sh	167	makefile,tests	rust-cli
 scripts/__restore.sh	388	tui,scripts,docs,tests	rust-cli
 scripts/__security-agent.sh	241	makefile,docs	rust-cli
 scripts/__security_headers.sh	311	scripts,docs,tests	rust-cli

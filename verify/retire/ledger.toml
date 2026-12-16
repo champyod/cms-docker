@@ -185,3 +185,24 @@ node = "R.7.4.6.4"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class contest"
 min = 0
+
+[[candidate]]
+path = "scripts/__owner_url.sh"
+node = "R.7.4.6.5"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class tool"
+min = 0
+
+[[candidate]]
+path = "scripts/__admin_container.sh"
+node = "R.7.4.6.5"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class tool"
+min = 0
+
+[[candidate]]
+path = "scripts/__resolve_tool.sh"
+node = "R.7.4.6.5"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class tool"
+min = 0

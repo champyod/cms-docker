@@ -1,0 +1,11 @@
+docker ps --format {{.Names}}
+docker ps --format {{.Names}}
+docker exec cms-admin-panel-next test -f /app/prisma/seed-permissions.ts
+timeout 15 docker exec cms-admin-panel-next sh -lc cd '/repo-root/admin-panel' 2>/dev/null && [ -f 'prisma/seed-permissions.ts' ] && /repo-root/admin-panel/node_modules/.bin/tsx --version
+docker exec cms-admin-panel-next sh -lc cd '/repo-root/admin-panel' 2>/dev/null && [ -f 'prisma/seed-permissions.ts' ] && /repo-root/admin-panel/node_modules/.bin/tsx --version
+timeout 15 docker exec cms-admin-panel-next sh -lc cd '/repo-root/admin-panel' 2>/dev/null && [ -f 'prisma/seed-permissions.ts' ] && /repo-root/admin-panel/node_modules/.bin/tsx --version
+docker exec cms-admin-panel-next sh -lc cd '/repo-root/admin-panel' 2>/dev/null && [ -f 'prisma/seed-permissions.ts' ] && /repo-root/admin-panel/node_modules/.bin/tsx --version
+docker exec cms-admin-panel-next sh -lc command -v tsx
+docker exec cms-admin-panel-next sh -lc command -v pnpm
+docker exec cms-admin-panel-next sh -lc command -v bun
+docker exec cms-admin-panel-next sh -lc command -v npx

@@ -1,0 +1,28 @@
+leaf	row	verb	env	ref	binary_args
+tool-owner-url	owner-url-container	owner-url	stub-container	scripts/__owner_url.sh	container
+tool-owner-url	owner-url-host-default	owner-url	stub-host	scripts/__owner_url.sh	host
+tool-owner-url	owner-url-host-ip	owner-url	stub-host-ip	scripts/__owner_url.sh	host
+tool-owner-url	owner-url-bad-mode	owner-url	stub-bad-mode	scripts/__owner_url.sh	nope
+tool-owner-url	owner-url-env-file	owner-url	stub-env-file	scripts/__owner_url.sh	host
+tool-owner-url	owner-url-env-wins	owner-url	stub-env-wins	scripts/__owner_url.sh	host
+tool-admin-container	admin-container-default	admin-container	stub-nothing-up	scripts/__admin_container.sh	
+tool-admin-container	admin-container-a	admin-container	stub-a-up	scripts/__admin_container.sh	
+tool-admin-container	admin-container-b	admin-container	stub-b-up	scripts/__admin_container.sh	
+tool-admin-container	admin-container-both	admin-container	stub-both-up	scripts/__admin_container.sh	
+tool-admin-container	admin-container-override	admin-container	stub-override	scripts/__admin_container.sh	
+tool-admin-container	admin-container-no-docker	admin-container	stub-no-docker	scripts/__admin_container.sh	
+tool-resolve	resolve-container-app-prisma	resolve	stub-container-app	scripts/__resolve_tool.sh	prisma
+tool-resolve	resolve-container-app-tsx	resolve	stub-container-app	scripts/__resolve_tool.sh	tsx
+tool-resolve	resolve-container-repo-prisma	resolve	stub-container-repo	scripts/__resolve_tool.sh	prisma
+tool-resolve	resolve-container-repo-tsx	resolve	stub-container-repo	scripts/__resolve_tool.sh	tsx
+tool-resolve	resolve-container-none-prisma	resolve	stub-container-none	scripts/__resolve_tool.sh	prisma
+tool-resolve	resolve-container-none-tsx	resolve	stub-container-none	scripts/__resolve_tool.sh	tsx
+tool-resolve	resolve-host-local-prisma	resolve	stub-host-local	scripts/__resolve_tool.sh	prisma
+tool-resolve	resolve-host-local-tsx	resolve	stub-host-local	scripts/__resolve_tool.sh	tsx
+tool-resolve	resolve-host-path-prisma	resolve	stub-host-path	scripts/__resolve_tool.sh	prisma
+tool-resolve	resolve-host-path-tsx	resolve	stub-host-path	scripts/__resolve_tool.sh	tsx
+tool-resolve	resolve-host-runners-prisma	resolve	stub-host-runners	scripts/__resolve_tool.sh	prisma
+tool-resolve	resolve-host-runners-tsx	resolve	stub-host-runners	scripts/__resolve_tool.sh	tsx
+tool-resolve	resolve-host-none-prisma	resolve	stub-host-none	scripts/__resolve_tool.sh	prisma
+tool-resolve	resolve-host-none-tsx	resolve	stub-host-none	scripts/__resolve_tool.sh	tsx
+tool-resolve	resolve-bad-tool	resolve	stub-host-none	scripts/__resolve_tool.sh	bash
