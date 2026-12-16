@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # tests/__lib/offsite_harness.sh — fixture shared by the offsite backup suite.
 #
-# WHY a staged copy of the script instead of the worktree file: __offsite-sync.sh derives
-# its repository root from its own path and sources ${REPO_ROOT}/.env, so running the
-# worktree copy would read this checkout's real credentials. The suite stages the
-# byte-identical file beside a library and a stub .env, so the code under test is the
-# shipped code and every value it sees is one the suite invented.
+# WHY a staged tree instead of the worktree: the Rust binary (`cms-offsite`) reads its
+# repository root from CMS_REPO_ROOT, which the harness pins to a throwaway tree holding an
+# empty .env, so the checkout's real credentials are never read and every value the run sees
+# is one the suite invented.
 #
 # WHY ssh, rsync and gpg are stubs: the contract under test is what leaves the host and how
 # the run reports it, and a stub records that verbatim — a real rsync would need a tailnet
@@ -30,14 +29,16 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/cms-offsite-suite.XXXXXXXX")"
 cleanup_harness() { rm -rf "$WORK"; }
 trap cleanup_harness EXIT
 
-# The staged tree: the script, the library it sources, and an empty .env the script would
-# otherwise take from the checkout.
+# The staged tree: an empty .env — the Rust binary reads its repository root from
+# CMS_REPO_ROOT (the harness pins it to this throwaway tree, so the checkout's real
+# credentials are never read). The backup dir, node and key all arrive as env vars.
 STAGE_REPO="${WORK}/repo"
-STAGE_SCRIPT="${STAGE_REPO}/scripts/__offsite-sync.sh"
 mkdir -p "${STAGE_REPO}/scripts/__lib" "${STAGE_REPO}/bin" "${WORK}/bin"
-cp -- "${ROOT}/scripts/__offsite-sync.sh" "$STAGE_SCRIPT"
-cp -- "${ROOT}/scripts/__lib/common.sh" "${STAGE_REPO}/scripts/__lib/common.sh"
 : > "${STAGE_REPO}/.env"
+OFFSITE_BIN="${OFFSITE_BIN:-${ROOT}/backend/target/debug/cms-offsite}"
+if [[ ! -x "$OFFSITE_BIN" ]]; then
+  ( cd "${ROOT}/backend" && cargo build -q -p cms-cli --bin cms-offsite ) || exit 1
+fi
 
 REAL_GPG="$(command -v gpg 2>/dev/null || true)"
 if [[ -z "$REAL_GPG" ]]; then
@@ -146,6 +147,8 @@ build_path() { # <dir> <gpg stub|"">  — prints the directory it built
   # The stubs are `#!/usr/bin/env bash`, so the staged PATH has to resolve bash or every
   # stub dies before it records anything and the run fails for the fixture's reason.
   ln -sf -- "$BASH_BIN" "${dir}/bash"
+  # The Rust binary hands the passphrase to gpg on fd 3 through `sh -c 'exec "$0" "$@" 3<&0'`.
+  ln -sf -- "$BASH_BIN" "${dir}/sh"
   if [[ -n "$gpg_stub" ]]; then
     ln -sf -- "${WORK}/bin/${gpg_stub}" "${dir}/gpg"
   else
@@ -213,8 +216,9 @@ run_offsite() { # <path> <mode> [VAR=VAL ...]
     STUB_REAL_GPG="$REAL_GPG" \
     STUB_RSYNC_STATUS=0 \
     STUB_SSH_STATUS=0 \
+    CMS_REPO_ROOT="$STAGE_REPO" \
     "$@" \
-    "$BASH_BIN" "$STAGE_SCRIPT" "$mode" >"$RUN_LOG" 2>&1
+    "$OFFSITE_BIN" "$mode" >"$RUN_LOG" 2>&1
   LAST_EXIT=$?
 }
 

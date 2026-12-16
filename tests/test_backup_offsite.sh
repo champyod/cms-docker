@@ -174,11 +174,8 @@ check_eq "it carries how many archives landed" "1" "$(metric_value cms_offsite_l
 # is that a copy nobody refreshed stops looking healthy.
 printf 'OFFSITE_LAST_SHIP_EPOCH=%s\nOFFSITE_LAST_SHIP_ENCRYPTED=1\nOFFSITE_LAST_SHIP_ARCHIVES=1\nOFFSITE_LAST_SHIP_DESTINATION=%s\n' \
   "$(( AFTER - 172800 ))" "${STUB_NODE}:${STUB_REMOTE_PATH}" > "$(offsite_state_file)"
-# shellcheck source=/dev/null
-source "${STAGE_REPO}/scripts/__lib/common.sh"
-set +eu +o pipefail
-set -u
-publish_backup_metrics "${RUN_ROOT}/backups"
+# The textfile is republished by the Rust half of the same helper (`cms-offsite metrics <dir>`).
+"$OFFSITE_BIN" metrics "${RUN_ROOT}/backups"
 check_eq "a copy two days old is stale" "1" "$(metric_value cms_offsite_stale)"
 check_eq "and its age is those two days" "yes" \
   "$(AGED_AGE="$(metric_value cms_offsite_last_ship_age_seconds)"

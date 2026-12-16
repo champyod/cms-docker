@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 WorkingDirectory=@CMS_DIR@
-ExecStart=@CMS_DIR@/scripts/__offsite-sync.sh --apply
+ExecStart=@CMS_DIR@/cms backup offsite --apply
 TimeoutStartSec=1800
 Nice=10
 IOSchedulingClass=idle
