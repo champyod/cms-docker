@@ -15,8 +15,8 @@
 #      its SQL (no `SET cms.actor` in a statement, no per-statement wrapper);
 #   3. the scripts that were measured NOT to need an identity carry none — a defensive flag would
 #      make them look covered by a mechanism they never exercise;
-#   4. `__contest_set_active.sh` runs end to end through a stub docker and its contract with the
-#      database is "every statement carries system:cli";
+#   4. `cms-contest` (the Rust owner of `contest set-active`) runs end to end through a stub
+#      docker and its contract with the database is "every statement carries system:cli";
 #   5. on a real database, built from the committed policy SQL, the statements the scripts issue
 #      do nothing without the actor and take effect with it — including the COPY that a restore
 #      replays, which no actor can make work and only a bypassing role can.
@@ -145,11 +145,11 @@ db_calls() { # <file>
 }
 
 # AFFECTED: script:identity. Restore and the provisioning render mutate/read the database outside a
-# user request, so they act as the migration identity; contest set-active is one change an operator
-# asked for through ./cms, so it acts as the CLI identity.
+# user request, so they act as the migration identity. `contest set-active` is one change an
+# operator asked for through ./cms, so it acts as the CLI identity — it is answered in Rust now
+# (`cms-contest`), and the end-to-end section below proves the same contract there.
 AFFECTED=(
   "__restore.sh:DB_ACTOR_SYSTEM_MIGRATION"
-  "__contest_set_active.sh:DB_ACTOR_SYSTEM_CLI"
 )
 
 for entry in "${AFFECTED[@]}"; do
@@ -242,22 +242,34 @@ for script in __apply_sql.sh __db_admin.sh __backup.sh; do
   fi
 done
 
-printf '\n== __contest_set_active.sh, end to end through a stub docker ==\n'
+printf '\n== contest set-active (cms-contest), end to end through a stub docker ==\n'
 
-SB="$WORK/sandbox"
-mkdir -p "$SB/scripts/__lib" "$SB/bin"
-cp "$SCRIPTS/__contest_set_active.sh" "$SB/scripts/"
-cp "$ROOT/scripts/__lib/common.sh" "$SB/scripts/__lib/"
-printf 'POSTGRES_USER=cmsuser\nPOSTGRES_PASSWORD=stub-password\nPOSTGRES_DB=cmsdb\n' > "$SB/.env"
-# The stub answers the four probes the script issues and records, for every statement, which
-# identity the child was given and what SQL it was handed.
-cat > "$SB/bin/docker" <<'STUB'
+# The verb is Rust now (`backend/crates/cms-cli/src/contest.rs`): every psql call goes through
+# `docker::exec_db`, so the docker client's environment carries PGPASSWORD and PGOPTIONS and the
+# container is told only their names (`-e PGPASSWORD -e PGOPTIONS`). The stub records, for every
+# statement, which identity the child was given, which `-e` names the argv carried, and what SQL
+# it was handed.
+CONTEST_BIN="${ROOT}/backend/target/debug/cms-contest"
+if [[ ! -x "$CONTEST_BIN" ]] && command -v cargo >/dev/null 2>&1; then
+  ( cd "${ROOT}/backend" && cargo build -q -p cms-cli --bin cms-contest ) >/dev/null 2>&1
+fi
+if [[ ! -x "$CONTEST_BIN" ]]; then
+  no "cms-contest is not built and cargo could not build it"
+else
+  SB="$WORK/sandbox"
+  mkdir -p "$SB/bin"
+  printf 'POSTGRES_USER=cmsuser\nPOSTGRES_PASSWORD=stub-password\nPOSTGRES_DB=cmsdb\n' > "$SB/.env"
+  cat > "$SB/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 if [[ "${1:-}" == "ps" ]]; then printf 'cms-database\n'; exit 0; fi
 [[ "${1:-}" == "exec" ]] || exit 0
-sql="" prev=""
-for a in "$@"; do [[ "$prev" == "-c" ]] && sql="$a"; prev="$a"; done
-{ printf 'actor:%s\n' "${PGOPTIONS:-<unset>}"; printf 'sql:%s\n' "$sql"; } >> "${STUB_LOG:?}"
+sql="" prev="" names=""
+for a in "$@"; do
+  [[ "$prev" == "-c" ]] && sql="$a"
+  [[ "$prev" == "-e" ]] && names+=" $a"
+  prev="$a"
+done
+{ printf 'actor:%s\n' "${PGOPTIONS:-<unset>}"; printf 'env:%s\n' "$names"; printf 'sql:%s\n' "$sql"; } >> "${STUB_LOG:?}"
 case "$sql" in
   *to_regclass*)                 printf 't\n' ;;
   *"FROM services WHERE role"*)  printf '\n' ;;
@@ -268,29 +280,36 @@ case "$sql" in
 esac
 exit 0
 STUB
-chmod 755 "$SB/bin/docker"
+  chmod 755 "$SB/bin/docker"
 
-: > "$WORK/contest.log"
-( cd "$SB" && PATH="$SB/bin:${PATH}" STUB_LOG="$WORK/contest.log" \
-    bash "$SB/scripts/__contest_set_active.sh" 2 ) >"$WORK/contest.out" 2>&1
-contest_rc=$?
+  : > "$WORK/contest.log"
+  ( cd "$SB" && PATH="$SB/bin:${PATH}" CMS_REPO_ROOT="$SB" STUB_LOG="$WORK/contest.log" \
+      "$CONTEST_BIN" set-active 2 ) >"$WORK/contest.out" 2>&1
+  contest_rc=$?
 
-if [[ "$contest_rc" == "0" ]]; then
-  ok "the script runs to completion through the stub"
-else
-  no "the script exited ${contest_rc}: $(tail -3 "$WORK/contest.out")"
-fi
+  if [[ "$contest_rc" == "0" ]]; then
+    ok "contest set-active runs to completion through the stub"
+  else
+    no "contest set-active exited ${contest_rc}: $(tail -3 "$WORK/contest.out")"
+  fi
 
-if grep -q '^actor:' "$WORK/contest.log" && ! grep '^actor:' "$WORK/contest.log" | grep -qvx "actor:${CLI_ACTOR}"; then
-  ok "every statement it issued carried system:cli"
-else
-  no "a statement went out with no identity or another one: $(grep '^actor:' "$WORK/contest.log" | sort -u | tr '\n' ' ')"
-fi
+  if grep -q '^actor:' "$WORK/contest.log" && ! grep '^actor:' "$WORK/contest.log" | grep -qvx "actor:${CLI_ACTOR}"; then
+    ok "every statement it issued carried system:cli"
+  else
+    no "a statement went out with no identity or another one: $(grep '^actor:' "$WORK/contest.log" | sort -u | tr '\n' ' ')"
+  fi
 
-if grep -q '^sql:' "$WORK/contest.log" && ! grep '^sql:' "$WORK/contest.log" | grep -q 'cms.actor'; then
-  ok "no statement carries the actor — nothing is prefixed onto the SQL"
-else
-  no "an actor setting reached the SQL text: $(grep 'cms.actor' "$WORK/contest.log")"
+  if grep -q '^env:' "$WORK/contest.log" && ! grep '^env:' "$WORK/contest.log" | grep -qv ' PGPASSWORD PGOPTIONS$'; then
+    ok "every docker exec names PGPASSWORD and PGOPTIONS as -e variables"
+  else
+    no "a docker exec did not pass the identity by name: $(grep '^env:' "$WORK/contest.log" | sort -u | tr '\n' ' ')"
+  fi
+
+  if grep -q '^sql:' "$WORK/contest.log" && ! grep '^sql:' "$WORK/contest.log" | grep -q 'cms.actor'; then
+    ok "no statement carries the actor — nothing is prefixed onto the SQL"
+  else
+    no "an actor setting reached the SQL text: $(grep 'cms.actor' "$WORK/contest.log")"
+  fi
 fi
 
 # ── 5. The same statements on a real database, built from the committed policy SQL ───────────
@@ -383,7 +402,7 @@ ${block}"
     no "the committed policy SQL did not apply — the migration and the generator disagree"
   fi
 
-  # ── contests: the statement __contest_set_active.sh issues ──────────────────────────────────
+  # ── contests: the statement `cms-contest` issues for set-active ─────────────────────────────
   got="$(as_cmsuser "UPDATE public.contests SET is_active = true WHERE id = 2;" | tr '\n' ' ')"
   landed="$(run "SELECT count(*) FROM public.contests WHERE is_active;" | scalar)"
   if [[ "$got" == *"UPDATE 0"* && "$landed" == "0" ]]; then

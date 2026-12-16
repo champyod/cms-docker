@@ -171,3 +171,10 @@ node = "R.7.4.2.9"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class db"
 min = 0
+
+[[candidate]]
+path = "scripts/__contest_set_active.sh"
+node = "R.7.4.6.3"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class contest"
+min = 0

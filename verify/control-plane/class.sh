@@ -27,6 +27,11 @@
 # lines, so every row of that class is the script's bytes verbatim. Its rows run in the class's sandbox
 # trees (`classes/config/sandbox.sh`, scenario `dry-run`) and the stub `openssl` there is driven by
 # `CMS_STUB_DIR`, which the sandbox prints beside `TREE` so both sides of a row read the same counter.
+# The `contest` rows carry no approved difference: `scripts/__contest_set_active.sh` printed only its
+# own log lines, and every row was captured from it in the class's sandbox (`classes/contest/sandbox.sh`)
+# before the deletion. The binary `cms-contest` takes the id (the shim drops the verb words), so the
+# class is `verb_arg = no`. The captures are the pre-deletion baseline, so `ref` is `-` (a recapture
+# has no shell to run).
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
 # from; a capture is never taken by running the binary under test, which is the thing those captures
@@ -72,6 +77,13 @@ SCENARIO_STUB_PS=""
 SCENARIO_SANDBOX_HOME=""
 SCENARIO_SANDBOX_PATH=""
 NO_BUN_GUARD=""
+# The `contest` sandbox's switches: the stub `docker` answers the probes from them, and the
+# `STUB_LOG` path is where it records every call's argv.
+SCENARIO_STUB_BOUND=""
+SCENARIO_STUB_COUNT=""
+SCENARIO_STUB_ACTIVE=""
+SCENARIO_STUB_TABLE=""
+SCENARIO_STUB_SERVICES=""
 
 cleanup() {
   [[ -z "$workdir" ]] || rm -rf "$workdir"
@@ -134,6 +146,11 @@ make_sandbox() {
       STUB_SYNC_CODE) SCENARIO_STUB_SYNC_CODE="$value" ;;
       STUB_OLD_LAYOUT) SCENARIO_STUB_OLD_LAYOUT="$value" ;;
       STUB_PS) SCENARIO_STUB_PS="$value" ;;
+      STUB_BOUND) SCENARIO_STUB_BOUND="$value" ;;
+      STUB_COUNT) SCENARIO_STUB_COUNT="$value" ;;
+      STUB_ACTIVE) SCENARIO_STUB_ACTIVE="$value" ;;
+      STUB_TABLE) SCENARIO_STUB_TABLE="$value" ;;
+      STUB_SERVICES) SCENARIO_STUB_SERVICES="$value" ;;
       CMS_SANDBOX_HOME) SCENARIO_SANDBOX_HOME="$value" ;;
       # A sandbox that prints CMS_SANDBOX_PATH runs the row with exactly that PATH instead of the
       # tree's `bin` first on the caller's PATH: a row that asks what happens with no `openssl`
@@ -165,6 +182,11 @@ reset_switches() {
   SCENARIO_SANDBOX_HOME=""
   SCENARIO_SANDBOX_PATH=""
   NO_BUN_GUARD=""
+  SCENARIO_STUB_BOUND=""
+  SCENARIO_STUB_COUNT=""
+  SCENARIO_STUB_ACTIVE=""
+  SCENARIO_STUB_TABLE=""
+  SCENARIO_STUB_SERVICES=""
 }
 
 pick_where() {
@@ -209,10 +231,11 @@ row_command() {
   # A sandbox that prints CMS_SANDBOX_HOME pins HOME there (and unsets BUN_INSTALL) for the row, so a
   # lookup of `$BUN_INSTALL/bin/bun` or `~/.bun/bin/bun` finds nothing on a box where bun is installed.
   [[ -z "$SCENARIO_SANDBOX_HOME" ]] || home_set="env -u BUN_INSTALL HOME='$SCENARIO_SANDBOX_HOME' "
-  printf "cd '%s' && %s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' %s" \
+  printf "cd '%s' && %s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' STUB_BOUND='%s' STUB_COUNT='%s' STUB_ACTIVE='%s' STUB_TABLE='%s' STUB_SERVICES='%s' %s" \
     "$where" "$bun_guard" "$home_set" "$path_value" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
     "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$SCENARIO_STUB_CODE" \
-    "$SCENARIO_STUB_SYNC_CODE" "$SCENARIO_STUB_OLD_LAYOUT" "$SCENARIO_STUB_PS" "$target"
+    "$SCENARIO_STUB_SYNC_CODE" "$SCENARIO_STUB_OLD_LAYOUT" "$SCENARIO_STUB_PS" "$SCENARIO_STUB_BOUND" \
+    "$SCENARIO_STUB_COUNT" "$SCENARIO_STUB_ACTIVE" "$SCENARIO_STUB_TABLE" "$SCENARIO_STUB_SERVICES" "$target"
 }
 
 normalise() {

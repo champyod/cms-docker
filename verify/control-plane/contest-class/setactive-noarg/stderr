@@ -1,0 +1,6 @@
+Usage:
+  __contest_set_active.sh <id>
+
+  Sets contests.is_active: the contest a service the registry does not bind serves. Refuses
+  while a ContestWebServer row names a contest, because that row decides what is served. The
+  change reaches a running service within a few seconds; nothing is restarted.

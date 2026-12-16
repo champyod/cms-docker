@@ -1,0 +1,1 @@
+[FAIL] database container 'cms-database' is not running — start it with 'make core' first.

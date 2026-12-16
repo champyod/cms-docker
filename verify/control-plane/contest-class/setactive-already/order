@@ -1,0 +1,7 @@
+ps ps --format {{.Names}}
+exec exec -e PGPASSWORD -e PGOPTIONS -i cms-database psql -U cmsuser -d cmsdb -tA -v ON_ERROR_STOP=1 -c SELECT to_regclass('public.contests') IS NOT NULL;
+exec exec -e PGPASSWORD -e PGOPTIONS -i cms-database psql -U cmsuser -d cmsdb -tA -v ON_ERROR_STOP=1 -c SELECT count(*) FROM contests WHERE id = 3;
+exec exec -e PGPASSWORD -e PGOPTIONS -i cms-database psql -U cmsuser -d cmsdb -tA -v ON_ERROR_STOP=1 -c SELECT to_regclass('public.services') IS NOT NULL;
+exec exec -e PGPASSWORD -e PGOPTIONS -i cms-database psql -U cmsuser -d cmsdb -tA -v ON_ERROR_STOP=1 -c SELECT string_agg(name || ' -> contest ' || contest_id, ', ' ORDER BY shard, id)
+    FROM services WHERE role = 'ContestWebServer' AND enabled AND contest_id IS NOT NULL;
+exec exec -e PGPASSWORD -e PGOPTIONS -i cms-database psql -U cmsuser -d cmsdb -tA -v ON_ERROR_STOP=1 -c SELECT id FROM contests WHERE is_active ORDER BY id LIMIT 1;

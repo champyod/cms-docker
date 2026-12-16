@@ -3,7 +3,7 @@ admin-create	no	yes	yes
 backup	no	yes	yes
 clean	no	yes	yes
 config	yes	yes	yes
-contest	no	yes	yes
+contest	yes	yes	yes
 db	yes	yes	yes
 deploy	no	yes	yes
 doctor	yes	yes	yes

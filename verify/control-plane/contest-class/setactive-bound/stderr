@@ -1,0 +1,1 @@
+[FAIL] these registry rows decide what is served, so contests.is_active would change nothing: cms-contest-web-server-1 -> contest 8. Edit them in the panel's service registry (Infrastructure, Services) or clear their binding.

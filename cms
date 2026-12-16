@@ -203,6 +203,14 @@ if [[ $# -ge 2 && "$1" == "config" && "$2" == "sync" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:3}"
 fi
 
+# `contest set-active <id>` is Rust (`backend/crates/cms-cli`): `cms-contest` answers the whole verb —
+# the usage and id refusals, the `.env`/password/container/table preconditions, the existence and
+# registry-shadow checks, and the two-statement `is_active` move with the already-active shortcut.
+# The verb words are dropped: the binary takes the id (or `set-active <id>`).
+if [[ $# -ge 2 && "$1" == "contest" && "$2" == "set-active" ]]; then
+  _bin="$(rust_bin cms-contest cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:3}"
+fi
 # The verb table is Rust (`backend/crates/cms-cli`): it owns the text the shell used to print. A missing
 # binary is built once; when it cannot be built the shim refuses rather than printing a retired copy.
 if [[ $# -eq 1 && "$1" == "help" ]]; then

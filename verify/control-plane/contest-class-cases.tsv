@@ -1,0 +1,12 @@
+leaf	row	verb	env	ref	binary_args
+contest-set-active	setactive-noarg	contest	none	-	
+contest-set-active	setactive-invalid	contest	none	-	abc
+contest-set-active	setactive-no-env	contest	stub-no-env	-	3
+contest-set-active	setactive-no-password	contest	stub-no-password	-	3
+contest-set-active	setactive-no-container	contest	stub-no-container	-	3
+contest-set-active	setactive-no-table	contest	stub-no-table	-	3
+contest-set-active	setactive-missing	contest	stub-missing	-	3
+contest-set-active	setactive-bound	contest	stub-bound	-	3
+contest-set-active	setactive-already	contest	stub-already	-	3
+contest-set-active	setactive-ok	contest	stub-ok	-	3
+contest-set-active	setactive-no-services	contest	stub-no-services	-	3

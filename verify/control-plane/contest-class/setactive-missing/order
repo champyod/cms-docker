@@ -1,0 +1,3 @@
+ps ps --format {{.Names}}
+exec exec -e PGPASSWORD -e PGOPTIONS -i cms-database psql -U cmsuser -d cmsdb -tA -v ON_ERROR_STOP=1 -c SELECT to_regclass('public.contests') IS NOT NULL;
+exec exec -e PGPASSWORD -e PGOPTIONS -i cms-database psql -U cmsuser -d cmsdb -tA -v ON_ERROR_STOP=1 -c SELECT count(*) FROM contests WHERE id = 3;
