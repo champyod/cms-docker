@@ -202,6 +202,15 @@ if [[ $# -ge 1 && "$1" == "secrets" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# Bare `backup` is Rust (`backend/crates/cms-cli`): the `make backup` dispatcher — a running
+# `cms-monitor` container takes the backup through `docker exec`, otherwise `scripts/__backup.sh`
+# runs directly under `BACKUP_HOST_DIR` (default `<repo>/backups`), otherwise the recipe's refusal.
+# `backup drill` and `backup offsite` stay on the TUI path below.
+if [[ $# -eq 1 && "$1" == "backup" ]]; then
+  _bin="$(rust_bin cms-backup cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin"
+fi
+
 # `config sync [--dry-run] [--no-secrets]` is Rust (`backend/crates/cms-cli`): the whole verb — the
 # config.toml migrations, the env files, the registry renders, the logo, the injections and the
 # permission fixes — runs in `cms-config`, which spawns the same docker and script argv the shell

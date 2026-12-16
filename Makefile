@@ -689,16 +689,7 @@ preflight:
 	fi
 
 backup:
-	@if docker ps --format '{{.Names}}' 2>/dev/null | grep -q "^cms-monitor$$"; then \
-		docker exec cms-monitor /usr/local/bin/cms-backup.sh; \
-	elif [ -x scripts/__backup.sh ]; then \
-		echo "cms-monitor not running, running backup script directly..."; \
-		BACKUP_HOST_DIR="$${BACKUP_HOST_DIR:-$$(pwd)/backups}"; \
-		./scripts/__backup.sh --root "$$BACKUP_HOST_DIR"; \
-	else \
-		echo "ERROR: cms-monitor not running and scripts/__backup.sh not found or not executable." >&2; \
-		exit 1; \
-	fi
+	@./cms backup
 
 clean:
 	rm -f .env

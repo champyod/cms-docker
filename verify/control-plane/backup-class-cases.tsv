@@ -1,0 +1,10 @@
+leaf	row	verb	env	ref	binary_args
+backup-dispatcher	backup-monitor	backup	stub-monitor	ref.sh	
+backup-dispatcher	backup-monitor-exit7	backup	stub-monitor-exit7	ref.sh	
+backup-dispatcher	backup-monitor-prefix	backup	stub-monitor-prefix	ref.sh	
+backup-dispatcher	backup-script	backup	stub-no-monitor-script	ref.sh	
+backup-dispatcher	backup-script-host-dir	backup	stub-backup-host-dir	ref.sh	
+backup-dispatcher	backup-script-exit7	backup	stub-host-exit7	ref.sh	
+backup-dispatcher	backup-no-script	backup	stub-no-monitor-no-script	ref.sh	
+backup-dispatcher	backup-script-non-exec	backup	stub-no-script-non-exec	ref.sh	
+backup-dispatcher	backup-no-docker	backup	stub-no-docker	ref.sh	

@@ -9,7 +9,7 @@ scripts/__apply_ranking_migrations.sh	132	docs,workflows/ci.yml	rust-service
 scripts/__apply_sql.sh	328	cms,scripts,makefile,panel,docs,tests,workflows/ci.yml	rust-service
 scripts/__audit_owner_bootstrap.sh	174	makefile,panel,tests	rust-cli
 scripts/__audit_restore_proof.sh	175	makefile,tests	rust-cli
-scripts/__backup.sh	997	tui,scripts,makefile,panel,docs,tests,docker-compose.yml	rust-service
+scripts/__backup.sh	997	backend,tui,scripts,panel,docs,tests,docker-compose.yml	rust-service
 scripts/__backup_drill.sh	223	tui,docs,tests	rust-cli
 scripts/__cert_import.sh	88	scripts,docs	rust-cli
 scripts/__cert_notify.sh	249	docs,tests	rust-cli

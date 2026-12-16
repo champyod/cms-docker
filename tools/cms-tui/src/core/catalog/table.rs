@@ -1,9 +1,9 @@
 use super::{
-    CommandSpec, ARGS_ARCHIVE, ARGS_NONE, ARGS_SECRET_FLAG, MAKE_ADMIN_CREATE, MAKE_BACKUP,
+    CommandSpec, ARGS_ARCHIVE, ARGS_NONE, ARGS_SECRET_FLAG, MAKE_ADMIN_CREATE,
     MAKE_CMS_INIT, MAKE_DB_CLEAN, MAKE_DB_MIGRATE, MAKE_DB_RESET, MAKE_PRISMA_SYNC,
     SCRIPT_BACKUP_DRILL, SCRIPT_DB_ADMIN, SCRIPT_MONITOR, SCRIPT_OFFSITE_SYNC,
     SCRIPT_PREFLIGHT, SCRIPT_RESTORE, SCRIPT_SMOKE_TEST, SCRIPT_STATUS, SCRIPT_UPDATE_ENGINE,
-    SCRIPT_UPDATE_SERVER, VERB_DB_USE, VERB_SECRETS,
+    SCRIPT_UPDATE_SERVER, VERB_BACKUP, VERB_DB_USE, VERB_SECRETS,
 };
 use crate::core::dispatch::{DispatchKey, DispatchTarget};
 
@@ -145,7 +145,7 @@ pub const CORE_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::Backup,
-        target: DispatchTarget::Make(MAKE_BACKUP),
+        target: DispatchTarget::Verb(VERB_BACKUP),
         args: ARGS_NONE,
         about: "Run backup now",
         requires_tty: true,

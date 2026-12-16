@@ -19,6 +19,7 @@ pub(crate) const SCRIPT_WORKER_CGROUP: &str = "__worker_cgroup_setup.sh";
 pub(crate) const SCRIPT_TAILSCALE_SERVE: &str = "__tailscale_serve.sh";
 pub(crate) const SCRIPT_DOMAIN: &str = "__domain.sh";
 pub(crate) const SCRIPT_FUNNEL: &str = "__funnel.sh";
+pub(crate) const VERB_BACKUP: &str = "backup";
 pub(crate) const VERB_CONTEST_CREATE: &str = "contest create";
 pub(crate) const VERB_CONTEST_SET_ACTIVE: &str = "contest set-active";
 pub(crate) const VERB_CONFIG_SYNC: &str = "config sync";
@@ -32,7 +33,6 @@ pub(crate) const MAKE_DB_CLEAN: &str = "db-clean";
 pub(crate) const MAKE_DB_MIGRATE: &str = "db-migrate";
 pub(crate) const MAKE_PRISMA_SYNC: &str = "prisma-sync";
 pub(crate) const MAKE_ADMIN_CREATE: &str = "admin-create";
-pub(crate) const MAKE_BACKUP: &str = "backup";
 pub(crate) const MAKE_CERT_TIMER_INSTALL: &str = "cert-timer-install";
 
 /// Describes a single accepted argument for documentation and TUI rendering.

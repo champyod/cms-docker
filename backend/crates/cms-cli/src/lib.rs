@@ -1,6 +1,7 @@
 //! The control plane's own text: the usage the shell `./cms` printed for `help`, now owned here so the
 //! verb table has one author and the answer is compared byte for byte.
 
+pub mod backup;
 pub mod contest;
 pub mod contest_create;
 pub mod contest_script;

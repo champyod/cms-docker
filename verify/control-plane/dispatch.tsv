@@ -14,7 +14,7 @@ DbUse	verb.VERB_DB_USE	Switch the active database profile
 AdminCreate	make.admin-create	Create superadmin
 Status	script.__status.sh	Live service status
 Monitor	script.__monitor.sh	Monitoring UI
-Backup	make.backup	Run backup now
+Backup	verb.VERB_BACKUP	Run backup now
 BackupDrill	script.__backup_drill.sh	Backup drill
 BackupOffsite	script.__offsite-sync.sh	Offsite sync
 Restore	script.__restore.sh	Restore archive
