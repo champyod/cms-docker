@@ -239,10 +239,15 @@ fi
 # Bare `backup` is Rust (`backend/crates/cms-cli`): the `make backup` dispatcher — a running
 # `cms-monitor` container takes the backup through `docker exec`, otherwise `scripts/__backup.sh`
 # runs directly under `BACKUP_HOST_DIR` (default `<repo>/backups`), otherwise the recipe's refusal.
-# `backup drill` and `backup offsite` stay on the TUI path below.
+# `backup offsite [--dry-run] [--apply]` is Rust too: `cms-offsite` answers the whole verb.
+# `backup drill` stays on the TUI path below.
 if [[ $# -eq 1 && "$1" == "backup" ]]; then
   _bin="$(rust_bin cms-backup cms-cli)" || exit 1
   CMS_REPO_ROOT="$PWD" exec "$_bin"
+fi
+if [[ $# -ge 2 && "$1" == "backup" && "$2" == "offsite" ]]; then
+  _bin="$(rust_bin cms-offsite cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:3}"
 fi
 
 # `status` is Rust (`backend/crates/cms-cli`): the live service dashboard — the stack tables, the

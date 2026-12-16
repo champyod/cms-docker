@@ -129,7 +129,7 @@ printf '== the backup carries the audit log ==\n'
 present "the backup dumps the log as its own artifact" "$REPO_ROOT/scripts/__backup.sh" 'audit-log-\$\{ts\}\.dump'
 present "the dump carries the prune ledger too, not just the log" "$REPO_ROOT/scripts/__backup.sh" '-t audit_log_retention'
 present "rotation removes the artifact with its set" "$REPO_ROOT/scripts/__backup.sh" 'audit-log-\$\{ts\}\.dump\.sha256'
-present "offsite ships the newest audit archive" "$REPO_ROOT/scripts/__offsite-sync.sh" 'audit-log-"\*\.dump'
+present "offsite ships the newest audit archive" "$REPO_ROOT/backend/crates/cms-cli/src/offsite.rs" 'audit-log-"\*\.dump'
 
 # ---------------------------------------------------------------------------
 # 6. Database behaviour — the part that proves a refusal is not a no-op

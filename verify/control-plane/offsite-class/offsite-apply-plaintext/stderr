@@ -1,0 +1,10 @@
+[WARN] ===========================================================
+[WARN] OFFSITE_ALLOW_PLAINTEXT=1 — the archives will be copied to
+[WARN] offsite-node.invalid:/srv/offsite-suite UNENCRYPTED.
+[WARN] Anyone who can read that host, that filesystem or the
+[WARN] ssh path between them can read the whole database.
+[WARN] This run records cms_offsite_last_ship_encrypted 0.
+[WARN] Unset OFFSITE_ALLOW_PLAINTEXT to restore the refusal.
+[WARN] ===========================================================
+[WARN] plaintext override enabled — shipping unencrypted archives (OFFSITE_ALLOW_PLAINTEXT=1)
+[WARN] Offsite sync complete (2 PLAINTEXT archive(s)) → offsite-node.invalid:/srv/offsite-suite/2026-12-16/ — OFFSITE_ALLOW_PLAINTEXT=1 was set

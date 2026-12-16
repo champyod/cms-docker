@@ -1,0 +1,2 @@
+[WARN] could not create /srv/offsite-suite/2026-12-16 on offsite-node.invalid (ssh status 255)
+[FAIL] offsite sync failed — the remote directory does not exist, so no archive was sent

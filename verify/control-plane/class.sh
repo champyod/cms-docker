@@ -105,6 +105,18 @@
 # (the same line form for `--help`'s `illegal option -- -`). Every other byte is the script's own.
 #
 #
+# The `offsite` class's captures come from `scripts/__offsite-sync.sh` before its deletion, in the
+# class's sandbox (`classes/offsite/sandbox.sh`), where a stub `gpg` (encrypt = a copy carrying the
+# source path, decrypt = the source, packets = a symmetric-key packet list), `rsync` and `ssh` answer
+# from the scenario's switches and log their argv. `cms-offsite` answers the whole verb
+# (`./cms backup offsite [--dry-run] [--apply]`), so `verb_arg = no`. Two rows are re-baselined
+# (the script printed its own name):
+#   Usage: __offsite-sync.sh <mode>                       ->  Usage: ./cms backup offsite <mode>
+#   OFFSITE_ALLOW_PLAINTEXT=1 bash scripts/__offsite-sync.sh --apply
+#                                   ->  OFFSITE_ALLOW_PLAINTEXT=1 ./cms backup offsite --apply
+# and the per-run `mktemp -d` stage directory folds to `<stage>` in `order` (both sides). Every
+# other row is the script's bytes verbatim (the `no-gpg` row runs on a PATH without gpg).
+#
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
 # from; a capture is never taken by running the binary under test, which is the thing those captures
 # are the approved baseline for. `binary_args` is appended to the ref in a capture and to the binary
@@ -427,7 +439,9 @@ row_command() {
 }
 
 normalise() {
-  sed "s#$where#<tree>#g" "$1"
+  # `<stage>` is the per-run `mktemp -d "${TMPDIR:-/tmp}/cms-offsite.XXXXXX"` directory: its random
+  # suffix differs every run on both sides, so both fold to one form.
+  sed -e "s#$where#<tree>#g" -e 's#/tmp/cms-offsite\.[A-Za-z0-9]\{6\}#<stage>#g' "$1"
 }
 
 write_order() {

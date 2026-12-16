@@ -1,0 +1,1 @@
+[FAIL] OFFSITE_ENCRYPT_KEY is set but gpg is not installed — refusing to ship a plaintext backup instead

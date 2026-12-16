@@ -1,9 +1,9 @@
 use super::{
     CommandSpec, ARGS_ARCHIVE, ARGS_NONE, ARGS_SECRET_FLAG, MAKE_ADMIN_CREATE,
     MAKE_CMS_INIT, MAKE_DB_CLEAN, MAKE_DB_MIGRATE, MAKE_DB_RESET, MAKE_PRISMA_SYNC,
-    SCRIPT_BACKUP_DRILL, SCRIPT_DB_ADMIN, SCRIPT_OFFSITE_SYNC,
+    SCRIPT_BACKUP_DRILL, SCRIPT_DB_ADMIN,
     SCRIPT_PREFLIGHT, SCRIPT_RESTORE, SCRIPT_SMOKE_TEST, SCRIPT_UPDATE_ENGINE,
-    SCRIPT_UPDATE_SERVER, VERB_BACKUP, VERB_DB_USE, VERB_MONITOR, VERB_SECRETS, VERB_STATUS,
+    SCRIPT_UPDATE_SERVER, VERB_BACKUP, VERB_BACKUP_OFFSITE, VERB_DB_USE, VERB_MONITOR, VERB_SECRETS, VERB_STATUS,
 };
 use crate::core::dispatch::{DispatchKey, DispatchTarget};
 
@@ -163,7 +163,7 @@ pub const CORE_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::BackupOffsite,
-        target: DispatchTarget::Script(SCRIPT_OFFSITE_SYNC),
+        target: DispatchTarget::Verb(VERB_BACKUP_OFFSITE),
         args: ARGS_NONE,
         about: "Offsite sync",
         requires_tty: true,

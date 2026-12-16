@@ -1,0 +1,3 @@
+[WARN] encryption failed for cmsdb-20260101-000000.tar.gz — nothing was sent for it
+[WARN] encryption failed for audit-log-20260101-000000.dump — nothing was sent for it
+[FAIL] offsite sync INCOMPLETE — 2 of 2 archive(s) did not reach offsite-node.invalid:/srv/offsite-suite/2026-12-16/

@@ -1,0 +1,23 @@
+Usage: ./cms backup offsite <mode>
+
+Modes:
+  --dry-run    Print the commands without executing them (default)
+  --apply      Encrypt, verify and sync the archives to the remote node
+
+Environment (.env [infra] section):
+  OFFSITE_TAILNET_NODE     Remote Tailscale IP (REQUIRED - no default)
+  OFFSITE_REMOTE_PATH      Remote destination path (REQUIRED - no default)
+  OFFSITE_ENCRYPT_KEY      GPG symmetric passphrase (REQUIRED for --apply)
+  OFFSITE_ALLOW_PLAINTEXT  Set to 1 to ship UNENCRYPTED archives on purpose
+
+Behavior:
+  - Syncs the newest backups/*.tar.gz files to $OFFSITE_TAILNET_NODE
+  - Destination: $OFFSITE_REMOTE_PATH/$DATE_STAMP/
+  - Every archive is encrypted with gpg --symmetric (AES256) and then PROVEN encrypted
+    before it is sent: gpg must read it as symmetric ciphertext, the archive's own gzip
+    header must be gone, and the key must decrypt it back byte for byte
+  - The passphrase reaches gpg through a file descriptor, never through argv
+  - With no OFFSITE_ENCRYPT_KEY and no override the run fails: nothing is shipped
+  - A failed encryption, verification or rsync makes the run exit non-zero and the run
+    records no offsite success
+  - Dry-run prints the commands without executing them (it still refuses without a key)

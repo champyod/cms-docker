@@ -1,0 +1,7 @@
+[WARN] A backup that leaves this host unencrypted is readable by anyone who reaches the
+[WARN] remote node or the path to it, and nothing in this run would have said so.
+[WARN] Fix: set OFFSITE_ENCRYPT_KEY in config.toml [infra] (openssl rand -hex 32) and
+[WARN]      run './cms config sync', or export it for this run only.
+[WARN] To ship unencrypted on purpose, for this run only:
+[WARN]      OFFSITE_ALLOW_PLAINTEXT=1 ./cms backup offsite --apply
+[FAIL] refusing to ship a plaintext backup — OFFSITE_ENCRYPT_KEY is empty and OFFSITE_ALLOW_PLAINTEXT is not set

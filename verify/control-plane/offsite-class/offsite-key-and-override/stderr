@@ -1,0 +1,1 @@
+[WARN] OFFSITE_ALLOW_PLAINTEXT=1 is set but OFFSITE_ENCRYPT_KEY is also configured — shipping ENCRYPTED archives; the override changes nothing while a key exists

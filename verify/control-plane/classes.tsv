@@ -12,3 +12,4 @@ funnel	funnel	backend/target/debug/cms-funnel	funnel-class	no
 tailscale	tailscale	backend/target/debug/cms-tailscale	tailscale-class	no
 worker	worker	backend/target/debug/cms-worker	worker-class	no
 monitor	monitor	backend/target/debug/cms-monitor	monitor-class	no
+offsite	offsite	backend/target/debug/cms-offsite	offsite-class	no

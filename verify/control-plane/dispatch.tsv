@@ -16,7 +16,7 @@ Status	verb.VERB_STATUS	Live service status
 Monitor	verb.VERB_MONITOR	Monitoring UI
 Backup	verb.VERB_BACKUP	Run backup now
 BackupDrill	script.__backup_drill.sh	Backup drill
-BackupOffsite	script.__offsite-sync.sh	Offsite sync
+BackupOffsite	verb.VERB_BACKUP_OFFSITE	Offsite sync
 Restore	script.__restore.sh	Restore archive
 SecretsRotate	verb.VERB_SECRETS	Rotate secrets
 SecretsAudit	verb.VERB_SECRETS	Audit secrets

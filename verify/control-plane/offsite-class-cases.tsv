@@ -1,0 +1,23 @@
+leaf	row	verb	env	ref	binary_args
+offsite-policy	offsite-usage	offsite	stub-default	scripts/__offsite-sync.sh	--help
+offsite-policy	offsite-unknown-option	offsite	stub-default	scripts/__offsite-sync.sh	--bogus
+offsite-policy	offsite-node-missing	offsite	stub-no-node	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-remote-path-missing	offsite	stub-no-remote-path	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-backup-dir-missing	offsite	stub-no-backup-dir	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-no-archives	offsite	stub-no-archives	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-refuse-no-key	offsite	stub-no-key	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-plaintext-banner	offsite	stub-plaintext	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-plaintext-true	offsite	stub-plaintext-true	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-plaintext-banana	offsite	stub-plaintext-banana	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-key-and-override	offsite	stub-key-and-override	scripts/__offsite-sync.sh	--dry-run
+offsite-policy	offsite-no-gpg	offsite	stub-no-gpg	scripts/__offsite-sync.sh	--dry-run
+offsite-dry	offsite-dry-run	offsite	stub-dry-run	scripts/__offsite-sync.sh	--dry-run
+offsite-dry	offsite-dry-run-default	offsite	stub-dry-run	scripts/__offsite-sync.sh	
+offsite-dry	offsite-dry-run-plaintext	offsite	stub-dry-run-plaintext	scripts/__offsite-sync.sh	--dry-run
+offsite-apply	offsite-apply-encrypted	offsite	stub-default	scripts/__offsite-sync.sh	--apply
+offsite-apply	offsite-apply-no-symkey-cache-absent	offsite	stub-no-symkey-cache	scripts/__offsite-sync.sh	--apply
+offsite-apply	offsite-apply-plaintext	offsite	stub-plaintext	scripts/__offsite-sync.sh	--apply
+offsite-apply	offsite-apply-rsync-fail	offsite	stub-rsync-fail	scripts/__offsite-sync.sh	--apply
+offsite-apply	offsite-apply-ssh-fail	offsite	stub-ssh-fail	scripts/__offsite-sync.sh	--apply
+offsite-apply	offsite-apply-encrypt-fail	offsite	stub-encrypt-fail	scripts/__offsite-sync.sh	--apply
+offsite-apply	offsite-apply-audit	offsite	stub-audit-ok	scripts/__offsite-sync.sh	--apply

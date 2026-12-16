@@ -43,7 +43,6 @@ scripts/__monitor.sh	694	backend,panel,docs,tests,docker-compose.yml,workflows/c
 scripts/__nginx-proxy-render.sh	239	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_funnel_identity.sh	82	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_sse.sh	19	scripts,tests,docker-compose.yml	rust-service
-scripts/__offsite-sync.sh	376	tui,docs,tests	rust-cli
 scripts/__pr_comment.sh	68	tests,workflows/ci.yml	rust-service
 scripts/__preflight.sh	1068	backend,tui,scripts,makefile,docs,tests	rust-cli
 scripts/__ranking_credentials.sh	309	backend,tests	rust-cli
