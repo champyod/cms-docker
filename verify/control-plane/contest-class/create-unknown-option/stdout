@@ -1,0 +1,33 @@
+[0;31mUnknown option: --nope[0m
+Usage: ./cms contest create [OPTIONS]
+
+Create multiple CMS contests from a batch file
+
+Options:
+  -f, --file FILE        Input file (YAML or JSON)
+  -t, --type TYPE        File type: yaml or json (auto-detected if not specified)
+  -d, --dry-run          Show what would be created without creating
+  -h, --help             Show this help message
+
+Examples:
+  ./cms contest create --file contests.yaml
+  ./cms contest create -f contests.json --dry-run
+
+Sample YAML format (contests.yaml):
+---
+contests:
+  - name: Practice Contest 2024
+    description: A practice contest for beginners
+    start_time: 2024-03-01T10:00:00
+    end_time: 2024-03-01T12:00:00
+    token_mode: disabled
+    max_submission_number: 50
+    min_submission_interval: 60
+    
+  - name: Advanced Contest 2024
+    description: Expert level problems
+    start_time: 2024-03-08T14:00:00
+    end_time: 2024-03-08T17:00:00
+    token_mode: finite
+    token_max_number: 100
+    token_gen_time: 30

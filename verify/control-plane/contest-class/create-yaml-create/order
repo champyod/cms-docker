@@ -1,0 +1,4 @@
+exec exec -i cms-log-service python3 - practice-2024 A practice contest 2024-03-01T10:00:00 2024-03-01T12:00:00 finite 100 30 50 60
+program 1073 bytes, last line:     print(f"✓ Created contest: {contest.name} (ID: {contest.id})")
+exec exec -i cms-log-service python3 - advanced_2024 Expert level problems 2024-03-08T14:00:00 2024-03-08T17:00:00 disabled 100 30 50 60
+program 1073 bytes, last line:     print(f"✓ Created contest: {contest.name} (ID: {contest.id})")

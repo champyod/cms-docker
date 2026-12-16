@@ -1,0 +1,2 @@
+exec exec -i cms-log-service python3 - json-contest From JSON 2024-04-01T09:00:00 2024-04-01T11:00:00 disabled 100 30 50 60
+program 1073 bytes, last line:     print(f"✓ Created contest: {contest.name} (ID: {contest.id})")

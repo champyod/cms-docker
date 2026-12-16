@@ -184,6 +184,7 @@ main() {
   step "panel verb is answered by Rust" bash "$ROOT/tests/test_panel_rust.sh"
   step "the contest class answers like the shell" contest_class
   step "contest set-active is answered by Rust" bash "$ROOT/tests/test_contest_set_active.sh"
+  step "contest create is answered by Rust" bash "$ROOT/tests/test_contest_create.sh"
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"
   step "db migrate verifies in Rust" bash "$ROOT/tests/test_db_migrate_verify_rust.sh"

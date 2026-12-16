@@ -1,0 +1,6 @@
+[0;32mBatch Contest Creator[0m
+File: contests.json
+Type: json
+
+[0;31mError: 'jq' is required for JSON processing[0m
+Install with: sudo apt-get install jq

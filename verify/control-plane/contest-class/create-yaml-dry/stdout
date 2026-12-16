@@ -1,0 +1,22 @@
+[0;32mBatch Contest Creator[0m
+File: contests.yaml
+Type: yaml
+
+Found 2 contest(s) to create
+
+[1;33mCreating contest: practice-2024[0m
+  [DRY RUN] Would create:
+    Name: practice-2024
+    Description: A practice contest
+    Start: 2024-03-01T10:00:00
+    End: 2024-03-01T12:00:00
+    Token Mode: finite
+[1;33mCreating contest: advanced_2024[0m
+  [DRY RUN] Would create:
+    Name: advanced_2024
+    Description: Expert level problems
+    Start: 2024-03-08T14:00:00
+    End: 2024-03-08T17:00:00
+    Token Mode: disabled
+
+[1;33mDry run complete. No contests were created.[0m

@@ -1,0 +1,16 @@
+[0;32mBatch Contest Creator[0m
+File: contests.yaml
+Type: yaml
+
+Found 2 contest(s) to create
+
+[1;33mCreating contest: practice-2024[0m
+✓ Created contest: practice-2024 (ID: 1)
+[1;33mCreating contest: advanced_2024[0m
+✓ Created contest: advanced_2024 (ID: 1)
+
+[0;32m✓ All contests created successfully![0m
+
+Access the contests at:
+  Admin Panel: http://127.0.0.1:8891 (loopback on the host, or over the tailnet — widening the bind means ADMIN_NEXT_BIND_IP, a security decision, since the panel trusts a proxy-written caller header)
+  Classic Admin: http://your-server:8889

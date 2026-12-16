@@ -10,3 +10,15 @@ contest-set-active	setactive-bound	contest	stub-bound	-	3
 contest-set-active	setactive-already	contest	stub-already	-	3
 contest-set-active	setactive-ok	contest	stub-ok	-	3
 contest-set-active	setactive-no-services	contest	stub-no-services	-	3
+contest-create	create-yaml-dry	contest	stub-yaml-dry	-	create --file contests.yaml --dry-run
+contest-create	create-yaml-create	contest	stub-yaml-create	-	create --file contests.yaml
+contest-create	create-json-dry	contest	stub-json-dry	-	create --file contests.json --dry-run
+contest-create	create-json-create	contest	stub-json-create	-	create --file contests.json
+contest-create	create-invalid-name	contest	stub-invalid-name	-	create --file contests-bad.json --dry-run
+contest-create	create-unknown-option	contest	stub-unknown-option	-	create --nope
+contest-create	create-missing-file	contest	stub-missing-file	-	create --file contests-gone.yaml
+contest-create	create-no-file	contest	stub-no-file	-	create
+contest-create	create-no-type	contest	stub-no-type	-	create --file contests.txt --dry-run
+contest-create	create-help	contest	stub-help	-	create --help
+contest-create	create-no-yq	contest	stub-no-yq	-	create --file contests.yaml --dry-run
+contest-create	create-no-jq	contest	stub-no-jq	-	create --file contests.json --dry-run

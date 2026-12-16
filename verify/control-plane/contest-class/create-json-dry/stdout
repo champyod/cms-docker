@@ -1,0 +1,15 @@
+[0;32mBatch Contest Creator[0m
+File: contests.json
+Type: json
+
+Found 1 contest(s) to create
+
+[1;33mCreating contest: json-contest[0m
+  [DRY RUN] Would create:
+    Name: json-contest
+    Description: From JSON
+    Start: 2024-04-01T09:00:00
+    End: 2024-04-01T11:00:00
+    Token Mode: disabled
+
+[1;33mDry run complete. No contests were created.[0m

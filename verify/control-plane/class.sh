@@ -27,11 +27,18 @@
 # lines, so every row of that class is the script's bytes verbatim. Its rows run in the class's sandbox
 # trees (`classes/config/sandbox.sh`, scenario `dry-run`) and the stub `openssl` there is driven by
 # `CMS_STUB_DIR`, which the sandbox prints beside `TREE` so both sides of a row read the same counter.
-# The `contest` rows carry no approved difference: `scripts/__contest_set_active.sh` printed only its
-# own log lines, and every row was captured from it in the class's sandbox (`classes/contest/sandbox.sh`)
-# before the deletion. The binary `cms-contest` takes the id (the shim drops the verb words), so the
-# class is `verb_arg = no`. The captures are the pre-deletion baseline, so `ref` is `-` (a recapture
-# has no shell to run).
+# The `contest` rows carry one approved difference (usage name): `scripts/__contest_set_active.sh`
+# printed only its own log lines, and every row was captured from it in the class's sandbox
+# (`classes/contest/sandbox.sh`) before the deletion. The binary `cms-contest` takes the id (the
+# shim drops the verb words), so the class is `verb_arg = no`. The captures are the pre-deletion
+# baseline, so `ref` is `-` (a recapture has no shell to run).
+# The `contest-create` rows were captured from `scripts/__create_contests.sh` the same way: the
+# script's `usage()` printed its own `$0`, so the three rows that print the usage (`create-help`,
+# `create-unknown-option`, `create-no-file`) are re-baselined to the command the operator types:
+#   old: Usage: <tree>/scripts/__create_contests.sh [OPTIONS]
+#   new: Usage: ./cms contest create [OPTIONS]
+# (the example lines re-baselined the same way). The `no-yq` / `no-jq` rows run with a PATH holding
+# the script's coreutils and the stub `python3` but neither extractor (`CMS_SANDBOX_PATH`).
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
 # from; a capture is never taken by running the binary under test, which is the thing those captures
