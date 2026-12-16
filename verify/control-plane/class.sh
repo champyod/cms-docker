@@ -67,6 +67,7 @@ SCENARIO_STUB_FAIL_TARGET=""
 SCENARIO_STUB_DIR=""
 SCENARIO_STUB_CODE=""
 SCENARIO_SANDBOX_HOME=""
+SCENARIO_SANDBOX_PATH=""
 NO_BUN_GUARD=""
 
 cleanup() {
@@ -128,6 +129,10 @@ make_sandbox() {
       CMS_STUB_DIR) SCENARIO_STUB_DIR="$value" ;;
       STUB_CODE) SCENARIO_STUB_CODE="$value" ;;
       CMS_SANDBOX_HOME) SCENARIO_SANDBOX_HOME="$value" ;;
+      # A sandbox that prints CMS_SANDBOX_PATH runs the row with exactly that PATH instead of the
+      # tree's `bin` first on the caller's PATH: a row that asks what happens with no `openssl`
+      # reachable has to lose the caller's `/usr/bin` as well as the tree's stub.
+      CMS_SANDBOX_PATH) SCENARIO_SANDBOX_PATH="$value" ;;
       # A sandbox that has a stub `bun` on PATH prints this so the row's HOME is pinned at the
       # tree's empty directory and BUN_INSTALL is unset: the box's own `~/.bun/bin/bun` must not be
       # the candidate the shell or the binary resolves. Any value arms it.
@@ -149,6 +154,7 @@ reset_switches() {
   SCENARIO_STUB_DIR=""
   SCENARIO_STUB_CODE=""
   SCENARIO_SANDBOX_HOME=""
+  SCENARIO_SANDBOX_PATH=""
   NO_BUN_GUARD=""
 }
 
@@ -184,7 +190,9 @@ run_cmd() {
 # Both modes speak the same environment contract into the command string: the sandbox's stubs on PATH,
 # the scenario's switches as variables, and the repo root pinned for the binary.
 row_command() {
-  local where="$1" target="$2" home_set="" bun_guard=""
+  local where="$1" target="$2" home_set="" bun_guard="" path_value
+  # The scenario's own PATH wins whole: the tree's `bin` first is the default only.
+  if [[ -n "$SCENARIO_SANDBOX_PATH" ]]; then path_value="$SCENARIO_SANDBOX_PATH"; else path_value="$where/bin:$PATH"; fi
   # A row whose answer depends on which `bun` is resolved runs with the real installs cleared, so
   # the sandbox stub is the only candidate; BUN_INSTALL is unset rather than emptied because the
   # script tests `${BUN_INSTALL:+...}`, which an empty value passes.
@@ -192,8 +200,8 @@ row_command() {
   # A sandbox that prints CMS_SANDBOX_HOME pins HOME there (and unsets BUN_INSTALL) for the row, so a
   # lookup of `$BUN_INSTALL/bin/bun` or `~/.bun/bin/bun` finds nothing on a box where bun is installed.
   [[ -z "$SCENARIO_SANDBOX_HOME" ]] || home_set="env -u BUN_INSTALL HOME='$SCENARIO_SANDBOX_HOME' "
-  printf "cd '%s' && %s%sPATH='%s/bin:$PATH' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' %s" \
-    "$where" "$bun_guard" "$home_set" "$where" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
+  printf "cd '%s' && %s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' %s" \
+    "$where" "$bun_guard" "$home_set" "$path_value" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
     "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$SCENARIO_STUB_CODE" "$target"
 }
 

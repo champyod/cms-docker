@@ -1,0 +1,4 @@
+[INFO] Generating new secrets to .env.new
+[INFO] htpasswd written to .env.new.htpasswd
+[INFO] New secrets generated in .env.new
+[INFO] Review the file, then apply with: --apply

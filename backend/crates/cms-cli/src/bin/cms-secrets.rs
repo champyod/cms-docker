@@ -1,5 +1,5 @@
-//! `./cms secrets`: the argument surface and the read-only `--audit` are answered here; `--generate`
-//! and `--apply` are relayed to `scripts/__secrets-rotate.sh` with their arguments and stdio untouched.
+//! `./cms secrets`: the argument surface, the read-only `--audit` and `--generate` are answered here;
+//! `--apply` is still relayed to `scripts/__secrets-rotate.sh` with its arguments and stdio untouched.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -7,6 +7,7 @@ use std::process::{Command, ExitCode};
 
 use cms_cli::secrets::USAGE;
 use cms_cli::secrets_audit;
+use cms_cli::secrets_generate;
 
 /// The usage name is the command the operator types; the script printed its own `$0` basename.
 const USAGE_NAME: &str = "Usage: __secrets-rotate.sh <mode> [options]";
@@ -23,14 +24,16 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match parse(&args) {
         Parsed::Answered(code) => code,
-        Parsed::Run(Mode::Audit) => audit(),
-        Parsed::Run(_) => relay(&args),
+        Parsed::Run(Mode::Audit, _) => audit(),
+        Parsed::Run(Mode::Generate, out) => generate(out),
+        Parsed::Run(Mode::Apply, _) => relay(&args),
     }
 }
 
 enum Parsed {
     Answered(ExitCode),
-    Run(Mode),
+    /// The `--out` value the loop swallowed last, when it swallowed one.
+    Run(Mode, Option<String>),
 }
 
 /// The script's argument loop, in its order: the last of `--audit|--generate|--apply` wins,
@@ -38,6 +41,7 @@ enum Parsed {
 /// other argument is refused with the script's own message.
 fn parse(args: &[String]) -> Parsed {
     let mut mode: Option<Mode> = None;
+    let mut out: Option<String> = None;
     let mut index = 0;
     while index < args.len() {
         let arg = args[index].as_str();
@@ -45,7 +49,11 @@ fn parse(args: &[String]) -> Parsed {
             "--audit" => (Some(Mode::Audit), 1),
             "--generate" => (Some(Mode::Generate), 1),
             "--apply" => (Some(Mode::Apply), 1),
-            "--out" | "--push" if index + 1 < args.len() => (None, 2),
+            "--out" if index + 1 < args.len() => {
+                out = Some(args[index + 1].clone());
+                (None, 2)
+            }
+            "--push" if index + 1 < args.len() => (None, 2),
             "--out" => return unbound(483),
             "--push" => return unbound(484),
             "--help" | "-h" => return Parsed::Answered(usage(ExitCode::SUCCESS)),
@@ -56,7 +64,7 @@ fn parse(args: &[String]) -> Parsed {
         index += width;
     }
     match mode {
-        Some(mode) => Parsed::Run(mode),
+        Some(mode) => Parsed::Run(mode, out),
         None => Parsed::Answered(usage(ExitCode::from(1))),
     }
 }
@@ -104,6 +112,21 @@ fn write_out(text: &str) {
     let _ = out.flush();
 }
 
+/// `--generate` is answered here, in the tree `CMS_REPO_ROOT` names; the `--out` value is the last
+/// one the parse loop swallowed, and `GENERATE_OUT` stands in for it when none was given.
+fn generate(out: Option<String>) -> ExitCode {
+    let Some(root) = repo_root() else {
+        let _ = std::io::stderr()
+            .write_all(b"cms-secrets: cannot locate the repository root (set CMS_REPO_ROOT)\n");
+        return ExitCode::from(2);
+    };
+    let request = secrets_generate::request(&root, out);
+    let answer = secrets_generate::generate(&request);
+    write_out(&answer.out);
+    let _ = std::io::stderr().write_all(answer.err.as_bytes());
+    answer.code
+}
+
 fn relay(args: &[String]) -> ExitCode {
     let Some(root) = repo_root() else {
         let _ = std::io::stderr()
@@ -149,10 +172,10 @@ mod tests {
     #[test]
     fn the_last_mode_wins_and_help_stops_the_loop_where_it_stands() {
         let audit = parse(&args(&["--audit"]));
-        assert!(matches!(audit, Parsed::Run(Mode::Audit)));
+        assert!(matches!(audit, Parsed::Run(Mode::Audit, _)));
         assert!(matches!(
             parse(&args(&["--audit", "--apply"])),
-            Parsed::Run(Mode::Apply)
+            Parsed::Run(Mode::Apply, _)
         ));
         assert!(matches!(
             parse(&args(&["--audit", "--help"])),

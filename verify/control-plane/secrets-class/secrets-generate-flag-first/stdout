@@ -1,0 +1,4 @@
+[INFO] Generating new secrets to alt.env
+[INFO] htpasswd written to alt.env.htpasswd
+[INFO] New secrets generated in alt.env
+[INFO] Review the file, then apply with: --apply

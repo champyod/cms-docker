@@ -8,6 +8,9 @@ pub mod dotenv;
 pub mod panel;
 pub mod secrets;
 pub mod secrets_audit;
+pub mod secrets_clock;
+pub mod secrets_generate;
+pub mod secrets_openssl;
 
 /// `./cms help`'s answer, verbatim. The shell's copy was the reference when this moved; the capture in
 /// `verify/control-plane/answers/help/` is that reference, and the check compares the two.
