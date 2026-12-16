@@ -117,7 +117,7 @@ env:
 	@./cms config sync
 
 # WHY: `up -d` replaces a container when its image or config moves, so the proxy reloads after.
-DOMAIN_PROXY_RELOAD := bash scripts/__domain_proxy_reload.sh
+DOMAIN_PROXY_RELOAD := ./cms domain-proxy-reload
 
 # ---------------------------------------------------------------- canonical profile targets
 .PHONY: setup audit

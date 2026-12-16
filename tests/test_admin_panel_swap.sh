@@ -37,16 +37,20 @@ new_sandbox() {
   printf 'ADMIN_DOMAIN=admin.example.org\nDOMAIN_NGINX_HTTPS_PORT=443\n' > "${SB}/.env"
 
   # The render + nginx -t + reload step, recorded with the colour it was asked to render and
-  # with what was running at that moment — the order assertion reads both back.
-  cat > "${SB}/scripts/__domain_proxy_reload.sh" <<'STUB'
+  # with what was running at that moment — the order assertion reads both back. The swap calls
+  # `./cms domain-proxy-reload --strict`, so the sandbox's `./cms` is a stub that records like
+  # the script stub did.
+  cat > "${SB}/cms" <<'STUB'
 #!/usr/bin/env bash
-colour="$(cat "$(dirname "$0")/../config/admin-panel-colour" 2>/dev/null || true)"
+[[ "${1:-}" == "domain-proxy-reload" ]] || exit 0
+printf 'reload-strict=%s\n' "${2:-}"
+colour="$(cat "$(dirname "$0")/config/admin-panel-colour" 2>/dev/null || true)"
 printf 'reload colour=%s running=%s\n' "$colour" \
-  "$(tr '\n' ',' < "$(dirname "$0")/../state/running" 2>/dev/null)" >> "${SWAP_LOG}"
-[[ -f "$(dirname "$0")/../state/reload-fails" ]] && exit 1
+  "$(tr '\n' ',' < "$(dirname "$0")/state/running" 2>/dev/null)" >> "${SWAP_LOG}"
+[[ -f "$(dirname "$0")/state/reload-fails" ]] && exit 1
 exit 0
 STUB
-  chmod +x "${SB}/scripts/__domain_proxy_reload.sh"
+  chmod +x "${SB}/cms"
 
   cat > "${SB}/bin/docker" <<'STUB'
 #!/usr/bin/env bash

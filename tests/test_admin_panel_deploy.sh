@@ -60,12 +60,14 @@ exit "${STUB_SWAP_RC:-0}"
 STUB
   chmod +x "${SB}/scripts/__admin_panel_swap.sh"
 
-  cat > "${SB}/scripts/__domain_proxy_reload.sh" <<'STUB'
+  cat > "${SB}/cms" <<'STUB'
 #!/usr/bin/env bash
+[[ "${1:-}" == "domain-proxy-reload" ]] || exit 0
+shift
 printf '%s\n' "$*" >> "${STUB_RELOAD_LOG:?}"
 exit "${STUB_RELOAD_RC:-0}"
 STUB
-  chmod +x "${SB}/scripts/__domain_proxy_reload.sh"
+  chmod +x "${SB}/cms"
 
   printf 'ADMIN_DOMAIN=admin.example.org\nDOMAIN_NGINX_HTTPS_PORT=443\n' > "${SB}/.env"
   printf '%s' "${SB}"

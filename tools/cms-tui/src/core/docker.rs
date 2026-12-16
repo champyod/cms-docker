@@ -1,5 +1,8 @@
 use super::runner::{RunError, Runner};
 
+/// The hidden shim verb that re-renders the front config and reloads `grader-nginx-proxy`.
+pub const RELOAD_VERB: &str = "domain-proxy-reload";
+
 /// The five make-target stacks that mirror `./cms deploy`/`stop`/`pull`.
 pub const ALL_STACKS: [&str; 5] = ["core", "admin", "contest", "worker", "infra"];
 
@@ -102,10 +105,11 @@ impl DockerClient {
                     .unwrap_or_else(|err| log_spawn_error("nginx-refresh", &err));
                 report.steps.push(("nginx-refresh".to_string(), code));
             }
-            // Any stack can recreate a backend grader-nginx-proxy caches by address.
+            // Any stack can recreate a backend grader-nginx-proxy caches by address; the front
+            // reload is the `domain-proxy-reload` verb the shim routes to Rust.
             let code = self
                 .runner
-                .run_sh("__domain_proxy_reload.sh", &[])
+                .run_verb(RELOAD_VERB, &[])
                 .unwrap_or_else(|err| log_spawn_error("domain-proxy-reload", &err));
             report.steps.push(("domain-proxy-reload".to_string(), code));
         }

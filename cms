@@ -181,6 +181,14 @@ if [[ $# -ge 1 && "$1" == "tool" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `domain-proxy-reload [--strict]` re-renders the front config and reloads grader-nginx-proxy. It is
+# the verb the `admin`/`contest` deploy targets and the TUI's deploy path call; not a user-facing
+# verb in the help table.
+if [[ $# -ge 1 && "$1" == "domain-proxy-reload" ]]; then
+  _bin="$(rust_bin cms-proxy-reload cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up. The verb
 # is Rust (`backend/crates/cms-cli`): the binary answers it and runs the harness, reporting its exit code.
 if [[ $# -ge 1 && "$1" == "verify" ]]; then

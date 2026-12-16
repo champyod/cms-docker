@@ -26,6 +26,7 @@ pub mod secrets_openssl;
 pub mod tailscale;
 pub mod tailscale_script;
 pub mod secrets_sed;
+pub mod proxy_reload;
 pub mod secrets_source;
 pub mod status;
 pub mod tool;

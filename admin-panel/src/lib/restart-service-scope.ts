@@ -75,4 +75,4 @@ export function servicesForProfiles(profiles: readonly ComposeProfile[]): readon
 }
 
 /** The script the front reloads its routed config with, after a registry write has re-rendered it. */
-export const FRONT_RELOAD_COMMAND = 'bash scripts/__domain_proxy_reload.sh';
+export const FRONT_RELOAD_COMMAND = './cms domain-proxy-reload';

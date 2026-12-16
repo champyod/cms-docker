@@ -1,0 +1,10 @@
+leaf	row	verb	env	ref	binary_args
+proxy-reload-behaviour	proxy-reload-no-front	proxy-reload	stub-no-front	scripts/__domain_proxy_reload.sh	
+proxy-reload-behaviour	proxy-reload-strict-no-front	proxy-reload	stub-no-front	scripts/__domain_proxy_reload.sh	--strict
+proxy-reload-behaviour	proxy-reload-ok	proxy-reload	stub-default	scripts/__domain_proxy_reload.sh	
+proxy-reload-behaviour	proxy-reload-strict-ok	proxy-reload	stub-default	scripts/__domain_proxy_reload.sh	--strict
+proxy-reload-behaviour	proxy-reload-strict-reload-fail	proxy-reload	stub-reload-fail	scripts/__domain_proxy_reload.sh	--strict
+proxy-reload-behaviour	proxy-reload-domain-fail	proxy-reload	stub-domain-fail	scripts/__domain_proxy_reload.sh	
+proxy-reload-behaviour	proxy-reload-domain-fail-strict	proxy-reload	stub-domain-fail	scripts/__domain_proxy_reload.sh	--strict
+proxy-reload-arguments	proxy-reload-unknown-arg	proxy-reload	stub-default	scripts/__domain_proxy_reload.sh	--help
+proxy-reload-behaviour	proxy-reload-domain-fail-reload-fail	proxy-reload	stub-domain-and-reload-fail	scripts/__domain_proxy_reload.sh	

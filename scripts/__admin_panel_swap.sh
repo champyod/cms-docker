@@ -52,9 +52,10 @@ while (( $# )); do
   esac
 done
 [[ "$TIMEOUT" =~ ^[0-9]+$ ]] || log_die "--timeout must be a whole number of seconds" 1
-[[ -f "${SCRIPT_DIR}/__domain_proxy_reload.sh" ]] \
-  || log_die "missing ${SCRIPT_DIR}/__domain_proxy_reload.sh — the front cannot be re-rendered without it" 1
 command -v docker >/dev/null 2>&1 || log_die "docker is not on PATH" 1
+# The front reload is the `domain-proxy-reload` verb: `./cms` routes it to the Rust `cms-proxy-reload`.
+[ -x "${REPO_ROOT}/cms" ] || log_die "missing ${REPO_ROOT}/cms — the front cannot be re-rendered without it" 1
+DOMAIN_PROXY_RELOAD=("${REPO_ROOT}/cms" domain-proxy-reload)
 
 # The same file list the Makefile composes, so this starts the service the stack actually runs
 # (an existing override or generated expose file would otherwise be dropped here).
@@ -142,7 +143,7 @@ _wait_healthy() {
 
 _reload_front() {
   log_info "re-rendering the front for colour $(_state_read) and reloading it"
-  bash "${SCRIPT_DIR}/__domain_proxy_reload.sh" --strict
+  "${DOMAIN_PROXY_RELOAD[@]}" --strict
 }
 
 # 2xx/3xx means the front reached a panel. 4xx means nginx answered without one, and 5xx is
@@ -186,7 +187,7 @@ _rollback() {
     log_warn "rolled back: the front serves ${previous} again; colours ${previous} and ${target} are both running"
     exit 1
   fi
-  log_die "ROLLBACK FAILED: the front may still name ${target} while ${previous} is the colour to serve. Re-run: bash scripts/__domain_proxy_reload.sh" 2
+  log_die "ROLLBACK FAILED: the front may still name ${target} while ${previous} is the colour to serve. Re-run: ./cms domain-proxy-reload --strict" 2
 }
 
 # Validate the record before anything moves: it is what the front renders from, so a

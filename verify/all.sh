@@ -193,6 +193,10 @@ offsite_class() {
   ( cd "$ROOT" && bash verify/control-plane/class.sh check --class offsite >/dev/null )
 }
 
+proxy_reload_class() {
+  ( cd "$ROOT" && bash verify/control-plane/class.sh check --class proxy-reload >/dev/null )
+}
+
 main() {
   step "backend binaries build" backend_bins
   step "web dependencies installed" web_modules
@@ -230,6 +234,8 @@ main() {
   step "monitor arguments are answered by Rust" bash "$ROOT/tests/test_monitor_rust.sh"
   step "the offsite class answers like the shell" offsite_class
   step "backup offsite is answered by Rust" bash "$ROOT/tests/test_offsite_rust.sh"
+  step "the proxy-reload class answers like the shell" proxy_reload_class
+  step "domain proxy reload is answered by Rust" bash "$ROOT/tests/test_proxy_reload_rust.sh"
   step "worker list is answered by Rust" bash "$ROOT/tests/test_worker_rust.sh"
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"

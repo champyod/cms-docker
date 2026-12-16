@@ -83,8 +83,8 @@ _start_first_colour() {
   # shellcheck disable=SC2086
   _compose up -d $UP_ARGS --wait --wait-timeout "$TIMEOUT" "$(admin_panel_service a)"
   printf 'a\n' > "${REPO_ROOT}/${ADMIN_PANEL_STATE_FILE}"
-  bash "${SCRIPT_DIR}/__domain_proxy_reload.sh" --strict \
-    || log_die "colour a started but the front could not be pointed at it — run: bash scripts/__domain_proxy_reload.sh" 1
+  "${REPO_ROOT}/cms" domain-proxy-reload --strict \
+    || log_die "colour a started but the front could not be pointed at it — run: ./cms domain-proxy-reload --strict" 1
   log_info "colour a is serving"
 }
 

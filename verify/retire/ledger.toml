@@ -269,3 +269,10 @@ node = "R.7.4.4.1"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class offsite"
 min = 0
+
+[[candidate]]
+path = "scripts/__domain_proxy_reload.sh"
+node = "R.7.4.5.3"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class proxy-reload"
+min = 0
