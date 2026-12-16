@@ -1,0 +1,2 @@
+docker ps --format {{.Names}}
+docker exec cms-nginx-contest nginx -s reload

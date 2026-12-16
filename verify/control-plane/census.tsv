@@ -22,7 +22,6 @@ scripts/__check_permission_parity.sh	155	scripts,makefile	rust-cli
 scripts/__check_rls_coverage.sh	161	scripts,makefile,panel,docs,tests	rust-cli
 scripts/__check_spec_parity.sh	43	scripts,makefile,docs	rust-cli
 scripts/__check_var_coverage.sh	47	scripts,makefile,docs	rust-cli
-scripts/__contest_dns_refresh.sh	87	tui,makefile,panel,tests	rust-cli
 scripts/__db_admin.sh	485	backend,tui,scripts,docs,tests	shell	kept on shell by decision: db create|rename stop the container and run the postgres binary in single-user mode on the volume
 scripts/__domain.sh	2174	backend,tui,scripts,panel,docs,tests,docker-compose.domain.yml	rust-service
 scripts/__domain_routes.sh	519	backend,scripts,docs,tests	rust-cli

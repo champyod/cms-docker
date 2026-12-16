@@ -197,7 +197,7 @@ contest: expose
 		echo "DEPLOYMENT_TYPE=src → building contest images..."; \
 		$(COMPOSE_CMD) $(COMPOSE_FLAGS) $(CONTEST_UP_PROFILES) up -d --build; \
 	fi
-	@bash scripts/__contest_dns_refresh.sh
+	@./cms contest-dns
 	@$(DOMAIN_PROXY_RELOAD)
 	@echo "Contest profile started (CONTEST_ID canonical)."
 

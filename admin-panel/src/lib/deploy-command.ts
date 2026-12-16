@@ -46,8 +46,8 @@ export function buildContestDeployCommand(plan: ContestDeployPlan): string {
   const scope = scopedServiceList(CONTEST_SERVICES).join(' ');
   const recreate = `${invocation} up -d ${plan.mode === 'src' ? '--build' : '--no-build'} --force-recreate ${scope}`;
   // Refresh nginx after the web server is recreated (stale upstream DNS).
-  // Single source of truth: scripts/__contest_dns_refresh.sh.
-  const refreshed = `${recreate} && bash scripts/__contest_dns_refresh.sh`;
+  // Single source of truth: the `contest-dns` verb (Rust `cms-contest-dns`).
+  const refreshed = `${recreate} && ./cms contest-dns`;
   // Best-effort pull, exactly like the Makefile's `pull || true`: the host may already hold the image
   // this deployment runs, and the recreate is what the operator asked for.
   return plan.mode === 'src' ? refreshed : `(${invocation} pull ${scope} || true) && ${refreshed}`;

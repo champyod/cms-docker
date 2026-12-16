@@ -189,6 +189,14 @@ if [[ $# -ge 1 && "$1" == "domain-proxy-reload" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `contest-dns [--mode restart|reload|none]` refreshes cms-nginx-contest after a contest web server
+# recreate (the stale upstream DNS fix). It is the verb the `contest` deploy target, the TUI's deploy
+# path and the admin panel's contest deploy call; not a user-facing verb in the help table.
+if [[ $# -ge 1 && "$1" == "contest-dns" ]]; then
+  _bin="$(rust_bin cms-contest-dns cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up. The verb
 # is Rust (`backend/crates/cms-cli`): the binary answers it and runs the harness, reporting its exit code.
 if [[ $# -ge 1 && "$1" == "verify" ]]; then

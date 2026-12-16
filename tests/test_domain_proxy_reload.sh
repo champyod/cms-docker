@@ -105,8 +105,9 @@ else
 fi
 
 # A compose-file change (a mount) is applied only on recreate; a restart keeps
-# the old container and the front stays broken.
-if grep -q 'up -d --no-deps --force-recreate nginx-proxy' "${REPO_ROOT}/scripts/__contest_dns_refresh.sh"; then
+# the old container and the front stays broken. The refresh is the Rust
+# `cms-contest-dns` binary now, so the argv is pinned in its source.
+if grep -Fq '"up", "-d", "--no-deps", "--force-recreate", "nginx-proxy"' "${REPO_ROOT}/backend/crates/cms-cli/src/contest_dns_script.rs"; then
   ok "the contest front is recreated, not restarted"
 else
   no "the contest front is recreated, not restarted"

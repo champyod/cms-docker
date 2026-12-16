@@ -3,6 +3,9 @@ use super::runner::{RunError, Runner};
 /// The hidden shim verb that re-renders the front config and reloads `grader-nginx-proxy`.
 pub const RELOAD_VERB: &str = "domain-proxy-reload";
 
+/// The hidden shim verb that refreshes `cms-nginx-contest` after a contest web server recreate.
+pub const CONTEST_DNS_VERB: &str = "contest-dns";
+
 /// The five make-target stacks that mirror `./cms deploy`/`stop`/`pull`.
 pub const ALL_STACKS: [&str; 5] = ["core", "admin", "contest", "worker", "infra"];
 
@@ -101,7 +104,7 @@ impl DockerClient {
             if matches!(stack, "contest" | "all") {
                 let code = self
                     .runner
-                    .run_sh("__contest_dns_refresh.sh", &[])
+                    .run_verb(CONTEST_DNS_VERB, &[])
                     .unwrap_or_else(|err| log_spawn_error("nginx-refresh", &err));
                 report.steps.push(("nginx-refresh".to_string(), code));
             }

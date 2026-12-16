@@ -276,3 +276,10 @@ node = "R.7.4.5.3"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class proxy-reload"
 min = 0
+
+[[candidate]]
+path = "scripts/__contest_dns_refresh.sh"
+node = "R.7.4.5.4"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class contest-dns"
+min = 0

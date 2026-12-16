@@ -129,7 +129,7 @@ function buildStackCommand(action: ComposeAction, stacks: readonly ComposeServic
   if (action === 'up') {
     const recreate = `${base} up -d ${invocation.mode === 'src' ? '--build' : '--no-build'}${scoped}`;
     const refreshed = stacks.includes('contest')
-      ? `${recreate} && bash scripts/__contest_dns_refresh.sh`
+      ? `${recreate} && ./cms contest-dns`
       : recreate;
     return invocation.mode === 'src' ? refreshed : `(${base} pull${scoped} || true) && ${refreshed}`;
   }

@@ -1,0 +1,4 @@
+docker ps --format {{.Names}}
+docker inspect -f {{.State.Health.Status}} cms-contest-web-server
+docker compose version
+docker-compose -f docker-compose.yml -f docker-compose.override.yml --profile core --profile contest --profile proxy up -d --no-deps --force-recreate nginx-proxy

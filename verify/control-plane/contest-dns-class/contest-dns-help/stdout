@@ -1,0 +1,1 @@
+Usage: ./cms contest-dns [--mode restart|reload|none]

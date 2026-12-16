@@ -1,0 +1,14 @@
+leaf	row	verb	env	ref	binary_args
+contest-dns-behaviour	contest-dns-restart-default	contest-dns	stub-default	scripts/__contest_dns_refresh.sh	
+contest-dns-behaviour	contest-dns-reload	contest-dns	stub-default	scripts/__contest_dns_refresh.sh	--mode reload
+contest-dns-behaviour	contest-dns-none	contest-dns	stub-default	scripts/__contest_dns_refresh.sh	--mode none
+contest-dns-arguments	contest-dns-mode-equals	contest-dns	stub-default	scripts/__contest_dns_refresh.sh	--mode=reload
+contest-dns-arguments	contest-dns-invalid-mode	contest-dns	stub-default	scripts/__contest_dns_refresh.sh	--mode bogus
+contest-dns-arguments	contest-dns-unknown-arg	contest-dns	stub-default	scripts/__contest_dns_refresh.sh	--wat
+contest-dns-arguments	contest-dns-help	contest-dns	stub-default	scripts/__contest_dns_refresh.sh	--help
+contest-dns-arguments	contest-dns-mode-no-value	contest-dns	stub-default	scripts/__contest_dns_refresh.sh	--mode
+contest-dns-behaviour	contest-dns-restart-nginx-down	contest-dns	stub-nginx-down	scripts/__contest_dns_refresh.sh	
+contest-dns-behaviour	contest-dns-reload-nginx-down	contest-dns	stub-nginx-down	scripts/__contest_dns_refresh.sh	--mode reload
+contest-dns-behaviour	contest-dns-legacy-compose	contest-dns	stub-legacy-compose	scripts/__contest_dns_refresh.sh	
+contest-dns-behaviour	contest-dns-no-compose-files	contest-dns	stub-no-compose-files	scripts/__contest_dns_refresh.sh	
+contest-dns-behaviour	contest-dns-reload-fail	contest-dns	stub-reload-fail	scripts/__contest_dns_refresh.sh	--mode reload
