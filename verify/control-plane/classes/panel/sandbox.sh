@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# The `panel` class's sandbox tree: a throwaway copy of the script that ran the verb
-# (`scripts/__panel_action.sh`) with its library, the panel package's entry file, and stub `bun` and
-# `bunno` on PATH, so a row's answer cannot depend on whether this checkout has bun, node_modules or
-# a database.
+# The `panel` class's sandbox tree: a throwaway copy of the panel package's entry file, the shared
+# library (for the capture side's reference script when it still exists), and stub `bun` and `bunno`
+# on PATH, so a row's answer cannot depend on whether this checkout has bun, node_modules or a database.
 #
 # Usage: sandbox.sh <scenario>, one of no-bun, entry-missing, bun-ok, bun-exit7, bun-fail. Prints,
 # one `NAME=value` per line, the variables the scenario runs with; the tree path is on the line
@@ -30,7 +29,7 @@ tree=""
 make_tree() {
   tree="$(mktemp -d)"
   mkdir -p "$tree/scripts/__lib" "$tree/bin" "$tree/admin-panel/src/cli" "$tree/empty-home"
-  cp "$ROOT/scripts/__panel_action.sh" "$tree/scripts/"
+  [[ ! -f "$ROOT/scripts/__panel_action.sh" ]] || cp "$ROOT/scripts/__panel_action.sh" "$tree/scripts/"
   cp "$ROOT/scripts/__lib/common.sh" "$tree/scripts/__lib/"
   # A minimal entry: its presence is all the script checks; the stub `bun` never reads it.
   printf '// entry placeholder\n' >"$tree/admin-panel/src/cli/main.ts"

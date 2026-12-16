@@ -150,3 +150,10 @@ node = "R.7.2.2"
 state = "deleted"
 proof = "cargo test --manifest-path backend/Cargo.toml -p cms-config --lib --quiet"
 min = 101
+
+[[candidate]]
+path = "scripts/__panel_action.sh"
+node = "R.7.4.6.2"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class panel"
+min = 0

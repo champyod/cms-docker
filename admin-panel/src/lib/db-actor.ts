@@ -27,7 +27,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 export const SYSTEM_IDENTITIES = {
   /** Pre-session login: verifying a credential and resolving its grants. */
   AUTH: 'system:auth',
-  /** `./cms panel` and scripts/__panel_action.sh — a script-side write. */
+  /** `./cms panel` — a script-side write. */
   CLI: 'system:cli',
   /** The security feed's HTTP push; may only append and update findings. */
   INGEST: 'system:ingest',

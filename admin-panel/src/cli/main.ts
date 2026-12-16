@@ -10,7 +10,7 @@ import { SYSTEM_IDENTITIES, withActor } from '@/lib/db-actor';
  *
  * WHY the cwd is the panel package: bun resolves the `@/…` aliases from the panel's tsconfig and
  * loads `DATABASE_URL` from the panel's `.env`, which is the connection the panel itself dials.
- * The `scripts/__panel_action.sh` shim sets that cwd before it runs this file.
+ * The `./cms panel` route (the Rust `cms-panel` binary) sets that cwd before it runs this file.
  */
 
 async function main(): Promise<void> {

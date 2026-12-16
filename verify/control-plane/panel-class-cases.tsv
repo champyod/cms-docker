@@ -8,15 +8,15 @@ panel-rebased	panel-unknown-verb	panel	stub-bun-ok	-	registry nope
 panel-rebased	panel-unknown-second	panel	stub-bun-ok	-	registry service add --name x
 panel-rebased	panel-bad-option	panel	stub-bun-ok	-	config show 9 --reason
 panel-rebased	panel-quoted-refusal	panel	stub-bun-ok	-	ranking "a\"b"
-panel-answers	panel-bind-handoff	panel	stub-bun-ok	scripts/__panel_action.sh	registry bind cms-proxy-1 --contest 9
-panel-answers	panel-service-set-handoff	panel	stub-bun-ok	scripts/__panel_action.sh	registry service set --name n --role Worker --host h
-panel-answers	panel-config-show-handoff	panel	stub-bun-ok	scripts/__panel_action.sh	config show 9 --reason reason-two
-panel-answers	panel-waiver-bulk-handoff	panel	stub-bun-ok	scripts/__panel_action.sh	waiver bulk --review-by 2027-01-31 --dry-run
-panel-answers	panel-handoff-exit7	panel	stub-bun-exit7	scripts/__panel_action.sh	registry service remove 7
-panel-answers	panel-handoff-fail	panel	stub-bun-fail	scripts/__panel_action.sh	task attach 9 --task 4,5
-panel-answers	panel-handoff-trace	panel	stub-bun-ok	scripts/__panel_action.sh	registry bind "svc with space" --contest 9
+panel-answers	panel-bind-handoff	panel	stub-bun-ok	-	registry bind cms-proxy-1 --contest 9
+panel-answers	panel-service-set-handoff	panel	stub-bun-ok	-	registry service set --name n --role Worker --host h
+panel-answers	panel-config-show-handoff	panel	stub-bun-ok	-	config show 9 --reason reason-two
+panel-answers	panel-waiver-bulk-handoff	panel	stub-bun-ok	-	waiver bulk --review-by 2027-01-31 --dry-run
+panel-answers	panel-handoff-exit7	panel	stub-bun-exit7	-	registry service remove 7
+panel-answers	panel-handoff-fail	panel	stub-bun-fail	-	task attach 9 --task 4,5
+panel-answers	panel-handoff-trace	panel	stub-bun-ok	-	registry bind "svc with space" --contest 9
 panel-rebased	panel-nobun	panel	stub-no-bun	-	help
-panel-answers	panel-nobun-bind	panel	stub-no-bun	scripts/__panel_action.sh	registry bind cms-proxy-1 --contest 9
+panel-answers	panel-nobun-bind	panel	stub-no-bun	-	registry bind cms-proxy-1 --contest 9
 panel-rebased	panel-noentry	panel	stub-entry-missing	-	help
-panel-answers	panel-noentry-bind	panel	stub-entry-missing	scripts/__panel_action.sh	registry bind cms-proxy-1 --contest 9
+panel-answers	panel-noentry-bind	panel	stub-entry-missing	-	registry bind cms-proxy-1 --contest 9
 panel-rebased	panel-unknown-area-nobun	panel	stub-no-bun	-	nope x

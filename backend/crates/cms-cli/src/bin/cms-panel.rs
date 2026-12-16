@@ -1,7 +1,7 @@
 //! `./cms panel <area> <verb> [args]`: the Rust owner of the verb is the dispatch surface.
 //!
-//! WHY this exists: `./cms panel` used to be a bash block that ran `scripts/__panel_action.sh`,
-//! which ran `bun src/cli/main.ts`. The script read two preconditions (bun, the entry file) and
+//! WHY this exists: `./cms panel` used to be a bash block that ran the panel entry through a
+//! helper script (`bun src/cli/main.ts`). The script read two preconditions (bun, the entry file) and
 //! `admin-panel/src/cli/panel.ts` parsed the rest; nothing about that is bash logic, so the parse
 //! and the hand-off live here like every other verb in `cms-cli`.
 //!
@@ -47,7 +47,7 @@ fn refuse(error: &PanelUsageError) -> ExitCode {
     ExitCode::from(2)
 }
 
-/// The two refusals `scripts/__panel_action.sh` made before `exec bun`, then the hand-off.
+/// The two refusals the helper script made before `exec bun`, then the hand-off.
 fn hand_off(args: &[String]) -> ExitCode {
     let package = repo_root().join(PACKAGE);
     let Some(bun) = resolve_bun() else {
