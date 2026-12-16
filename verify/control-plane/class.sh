@@ -90,6 +90,19 @@
 #             ->  interactive TUI needs a terminal — use: ./cms worker deploy|stop|list
 # A relayed row whose refusal is the script's own (`worker-attach-no-tty`) keeps the script's `$0`,
 # which `normalise` folds to `<tree>`, because the binary really does run the script for it.
+# The `monitor` class's captures come from `scripts/__monitor.sh` in the class's sandbox
+# (`classes/monitor/sandbox.sh`) while the script still exists: `cms-monitor` answers the argument
+# surface `getopts "di:h"` refuses before any work (`-h`, an illegal option, `-i` with no interval)
+# and relays every valid shape to the same script, so `ref` stays `scripts/__monitor.sh`. Only the
+# refusal shapes are captured — a valid invocation would run `check_once` against the host — and
+# their `order` stays empty because the stub `docker` is never reached. The usage line and the two
+# `getopts` diagnostics are re-baselined to the command the operator types (the script printed its
+# own `$0` as `<tree>/scripts/__monitor.sh`):
+#   Usage: <tree>/scripts/__monitor.sh [-d] [-i interval]  ->  Usage: ./cms monitor [-d] [-i interval]
+#   <tree>/scripts/__monitor.sh: illegal option -- z       ->  ./cms monitor: illegal option -- z
+#   <tree>/scripts/__monitor.sh: option requires an argument -- i
+#                        ->  ./cms monitor: option requires an argument -- i
+# (the same line form for `--help`'s `illegal option -- -`). Every other byte is the script's own.
 #
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken

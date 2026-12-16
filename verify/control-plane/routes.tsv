@@ -11,7 +11,7 @@ domain	no	yes	yes
 fix	no	yes	yes
 funnel	yes	yes	yes
 help	yes	yes	yes
-monitor	no	yes	yes
+monitor	yes	yes	yes
 panel	yes	no	yes
 pull	no	yes	yes
 restore	no	yes	yes

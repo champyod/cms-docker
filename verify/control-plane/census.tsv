@@ -39,7 +39,7 @@ scripts/__lib/common.sh	881	cms,backend,scripts,makefile,panel,docs,tests,docker
 scripts/__lib/form.sh	84	scripts,panel,docs	rust-cli
 scripts/__lib/worker_secrets.sh	74	backend,scripts	rust-cli
 scripts/__manage_workers.sh	130	panel,docs	rust-cli
-scripts/__monitor.sh	694	tui,panel,docs,tests,docker-compose.yml,workflows/ci.yml	rust-service
+scripts/__monitor.sh	694	backend,panel,docs,tests,docker-compose.yml,workflows/ci.yml	rust-service
 scripts/__nginx-proxy-render.sh	239	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_funnel_identity.sh	82	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_sse.sh	19	scripts,tests,docker-compose.yml	rust-service

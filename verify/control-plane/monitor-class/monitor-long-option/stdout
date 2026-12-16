@@ -1,0 +1,3 @@
+Usage: ./cms monitor [-d] [-i interval]
+  -d          Daemon mode
+  -i seconds  Check interval

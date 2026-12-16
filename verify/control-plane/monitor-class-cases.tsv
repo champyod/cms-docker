@@ -1,0 +1,8 @@
+leaf	row	verb	env	ref	binary_args
+monitor-usage	monitor-help	monitor	stub-usage	scripts/__monitor.sh	-h
+monitor-usage	monitor-unknown-option	monitor	stub-usage	scripts/__monitor.sh	-z
+monitor-usage	monitor-long-option	monitor	stub-usage	scripts/__monitor.sh	--help
+monitor-usage	monitor-missing-interval	monitor	stub-usage	scripts/__monitor.sh	-i
+monitor-usage	monitor-bundled-help	monitor	stub-usage	scripts/__monitor.sh	-d -h
+monitor-usage	monitor-bundled-missing	monitor	stub-usage	scripts/__monitor.sh	-di
+monitor-usage	monitor-illegal-after-valid	monitor	stub-usage	scripts/__monitor.sh	-i 5 -z

@@ -227,6 +227,15 @@ if [[ $# -ge 1 && "$1" == "worker" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `monitor [-d] [-i interval]` is Rust (`backend/crates/cms-cli`): `cms-monitor` answers the
+# argument surface (`-h`, an illegal option, `-i` with no interval) itself and relays every valid
+# shape to scripts/__monitor.sh, which stays the one authority for the monitor check and its daemon
+# loop until they are ported.
+if [[ $# -ge 1 && "$1" == "monitor" ]]; then
+  _bin="$(rust_bin cms-monitor cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # Bare `backup` is Rust (`backend/crates/cms-cli`): the `make backup` dispatcher — a running
 # `cms-monitor` container takes the backup through `docker exec`, otherwise `scripts/__backup.sh`
 # runs directly under `BACKUP_HOST_DIR` (default `<repo>/backups`), otherwise the recipe's refusal.
