@@ -1,0 +1,2 @@
+certbot: issuance pending for x.example.org
+         retriable failures back off and retry; no action needed unless this persists

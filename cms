@@ -197,6 +197,13 @@ if [[ $# -ge 1 && "$1" == "contest-dns" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `certbot-status` reports the initial-certificate status the certbot container recorded: the
+# preflight's TLS check is its caller; not a user-facing verb in the help table.
+if [[ $# -ge 1 && "$1" == "certbot-status" ]]; then
+  _bin="$(rust_bin cms-certbot-status cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up. The verb
 # is Rust (`backend/crates/cms-cli`): the binary answers it and runs the harness, reporting its exit code.
 if [[ $# -ge 1 && "$1" == "verify" ]]; then

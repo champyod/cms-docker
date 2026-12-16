@@ -283,3 +283,10 @@ node = "R.7.4.5.4"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class contest-dns"
 min = 0
+
+[[candidate]]
+path = "scripts/__certbot_status.sh"
+node = "R.7.4.5.5"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class certbot-status"
+min = 0

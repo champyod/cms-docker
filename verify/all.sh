@@ -201,6 +201,10 @@ contest_dns_class() {
   ( cd "$ROOT" && bash verify/control-plane/class.sh check --class contest-dns >/dev/null )
 }
 
+certbot_status_class() {
+  ( cd "$ROOT" && bash verify/control-plane/class.sh check --class certbot-status >/dev/null )
+}
+
 main() {
   step "backend binaries build" backend_bins
   step "web dependencies installed" web_modules
@@ -242,6 +246,8 @@ main() {
   step "domain proxy reload is answered by Rust" bash "$ROOT/tests/test_proxy_reload_rust.sh"
   step "the contest-dns class answers like the shell" contest_dns_class
   step "contest dns refresh is answered by Rust" bash "$ROOT/tests/test_contest_dns_rust.sh"
+  step "the certbot-status class answers like the shell" certbot_status_class
+  step "certbot status is answered by Rust" bash "$ROOT/tests/test_certbot_status_rust.sh"
   step "worker list is answered by Rust" bash "$ROOT/tests/test_worker_rust.sh"
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"

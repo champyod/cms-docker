@@ -13,25 +13,27 @@ fail=0
 ok() { pass=$((pass + 1)); printf '  ok   %s\n' "$1"; }
 no() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 
-# Sandbox for the stub __certbot_status.sh and the exit code it reads.
+# Sandbox for the stub `./cms` the extracted function runs `certbot-status` through, and the exit
+# code that stub reads. The real function now calls the shim (`"$REPO_ROOT/cms" certbot-status`),
+# so the stub is a `cms` at the sandbox root with the same answer lines the Rust verb prints.
 SANDBOX="$(mktemp -d)"
 trap 'rm -rf "$SANDBOX"' EXIT
-mkdir -p "${SANDBOX}/scripts"
 RC_FILE="${SANDBOX}/.stub_rc"
 printf '0' > "$RC_FILE"
-cat > "${SANDBOX}/scripts/__certbot_status.sh" <<'STUB'
+cat > "${SANDBOX}/cms" <<'STUB'
 #!/usr/bin/env bash
+[[ "${1:-}" == "certbot-status" ]] || { echo "stub cms: unexpected verb ${1:-}" >&2; exit 2; }
 rc="$(cat "${STUB_RC_FILE:-/dev/null}" 2>/dev/null || echo 0)"
 case "$rc" in
   0) echo "certbot: certificate present for x.example.org" ;;
   1) echo "certbot: issuance pending for x.example.org" ;;
   2) echo "certbot: issuance failed for x.example.org" ;;
-  3) echo "certbot: grader-certbot is not running" ;;
-  4) echo "certbot: status claims a certificate for x but live/x is absent" ;;
+  3) echo "certbot: grader-certbot is not running — domain stack is down" ;;
+  4) echo "certbot: status claims a certificate for x.example.org but config/letsencrypt/live/x.example.org is absent" ;;
 esac
 exit "$rc"
 STUB
-chmod +x "${SANDBOX}/scripts/__certbot_status.sh"
+chmod +x "${SANDBOX}/cms"
 
 # The function under test, pulled straight out of __preflight.sh.
 fn="$(awk '/^check_certbot_issuance\(\) \{$/ { keep = 1 } keep { print } /^\}$/ && keep { keep = 0 }' "$PREFLIGHT")"

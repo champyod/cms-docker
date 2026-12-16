@@ -641,13 +641,13 @@ check_config_stale() {
 # WHY this needs its own check: certbot's renewal loop runs forever whether or not
 # the first issuance ever succeeded, so a fresh domain stack with no certificate
 # looks identical to a healthy one from container state alone. The certbot
-# container records the outcome in certbot-status; __certbot_status.sh maps it to
-# PASS/WARN/FAIL. A pending or terminal issuance (1/2) is a domain-lifecycle state
+# container records the outcome in certbot-status; `./cms certbot-status` (Rust, cms-cli) maps it
+# to PASS/WARN/FAIL. A pending or terminal issuance (1/2) is a domain-lifecycle state
 # the domain stack owns, so it warns without blocking config sync; only a status
 # that disagrees with the filesystem (4) is a failure.
 check_certbot_issuance() {
-  local script="${REPO_ROOT}/scripts/__certbot_status.sh"
-  if [[ ! -f "$script" ]]; then
+  local shim="${REPO_ROOT}/cms"
+  if [[ ! -f "$shim" ]]; then
     record_result "tls certificate" "PASS" "skipped (status helper absent)"
     return 0
   fi
@@ -655,7 +655,7 @@ check_certbot_issuance() {
   local out rc
   # WHY chained: a standalone assignment adopts the substitution's status, so a
   # non-zero one aborts the run under `set -e` before the case below can map it.
-  out="$(bash "$script" 2>&1)" && rc=0 || rc=$?
+  out="$( "$shim" certbot-status 2>&1 )" && rc=0 || rc=$?
   case "$rc" in
     0) record_result "tls certificate" "PASS" "${out##*: }" ;;
     1) record_result "tls certificate" "WARN" "${out##*: }" ;;

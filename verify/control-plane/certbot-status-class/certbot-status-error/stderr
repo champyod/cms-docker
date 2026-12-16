@@ -1,0 +1,2 @@
+certbot: issuance failed for x.example.org
+         inspect: docker logs grader-certbot

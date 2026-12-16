@@ -2,6 +2,7 @@
 //! verb table has one author and the answer is compared byte for byte.
 
 pub mod backup;
+pub mod certbot_status;
 pub mod contest;
 pub mod contest_create;
 pub mod contest_script;

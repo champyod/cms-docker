@@ -1,0 +1,2 @@
+certbot: issuance failed for x.example.org — dns-01 challenge failed
+         inspect: docker logs grader-certbot

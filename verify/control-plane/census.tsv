@@ -14,7 +14,6 @@ scripts/__backup_drill.sh	223	tui,docs,tests	rust-cli
 scripts/__cert_import.sh	88	scripts,docs	rust-cli
 scripts/__cert_notify.sh	249	docs,tests	rust-cli
 scripts/__cert_timer.sh	188	makefile,tests	rust-cli
-scripts/__certbot_status.sh	95	scripts,tests	rust-cli
 scripts/__check_audit_coverage.sh	131	scripts,makefile	rust-cli
 scripts/__check_design_law.sh	83	scripts,docs	rust-cli
 scripts/__check_lib_contract.sh	419	makefile	rust-cli

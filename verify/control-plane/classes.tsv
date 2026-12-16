@@ -15,3 +15,4 @@ monitor	monitor	backend/target/debug/cms-monitor	monitor-class	no
 offsite	offsite	backend/target/debug/cms-offsite	offsite-class	no
 proxy-reload	proxy-reload	backend/target/debug/cms-proxy-reload	proxy-reload-class	no
 contest-dns	contest-dns	backend/target/debug/cms-contest-dns	contest-dns-class	no
+certbot-status	certbot-status	backend/target/debug/cms-certbot-status	certbot-status-class	no

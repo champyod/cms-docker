@@ -1,0 +1,13 @@
+leaf	row	verb	env	ref	binary_args
+certbot-status-behaviour	certbot-status-no-domain	certbot-status	stub-no-domain	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-not-running	certbot-status	stub-not-running	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-present	certbot-status	stub-present	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-ok-but-absent	certbot-status	stub-ok-absent	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-pending	certbot-status	stub-pending	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-pending-detail	certbot-status	stub-pending-detail	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-error	certbot-status	stub-error	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-error-detail	certbot-status	stub-error-detail	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-no-status	certbot-status	stub-no-status	scripts/__certbot_status.sh	
+certbot-status-behaviour	certbot-status-blank-status	certbot-status	stub-blank-status	scripts/__certbot_status.sh	
+certbot-status-lineage	certbot-status-dotenv-wins	certbot-status	stub-env-wins	scripts/__certbot_status.sh	
+certbot-status-lineage	certbot-status-ranking-domain	certbot-status	stub-rank-wins	scripts/__certbot_status.sh	
