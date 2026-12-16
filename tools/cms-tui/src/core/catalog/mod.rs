@@ -26,6 +26,8 @@ pub(crate) const VERB_FUNNEL: &str = "funnel";
 pub(crate) const VERB_SECRETS: &str = "secrets";
 pub(crate) const SCRIPT_DB_ADMIN: &str = "__db_admin.sh";
 pub(crate) const VERB_DB_USE: &str = "db use";
+pub(crate) const VERB_WORKER: &str = "worker";
+pub(crate) const VERB_WORKER_LIST: &str = "worker list";
 
 pub(crate) const MAKE_CMS_INIT: &str = "cms-init";
 pub(crate) const MAKE_DB_RESET: &str = "db-reset";

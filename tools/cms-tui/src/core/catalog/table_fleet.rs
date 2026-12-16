@@ -2,14 +2,14 @@ use super::{
     CommandSpec, ARGS_CONTEST_ID, ARGS_DOMAIN_SETUP, ARGS_DOMAIN_VERB, ARGS_FUNNEL, ARGS_NONE,
     ARGS_TAILSCALE, ARGS_WORKER, MAKE_CERT_TIMER_INSTALL, SCRIPT_DOMAIN, SCRIPT_UPDATE_SERVER,
     SCRIPT_WORKER_CGROUP, SCRIPT_WORKER_TUI, VERB_CONFIG_SYNC, VERB_CONTEST_CREATE,
-    VERB_CONTEST_SET_ACTIVE, VERB_FUNNEL, VERB_TAILSCALE,
+    VERB_CONTEST_SET_ACTIVE, VERB_FUNNEL, VERB_TAILSCALE, VERB_WORKER, VERB_WORKER_LIST,
 };
 use crate::core::dispatch::{DispatchKey, DispatchTarget};
 
 pub const FLEET_CATALOG: &[CommandSpec] = &[
     CommandSpec {
         key: DispatchKey::WorkerEdit,
-        target: DispatchTarget::Script(SCRIPT_WORKER_TUI),
+        target: DispatchTarget::Verb(VERB_WORKER),
         args: ARGS_WORKER,
         about: "Worker edit",
         requires_tty: true,
@@ -36,7 +36,7 @@ pub const FLEET_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::WorkerList,
-        target: DispatchTarget::Script(SCRIPT_WORKER_TUI),
+        target: DispatchTarget::Verb(VERB_WORKER_LIST),
         args: ARGS_WORKER,
         about: "Worker list",
         requires_tty: false,

@@ -1,0 +1,4 @@
+shard  host                     port   scope   memory     cpus   state
+0      0.0.0.0                  26000  local   1G         0.5    [31m▲ EXITED[0m
+1      10.0.0.5                 26001  local   512M       0.5    [33m◐ STARTING[0m
+2      10.0.0.2                 26002  remote  512M       0.5    [31m▲ EXITED[0m

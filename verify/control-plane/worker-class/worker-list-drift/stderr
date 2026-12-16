@@ -1,0 +1,5 @@
+[WARN] registry drift: .env and config.toml disagree - config.toml wins
+[WARN]   shard 1: .env=10.0.0.6:26001 vs config.toml=10.0.0.5:26001
+[WARN]   shard 2 is in config.toml but not in the .env render — run ./cms config sync
+[WARN]   shard 5 exists only in .env (10.0.0.5:26005) and no config.toml row backs it - not in the fleet
+[WARN] reconcile with: ./cms config sync

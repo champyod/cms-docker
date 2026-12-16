@@ -67,4 +67,4 @@ scripts/__verify_db_guard_ws75_76.sh	578	-	deleted-with-proof
 scripts/__verify_images.sh	188	makefile,docs,tests	rust-cli
 scripts/__worker_cgroup_setup.sh	48	cms,tui,scripts,docs,docker-compose.yml	rust-service
 scripts/__worker_status_json.sh	186	scripts,panel,tests	rust-cli
-scripts/__worker_tui.sh	899	cms,tui,scripts,makefile,docs,tests	rust-cli
+scripts/__worker_tui.sh	899	backend,tui,makefile,docs,tests	rust-cli

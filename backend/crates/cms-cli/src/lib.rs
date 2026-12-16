@@ -25,6 +25,8 @@ pub mod secrets_sed;
 pub mod secrets_source;
 pub mod status;
 pub mod tool;
+pub mod worker;
+pub mod worker_script;
 
 /// `./cms help`'s answer, verbatim. The shell's copy was the reference when this moved; the capture in
 /// `verify/control-plane/answers/help/` is that reference, and the check compares the two.

@@ -1,0 +1,1 @@
+[FAIL] interactive TUI needs a terminal — use: ./cms worker deploy|stop|list

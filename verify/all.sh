@@ -181,6 +181,10 @@ tailscale_class() {
   ( cd "$ROOT" && bash verify/control-plane/class.sh check --class tailscale >/dev/null )
 }
 
+worker_class() {
+  ( cd "$ROOT" && bash verify/control-plane/class.sh check --class worker >/dev/null )
+}
+
 main() {
   step "backend binaries build" backend_bins
   step "web dependencies installed" web_modules
@@ -213,6 +217,8 @@ main() {
   step "funnel is answered by Rust" bash "$ROOT/tests/test_funnel_rust.sh"
   step "the tailscale class answers like the shell" tailscale_class
   step "tailscale is answered by Rust" bash "$ROOT/tests/test_tailscale_rust.sh"
+  step "the worker class answers like the shell" worker_class
+  step "worker list is answered by Rust" bash "$ROOT/tests/test_worker_rust.sh"
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"
   step "db migrate verifies in Rust" bash "$ROOT/tests/test_db_migrate_verify_rust.sh"

@@ -24,4 +24,4 @@ test	no	yes	yes
 update	no	yes	yes
 update-server	no	yes	yes
 verify	yes	no	yes
-worker	no	yes	yes
+worker	yes	yes	yes

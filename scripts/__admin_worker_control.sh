@@ -13,7 +13,7 @@ done
 
 # Reuse the fleet reader without deploy's seed_if_empty side effect or a second
 # interpretation of WORKER_N, LOCAL flags, and per-shard defaults.
-fleet="$(bash scripts/__worker_tui.sh list)"
+fleet="$(./cms worker list)"
 containers=()
 selected=()
 while read -r shard host port scope rest; do

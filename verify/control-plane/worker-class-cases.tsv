@@ -1,0 +1,14 @@
+leaf	row	verb	env	ref	binary_args
+worker-list	worker-list-mixed	list	stub-fleet	scripts/__worker_tui.sh	list
+worker-list	worker-list-unknown-state	list	stub-fleet-unknown	scripts/__worker_tui.sh	list
+worker-list	worker-list-empty	list	stub-empty	scripts/__worker_tui.sh	list
+worker-list	worker-list-drift	list	stub-drift	scripts/__worker_tui.sh	list
+worker-list	worker-list-bad-port	list	stub-bad-port	scripts/__worker_tui.sh	list
+worker-list	worker-list-no-env	list	stub-no-env-ci	scripts/__worker_tui.sh	list
+worker-list	worker-list-no-config	list	stub-no-config	scripts/__worker_tui.sh	list
+worker-usage	worker-unknown-verb	list	stub-usage	scripts/__worker_tui.sh	nope
+worker-usage	worker-unknown-verb-withargs	list	stub-usage	scripts/__worker_tui.sh	nope extra
+worker-usage	worker-tui-non-tty	list	stub-usage	scripts/__worker_tui.sh
+worker-usage	worker-tui-word-non-tty	list	stub-usage	scripts/__worker_tui.sh	tui
+worker-relay	worker-deploy-no-env	list	stub-no-env-deploy	scripts/__worker_tui.sh	deploy
+worker-relay	worker-attach-no-tty	list	stub-relay	scripts/__worker_tui.sh	attach

@@ -218,6 +218,15 @@ if [[ $# -ge 1 && "$1" == "tailscale" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `worker [edit|deploy|stop|list|attach|cgroup]` is Rust (`backend/crates/cms-cli`): `cms-worker` answers
+# `worker list` and the usage/refusals itself, refuses a bare `worker` without a terminal, and relays
+# `deploy`, `stop`, `attach` (and the interactive TUI on a terminal) to scripts/__worker_tui.sh, which
+# stays the one authority for them until their own leaves.
+if [[ $# -ge 1 && "$1" == "worker" ]]; then
+  _bin="$(rust_bin cms-worker cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # Bare `backup` is Rust (`backend/crates/cms-cli`): the `make backup` dispatcher — a running
 # `cms-monitor` container takes the backup through `docker exec`, otherwise `scripts/__backup.sh`
 # runs directly under `BACKUP_HOST_DIR` (default `<repo>/backups`), otherwise the recipe's refusal.
@@ -440,7 +449,7 @@ run_step worker soft '
   # Fleet model: deploy every WORKER_N registry entry (seeded from the
   # legacy single-worker config on first run). Registry-only (remote)
   # entries are skipped automatically.
-  if ! bash scripts/__worker_tui.sh deploy all; then
+  if ! ./cms worker deploy all; then
     echo "Worker failed — most likely isolate cgroup path missing on host."
     echo "Fix: sudo ./scripts/__worker_cgroup_setup.sh   (then re-run: ./cms worker deploy)"
     exit 1

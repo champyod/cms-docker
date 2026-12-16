@@ -1,0 +1,3 @@
+shard  host                     port   scope   memory     cpus   state
+0      0.0.0.0                  26000  local   512M       0.5    [32m● UP[0m
+1      10.0.0.5                 26001  local   512M       0.5    [2m○ -[0m
