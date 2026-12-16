@@ -54,6 +54,10 @@
 # rows carry no arguments. The stub `docker` answers `ps` from `STUB_DOCKER_PS` and `exec` from
 # `STUB_DOCKER_CODE`, the stub `scripts/__backup.sh` exits `STUB_SCRIPT_CODE`, and a `no-docker`
 # row runs on a PATH with coreutils only, so the box's real docker is never the answer.
+# The `status` class's captures come from `scripts/__status.sh` before its deletion, in the class's
+# sandbox (`classes/status/sandbox.sh`), where the stub `docker` answers every subcommand from
+# `STUB_STATUS_LIST` (`name:service:privileged` entries) and fails `ps -q` on `STUB_STATUS_PS_FAIL=1`;
+# `cms-status` takes no verb word, so `verb_arg = no`, and each row's `order` pins the docker argv.
 #
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
@@ -121,6 +125,10 @@ SCENARIO_STUB_PATH=""
 # `BACKUP_HOST_DIR` override.
 SCENARIO_STUB_DOCKER_CODE=""
 SCENARIO_STUB_SCRIPT_CODE=""
+# The `status` class's switches: the stub `docker`'s container list (`name:service:privileged`,
+# comma separated) and whether `ps -q` fails, so the host-privilege row can be driven to UNKNOWN.
+SCENARIO_STUB_STATUS_LIST=""
+SCENARIO_STUB_STATUS_PS_FAIL=""
 # A `tool`-class scenario's extra environment as `NAME=value` assignments (space-separated), e.g.
 # the inherited value a `.env` has to win over.
 SCENARIO_STUB_ENV=""
@@ -200,6 +208,8 @@ make_sandbox() {
       STUB_DOCKER_CODE) SCENARIO_STUB_DOCKER_CODE="$value" ;;
       STUB_SCRIPT_CODE) SCENARIO_STUB_SCRIPT_CODE="$value" ;;
       STUB_ENV) SCENARIO_STUB_ENV="$value" ;;
+      STUB_STATUS_LIST) SCENARIO_STUB_STATUS_LIST="$value" ;;
+      STUB_STATUS_PS_FAIL) SCENARIO_STUB_STATUS_PS_FAIL="$value" ;;
       CMS_SANDBOX_HOME) SCENARIO_SANDBOX_HOME="$value" ;;
       # A sandbox that prints CMS_SANDBOX_PATH runs the row with exactly that PATH instead of the
       # tree's `bin` first on the caller's PATH: a row that asks what happens with no `openssl`
@@ -245,6 +255,8 @@ reset_switches() {
   SCENARIO_STUB_DOCKER_CODE=""
   SCENARIO_STUB_SCRIPT_CODE=""
   SCENARIO_STUB_ENV=""
+  SCENARIO_STUB_STATUS_LIST=""
+  SCENARIO_STUB_STATUS_PS_FAIL=""
 }
 
 pick_where() {
@@ -299,11 +311,11 @@ row_command() {
   # A sandbox that prints CMS_SANDBOX_HOME pins HOME there (and unsets BUN_INSTALL) for the row, so a
   # lookup of `$BUN_INSTALL/bin/bun` or `~/.bun/bin/bun` finds nothing on a box where bun is installed.
   [[ -z "$SCENARIO_SANDBOX_HOME" ]] || home_set="env -u BUN_INSTALL HOME='$SCENARIO_SANDBOX_HOME' "
-  printf "cd '%s' && %s%s%s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' STUB_BOUND='%s' STUB_COUNT='%s' STUB_ACTIVE='%s' STUB_TABLE='%s' STUB_SERVICES='%s' STUB_DOCKER_PS='%s' STUB_DOCKER_FILES='%s' STUB_DOCKER_TOOLS='%s' STUB_DOCKER_PROBES='%s' STUB_DOCKER_CODE='%s' STUB_SCRIPT_CODE='%s' %s" \
+  printf "cd '%s' && %s%s%s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' STUB_BOUND='%s' STUB_COUNT='%s' STUB_ACTIVE='%s' STUB_TABLE='%s' STUB_SERVICES='%s' STUB_DOCKER_PS='%s' STUB_DOCKER_FILES='%s' STUB_DOCKER_TOOLS='%s' STUB_DOCKER_PROBES='%s' STUB_DOCKER_CODE='%s' STUB_SCRIPT_CODE='%s' STUB_STATUS_LIST='%s' STUB_STATUS_PS_FAIL='%s' %s" \
     "$where" "$bun_guard" "$home_set" "$admin_set" "$env_set" "$path_value" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
     "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$SCENARIO_STUB_CODE" \
     "$SCENARIO_STUB_SYNC_CODE" "$SCENARIO_STUB_OLD_LAYOUT" "$SCENARIO_STUB_PS" "$SCENARIO_STUB_BOUND" \
-    "$SCENARIO_STUB_COUNT" "$SCENARIO_STUB_ACTIVE" "$SCENARIO_STUB_TABLE" "$SCENARIO_STUB_SERVICES" "$SCENARIO_STUB_DOCKER_PS" "$SCENARIO_STUB_DOCKER_FILES" "$SCENARIO_STUB_DOCKER_TOOLS" "$SCENARIO_STUB_DOCKER_PROBES" "$SCENARIO_STUB_DOCKER_CODE" "$SCENARIO_STUB_SCRIPT_CODE" "$target"
+    "$SCENARIO_STUB_COUNT" "$SCENARIO_STUB_ACTIVE" "$SCENARIO_STUB_TABLE" "$SCENARIO_STUB_SERVICES" "$SCENARIO_STUB_DOCKER_PS" "$SCENARIO_STUB_DOCKER_FILES" "$SCENARIO_STUB_DOCKER_TOOLS" "$SCENARIO_STUB_DOCKER_PROBES" "$SCENARIO_STUB_DOCKER_CODE" "$SCENARIO_STUB_SCRIPT_CODE" "$SCENARIO_STUB_STATUS_LIST" "$SCENARIO_STUB_STATUS_PS_FAIL" "$target"
 }
 
 normalise() {

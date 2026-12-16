@@ -1,0 +1,41 @@
+===================================================================
+                    CMS Services Status
+===================================================================
+
+Core Services:
+  (none running)
+
+Admin Services:
+  (none running)
+
+Contest Services:
+  (none running)
+
+Worker Services:
+  (none running)
+
+Monitor Services:
+  (none running)
+
+  host privilege: UNKNOWN (nothing running to inspect)
+
+===================================================================
+                    Resource Usage
+===================================================================
+NAME	CPU	MEM USAGE / LIMIT	NET I/O
+cms-database	0.50%	120MiB / 1GiB	1kB / 2kB
+
+===================================================================
+                    Network Status
+===================================================================
+cms-database: 172.18.0.2/16
+cms-worker-0: 172.18.0.9/16
+
+===================================================================
+                    Volume Usage
+===================================================================
+DRIVER    VOLUME NAME
+local     cms_pgdata
+local     cms_uploads
+
+cms_pgdata      1         1         340MB     0B

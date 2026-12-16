@@ -1,0 +1,14 @@
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms\.database$ --filter name=^cms-database2$ --filter name=^cms-log$
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-worker-0$
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-monitor$
+docker ps -q
+docker inspect --format {{.Name}}|{{.HostConfig.Privileged}}|{{index .Config.Labels "com.docker.compose.service"}} cms.database cms-database2 cms-worker-0 cms-worker-2 cms-log cms-monitor plain
+docker stats --no-stream --format table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}
+docker network inspect cms-network --format {{range .Containers}}{{.Name}}: {{.IPv4Address}}{{println}}{{end}}
+docker volume ls --filter name=cms
+docker system df -v

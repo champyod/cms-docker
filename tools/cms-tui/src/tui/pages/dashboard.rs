@@ -31,15 +31,15 @@ pub fn render(f: &mut Frame, area: Rect, _app: &App) {
     f.render_widget(title, chunks[0]);
 
     // Dashboard no longer fabricates per-service status. Live probing
-    // lives in scripts/__status.sh and is surfaced via System > Live
-    // Status (./cms status) so this view stays honest.
+    // is answered by `./cms status` and surfaced via System > Live
+    // Status so this view stays honest.
     let lines = vec![
         Line::from(Span::styled(
             " Navigate with [1-9] — use System > Live Status for",
             Style::default().fg(Color::White),
         )),
         Line::from(Span::styled(
-            " live service state (./cms status → scripts/__status.sh).",
+            " live service state (./cms status).",
             Style::default().fg(Color::White),
         )),
         Line::from(""),

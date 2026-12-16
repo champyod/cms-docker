@@ -1,0 +1,44 @@
+===================================================================
+                    CMS Services Status
+===================================================================
+
+Core Services:
+NAMES	IMAGE	STATUS	PORTS
+FILTERS ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-database$ --filter name=^cms-resource-service-0$
+
+Admin Services:
+  (none running)
+
+Contest Services:
+  (none running)
+
+Worker Services:
+NAMES	IMAGE	STATUS	PORTS
+FILTERS ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-worker-0$
+
+Monitor Services:
+NAMES	IMAGE	STATUS	PORTS
+FILTERS ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-monitor$
+
+  host privilege: WARN privileged outside the declared exception: cms-resource-service-0
+
+===================================================================
+                    Resource Usage
+===================================================================
+NAME	CPU	MEM USAGE / LIMIT	NET I/O
+cms-database	0.50%	120MiB / 1GiB	1kB / 2kB
+
+===================================================================
+                    Network Status
+===================================================================
+cms-database: 172.18.0.2/16
+cms-worker-0: 172.18.0.9/16
+
+===================================================================
+                    Volume Usage
+===================================================================
+DRIVER    VOLUME NAME
+local     cms_pgdata
+local     cms_uploads
+
+cms_pgdata      1         1         340MB     0B

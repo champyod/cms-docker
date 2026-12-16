@@ -17,7 +17,7 @@ pull	no	yes	yes
 restore	no	yes	yes
 secrets	yes	yes	yes
 setup	no	yes	yes
-status	no	yes	yes
+status	yes	yes	yes
 stop	no	yes	yes
 tailscale	no	yes	yes
 test	no	yes	yes

@@ -12,7 +12,7 @@ DbCreate	script.__db_admin.sh	Create a database
 DbRename	script.__db_admin.sh	Rename a database
 DbUse	verb.VERB_DB_USE	Switch the active database profile
 AdminCreate	make.admin-create	Create superadmin
-Status	script.__status.sh	Live service status
+Status	verb.VERB_STATUS	Live service status
 Monitor	script.__monitor.sh	Monitoring UI
 Backup	verb.VERB_BACKUP	Run backup now
 BackupDrill	script.__backup_drill.sh	Backup drill

@@ -57,7 +57,6 @@ scripts/__security_stack.sh	668	makefile,docs,tests,docker-compose.security.yml	
 scripts/__security_waivers.sh	47	scripts,panel,docs,tests,workflows/ci.yml,workflows/image-scan.yml	rust-service
 scripts/__seed_permissions.sh	25	makefile,tests	rust-cli
 scripts/__smoke-test.sh	615	tui,makefile,docs,tests	rust-cli
-scripts/__status.sh	127	tui,scripts,docs,tests	rust-cli
 scripts/__tailscale_serve.sh	168	cms,tui,docs	rust-cli
 scripts/__tui/__dashboard.sh	263	tests	rust-cli
 scripts/__tui/__engine.sh	222	scripts	rust-cli

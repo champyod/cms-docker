@@ -211,6 +211,13 @@ if [[ $# -eq 1 && "$1" == "backup" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin"
 fi
 
+# `status` is Rust (`backend/crates/cms-cli`): the live service dashboard — the stack tables, the
+# host-privilege verdict and the resource/network/volume sections — is answered by `cms-status`
+# instead of `scripts/__status.sh`.
+if [[ $# -eq 1 && "$1" == "status" ]]; then
+  _bin="$(rust_bin cms-status cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin"
+fi
 # `config sync [--dry-run] [--no-secrets]` is Rust (`backend/crates/cms-cli`): the whole verb — the
 # config.toml migrations, the env files, the registry renders, the logo, the injections and the
 # permission fixes — runs in `cms-config`, which spawns the same docker and script argv the shell

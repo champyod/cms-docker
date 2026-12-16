@@ -1,0 +1,6 @@
+leaf	row	verb	env	ref	binary_args
+status-leaf	status-all	status	stub-all	scripts/__status.sh	
+status-leaf	status-none	status	stub-none	scripts/__status.sh	
+status-leaf	status-offenders	status	stub-offenders	scripts/__status.sh	
+status-leaf	status-ps-failed	status	stub-ps-failed	scripts/__status.sh	
+status-leaf	status-prefix	status	stub-prefix	scripts/__status.sh	

@@ -1,0 +1,10 @@
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps -q
+docker stats --no-stream --format table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}
+docker network inspect cms-network --format {{range .Containers}}{{.Name}}: {{.IPv4Address}}{{println}}{{end}}
+docker volume ls --filter name=cms
+docker system df -v

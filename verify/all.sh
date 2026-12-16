@@ -169,6 +169,9 @@ tool_class() {
 backup_class() {
   ( cd "$ROOT" && bash verify/control-plane/class.sh check --class backup >/dev/null )
 }
+status_class() {
+  ( cd "$ROOT" && bash verify/control-plane/class.sh check --class status >/dev/null )
+}
 
 main() {
   step "backend binaries build" backend_bins
@@ -195,6 +198,9 @@ main() {
   step "tool helpers are answered by Rust" bash "$ROOT/tests/test_owner_url.sh"
   step "the backup class answers like the shell" backup_class
   step "backup dispatcher is answered by Rust" bash "$ROOT/tests/test_backup_rust.sh"
+  step "the status class answers like the shell" status_class
+  step "status verb is answered by Rust" bash "$ROOT/tests/test_status_rust.sh"
+  step "host privilege signal answers from cms-status" bash "$ROOT/tests/test_host_privilege_signal.sh"
   step "db init executes in Rust" bash "$ROOT/tests/test_db_init_rust.sh"
   step "db sync executes in Rust" bash "$ROOT/tests/test_db_sync_rust.sh"
   step "db migrate verifies in Rust" bash "$ROOT/tests/test_db_migrate_verify_rust.sh"

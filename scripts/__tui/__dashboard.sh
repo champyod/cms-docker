@@ -246,7 +246,7 @@ dash::teardown() {
 dash::main() {
 	if ! tui::init; then
 		tui::plain
-		exec bash scripts/__status.sh
+		exec ./cms status
 	fi
 	printf '\033[?1049h'
 	trap 'exit 130' INT

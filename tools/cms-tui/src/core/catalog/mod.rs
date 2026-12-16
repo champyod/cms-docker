@@ -7,7 +7,6 @@ use super::dispatch::{DispatchKey, DispatchTarget};
 
 pub(crate) const SCRIPT_UPDATE_ENGINE: &str = "__update_engine.sh";
 pub(crate) const SCRIPT_UPDATE_SERVER: &str = "__update-server.sh";
-pub(crate) const SCRIPT_STATUS: &str = "__status.sh";
 pub(crate) const SCRIPT_MONITOR: &str = "__monitor.sh";
 pub(crate) const SCRIPT_BACKUP_DRILL: &str = "__backup_drill.sh";
 pub(crate) const SCRIPT_OFFSITE_SYNC: &str = "__offsite-sync.sh";
@@ -20,6 +19,7 @@ pub(crate) const SCRIPT_TAILSCALE_SERVE: &str = "__tailscale_serve.sh";
 pub(crate) const SCRIPT_DOMAIN: &str = "__domain.sh";
 pub(crate) const SCRIPT_FUNNEL: &str = "__funnel.sh";
 pub(crate) const VERB_BACKUP: &str = "backup";
+pub(crate) const VERB_STATUS: &str = "status";
 pub(crate) const VERB_CONTEST_CREATE: &str = "contest create";
 pub(crate) const VERB_CONTEST_SET_ACTIVE: &str = "contest set-active";
 pub(crate) const VERB_CONFIG_SYNC: &str = "config sync";

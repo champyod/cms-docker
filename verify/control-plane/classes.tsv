@@ -7,3 +7,4 @@ panel	panel	backend/target/debug/cms-panel	panel-class	no
 contest	contest	backend/target/debug/cms-contest	contest-class	no
 tool	tool	backend/target/debug/cms-tool	tool-class	yes
 backup	backup	backend/target/debug/cms-backup	backup-class	no
+status	status	backend/target/debug/cms-status	status-class	no

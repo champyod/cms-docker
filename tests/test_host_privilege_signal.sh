@@ -10,7 +10,7 @@
 set -u
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-STATUS="${REPO_ROOT}/scripts/__status.sh"
+STATUS="${REPO_ROOT}/backend/target/debug/cms-status"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -50,7 +50,8 @@ chmod +x "$TMP/bin/docker"
 # run_case <name> <expected substring> <expect_pass|expect_fail>
 run_case() {
   local name="$1" want="$2" mode="$3" out
-  out=$(PATH="$TMP/bin:$PATH" bash "$STATUS" 2>&1 | grep 'host privilege' || true)
+  if [[ ! -x "$STATUS" ]]; then ( cd "$REPO_ROOT/backend" && cargo build -q -p cms-cli --bin cms-status ) || return 1; fi
+  out=$(PATH="$TMP/bin:$PATH" CMS_REPO_ROOT="$REPO_ROOT" "$STATUS" 2>&1 | grep 'host privilege' || true)
   case "$mode" in
     has) if printf '%s' "$out" | grep -qF -- "$want"; then ok "$name"; else bad "$name"; printf '     got: %s\n' "$out"; fi ;;
     lacks) if printf '%s' "$out" | grep -qF -- "$want"; then bad "$name"; printf '     got: %s\n' "$out"; else ok "$name"; fi ;;

@@ -206,3 +206,10 @@ node = "R.7.4.6.5"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class tool"
 min = 0
+
+[[candidate]]
+path = "scripts/__status.sh"
+node = "R.7.4.6.7"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class status"
+min = 0

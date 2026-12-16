@@ -1,0 +1,15 @@
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-database$ --filter name=^cms-log-service$ --filter name=^cms-resource-service$ --filter name=^cms-scoring-service$ --filter name=^cms-checker-service$
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-admin-panel-next$ --filter name=^cms-admin-web-server$ --filter name=^cms-ranking-web-server$
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-evaluation-service$ --filter name=^cms-proxy-service$ --filter name=^cms-contest-web-server$ --filter name=^cms-nginx-proxy$
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-worker$
+docker ps --format {{.Names}}\t{{.Label "com.docker.compose.service"}}
+docker ps --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}} --filter name=^cms-monitor$
+docker ps -q
+docker stats --no-stream --format table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}
+docker network inspect cms-network --format {{range .Containers}}{{.Name}}: {{.IPv4Address}}{{println}}{{end}}
+docker volume ls --filter name=cms
+docker system df -v
