@@ -187,9 +187,8 @@ if [[ $# -ge 1 && "$1" == "doctor" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
-# `secrets [args]` is Rust (`backend/crates/cms-cli`): the binary answers the argument surface, the
-# read-only `--audit` and `--generate` itself; `--apply` is still relayed to
-# scripts/__secrets-rotate.sh until it is ported.
+# `secrets [args]` is Rust (`backend/crates/cms-cli`): the binary answers the argument surface and
+# every mode — `--audit`, `--generate` and `--apply` — itself.
 if [[ $# -ge 1 && "$1" == "secrets" ]]; then
   _bin="$(rust_bin cms-secrets cms-cli)" || exit 1
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
