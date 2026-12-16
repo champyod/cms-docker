@@ -227,3 +227,38 @@ node = "R.7.4.5.2"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class tailscale"
 min = 0
+
+[[candidate]]
+path = "scripts/__tui/__engine.sh"
+node = "R.7.4.6.9"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify --exclude-dir=.worktrees -- '__engine.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/__dashboard.sh"
+node = "R.7.4.6.9"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify --exclude-dir=.worktrees -- '__dashboard.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/menus/__funnel.sh"
+node = "R.7.4.6.9"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class funnel"
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/menus/__update-server.sh"
+node = "R.7.4.6.9"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify --exclude-dir=.worktrees -- '__tui/menus/__update-server.sh' ."
+min = 0
+
+[[candidate]]
+path = "scripts/__tui/runners/__simple.sh"
+node = "R.7.4.6.9"
+state = "deleted"
+proof = "! grep -rq --exclude-dir=.git --exclude-dir=target --exclude-dir=node_modules --exclude-dir=verify --exclude-dir=.worktrees -- '__simple.sh' ."
+min = 0

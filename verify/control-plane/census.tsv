@@ -56,15 +56,10 @@ scripts/__security_stack.sh	668	makefile,docs,tests,docker-compose.security.yml	
 scripts/__security_waivers.sh	47	scripts,panel,docs,tests,workflows/ci.yml,workflows/image-scan.yml	rust-service
 scripts/__seed_permissions.sh	25	makefile,tests	rust-cli
 scripts/__smoke-test.sh	615	tui,makefile,docs,tests	rust-cli
-scripts/__tui/__dashboard.sh	263	tests	rust-cli
-scripts/__tui/__engine.sh	222	scripts	rust-cli
-scripts/__tui/menus/__funnel.sh	49	backend,docs,tests	rust-cli
-scripts/__tui/menus/__update-server.sh	32	tui,scripts,panel,docs,tests	rust-cli
-scripts/__tui/runners/__simple.sh	65	scripts	rust-cli
 scripts/__update-server.sh	411	tui,scripts,panel,docs,tests	rust-cli
 scripts/__update_engine.sh	1013	tui,scripts,docs,tests	rust-cli
 scripts/__verify_db_guard_ws75_76.sh	578	-	deleted-with-proof
 scripts/__verify_images.sh	188	makefile,docs,tests	rust-cli
 scripts/__worker_cgroup_setup.sh	48	cms,tui,scripts,docs,docker-compose.yml	rust-service
-scripts/__worker_status_json.sh	186	scripts,panel,tests	rust-cli
+scripts/__worker_status_json.sh	186	panel,tests	rust-cli
 scripts/__worker_tui.sh	899	backend,tui,makefile,docs,tests	rust-cli

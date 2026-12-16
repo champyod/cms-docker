@@ -213,17 +213,6 @@ else
   ok "config sync (Rust): nothing sets the actor in SQL — the identity rides the connection"
 fi
 
-# The dashboard reads two STRICT tables and cannot source the library (it must not inherit its
-# strict mode), so it spells the CLI identity itself. That copy is pinned here so it cannot drift.
-dash_actor="$(grep -o "PGOPTIONS='[^']*'" "${SCRIPTS}/__tui/__dashboard.sh" | sort -u | tr -d "'" | sed 's/^PGOPTIONS=//')"
-if [[ -n "$dash_actor" && "$dash_actor" == "$CLI_ACTOR" ]]; then
-  ok "__tui/__dashboard.sh passes the same identity in the child environment (no helper there: no password)"
-elif [[ -z "$dash_actor" ]]; then
-  no "__tui/__dashboard.sh reads contests/users with no identity — a full contest shows as empty"
-else
-  no "__tui/__dashboard.sh uses '${dash_actor}', which is not the library's CLI identity ${CLI_ACTOR}"
-fi
-
 printf '\n== scripts measured NOT to need an identity carry none ==\n'
 
 # WHY these four, and the evidence that decided it:
