@@ -18,8 +18,8 @@ Backup	make.backup	Run backup now
 BackupDrill	script.__backup_drill.sh	Backup drill
 BackupOffsite	script.__offsite-sync.sh	Offsite sync
 Restore	script.__restore.sh	Restore archive
-SecretsRotate	script.__secrets-rotate.sh	Rotate secrets
-SecretsAudit	script.__secrets-rotate.sh	Audit secrets
-SecretsGenerate	script.__secrets-rotate.sh	Generate secrets
+SecretsRotate	verb.VERB_SECRETS	Rotate secrets
+SecretsAudit	verb.VERB_SECRETS	Audit secrets
+SecretsGenerate	verb.VERB_SECRETS	Generate secrets
 Doctor	script.__preflight.sh	Preflight checks
 Test	script.__smoke-test.sh	Smoke-test

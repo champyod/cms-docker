@@ -34,8 +34,15 @@ tree=""
 make_tree() {
   tree="$(mktemp -d)"
   mkdir -p "$tree/scripts/__lib" "$tree/config" "$tree/admin-panel"
-  cp "$ROOT/scripts/__secrets-rotate.sh" "$ROOT/scripts/__ranking_credentials.sh" "$tree/scripts/"
+  # The retired `scripts/__secrets-rotate.sh` is no longer shipped; a missing script is not a
+  # sandbox failure — only the files that exist are copied.
+  for file in __secrets-rotate.sh __ranking_credentials.sh; do
+    [[ -f "$ROOT/scripts/$file" ]] || continue
+    cp "$ROOT/scripts/$file" "$tree/scripts/"
+  done
   cp "$ROOT/scripts/__lib/common.sh" "$tree/scripts/__lib/"
+  [[ -f "$ROOT/scripts/__lib/worker_secrets.sh" ]] && cp "$ROOT/scripts/__lib/worker_secrets.sh" "$tree/scripts/__lib/"
+  return 0
 }
 
 # A 64-hex value that no weak rule matches; the audits only compare it against their default list.
@@ -126,18 +133,90 @@ esac
 STUB
 }
 
+
+# ---------------------------------------------------------------------------
+# Apply scenarios: a throwaway tree with the checkout's scripts, a generated `.env.new` (and its
+# `.htpasswd`), a config.toml and an admin-panel/.env to rewrite, and stubs for every spawn the
+# script makes — `make`, `./cms`, the ranking renderer, and `scp`/`ssh` for `--push`. Each stub
+# appends one line to `$STUB_LOG` (`TREE/order`), which the engine compares as a row's `order`.
+# ---------------------------------------------------------------------------
+readonly STUB_LOG_NAME="order"
+
+# Writes a stub that appends `<line>` to `$STUB_LOG` and exits `<code>`. The log line and the
+# code are arguments (no single-quoted `$` in the file, which shellcheck reads as a typo).
+stub_script() { # <path> <log line> [exit code]
+  {
+    printf '#!/usr/bin/env bash\n'
+    printf "printf \"%%s\\\\n\" \"%s\" >> \"\${STUB_LOG:-/dev/null}\"\n" "$2"
+    printf 'exit %s\n' "${3:-0}"
+  } >"$1"
+  chmod +x "$1"
+}
+
+write_apply_tree() {
+  local scenario="$1"
+  mkdir -p "$tree/bin" "$tree/config"
+  printf 'POSTGRES_PASSWORD=oldpg\nAUTH_SECRET=oldauth\nCMS_SECRET_KEY=oldcms\nSECRET_KEY=oldkey\nWORKER_0=127.0.0.1:26000\n' >"$tree/.env"
+  printf '# Generated secrets fixture\nPOSTGRES_PASSWORD=newpg\nCMS_SECRET_KEY=newcms\nAUTH_SECRET=newauth\nSECRET_KEY=newkey\nFUNNEL_USER=admin\nFUNNEL_PASS=newpass\nCMS_RANKING_USERNAME=grader\nCMS_RANKING_PASSWORD=Rt7-areYouSerious-2026\n' >"$tree/.env.new"
+  printf 'admin:%s\n' "\$apr1\$abc\$def" >"$tree/.env.new.htpasswd"
+  printf '[core]\nPOSTGRES_PASSWORD = "old"\nAUTH_SECRET = "old"\nCMS_SECRET_KEY = "old"\n' >"$tree/config.toml"
+  printf 'AUTH_SECRET=old\nSECRET_KEY=old\n' >"$tree/admin-panel/.env"
+  stub_script "$tree/bin/make" 'make $*' "\${STUB_CODE:-0}"
+  stub_script "$tree/cms" 'cms $*'
+  stub_script "$tree/scripts/__ranking_credentials.sh" 'ranking $*'
+  stub_script "$tree/bin/scp" 'scp $*'
+  stub_script "$tree/bin/ssh" "ssh \$2"
+  # `frag="$(mktemp)"`: one fixed path in the tree, so two runs' order lines compare.
+  printf '#!/usr/bin/env bash\n: >"%s/.fragment"\nprintf "%%s\\n" "%s/.fragment"\n' "$tree" "$tree" >"$tree/bin/mktemp"
+  chmod +x "$tree/bin/mktemp"
+  case "$scenario" in
+    apply-ok | tty-yes | tty-no | tty-empty) ;;
+    apply-no-file) rm -f "$tree/.env.new" "$tree/.env.new.htpasswd" ;;
+    apply-make-fail) printf 'STUB_CODE=1\n' >"$tree/.stub-code" ;;
+    apply-toml-missing) rm -f "$tree/config.toml" ;;
+    apply-ranking-fail) stub_script "$tree/scripts/__ranking_credentials.sh" 'ranking $*' 1 ;;
+    apply-env-append) printf 'FOO=1\n' >"$tree/admin-panel/.env" ;;
+    apply-htpasswd-missing) rm -f "$tree/.env.new.htpasswd" ;;
+    apply-htpasswd-nodir) rm -rf "$tree/config" ;;
+    apply-sync-fail) stub_script "$tree/cms" 'cms $*' 1 ;;
+    apply-ranking-absent) sed -i '/^CMS_RANKING_/d' "$tree/.env.new" ;;
+    apply-remote) printf 'POSTGRES_PASSWORD=oldpg\nAUTH_SECRET=oldauth\nCMS_SECRET_KEY=oldcms\nSECRET_KEY=oldkey\nWORKER_0=10.0.0.5:26000\n' >"$tree/.env" ;;
+    apply-out) mv "$tree/.env.new" "$tree/alt.env"; mv "$tree/.env.new.htpasswd" "$tree/alt.env.htpasswd" ;;
+    apply-push) ;;
+    apply-push-fail) stub_script "$tree/bin/ssh" "ssh \$2" 1 ;;
+    *) fail "unknown apply scenario: $scenario" ;;
+  esac
+}
+
+is_apply_scenario() {
+  case "$1" in
+    apply-* | tty-yes | tty-no | tty-empty) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 print_tree() {
   printf 'TREE=%s\n' "$tree"
   case "${1:-}" in
     generate-noopenssl) printf 'CMS_SANDBOX_PATH=%s\n' "$tree/no-openssl" ;;
+    apply-* | tty-*)
+      printf 'STUB_LOG=%s/%s\n' "$tree" "$STUB_LOG_NAME"
+      [[ -f "$tree/.stub-code" ]] && printf 'STUB_CODE=1\n'
+      ;;
     *) printf 'CMS_STUB_DIR=%s\n' "$tree/.stub" ;;
   esac
+  return 0
 }
 
 main() {
   local scenario="${1:-}"
   [[ -n "$scenario" ]] || fail "usage: sandbox.sh <scenario>"
   make_tree
+  if is_apply_scenario "$scenario"; then
+    write_apply_tree "$scenario"
+    print_tree "$scenario"
+    return 0
+  fi
   case "$scenario" in
     no-env) ;;
     weak) write_weak ;;

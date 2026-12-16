@@ -157,3 +157,10 @@ node = "R.7.4.6.2"
 state = "deleted"
 proof = "bash verify/control-plane/class.sh check --class panel"
 min = 0
+
+[[candidate]]
+path = "scripts/__secrets-rotate.sh"
+node = "R.7.4.3.3"
+state = "deleted"
+proof = "bash verify/control-plane/class.sh check --class secrets"
+min = 0

@@ -1,0 +1,8 @@
+ranking render
+cms config sync
+scp -q <tree>/.fragment user@host:/tmp/cms-worker-secrets.env
+ssh user@host
+make core
+make admin
+make contest
+make contest

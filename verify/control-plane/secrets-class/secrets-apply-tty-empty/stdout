@@ -1,0 +1,4 @@
+
+[INFO] Applying secret rotation
+
+This will overwrite secrets in .env files and restart stacks. Continue? [y/N] [INFO] Aborted

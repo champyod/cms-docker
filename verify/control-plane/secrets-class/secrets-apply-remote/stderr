@@ -1,0 +1,2 @@
+[WARN]   fleet references remote 10.0.0.5 — push new secrets or RPC breaks
+[WARN]   After rotation, push to each remote: --push user@host:/remote/repo/path (repeatable)

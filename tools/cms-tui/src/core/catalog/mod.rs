@@ -12,7 +12,6 @@ pub(crate) const SCRIPT_MONITOR: &str = "__monitor.sh";
 pub(crate) const SCRIPT_BACKUP_DRILL: &str = "__backup_drill.sh";
 pub(crate) const SCRIPT_OFFSITE_SYNC: &str = "__offsite-sync.sh";
 pub(crate) const SCRIPT_RESTORE: &str = "__restore.sh";
-pub(crate) const SCRIPT_SECRETS_ROTATE: &str = "__secrets-rotate.sh";
 pub(crate) const SCRIPT_PREFLIGHT: &str = "__preflight.sh";
 pub(crate) const SCRIPT_SMOKE_TEST: &str = "__smoke-test.sh";
 pub(crate) const SCRIPT_WORKER_TUI: &str = "__worker_tui.sh";
@@ -23,6 +22,7 @@ pub(crate) const SCRIPT_FUNNEL: &str = "__funnel.sh";
 pub(crate) const SCRIPT_CREATE_CONTESTS: &str = "__create_contests.sh";
 pub(crate) const SCRIPT_CONTEST_SET_ACTIVE: &str = "__contest_set_active.sh";
 pub(crate) const VERB_CONFIG_SYNC: &str = "config sync";
+pub(crate) const VERB_SECRETS: &str = "secrets";
 pub(crate) const SCRIPT_DB_ADMIN: &str = "__db_admin.sh";
 pub(crate) const SCRIPT_DB_USE: &str = "__db_use.sh";
 

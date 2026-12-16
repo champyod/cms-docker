@@ -1,0 +1,7 @@
+[INFO] Applying secret rotation
+
+[INFO] Updated POSTGRES_PASSWORD in config.toml
+[INFO] Updated AUTH_SECRET in config.toml
+[INFO] Updated CMS_SECRET_KEY in config.toml
+[INFO] Updated AUTH_SECRET in admin-panel/.env
+[INFO] Updated SECRET_KEY in admin-panel/.env

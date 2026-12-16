@@ -1,0 +1,4 @@
+[core]
+POSTGRES_PASSWORD = "newpg"
+AUTH_SECRET = "newauth"
+CMS_SECRET_KEY = "newcms"

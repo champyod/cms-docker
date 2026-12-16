@@ -2,8 +2,8 @@ use super::{
     CommandSpec, ARGS_ARCHIVE, ARGS_NONE, ARGS_SECRET_FLAG, MAKE_ADMIN_CREATE, MAKE_BACKUP,
     MAKE_CMS_INIT, MAKE_DB_CLEAN, MAKE_DB_MIGRATE, MAKE_DB_RESET, MAKE_PRISMA_SYNC,
     SCRIPT_BACKUP_DRILL, SCRIPT_DB_ADMIN, SCRIPT_DB_USE, SCRIPT_MONITOR, SCRIPT_OFFSITE_SYNC,
-    SCRIPT_PREFLIGHT, SCRIPT_RESTORE, SCRIPT_SECRETS_ROTATE, SCRIPT_SMOKE_TEST, SCRIPT_STATUS,
-    SCRIPT_UPDATE_ENGINE, SCRIPT_UPDATE_SERVER,
+    SCRIPT_PREFLIGHT, SCRIPT_RESTORE, SCRIPT_SMOKE_TEST, SCRIPT_STATUS, SCRIPT_UPDATE_ENGINE,
+    SCRIPT_UPDATE_SERVER, VERB_SECRETS,
 };
 use crate::core::dispatch::{DispatchKey, DispatchTarget};
 
@@ -181,7 +181,7 @@ pub const CORE_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::SecretsRotate,
-        target: DispatchTarget::Script(SCRIPT_SECRETS_ROTATE),
+        target: DispatchTarget::Verb(VERB_SECRETS),
         args: ARGS_SECRET_FLAG,
         about: "Rotate secrets",
         requires_tty: true,
@@ -190,7 +190,7 @@ pub const CORE_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::SecretsAudit,
-        target: DispatchTarget::Script(SCRIPT_SECRETS_ROTATE),
+        target: DispatchTarget::Verb(VERB_SECRETS),
         args: ARGS_SECRET_FLAG,
         about: "Audit secrets",
         requires_tty: false,
@@ -199,7 +199,7 @@ pub const CORE_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::SecretsGenerate,
-        target: DispatchTarget::Script(SCRIPT_SECRETS_ROTATE),
+        target: DispatchTarget::Verb(VERB_SECRETS),
         args: ARGS_SECRET_FLAG,
         about: "Generate secrets",
         requires_tty: false,

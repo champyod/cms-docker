@@ -27,14 +27,18 @@ pub struct Answer {
 
 /// The variables the script reads from its environment; `GENERATE_OUT` is the default `--out`.
 pub fn request(root: &Path, out: Option<String>) -> Request {
+    request_from(root, out, |name| std::env::var(name).ok())
+}
+
+/// The same request, with the caller's own variable lookup: `--apply`'s offered generate runs inside
+/// the script's environment, which carries the checkout `.env` (and the generated file) on top of
+/// the process environment.
+pub fn request_from(root: &Path, out: Option<String>, var: impl Fn(&str) -> Option<String>) -> Request {
     Request {
         root: root.to_path_buf(),
-        outfile: out
-            .or_else(|| std::env::var("GENERATE_OUT").ok())
-            .unwrap_or_else(|| ".env.new".to_owned()),
-        funnel_user: std::env::var("FUNNEL_USER").unwrap_or_else(|_| "admin".to_owned()),
-        ranking_user: std::env::var("CMS_RANKING_USERNAME")
-            .unwrap_or_else(|_| "cms-ranking".to_owned()),
+        outfile: out.or_else(|| var("GENERATE_OUT")).unwrap_or_else(|| ".env.new".to_owned()),
+        funnel_user: var("FUNNEL_USER").unwrap_or_else(|| "admin".to_owned()),
+        ranking_user: var("CMS_RANKING_USERNAME").unwrap_or_else(|| "cms-ranking".to_owned()),
     }
 }
 

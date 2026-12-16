@@ -1,0 +1,5 @@
+cms config sync
+make core
+make admin
+make contest
+make contest

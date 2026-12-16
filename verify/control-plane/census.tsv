@@ -42,7 +42,7 @@ scripts/__inject_config.sh	525	backend,scripts,panel,docs,tests,docker-compose.y
 scripts/__lib/cert_chain.sh	76	scripts,tests	rust-cli
 scripts/__lib/common.sh	881	cms,backend,scripts,makefile,panel,docs,tests,docker-compose.monitoring.yml	rust-service
 scripts/__lib/form.sh	84	scripts,panel,docs	rust-cli
-scripts/__lib/worker_secrets.sh	74	scripts	rust-cli
+scripts/__lib/worker_secrets.sh	74	backend,scripts	rust-cli
 scripts/__manage_workers.sh	130	panel,docs	rust-cli
 scripts/__monitor.sh	694	tui,panel,docs,tests,docker-compose.yml,workflows/ci.yml	rust-service
 scripts/__nginx-proxy-render.sh	239	docs,tests,docker-compose.yml	rust-service
@@ -52,12 +52,11 @@ scripts/__offsite-sync.sh	376	tui,docs,tests	rust-cli
 scripts/__owner_url.sh	28	makefile,docs,tests	rust-cli
 scripts/__pr_comment.sh	68	tests,workflows/ci.yml	rust-service
 scripts/__preflight.sh	1068	backend,tui,scripts,makefile,docs,tests	rust-cli
-scripts/__ranking_credentials.sh	309	backend,scripts,tests	rust-cli
+scripts/__ranking_credentials.sh	309	backend,tests	rust-cli
 scripts/__record_deploy_digest.sh	76	makefile,docs,tests	rust-cli
 scripts/__render_expose.sh	95	makefile,docs,tests	rust-cli
 scripts/__resolve_tool.sh	167	makefile,tests	rust-cli
 scripts/__restore.sh	388	tui,scripts,docs,tests	rust-cli
-scripts/__secrets-rotate.sh	497	backend,tui,scripts,docs,tests,docker-compose.vault.yml	rust-service
 scripts/__security-agent.sh	241	makefile,docs	rust-cli
 scripts/__security_headers.sh	311	scripts,docs,tests	rust-cli
 scripts/__security_stack.sh	668	makefile,docs,tests,docker-compose.security.yml	rust-service

@@ -14,7 +14,11 @@ set -uo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 RENDERER="${REPO_ROOT}/scripts/__ranking_credentials.sh"
+# The rotation is the Rust `cms-secrets` binary now (R.7.4.3.3); `ROTATE` names the shell script
+# only while it is still shipped, so the audit rows compare against the binary either way.
 ROTATE="${REPO_ROOT}/scripts/__secrets-rotate.sh"
+SECRETS_BIN="${REPO_ROOT}/backend/target/debug/cms-secrets"
+SECRETS_SRC="${REPO_ROOT}/backend/crates/cms-cli/src/secrets.rs"
 SAMPLE="${REPO_ROOT}/config/cms.ranking.sample.toml"
 RENDERED="${REPO_ROOT}/config/cms.ranking.toml"
 
@@ -51,10 +55,14 @@ if git -C "${REPO_ROOT}" grep -qF -e "${USER_NEEDLE}" -- config/cms.ranking.toml
 else
   ok "the ranking config pair carries neither the committed username nor its password"
 fi
-if grep -qF -e "${PASS_NEEDLE}" "${ROTATE}"; then
-  ok "the rotation script still recognises the historic default as weak"
+# The historic default is in the Rust weak-secret list now (cms-cli `secrets.rs`); the shell script
+# stays the source while it is still shipped.
+weak_source="${SECRETS_SRC}"
+[[ -f "${ROTATE}" ]] && weak_source="${ROTATE}"
+if grep -qF -e "${PASS_NEEDLE}" "${weak_source}"; then
+  ok "the rotation still recognises the historic default as weak"
 else
-  no "the rotation script still recognises the historic default as weak"
+  no "the rotation still recognises the historic default as weak"
 fi
 if git -C "${REPO_ROOT}" ls-files --error-unmatch -- config/cms.ranking.toml >/dev/null 2>&1; then
   no "the live ranking config is not tracked (a rendered credential is a deploy artifact)"
@@ -147,12 +155,18 @@ make_sandbox() { # <dir>
   local dir="$1"
   rm -rf "${dir}"
   mkdir -p "${dir}/scripts" "${dir}/config"
-  cp "${ROTATE}" "${RENDERER}" "${dir}/scripts/"
+  [[ -f "${ROTATE}" ]] && cp "${ROTATE}" "${dir}/scripts/"
+  cp "${RENDERER}" "${dir}/scripts/"
   cp -r "${REPO_ROOT}/scripts/__lib" "${dir}/scripts/"
   cp "${SAMPLE}" "${dir}/config/"
 }
+# The audit is answered by Rust: `cms-secrets --audit` in the sandbox tree, `CMS_REPO_ROOT` pinned
+# to it. The binary is built when missing, as the other Rust suites do.
 audit_sandbox() { # <dir> ; prints the audit's stdout+stderr
-  ( cd "$1" && bash scripts/__secrets-rotate.sh --audit 2>&1 )
+  if [[ ! -x "${SECRETS_BIN}" ]]; then
+    ( cd "${REPO_ROOT}/backend" && cargo build -q -p cms-cli --bin cms-secrets ) || return 1
+  fi
+  ( cd "$1" && CMS_REPO_ROOT="$1" "${SECRETS_BIN}" --audit 2>&1 )
 }
 weak_tree="${WORK}/weak-tree"
 make_sandbox "${weak_tree}"

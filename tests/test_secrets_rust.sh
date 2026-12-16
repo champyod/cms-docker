@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # tests/test_secrets_rust.sh — pin what `./cms secrets` does: the shim routes the verb to the Rust
-# `cms-secrets`, which answers the argument surface, the read-only `--audit` and `--generate` itself
-# (the TUI wrapper line never appears) and relays `--apply` to scripts/__secrets-rotate.sh.
-# WHY a sandbox tree: the audit reads the tree's `.env` and config files and `--generate` writes the
-# tree's secrets files, so every row runs against a throwaway tree, never this checkout's live `.env`.
+# `cms-secrets`, which answers the argument surface, the read-only `--audit`, `--generate` and the
+# `--apply` rotation itself (the TUI wrapper line never appears and nothing is relayed).
+# WHY a sandbox tree: the audit reads the tree's `.env` and config files and `--generate`/`--apply`
+# write the tree's secrets and config files, so every row runs against a throwaway tree, never this
+# checkout's live `.env`.
 
 set -uo pipefail
 LC_ALL=C
@@ -94,35 +95,46 @@ stamp_free() {
 SCENARIO_ENV=()
 scenario_env() {
   local scenario="$1" tree="$2"
-  if [[ "$scenario" == "generate-noopenssl" ]]; then
-    SCENARIO_ENV=(PATH="$tree/no-openssl" CMS_STUB_DIR="$tree/.stub")
-  else
-    SCENARIO_ENV=(PATH="$tree/bin:$PATH" CMS_STUB_DIR="$tree/.stub")
-  fi
+  case "$scenario" in
+    generate-noopenssl) SCENARIO_ENV=(PATH="$tree/no-openssl" CMS_STUB_DIR="$tree/.stub") ;;
+    apply-* | tty-yes | tty-no | tty-empty)
+      SCENARIO_ENV=(PATH="$tree/bin:$PATH" STUB_LOG="$tree/order" CMS_STUB_DIR="$tree/.stub")
+      [[ -f "$tree/.stub-code" ]] && SCENARIO_ENV+=(STUB_CODE=1) || true
+      ;;
+    *) SCENARIO_ENV=(PATH="$tree/bin:$PATH" CMS_STUB_DIR="$tree/.stub") ;;
+  esac
 }
 
 check_generate_bytes() {
-  local scenario="$1" outfile="$2" label="$3" shell_tree bin_tree
-  shell_tree="$(sandbox_tree "$scenario")"
+  local scenario="$1" outfile="$2" label="$3" shell_tree bin_tree failed=0 sidecar
   bin_tree="$(sandbox_tree "$scenario")"
-  scenario_env "$scenario" "$shell_tree"
-  ( cd "$shell_tree" && env "${SCENARIO_ENV[@]}" \
-      bash "$shell_tree/scripts/__secrets-rotate.sh" --generate --out "$outfile" ) >/dev/null 2>&1
-  local shell_code=$?
   scenario_env "$scenario" "$bin_tree"
   ( cd "$bin_tree" && env "${SCENARIO_ENV[@]}" CMS_REPO_ROOT="$bin_tree" \
       "$SECRETS_BIN" --generate --out "$outfile" ) >/dev/null 2>&1
   local bin_code=$?
-  if [[ "$shell_code" != "$bin_code" ]]; then
-    no "$label: binary exit $bin_code, shell $shell_code"
-  elif ! cmp -s <(stamp_free "$shell_tree/$outfile") <(stamp_free "$bin_tree/$outfile"); then
-    no "$label: $outfile differs from the shell's (beyond the timestamp)"
-  elif ! cmp -s "$shell_tree/$outfile.htpasswd" "$bin_tree/$outfile.htpasswd"; then
-    no "$label: $outfile.htpasswd differs from the shell's"
+  # The shell script is the reference while it is still shipped; its output is recorded under the
+  # row's `mutated/` sidecars for the runs after its retirement.
+  if [[ -f "$REPO_ROOT/scripts/__secrets-rotate.sh" ]]; then
+    shell_tree="$(sandbox_tree "$scenario")"
+    scenario_env "$scenario" "$shell_tree"
+    ( cd "$shell_tree" && env "${SCENARIO_ENV[@]}" \
+        bash "$shell_tree/scripts/__secrets-rotate.sh" --generate --out "$outfile" ) >/dev/null 2>&1
+    local shell_code=$?
+    [[ "$shell_code" == "$bin_code" ]] || { no "$label: binary exit $bin_code, shell $shell_code"; failed=1; }
+    cmp -s <(stamp_free "$shell_tree/$outfile") <(stamp_free "$bin_tree/$outfile") || { no "$label: $outfile differs from the shell's (beyond the timestamp)"; failed=1; }
+    cmp -s "$shell_tree/$outfile.htpasswd" "$bin_tree/$outfile.htpasswd" || { no "$label: $outfile.htpasswd differs from the shell's"; failed=1; }
+    rm -rf "$shell_tree"
   else
-    ok "$label: $outfile and its .htpasswd equal the shell's, byte for byte"
+    # The sidecars carry no leading dot: `.env.*` is gitignored, so a recorded `.env.new` could not
+    # be committed under its own name and is stored as `env.new`.
+    if [[ "$outfile" == "alt.env" ]]; then sidecar="$CAPTURES/secrets-generate-out/mutated"; else sidecar="$CAPTURES/secrets-generate-default/mutated"; fi
+    local recorded="${outfile#.}"
+    cmp -s <(stamp_free "$bin_tree/$outfile") <(stamp_free "$sidecar/$recorded") || { no "$label: $outfile differs from the recorded shell output"; failed=1; }
+    cmp -s "$bin_tree/$outfile.htpasswd" "$sidecar/$recorded.htpasswd" || { no "$label: $outfile.htpasswd differs from the recorded shell output"; failed=1; }
+    [[ "$bin_code" == 0 ]] || { no "$label: binary exit $bin_code"; failed=1; }
   fi
-  rm -rf "$shell_tree" "$bin_tree"
+  rm -rf "$bin_tree"
+  [[ "$failed" -eq 0 ]] && ok "$label: $outfile and its .htpasswd equal the shell's, byte for byte"
 }
 
 # `--generate` answers in the binary itself: a tree with scripts/__secrets-rotate.sh removed must still
@@ -161,12 +173,16 @@ check_shim_generate() {
   rm -rf "$tree"
 }
 
-# Every `secrets-generate` row the class captured is the binary's answer too: the class's own list,
-# replayed here so this test fails when a row is added to the class and not answered.
+# Every `secrets-generate` and `secrets-apply` row the class captured is the binary's answer too:
+# the class's own list, replayed here so this test fails when a row is added to the class and not
+# answered. The PTY rows (`stub-tty-*`) and the `--push` rows whose order names the mktemp stub
+# are driven by the class check itself (both need a pseudo-terminal or the class's order file);
+# they are skipped here rather than re-implemented a second way.
 check_rows_by_binary() {
   local leaf row scenario args tree code
   while IFS=$'\t' read -r leaf row _ scenario _ args; do
-    [[ "$leaf" == "secrets-generate" ]] || continue
+    case "$leaf" in secrets-generate | secrets-apply) ;; *) continue ;; esac
+    case "$scenario" in stub-tty-*) continue ;; esac
     tree="$(sandbox_tree "${scenario#stub-}")"
     read -r -a argv <<<"${args:-}"
     scenario_env "${scenario#stub-}" "$tree"
@@ -177,6 +193,60 @@ check_rows_by_binary() {
     rm -rf "$tree"
     compare "$row" "$code" "$row answers in Rust"
   done <"$CASES"
+}
+
+# The three files `--apply` rewrites must equal the shell's bytes. Two identical fresh trees: the
+# shell script run in one (when it is still shipped — the capture is the reference after its
+# deletion) and the binary in the other; nothing is normalised. The sidecar files under
+# `secrets-apply-ok/mutated/` are the shell's output, recorded when the row was captured.
+check_apply_mutations() {
+  local shell_tree bin_tree file failed=0
+  bin_tree="$(sandbox_tree apply-ok)"
+  scenario_env apply-ok "$bin_tree"
+  ( cd "$bin_tree" && env "${SCENARIO_ENV[@]}" CMS_REPO_ROOT="$bin_tree" "$SECRETS_BIN" --apply ) >/dev/null 2>&1
+  # The sidecars carry a name git does not ignore: a bare `config.toml` is gitignored, so the
+  # recorded shell output is `config.toml.expected`, `admin-panel.env` and `config.funnel.htpasswd`.
+  for file in config.toml admin-panel/.env config/funnel.htpasswd; do
+    case "$file" in
+      admin-panel/.env) local expected="$CAPTURES/secrets-apply-ok/mutated/admin-panel.env" ;;
+      config/funnel.htpasswd) local expected="$CAPTURES/secrets-apply-ok/mutated/config.funnel.htpasswd" ;;
+      *) local expected="$CAPTURES/secrets-apply-ok/mutated/config.toml.expected" ;;
+    esac
+    if ! cmp -s "$bin_tree/$file" "$expected"; then
+      no "apply mutations: the binary's $file differs from the shell's"
+      failed=1
+    fi
+  done
+  # When the shell script is still shipped, run it in a second identical tree and compare the two
+  # outputs directly: the sidecar above was taken from exactly that run.
+  if [[ -f "$REPO_ROOT/scripts/__secrets-rotate.sh" ]]; then
+    shell_tree="$(sandbox_tree apply-ok)"
+    scenario_env apply-ok "$shell_tree"
+    ( cd "$shell_tree" && env "${SCENARIO_ENV[@]}" bash "$shell_tree/scripts/__secrets-rotate.sh" --apply ) >/dev/null 2>&1
+    for file in config.toml admin-panel/.env config/funnel.htpasswd; do
+      cmp -s "$shell_tree/$file" "$bin_tree/$file" || { no "apply mutations: shell and binary $file differ"; failed=1; }
+    done
+    rm -rf "$shell_tree"
+  fi
+  rm -rf "$bin_tree"
+  [[ "$failed" -eq 0 ]] && ok "apply mutations: config.toml, admin-panel/.env and config/funnel.htpasswd equal the shell's"
+}
+
+# `--apply` answers in the binary itself: a tree with scripts/__secrets-rotate.sh removed still
+# rewrites config.toml, so a relay to the script would be caught here.
+check_apply_without_script() {
+  local tree
+  tree="$(sandbox_tree apply-ok)"
+  rm -f "$tree/scripts/__secrets-rotate.sh"
+  scenario_env apply-ok "$tree"
+  ( cd "$tree" && env "${SCENARIO_ENV[@]}" CMS_REPO_ROOT="$tree" "$SECRETS_BIN" --apply ) >"$SB/stdout" 2>"$SB/stderr"
+  local code=$?
+  if [[ "$code" -eq 0 ]] && grep -q '^POSTGRES_PASSWORD = "newpg"$' "$tree/config.toml"; then
+    ok "cms secrets --apply works without scripts/__secrets-rotate.sh (no relay)"
+  else
+    no "cms secrets --apply without scripts/__secrets-rotate.sh exited $code"
+  fi
+  rm -rf "$tree"
 }
 
 ensure_binary
@@ -192,6 +262,8 @@ check_generate_bytes generate alt.env "cms secrets --generate --out writes the s
 check_generate_without_script
 check_shim_generate
 check_rows_by_binary
+check_apply_mutations
+check_apply_without_script
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [[ "$fail" -eq 0 ]] && printf 'ALL PASS\n'
 [[ "$fail" -eq 0 ]]

@@ -1,11 +1,12 @@
-//! `./cms secrets`: the argument surface, the read-only `--audit` and `--generate` are answered here;
-//! `--apply` is still relayed to `scripts/__secrets-rotate.sh` with its arguments and stdio untouched.
+//! `./cms secrets`: the argument surface, the read-only `--audit`, `--generate` and the `--apply`
+//! rotation are all answered here by `cms-secrets`.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 
 use cms_cli::secrets::USAGE;
+use cms_cli::secrets_apply;
 use cms_cli::secrets_audit;
 use cms_cli::secrets_generate;
 
@@ -25,15 +26,21 @@ fn main() -> ExitCode {
     match parse(&args) {
         Parsed::Answered(code) => code,
         Parsed::Run(Mode::Audit, _) => audit(),
-        Parsed::Run(Mode::Generate, out) => generate(out),
-        Parsed::Run(Mode::Apply, _) => relay(&args),
+        Parsed::Run(Mode::Generate, swallowed) => generate(swallowed.out),
+        Parsed::Run(Mode::Apply, queued) => apply(queued),
     }
 }
 
 enum Parsed {
     Answered(ExitCode),
-    /// The `--out` value the loop swallowed last, when it swallowed one.
-    Run(Mode, Option<String>),
+    /// The values the loop swallowed: `--out` (last one) and the `--push` targets in order.
+    Run(Mode, Swallowed),
+}
+
+#[derive(Default)]
+struct Swallowed {
+    out: Option<String>,
+    push: Vec<String>,
 }
 
 /// The script's argument loop, in its order: the last of `--audit|--generate|--apply` wins,
@@ -41,7 +48,7 @@ enum Parsed {
 /// other argument is refused with the script's own message.
 fn parse(args: &[String]) -> Parsed {
     let mut mode: Option<Mode> = None;
-    let mut out: Option<String> = None;
+    let mut swallowed = Swallowed::default();
     let mut index = 0;
     while index < args.len() {
         let arg = args[index].as_str();
@@ -50,21 +57,27 @@ fn parse(args: &[String]) -> Parsed {
             "--generate" => (Some(Mode::Generate), 1),
             "--apply" => (Some(Mode::Apply), 1),
             "--out" if index + 1 < args.len() => {
-                out = Some(args[index + 1].clone());
+                swallowed.out = Some(args[index + 1].clone());
                 (None, 2)
             }
-            "--push" if index + 1 < args.len() => (None, 2),
+            "--push" if index + 1 < args.len() => {
+                swallowed.push.push(args[index + 1].clone());
+                (None, 2)
+            }
             "--out" => return unbound(483),
             "--push" => return unbound(484),
             "--help" | "-h" => return Parsed::Answered(usage(ExitCode::SUCCESS)),
-            _ if arg.starts_with("--push=") => (None, 1),
+            _ if arg.starts_with("--push=") => {
+                swallowed.push.push(arg["--push=".len()..].to_owned());
+                (None, 1)
+            }
             _ => return refuse(arg),
         };
         mode = step.or(mode);
         index += width;
     }
     match mode {
-        Some(mode) => Parsed::Run(mode, out),
+        Some(mode) => Parsed::Run(mode, swallowed),
         None => Parsed::Answered(usage(ExitCode::from(1))),
     }
 }
@@ -127,28 +140,16 @@ fn generate(out: Option<String>) -> ExitCode {
     answer.code
 }
 
-fn relay(args: &[String]) -> ExitCode {
+/// `--apply` is answered here too: the tree `CMS_REPO_ROOT` names, the last `--out` and every
+/// `--push` target the parse loop swallowed.
+fn apply(swallowed: Swallowed) -> ExitCode {
     let Some(root) = repo_root() else {
         let _ = std::io::stderr()
             .write_all(b"cms-secrets: cannot locate the repository root (set CMS_REPO_ROOT)\n");
         return ExitCode::from(2);
     };
-    let script = root.join(SCRIPT);
-    match Command::new("bash").arg(&script).args(args).status() {
-        Ok(status) => ExitCode::from(exit_byte(&status)),
-        Err(error) => {
-            let message = format!("cms-secrets: cannot run {}: {error}\n", script.display());
-            let _ = std::io::stderr().write_all(message.as_bytes());
-            ExitCode::from(2)
-        }
-    }
-}
-
-fn exit_byte(status: &std::process::ExitStatus) -> u8 {
-    status
-        .code()
-        .and_then(|code| u8::try_from(code).ok())
-        .unwrap_or(1)
+    let request = secrets_apply::request(&root, swallowed.out, swallowed.push);
+    secrets_apply::apply(&request)
 }
 
 /// The tree the audit reads: `CMS_REPO_ROOT` (the shim pins it to its own directory) and otherwise
