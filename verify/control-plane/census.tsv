@@ -50,7 +50,7 @@ scripts/__nginx_funnel_identity.sh	82	docs,tests,docker-compose.yml	rust-service
 scripts/__nginx_sse.sh	19	scripts,tests,docker-compose.yml	rust-service
 scripts/__offsite-sync.sh	376	tui,docs,tests	rust-cli
 scripts/__owner_url.sh	28	makefile,docs,tests	rust-cli
-scripts/__panel_action.sh	35	cms,panel	rust-cli
+scripts/__panel_action.sh	35	backend,panel	rust-cli
 scripts/__pr_comment.sh	68	tests,workflows/ci.yml	rust-service
 scripts/__preflight.sh	1068	backend,tui,scripts,makefile,docs,tests	rust-cli
 scripts/__ranking_credentials.sh	309	backend,scripts,tests	rust-cli

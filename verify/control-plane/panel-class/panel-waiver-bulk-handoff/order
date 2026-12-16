@@ -1,0 +1,1 @@
+cwd=<tree>/admin-panel args=src/cli/main.ts waiver bulk --review-by 2027-01-31 --dry-run

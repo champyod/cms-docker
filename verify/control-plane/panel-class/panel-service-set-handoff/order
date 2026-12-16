@@ -1,0 +1,1 @@
+cwd=<tree>/admin-panel args=src/cli/main.ts registry service set --name n --role Worker --host h

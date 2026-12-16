@@ -165,13 +165,12 @@ if [[ $# -ge 2 && "$1" == "db" && ( "${2:-}" == "init" || "${2:-}" == "sync" || 
 fi
 
 # `panel <area> <verb> [args]` performs a panel action itself, in-process, with no panel server
-# up — never by calling panel HTTP. scripts/__panel_action.sh is the single authority for how the
-# action runs (bun inside the panel package, importing the same module the panel's server actions
-# wrap); this shim only routes the verb and propagates the exit code, so a refused write stops here.
+# up — never by calling panel HTTP. The verb is Rust (`backend/crates/cms-cli`): the binary answers the
+# argument surface (`admin-panel/src/cli/panel.ts`) and hands a valid command to the entry inside the
+# panel package, with the script's argv, cwd and exit code, so a refused shape or write stops here.
 if [[ $# -ge 1 && "$1" == "panel" ]]; then
-  _panel_rc=0
-  bash scripts/__panel_action.sh "${@:2}" || _panel_rc=$?
-  exit "$_panel_rc"
+  _bin="$(rust_bin cms-panel cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
 # `verify <verb> [args]` runs the migration proof layer itself: it must work with no service up. The verb

@@ -5,6 +5,7 @@ pub mod db;
 pub mod dbaddr;
 pub mod docker;
 pub mod dotenv;
+pub mod panel;
 pub mod secrets;
 pub mod secrets_audit;
 

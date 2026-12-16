@@ -1,0 +1,1 @@
+cwd=<tree>/admin-panel args=src/cli/main.ts config show 9 --reason reason-two

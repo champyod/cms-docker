@@ -17,6 +17,12 @@
 # That is the one approved difference between the shell answer and the Rust one.
 # The `secrets` captures are re-baselined the same way: the script's usage line names `__secrets-rotate.sh`
 # and the operator types `./cms secrets`.
+# The `panel` captures: a valid shape's answer is the entry's (`bun src/cli/main.ts`, stubbed in the
+# sandbox), and `scripts/__panel_action.sh` is the shell reference for the bun and entry refusals.
+# The parser's own answers (usage for no argument or a help word, and every `cms panel: <message>`
+# refusal) cannot be taken from the shell here: `main.ts` needs `admin-panel/node_modules` to run,
+# which this checkout does not install, so those rows are re-baselined from `panel.ts` / `main.ts`
+# (`ref` is `-`) and their capture is a recorded baseline, never re-recorded.
 # The `config` captures carry no approved difference: `scripts/__config_sync.sh` prints only its own log
 # lines, so every row of that class is the script's bytes verbatim. Its rows run in the class's sandbox
 # trees (`classes/config/sandbox.sh`, scenario `dry-run`) and the stub `openssl` there is driven by
@@ -59,6 +65,9 @@ SCENARIO_STUB_LOG=""
 SCENARIO_STUB_CONFIRM=""
 SCENARIO_STUB_FAIL_TARGET=""
 SCENARIO_STUB_DIR=""
+SCENARIO_STUB_CODE=""
+SCENARIO_SANDBOX_HOME=""
+NO_BUN_GUARD=""
 
 cleanup() {
   [[ -z "$workdir" ]] || rm -rf "$workdir"
@@ -117,13 +126,34 @@ make_sandbox() {
       STUB_CONFIRM) SCENARIO_STUB_CONFIRM="$value" ;;
       STUB_FAIL_TARGET) SCENARIO_STUB_FAIL_TARGET="$value" ;;
       CMS_STUB_DIR) SCENARIO_STUB_DIR="$value" ;;
+      STUB_CODE) SCENARIO_STUB_CODE="$value" ;;
+      CMS_SANDBOX_HOME) SCENARIO_SANDBOX_HOME="$value" ;;
+      # A sandbox that has a stub `bun` on PATH prints this so the row's HOME is pinned at the
+      # tree's empty directory and BUN_INSTALL is unset: the box's own `~/.bun/bin/bun` must not be
+      # the candidate the shell or the binary resolves. Any value arms it.
+      CMS_SANDBOX_NO_BUN) [[ -z "$value" ]] || NO_BUN_GUARD="$value" ;;
       *) fail "sandbox $class printed an unknown name: $key" ;;
     esac
   done < <(bash "$script" "$scenario")
   [[ -n "$tree" && -d "$tree" ]] || fail "sandbox $class built no tree for $scenario"
 }
 
+# Every scenario's switches are cleared before the next row reads its own, so a switch one sandbox
+# prints (a stub's exit code, a pinned HOME) never leaks into a row whose sandbox does not print it.
+reset_switches() {
+  SCENARIO_STUB_RUNNING=""
+  SCENARIO_STUB_PSQL=""
+  SCENARIO_STUB_LOG=""
+  SCENARIO_STUB_CONFIRM=""
+  SCENARIO_STUB_FAIL_TARGET=""
+  SCENARIO_STUB_DIR=""
+  SCENARIO_STUB_CODE=""
+  SCENARIO_SANDBOX_HOME=""
+  NO_BUN_GUARD=""
+}
+
 pick_where() {
+  reset_switches
   case "$1" in
     none) where="$ROOT" ;;
     no-env) make_tree; where="$tree" ;;
@@ -154,10 +184,17 @@ run_cmd() {
 # Both modes speak the same environment contract into the command string: the sandbox's stubs on PATH,
 # the scenario's switches as variables, and the repo root pinned for the binary.
 row_command() {
-  local where="$1" target="$2"
-  printf "cd '%s' && PATH='%s/bin:$PATH' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' %s" \
-    "$where" "$where" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
-    "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$target"
+  local where="$1" target="$2" home_set="" bun_guard=""
+  # A row whose answer depends on which `bun` is resolved runs with the real installs cleared, so
+  # the sandbox stub is the only candidate; BUN_INSTALL is unset rather than emptied because the
+  # script tests `${BUN_INSTALL:+...}`, which an empty value passes.
+  [[ -z "$NO_BUN_GUARD" ]] || bun_guard="env -u BUN_INSTALL HOME='$where/empty-home' "
+  # A sandbox that prints CMS_SANDBOX_HOME pins HOME there (and unsets BUN_INSTALL) for the row, so a
+  # lookup of `$BUN_INSTALL/bin/bun` or `~/.bun/bin/bun` finds nothing on a box where bun is installed.
+  [[ -z "$SCENARIO_SANDBOX_HOME" ]] || home_set="env -u BUN_INSTALL HOME='$SCENARIO_SANDBOX_HOME' "
+  printf "cd '%s' && %s%sPATH='%s/bin:$PATH' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' %s" \
+    "$where" "$bun_guard" "$home_set" "$where" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
+    "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$SCENARIO_STUB_CODE" "$target"
 }
 
 normalise() {
@@ -174,6 +211,13 @@ capture_leaf() {
     local argv
     read -r -a argv <<<"${args:-}"
     mkdir -p "$captures/$row"
+    # A row whose `ref` is `-` has no shell run to take its answer from: the answer comes from the
+    # entry's own source (`admin-panel/src/cli/panel.ts` / `main.ts`, which need node_modules to
+    # run), so its capture is a recorded baseline and a recapture leaves it where it is.
+    if [[ "$ref" == "-" ]]; then
+      printf '%s: %s kept (no shell reference)\n' "$label" "$row"
+      continue
+    fi
     pick_where "$env"
     workdir="$(mktemp -d)"
     set +e

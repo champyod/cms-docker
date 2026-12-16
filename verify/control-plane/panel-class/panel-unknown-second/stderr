@@ -1,0 +1,69 @@
+cms panel: registry service takes set or remove, not "add"
+usage: cms panel <command> [args]
+
+Every command performs the write itself — the panel does not have to be running — and files it
+under the `root` actor wherever the write records an actor, exactly as the panel files the same
+action.
+
+The registry (roles, pull policies and ports are the panel's own vocabulary):
+  registry bind <service> --contest <id|none>
+        Point a registry row at the contest its shard serves. 'none' clears it; a row whose role
+        must name a contest (ProxyService) is refused by the same check the panel form runs.
+  registry service set --name <name> --role <role> --host <host> --db-profile <profile>
+                        [--shard <n>] [--http-port <n>] [--rpc-port <n>] [--contest <id|none>]
+                        [--image <ref>] [--pull-policy <always|missing|never>] [--disabled]
+                        [--id <row>]
+        Create a service row, or correct the row --id names. Unstated fields take the panel
+        form's own defaults: shard 0, profile 'default', pull policy 'missing', enabled.
+  registry service remove <id>
+        Delete a service row by id.
+  registry wiring set --from <service-id> --to <service-id> --relation <relation>
+                      [--disabled] [--id <row>]
+        Create a wiring, or correct the one --id names.
+  registry wiring remove <id>
+  registry exposure set --service <service-id> [--path </path>] [--hostname <host>]
+                        [--tailnet <node>] [--no-tls] [--id <row>]
+        Create an exposure, or correct the one --id names. An omitted path is the root location.
+  registry exposure remove <id>
+
+The board:
+  config show <contest-id> --reason <text>
+        Put a contest on the ranking board.
+  config end <config-id>... --reason <text>
+        Take one or more shown targets off the board. The rows are kept, so their author and
+        reason survive.
+  override add --contest <id> --kind <kind> --action <action> [--value <text>]
+               [--key <key>]... --reason <text>
+        File a ranking override. One --key files one row; several file the whole selection in one
+        write, which is what the panel's bulk surface does. --key is the board's encoded handle
+        ('*' for the whole-board ranking kind, where it may be omitted); --value carries the
+        rename/score/pin argument.
+  override end <override-id>... --reason <text>
+        End one or more ranking overrides.
+
+A contest's roster and its accounts:
+  contest task attach <contest-id> --task <id>[,<id>...]
+        Put tasks on a contest. A task already on it refuses the whole selection.
+  contest task detach <contest-id> --task <id>[,<id>...]
+        Take tasks off a contest. A task not on it refuses the whole selection.
+  contest accounts rotate <contest-id> --user <id>[,<id>...] [--team <id>] --reason <text>
+        Rotate the display usernames of the selected accounts and, when --team is given, set that
+        team on the same participations — one transaction, as the panel's day-two action runs it.
+
+The patching surface's decisions:
+  waiver create --source <diun|rootfs|osv> --match <finding-key|cve> --review-by <date> --reason <text>
+        File a waiver for a finding. --review-by is the date the decision is reviewed and must be
+        in the future: the contract makes a waiver a decision with a date, and an expiry that has
+        already passed would be an approval that was never true.
+  waiver end <waiver-id> --reason <text>
+        End a waiver. The row keeps its reason and gains the ending time.
+  waiver bulk --review-by <date> [--dry-run]
+        File one waiver per kernel CVE no host can reach, from the stored reachability verdict.
+        Reachable and unknown CVEs are refused and counted rather than skipped. --dry-run prints
+        the same plan and writes nothing.
+
+Kinds, verbs, roles and targets are the panel's own lists (lib/ranking-override-verbs,
+lib/ranking-config, lib/service-wiring-contract, lib/security/patching): anything outside them is
+refused here rather than filed as a row the board, the registry or the patching surface cannot
+read.
+

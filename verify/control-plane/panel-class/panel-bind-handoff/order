@@ -1,0 +1,1 @@
+cwd=<tree>/admin-panel args=src/cli/main.ts registry bind cms-proxy-1 --contest 9

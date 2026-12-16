@@ -1,0 +1,1 @@
+cwd=<tree>/admin-panel args=src/cli/main.ts task attach 9 --task 4,5
