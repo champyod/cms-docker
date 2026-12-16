@@ -383,9 +383,9 @@ cmd_apply() {
   fi
 
   # Regenerate .env from config.toml
-  if [[ "$toml_updated" -eq 1 ]] && [[ -f "scripts/__config_sync.sh" ]]; then
+  if [[ "$toml_updated" -eq 1 ]] && [[ -x ./cms ]]; then
     log_info "Regenerating .env via config sync"
-    bash scripts/__config_sync.sh || log_warn "config sync failed — manual intervention may be needed"
+    ./cms config sync || log_warn "config sync failed — manual intervention may be needed"
   fi
 
   # Grace ordering: remotes carry the new secrets before local stacks

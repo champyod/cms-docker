@@ -294,10 +294,11 @@ fn admin_primary_path(vars: &Vars) -> Result<String, String> {
     }
 }
 
-/// The published vhost map for a tree whose front config sits at `root/config/grader.nginx.conf`,
-/// with no environment lookup: the sync reads its variables from config.toml alone.
+/// The published vhost map for a tree whose front config sits at `root/config/grader.nginx.conf`.
+/// The route table reads `ADMIN_PRIMARY_ROUTE_ENABLED` from the environment, the way the shell's
+/// `__domain_routes.sh` did, so the panel-mirror lever still reaches the map.
 pub fn vhost_lines(root: &std::path::Path, doc: &Doc) -> Result<String, String> {
-    let mut lines = map::published(doc, &|_| None)?;
+    let mut lines = map::published(doc, &|name| std::env::var(name).ok())?;
     if let Ok(text) = std::fs::read_to_string(root.join("config/grader.nginx.conf")) {
         lines.extend(map::claimed_hostnames(&text));
     }

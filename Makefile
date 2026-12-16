@@ -114,7 +114,7 @@ help:
 env:
 	@echo "[deprecated] 'make env' is now an alias for './cms config sync'"
 	@echo "  Edit config.toml, then run: ./cms config sync"
-	@bash scripts/__config_sync.sh
+	@./cms config sync
 
 # WHY: `up -d` replaces a container when its image or config moves, so the proxy reloads after.
 DOMAIN_PROXY_RELOAD := bash scripts/__domain_proxy_reload.sh
@@ -604,7 +604,7 @@ lint:
 	fi
 	@if command -v docker >/dev/null 2>&1; then \
 		echo "→ compose config validation"; \
-		bash scripts/__config_sync.sh --no-secrets >/dev/null 2>&1 || { echo "config sync failed — using dummy env vars" >&2; }; \
+		./cms config sync --no-secrets >/dev/null 2>&1 || { echo "config sync failed — using dummy env vars" >&2; }; \
 		if [ -f .env ]; then \
 			env_args=(--env-file .env); \
 		else \

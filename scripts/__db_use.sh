@@ -136,8 +136,8 @@ main() {
       # them into [db_default] first — switching before that names a section the
       # sync would not resolve.
       echo "config.toml uses the old layout (no [db_*] sections yet) — migrating POSTGRES_* into [db_default] first." >&2
-      echo "Running './cms config sync' (scripts/__config_sync.sh) as the migration step..." >&2
-      if ! bash scripts/__config_sync.sh; then
+      echo "Running './cms config sync' as the migration step..." >&2
+      if ! ./cms config sync; then
         echo "Error: migration failed — ACTIVE_DATABASE was NOT switched and .env was not rewritten. Fix the error above, then retry (or run './cms config sync' on its own)." >&2
         exit 1
       fi
@@ -171,7 +171,7 @@ main() {
 
   switch_active_profile "$name" || exit 1
 
-  if ! bash scripts/__config_sync.sh; then
+  if ! ./cms config sync; then
     echo "Error: ACTIVE_DATABASE is now \"${name}\" in config.toml, but './cms config sync' failed — .env may still describe the previous profile. Fix the error above, then run './cms config sync'." >&2
     exit 1
   fi

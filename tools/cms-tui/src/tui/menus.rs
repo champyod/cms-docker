@@ -18,6 +18,13 @@ fn cmd(key: DispatchKey, args: &[&str]) -> String {
                 format!("make {make_target} {}", args.join(" "))
             }
         }
+        DispatchTarget::Verb(verb) => {
+            if args.is_empty() {
+                format!("./cms {verb}")
+            } else {
+                format!("./cms {verb} {}", args.join(" "))
+            }
+        }
     }
 }
 

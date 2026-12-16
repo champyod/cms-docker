@@ -18,7 +18,11 @@ ok() { pass=$((pass + 1)); printf '  ok   %s\n' "$1"; }
 no() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 
 mkdir -p "$TEST_ROOT/config"
+# shellcheck source=/dev/null
+source "$REPO_ROOT/tests/__lib/config_sync_harness.sh"
 cp "$REPO_ROOT/config.toml.example" "$TEST_ROOT/config.toml.example"
+mkdir -p "$TEST_ROOT/admin-panel/src/lib"
+cp "$REPO_ROOT/admin-panel/src/lib/testcase-limits.ts" "$TEST_ROOT/admin-panel/src/lib/"
 cp "$REPO_ROOT/config/"*.sample.toml "$TEST_ROOT/config/" 2>/dev/null || true
 cat > "$TEST_ROOT/config.toml" <<'TOML'
 [core]
@@ -30,7 +34,7 @@ ACCESS_METHOD = "public_port"
 ACCESS_METHOD = "domain"
 TOML
 
-CMS_DOCKER_ROOT="$TEST_ROOT" bash "$REPO_ROOT/scripts/__config_sync.sh" > "$TEST_ROOT/out.log" 2>&1 || true
+run_config_sync "$TEST_ROOT" > "$TEST_ROOT/out.log" 2>&1 || true
 
 printf '\n== a key in two sections is written once, from the first ==\n'
 count="$(grep -c '^ACCESS_METHOD=' "$TEST_ROOT/.env" 2>/dev/null || printf '0')"

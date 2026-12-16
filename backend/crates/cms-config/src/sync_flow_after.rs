@@ -94,6 +94,7 @@ fn write_env(
     }
     write_root(root, ".env", env_text, true)?;
     sync_split::migrate(root, doc, text, env_text);
+    crate::sync_flow::persist(root, text, flags);
     write_root(root, "admin-panel/.env", panel_text, true)?;
     let _ = generated;
     Ok(())

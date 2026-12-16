@@ -154,7 +154,9 @@ if git -C "${REPO_ROOT}" grep -qF -e "${FALLBACK_NEEDLE}" -- scripts docker-comp
 else
   ok "no script falls back to the branch tag"
 fi
-for renderer in scripts/__config_sync.sh scripts/__preflight.sh scripts/__render_expose.sh scripts/__smoke-test.sh; do
+# The config sync runs in Rust now, so the renderer that writes the registry compose is the
+# Rust base-compose writer; the three shell renderers stay on the shell path.
+for renderer in backend/crates/cms-config/src/base_compose.rs scripts/__preflight.sh scripts/__render_expose.sh scripts/__smoke-test.sh; do
   if grep -qF 'IMG_TAG:-unpinned' "${REPO_ROOT}/${renderer}"; then
     ok "${renderer} resolves an unset selector to the sentinel"
   else
@@ -215,10 +217,11 @@ else
 fi
 # The escape matters: the generated file must carry the expression for compose to resolve against
 # the deployment's .env, so the sync writes `\${IMG_TAG:-unpinned}` and never a resolved tag.
-if grep -qF 'image: ghcr.io/champyod/cms-docker-core:\${IMG_TAG:-unpinned}' "${REPO_ROOT}/scripts/__config_sync.sh"; then
+# The sync is the Rust writer now; its default image line lives in base_compose.rs.
+if grep -qF 'ghcr.io/champyod/cms-docker-core:${IMG_TAG:-unpinned}' "${REPO_ROOT}/backend/crates/cms-config/src/base_compose.rs"; then
   ok "the generated registry compose is written with the sentinel fallback, unresolved"
 else
-  no "the generated registry compose is written with the sentinel fallback, unresolved (got: $(grep -n 'image_line="    image: ghcr.io/champyod' "${REPO_ROOT}/scripts/__config_sync.sh" | cut -c1-150))"
+  no "the generated registry compose is written with the sentinel fallback, unresolved (got: $(grep -n 'ghcr.io/champyod/cms-docker-core' "${REPO_ROOT}/backend/crates/cms-config/src/base_compose.rs" | cut -c1-150))"
 fi
 
 printf '\n== a fresh config seed cannot select a movable ref ==\n'

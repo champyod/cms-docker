@@ -7,7 +7,7 @@ import type { DeployMeta } from '@/lib/deploy-operation-store';
 
 const execPromise = util.promisify(exec);
 
-const CONFIG_SYNC_COMMAND = 'bash scripts/__config_sync.sh';
+const CONFIG_SYNC_COMMAND = './cms config sync';
 
 export async function runConfigSync(): Promise<void> {
   await execPromise(CONFIG_SYNC_COMMAND, { cwd: getRepoRoot() });

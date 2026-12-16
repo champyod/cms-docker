@@ -257,8 +257,8 @@ pub enum Commands {
     },
     /// Config lifecycle (`config <sync|edit|show>`).
     ///
-    /// `sync` forwards trailing flags (`--dry-run`, `--no-secrets`) to
-    /// `scripts/__config_sync.sh`; `edit`/`show` take none.
+    /// `sync` forwards trailing flags (`--dry-run`, `--no-secrets`) to the Rust
+    /// `./cms config sync`; `edit`/`show` take none.
     Config {
         #[arg(value_enum)]
         sub: ConfigSub,

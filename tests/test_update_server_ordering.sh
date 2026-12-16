@@ -50,10 +50,11 @@ done
 printf '#!/usr/bin/env bash\nexit 0\n' > "${SB}/scripts/__preflight.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "${SB}/scripts/__backup.sh"
 # The real sync renders from the registry and would fail without a config; the ordering
-# between the schema sync and the stack restart is what this suite reads.
-printf '#!/usr/bin/env bash\nexit 0\n' > "${SB}/scripts/__config_sync.sh"
+# between the schema sync and the stack restart is what this suite reads. The sync is the
+# Rust verb `./cms config sync` now, so the stub is the shim.
+printf '#!/usr/bin/env bash\nexit 0\n' > "${SB}/cms"
 printf '#!/usr/bin/env bash\nexit 0\n' > "${SB}/scripts/__apply_sql.sh"
-chmod +x "${SB}/bin/"* "${SB}/scripts/"*.sh
+chmod +x "${SB}/bin/"* "${SB}/scripts/"*.sh "${SB}/cms"
 
 first_line() { # <file> <ere>
   grep -nE "$2" "$1" 2>/dev/null | head -n1 | cut -d: -f1

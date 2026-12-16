@@ -285,7 +285,8 @@ if CMS_RANKING_USERNAME=grader CMS_RANKING_PASSWORD="$(usable_password)" \
 else
   no "a core config with no ranking URL is left alone rather than demanding a pair"
 fi
-if grep -qF 'render-core' "${REPO_ROOT}/scripts/__config_sync.sh"; then
+# The sync is the Rust binary now: the render-core relay lives in the Rust sync flow.
+if grep -qF '"render-core"' "${REPO_ROOT}/backend/crates/cms-config/src/sync_flow_after.rs"; then
   ok "the config sync runs the proxy-side render"
 else
   no "the config sync runs the proxy-side render"

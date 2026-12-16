@@ -229,7 +229,7 @@ make prisma-sync || log_die "make prisma-sync failed."
 # previous release's, and skips the registry artifacts when it is — the one migration it waits on
 # is applied just above. Nothing else re-renders them, so they are rendered here.
 log "Rendering the registry artifacts against the migrated schema..."
-bash scripts/__config_sync.sh || log_die "config sync failed after the schema sync."
+./cms config sync || log_die "config sync failed after the schema sync."
 
 log "Restarting services..."
 if [ "$DEPLOY_TYPE" = "img" ]; then

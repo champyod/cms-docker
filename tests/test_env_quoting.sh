@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/test_env_quoting.sh — guard the .env value-quoting contract.
 #
-# WHY this suite exists: scripts/__config_sync.sh used to write TOML values unquoted,
+# WHY this suite exists: the config sync used to write TOML values unquoted,
 # so `FUNNEL_REALM = "CMS restricted"` produced the .env line
 # `FUNNEL_REALM=CMS restricted`. Sourcing that line makes the shell treat the tail as a
 # command (`restricted: command not found`) and leaves FUNNEL_REALM UNSET — the value
@@ -9,7 +9,7 @@
 # default over it. A credential with a space, `$`, `#`, a quote or a backslash is lost
 # the same way, with no default to hide it.
 #
-# It runs the REAL generator against a scratch config.toml through CMS_DOCKER_ROOT, so
+# It runs the REAL sync binary against a scratch config.toml through CMS_REPO_ROOT, so
 # the worktree's own .env is never touched, and it needs no docker.
 #
 # Usage: bash tests/test_env_quoting.sh
@@ -17,7 +17,9 @@ set -u
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
-GENERATOR="${ROOT}/scripts/__config_sync.sh"
+# The sync is the Rust binary now; the harness resolves and builds it once.
+# shellcheck source=/dev/null
+source "${ROOT}/tests/__lib/config_sync_harness.sh"
 BASH_BIN="$(command -v bash)"
 
 # The suite collects failures instead of aborting on the first one, so it must undo the
@@ -48,7 +50,10 @@ check_eq() { # label expected actual
 # ---------------------------------------------------------------------------
 # 1. Scratch config.toml + run the real generator against it
 # ---------------------------------------------------------------------------
-mkdir -p "${WORK}/admin-panel"
+mkdir -p "${WORK}/admin-panel/src/lib"
+# The Rust sync derives the proxy body cap from the panel's own upload-limit module, so the
+# scratch tree carries a copy of it.
+cp "${ROOT}/admin-panel/src/lib/testcase-limits.ts" "${WORK}/admin-panel/src/lib/"
 cat > "${WORK}/config.toml" <<'TOML'
 [core]
 SIMPLE_VALUE = "img"
@@ -79,7 +84,7 @@ WORKER_SHARD = 0
 TOML
 
 printf '== generating .env from a scratch config.toml ==\n'
-if ! CMS_DOCKER_ROOT="$WORK" "$BASH_BIN" "$GENERATOR" --no-secrets >"${WORK}/gen.log" 2>&1; then
+if ! run_config_sync "$WORK" --no-secrets >"${WORK}/gen.log" 2>&1; then
   bad "generator exited non-zero"
   sed 's/^/        /' "${WORK}/gen.log"
   printf '\n== summary ==\nPASS: %d  FAIL: %d\n' "$PASS" "$FAIL"

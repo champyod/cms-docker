@@ -61,6 +61,25 @@ impl Runner {
         Ok(status.code().unwrap_or(-1))
     }
 
+    /// Runs the repo's `./cms <verb> <args>` shim in the repo root.
+    ///
+    /// The shim pins `CMS_REPO_ROOT` to its own directory and execs the Rust binary the verb
+    /// lives in, so a catalog entry names the operator-facing verb, never a retired script.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err` if the shim fails to spawn.
+    pub fn run_verb(&self, verb: &str, args: &[&str]) -> Result<i32, RunError> {
+        let shim = self.cwd.join("cms");
+        let mut cmd = Command::new(&shim);
+        cmd.current_dir(&self.cwd).arg(verb).args(args);
+        let status = cmd.status().map_err(|source| RunError::Spawn {
+            program: shim.display().to_string(),
+            source,
+        })?;
+        Ok(status.code().unwrap_or(-1))
+    }
+
     /// Runs `scripts/<script>` via `bash` in the repo root.
     ///
     /// All `scripts/__*.sh` are bash (shebang, arrays, `local`); spawning a

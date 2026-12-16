@@ -120,6 +120,9 @@ pub enum DispatchTarget {
     Script(&'static str),
     /// A `Makefile` target.
     Make(&'static str),
+    /// A verb a Rust binary owns: the repo's `./cms <verb> <args>` shim routes it, so the
+    /// catalog names the operator-facing verb, never the script the migration retired.
+    Verb(&'static str),
 }
 
 /// Returns the declared target for `key` via the single catalog table.

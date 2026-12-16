@@ -10,8 +10,12 @@ SQL_FILE="${REPO_ROOT}/admin-panel/prisma/sql/20260820119000_admin_role_password
 GEN_SQL="${REPO_ROOT}/admin-panel/prisma/sql/20260820110000_generated_roles.sql"
 OWNER_SQL="${REPO_ROOT}/admin-panel/prisma/sql/20260820130000_admin_owner_separation.sql"
 APPLY="${REPO_ROOT}/scripts/__apply_sql.sh"
-SYNC="${REPO_ROOT}/scripts/__config_sync.sh"
 ENGINE="${REPO_ROOT}/scripts/__update_engine.sh"
+# The config sync is the Rust binary now (the shim routes `./cms config sync` to it); the harness
+# resolves and builds it once.
+# shellcheck source=/dev/null
+source "${REPO_ROOT}/tests/__lib/config_sync_harness.sh"
+SECRETS_RS="${REPO_ROOT}/backend/crates/cms-config/src/sync_secrets.rs"
 COMPOSE="${REPO_ROOT}/docker-compose.yml"
 EXAMPLE="${REPO_ROOT}/config.toml.example"
 
@@ -36,7 +40,7 @@ check_literal() { # <label> <fixed string> <file>
 # ── 1. Shell syntax ─────────────────────────────────────────────────────────────────────────
 printf '== changed shell scripts parse ==\n'
 GENERATOR="${REPO_ROOT}/scripts/__generate_role_sql.sh"
-for script in "$APPLY" "$SYNC" "$ENGINE" "$GENERATOR"; do
+for script in "$APPLY" "$ENGINE" "$GENERATOR"; do
   if bash -n "$script" 2>"$TEST_ROOT/syntax.err"; then
     ok "bash -n ${script#"$REPO_ROOT"/}"
   else
@@ -106,7 +110,7 @@ for key in ADMIN_LOGIN_PASSWORD ADMIN_READ_PASSWORD ADMIN_SECURITY_PASSWORD; do
   else
     no "[admin] ${key} says it is generated on first sync"
   fi
-  check_grep "generate_secret_for has an arm for ${key}" "^[[:space:]]*${key}\\)[[:space:]]+gen_hex32" "$SYNC"
+  check_literal "the secret allowlist owns ${key}" "\"${key}\"" "$SECRETS_RS"
   check_grep "VAR_SPECS lists ${key} as a hex32 secret" "\\|${key}\\|secret\\|\\|hex32" "$ENGINE"
 done
 
@@ -286,11 +290,15 @@ STUB
 chmod +x "$NODOCKER/docker"
 cp "$EXAMPLE" "$TEST_ROOT/sync/config.toml.example"
 cp "${REPO_ROOT}/config/"*.sample.toml "$TEST_ROOT/sync/config/" 2>/dev/null || true
+# The Rust sync derives the proxy body cap from the panel's own upload-limit module.
+mkdir -p "${TEST_ROOT}/sync/admin-panel/src/lib"
+cp "${REPO_ROOT}/admin-panel/src/lib/testcase-limits.ts" "${TEST_ROOT}/sync/admin-panel/src/lib/"
 
 run_sync() { # <tag>
   (
     cd "$TEST_ROOT/sync" || exit 1
-    PANEL_UID="$(id -u)" PANEL_GID="$(id -g)" DOCKER_UID="$(id -u)" PATH="$NODOCKER:$PATH" CMS_DOCKER_ROOT="$TEST_ROOT/sync" bash "$SYNC"
+    PANEL_UID="$(id -u)" PANEL_GID="$(id -g)" DOCKER_UID="$(id -u)" PATH="$NODOCKER:$PATH" \
+      run_config_sync "$TEST_ROOT/sync"
   ) > "$TEST_ROOT/sync-$1.log" 2>&1
 }
 env_val() { awk -F= -v k="$1" '$1==k { sub(/^[^=]*=/, ""); print; exit }' "$2" 2>/dev/null; }

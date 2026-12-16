@@ -22,6 +22,15 @@ fn run_target(runner: &Runner, key: DispatchKey, args: &[&str]) -> i32 {
             eprintln!("cms error: make {target} failed to spawn: {err}");
             1
         }),
+        Some(DispatchTarget::Verb(verb)) => {
+            let (word, rest) = verb.split_once(' ').unwrap_or((verb, ""));
+            let mut argv: Vec<&str> = rest.split_whitespace().collect();
+            argv.extend_from_slice(args);
+            runner.run_verb(word, &argv).unwrap_or_else(|err| {
+                eprintln!("cms error: cms {verb} failed to spawn: {err}");
+                1
+            })
+        }
         None => {
             eprintln!("cms error: no dispatch target for {key:?}");
             1

@@ -149,7 +149,6 @@ db_calls() { # <file>
 # asked for through ./cms, so it acts as the CLI identity.
 AFFECTED=(
   "__restore.sh:DB_ACTOR_SYSTEM_MIGRATION"
-  "__config_sync.sh:DB_ACTOR_SYSTEM_MIGRATION"
   "__contest_set_active.sh:DB_ACTOR_SYSTEM_CLI"
 )
 
@@ -191,6 +190,28 @@ for entry in "${AFFECTED[@]}"; do
     no "${entry%%:*}: the actor is set in SQL: ${prefixed}"
   fi
 done
+
+# The config sync runs in Rust now (backend/crates/cms-config wiring_db.rs): every query it sends
+# goes through `docker exec -e PGPASSWORD -e PGOPTIONS`, and the PGOPTIONS constant carries the
+# migration identity the shell script used. That is the same contract the loop above checks for
+# the shell call sites.
+WIRING_DB="${ROOT}/backend/crates/cms-config/src/wiring_db.rs"
+if grep -qE 'PGOPTIONS: &str = "-c cms\.actor=system:migration"' "$WIRING_DB"; then
+  ok "config sync (Rust): wiring_db.rs announces the migration identity in PGOPTIONS"
+else
+  no "config sync (Rust): wiring_db.rs does not announce the migration identity"
+fi
+if grep -qF '.env(DB_ACTOR, PGOPTIONS)' "$WIRING_DB" &&
+  grep -qF '"exec"' "$WIRING_DB" && grep -qF '"PGPASSWORD"' "$WIRING_DB"; then
+  ok "config sync (Rust): the identity rides the docker exec child environment, not its argv"
+else
+  no "config sync (Rust): the docker exec call does not hand over the identity"
+fi
+if grep -cE 'cms\.actor' "$WIRING_DB" | grep -qv '^1$'; then
+  no "config sync (Rust): cms.actor appears more than once — the identity is also set in SQL"
+else
+  ok "config sync (Rust): nothing sets the actor in SQL — the identity rides the connection"
+fi
 
 # The dashboard reads two STRICT tables and cannot source the library (it must not inherit its
 # strict mode), so it spells the CLI identity itself. That copy is pinned here so it cannot drift.

@@ -14,7 +14,9 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
-SYNC="${REPO_ROOT}/scripts/__config_sync.sh"
+# The sync is the Rust binary now; the harness resolves and builds it once.
+# shellcheck source=/dev/null
+source "${REPO_ROOT}/tests/__lib/config_sync_harness.sh"
 PREFLIGHT="${REPO_ROOT}/scripts/__preflight.sh"
 TEMPLATE="${REPO_ROOT}/config/grader.nginx.conf.template"
 DOMAIN_SH="${REPO_ROOT}/scripts/__domain.sh"
@@ -40,7 +42,9 @@ ALLOWLIST="$(grep -oE "envsubst '[^']*'" "${DOMAIN_SH}" | head -1 | sed -e "s/^e
 make_tree() { # <dir> <panel cap line> <infra section body>
   local dir="$1" panel_line="$2" infra="$3"
   rm -rf "${dir}"
-  mkdir -p "${dir}/config" "${dir}/admin-panel" "${dir}/scripts"
+  mkdir -p "${dir}/config" "${dir}/admin-panel/src/lib" "${dir}/scripts"
+  # The Rust sync derives the proxy body cap from the panel's own upload-limit module.
+  cp "${PANEL_LIMITS}" "${dir}/admin-panel/src/lib/"
   cp "${REPO_ROOT}/config.toml.example" "${dir}/config.toml.example"
   cp "${REPO_ROOT}/config/cms.sample.toml" "${dir}/config/" 2>/dev/null || true
   cp "${REPO_ROOT}/cms" "${dir}/cms" 2>/dev/null || true
@@ -62,7 +66,7 @@ make_tree() { # <dir> <panel cap line> <infra section body>
 }
 
 run_sync() { # <dir>
-  ( cd "$1" && CMS_DOCKER_ROOT="$1" bash "${SYNC}" ) > "$1/sync.log" 2>&1
+  run_config_sync "$1" > "$1/sync.log" 2>&1
 }
 
 env_value() { # <dir> <key>
@@ -70,54 +74,63 @@ env_value() { # <dir> <key>
 }
 
 printf '\n== the derivation itself: the floor comes from the panel cap ==\n'
-# The three functions are lifted out of the sync and driven directly. WHY: the sync backfills
-# every key the example documents before it renders, so the "operator set no proxy cap" state is
-# unreachable through a real run — and it is the state the derivation exists for.
-awk '
-  /^# The panel.s bulk-upload limits, read from the module that enforces them\./ { grab = 1 }
-  /^# One place the CMS_DOMAIN fallback lives/ { grab = 0 }
-  grab { print }
-' "${SYNC}" > "${WORK}/derive-fns.sh"
+# The derivation is driven through the real sync, in a tree whose config.toml carries the
+# operator's pair directly. WHY a tree per case: the derivation is a refusal or a floor that has to
+# be shown on a run, and the sync is the Rust binary now.
 derive_run() { # <panel cap> <configured proxy cap or empty>
-  (
-    . "${WORK}/derive-fns.sh"
-    # The lift resolved the module path against its own temp location, not against the repo.
-    _PANEL_LIMITS_TS="${PANEL_LIMITS}"
-    log_die() { printf 'DIE: %s\n' "$*"; exit 9; }
-    log_info() { printf 'INFO: %s\n' "$*"; }
-    declare -gA __TOML=()
-    __TOML[admin.MAX_TESTCASE_UPLOAD_BYTES]="$1"
-    [[ -z "$2" ]] || __TOML[infra.PROXY_MAX_BODY_SIZE]="$2"
-    derive_proxy_body_size || exit $?
-    printf 'VALUE:%s\n' "${__TOML[infra.PROXY_MAX_BODY_SIZE]:-}"
-  ) 2>&1
+  local dir="${WORK}/derive-$RANDOM-$RANDOM"
+  mkdir -p "${dir}/config" "${dir}/admin-panel/src/lib" "${dir}/scripts"
+  cp "${REPO_ROOT}/config.toml.example" "${dir}/config.toml.example"
+  cp "${REPO_ROOT}/config/"*.sample.toml "${dir}/config/" 2>/dev/null || true
+  cp "${PANEL_LIMITS}" "${dir}/admin-panel/src/lib/"
+  {
+    printf '[core]\n'
+    printf 'COMPOSE_PROJECT_NAME = "test-project"\n'
+    printf 'ACTIVE_DATABASE = "default"\n'
+    printf 'POSTGRES_HOST = "database"\n'
+    printf 'POSTGRES_PORT = 5432\n'
+    printf 'POSTGRES_DB = "testdb"\n'
+    printf 'POSTGRES_USER = "testuser"\n'
+    printf 'POSTGRES_PASSWORD = "realsecret123456"\n'
+    printf 'POSTGRES_BACKUP_PASSWORD = "backupsecret123456"\n'
+    printf 'POSTGRES_HOST_AUTH_METHOD = "md5"\n'
+    printf '\n[admin]\n'
+    printf 'MAX_TESTCASE_UPLOAD_BYTES = %s\n' "$1"
+    printf '\n[infra]\n'
+    printf 'PROXY_MAX_BODY_SIZE = "%s"\n' "$2"
+  } > "${dir}/config.toml"
+  ( PATH="${dir}/bin:${PATH}" run_config_sync "${dir}" ) > "${dir}/sync.log" 2>&1
+  local rc=$?
+  printf 'RC:%s\n' "${rc}"
+  printf 'VALUE:%s\n' "$(sed -n 's/^PROXY_MAX_BODY_SIZE=//p' "${dir}/.env" 2>/dev/null | tail -1)"
+  tail -1 "${dir}/sync.log"
 }
 OUT="$(derive_run "${PANEL_CAP}" "")"; RC=$?
-if [[ "$RC" -eq 0 ]] && grep -qF "VALUE:${EXPECTED_FLOOR_MIB}M" <<<"${OUT}"; then
+if grep -qF 'RC:0' <<<"${OUT}" && grep -qF "VALUE:${EXPECTED_FLOOR_MIB}M" <<<"${OUT}"; then
   ok "an empty proxy cap renders the derived floor (${EXPECTED_FLOOR_MIB}M)"
 else
   no "an empty proxy cap renders the derived floor (want ${EXPECTED_FLOOR_MIB}M, got: $(printf '%s' "${OUT}" | tr '\n' ' '))"
 fi
 OUT="$(derive_run "${PANEL_CAP}" 100M)"; RC=$?
-if [[ "$RC" -eq 0 ]] && grep -qF "VALUE:100M" <<<"${OUT}"; then
+if grep -qF 'RC:0' <<<"${OUT}" && grep -qF "VALUE:100M" <<<"${OUT}"; then
   ok "a proxy cap above the floor is rendered as set"
 else
   no "a proxy cap above the floor is rendered as set (got: $(printf '%s' "${OUT}" | tr '\n' ' '))"
 fi
 OUT="$(derive_run "${PANEL_CAP}" 10M)"; RC=$?
-if [[ "$RC" -ne 0 ]] && grep -qF "below ${EXPECTED_FLOOR_MIB}M" <<<"${OUT}"; then
+if grep -qF 'RC:1' <<<"${OUT}" && grep -qF "below ${EXPECTED_FLOOR_MIB}M" <<<"${OUT}"; then
   ok "a proxy cap below the floor is refused with the floor named"
 else
   no "a proxy cap below the floor is refused with the floor named (got: $(printf '%s' "${OUT}" | tr '\n' ' '))"
 fi
 OUT="$(derive_run 104857600 100M)"; RC=$?
-if [[ "$RC" -ne 0 ]] && grep -qF "below 102M" <<<"${OUT}"; then
+if grep -qF 'RC:1' <<<"${OUT}" && grep -qF "below 102M" <<<"${OUT}"; then
   ok "raising the panel cap raises the floor a 100M proxy cap no longer meets"
 else
   no "raising the panel cap raises the floor (got: $(printf '%s' "${OUT}" | tr '\n' ' '))"
 fi
 OUT="$(derive_run 2097152 10M)"; RC=$?
-if [[ "$RC" -eq 0 ]] && grep -qF "VALUE:10M" <<<"${OUT}"; then
+if grep -qF 'RC:0' <<<"${OUT}" && grep -qF "VALUE:10M" <<<"${OUT}"; then
   ok "a small panel cap needs a small floor, so 10M is enough"
 else
   no "a small panel cap needs a small floor (got: $(printf '%s' "${OUT}" | tr '\n' ' '))"

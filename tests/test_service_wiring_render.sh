@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tests/test_service_wiring_render.sh — pin scripts/__config_sync.sh's wiring render step.
+# tests/test_service_wiring_render.sh — pin the config sync's wiring render step.
 #
 # WHY the real renderer behind a stub database: the SQL belongs to the stub, but the
 # generated routes must come from the shipped service-wiring-cli, so this test fails
@@ -12,7 +12,10 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
-SYNC="${REPO_ROOT}/scripts/__config_sync.sh"
+# The sync is the Rust binary now (the shim routes `./cms config sync` to it); the harness
+# resolves and builds it once.
+# shellcheck source=/dev/null
+source "${REPO_ROOT}/tests/__lib/config_sync_harness.sh"
 
 pass=0
 fail=0
@@ -36,7 +39,6 @@ new_sandbox() {
   sed -e 's|^DOMAIN_NAME = ""|DOMAIN_NAME = "a.example.com"|' \
     "${SB}/config.toml.example" > "${SB}/config.toml"
   cp "${REPO_ROOT}/config/cms.sample.toml" "${SB}/config/" 2>/dev/null || true
-  cp "${SYNC}" "${SB}/scripts/"
   cp -r "${REPO_ROOT}/scripts/__lib/." "${SB}/scripts/__lib/"
   # The sync sources the route table for the front's own vhosts, so the sandbox needs the
   # table and the SSE definition that table sources in turn.
@@ -49,6 +51,8 @@ new_sandbox() {
   cp "${REPO_ROOT}/admin-panel/src/lib/service-wiring-artifacts.ts" "${SB}/admin-panel/src/lib/"
   cp "${REPO_ROOT}/admin-panel/src/lib/service-wiring-apply.ts" "${SB}/admin-panel/src/lib/"
   cp "${REPO_ROOT}/admin-panel/src/lib/service-wiring-front-vhosts.ts" "${SB}/admin-panel/src/lib/"
+  # The Rust sync derives the proxy body cap from the panel's own upload-limit module.
+  cp "${REPO_ROOT}/admin-panel/src/lib/testcase-limits.ts" "${SB}/admin-panel/src/lib/"
   printf '%s' "${4:-$PAYLOAD}" > "${SB}/payload.json"
   # The registry rows the compose renderer reads, one row per line. Kept in a file rather
   # than spliced through sed because a row is pipe-separated and sed's delimiter here is |.
@@ -95,8 +99,8 @@ run_sync() { # [<ADMIN_PRIMARY_ROUTE_ENABLED>]
   : > "${SB}/sql.log"
   # The panel's mirror on the contest vhost is a lever (L02/F-001): the default render must not
   # publish /admin there, and the lever is what keeps the mirrored line provable.
-  CMS_DOCKER_ROOT="${SB}" ADMIN_PRIMARY_ROUTE_ENABLED="${1:-0}" PATH="${SB}/bin:${PATH}" \
-    bash "${SYNC}" > "${SB}/sync.log" 2>&1
+  ADMIN_PRIMARY_ROUTE_ENABLED="${1:-0}" PATH="${SB}/bin:${PATH}" \
+    run_config_sync "${SB}" > "${SB}/sync.log" 2>&1
 }
 
 echo "=== Test 1: rows present renders the generated route artifacts ==="

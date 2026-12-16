@@ -69,6 +69,6 @@ for key, val in vals.items():
         out.append(f'{key} = {val}')
 toml.write_text('\n'.join(out) + '\n')
 PYEOF
-bash scripts/__config_sync.sh --no-secrets" || return 1
+./cms config sync --no-secrets" || return 1
   echo "[INFO] secrets pushed to $target and re-synced"
 }

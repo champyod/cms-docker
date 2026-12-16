@@ -31,8 +31,12 @@ tree=""
 make_tree() {
   tree="$(mktemp -d)"
   mkdir -p "$tree/scripts/__lib" "$tree/config" "$tree/admin-panel/src/lib" "$tree/bin" "$tree/.stub"
-  cp "$ROOT/scripts/__config_sync.sh" "$ROOT/scripts/__domain_routes.sh" \
-    "$ROOT/scripts/__nginx_sse.sh" "$ROOT/scripts/__admin_panel_target.sh" "$tree/scripts/"
+  # The retired `scripts/__config_sync.sh` is no longer shipped; the sync runs in Rust now, so a
+  # missing script is not a sandbox failure — only the files that exist are copied.
+  for file in __config_sync.sh __domain_routes.sh __nginx_sse.sh __admin_panel_target.sh; do
+    [[ -f "$ROOT/scripts/$file" ]] || continue
+    cp "$ROOT/scripts/$file" "$tree/scripts/"
+  done
   cp "$ROOT/scripts/__lib/common.sh" "$tree/scripts/__lib/"
   cp "$ROOT/config.toml.example" "$tree/"
   cp "$ROOT/config/cms.sample.toml" "$ROOT/config/cms.ranking.sample.toml" "$tree/config/"

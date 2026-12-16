@@ -311,7 +311,7 @@ PYEOF
 
   # WHY not 2>/dev/null: that discards the sync's own [WARN]/[ERROR] lines and
   # preflight failures, so a failure arrives with no stated cause.
-  bash scripts/__config_sync.sh --no-secrets || log_warn "config sync after fleet_save failed"
+  ./cms config sync --no-secrets || log_warn "config sync after fleet_save failed"
 
   # Both files must now carry the fleet. The sync is the only writer of .env, so
   # a row missing from it after a successful sync means the two files will drift

@@ -24,9 +24,13 @@ new_sandbox() {
   SANDBOXES+=("${SB}")
   mkdir -p "${SB}/scripts" "${SB}/bin"
   cp "${DB_USE}" "${SB}/scripts/"
-  cat > "${SB}/scripts/__config_sync.sh" <<'STUB'
+  # `./cms config sync` is the Rust verb the shim routes; the stub records that the
+  # switch ran it, without touching a real backend.
+  cat > "${SB}/cms" <<'STUB'
 #!/usr/bin/env bash
-printf '%s\n' "sync" >> "${STUB_SYNC_LOG:-/dev/null}"
+case "$*" in
+  "config sync") printf '%s\n' "sync" >> "${STUB_SYNC_LOG:-/dev/null}" ;;
+esac
 exit 0
 STUB
   cat > "${SB}/bin/docker" <<'STUB'
@@ -39,7 +43,7 @@ STUB
 printf '%s\n' "$*" >> "${STUB_MAKE_LOG:-/dev/null}"
 exit 0
 STUB
-  chmod +x "${SB}/scripts/__db_use.sh" "${SB}/scripts/__config_sync.sh" "${SB}/bin/docker" "${SB}/bin/make"
+  chmod +x "${SB}/scripts/__db_use.sh" "${SB}/cms" "${SB}/bin/docker" "${SB}/bin/make"
   : > "${SB}/sync.log"
   : > "${SB}/make.log"
 }

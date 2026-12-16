@@ -20,7 +20,7 @@ SANDBOXES=()
 cleanup() { rm -rf "${SANDBOXES[@]+"${SANDBOXES[@]}"}"; }
 trap cleanup EXIT
 
-# Sandbox holding the script, its library, a fake .env and stubbed docker/make/config-sync.
+# Sandbox holding the script, its library, a fake .env and stubbed docker/make/cms.
 new_sandbox() {
   SB="$(mktemp -d)"
   SANDBOXES+=("${SB}")
@@ -34,7 +34,9 @@ POSTGRES_PASSWORD=testpass
 POSTGRES_DB=cmsdb
 ENV
 
-  cat > "${SB}/scripts/__config_sync.sh" <<'STUB'
+  # `./cms config sync` is the Rust verb; nothing in this script calls it, so the stub
+  # only records that it was never reached.
+  cat > "${SB}/cms" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "sync" >> "${STUB_SYNC_LOG:-/dev/null}"
 exit 0
@@ -70,7 +72,7 @@ printf '%s\n' "$*" >> "${STUB_MAKE_LOG:-/dev/null}"
 exit 0
 STUB
 
-  chmod +x "${SB}/scripts/__contest_set_active.sh" "${SB}/scripts/__config_sync.sh" \
+  chmod +x "${SB}/scripts/__contest_set_active.sh" "${SB}/cms" \
     "${SB}/bin/docker" "${SB}/bin/make"
   : > "${SB}/sync.log"
   : > "${SB}/make.log"
