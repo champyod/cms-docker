@@ -202,6 +202,14 @@ if [[ $# -ge 1 && "$1" == "secrets" ]]; then
   CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
 fi
 
+# `funnel <setup|remove|status|passwd>` is Rust (`backend/crates/cms-cli`): the binary answers every
+# sub-verb itself — `.env` funnel ports, the htpasswd file, the tailscale calls and the
+# client-identity read of the rendered config.
+if [[ $# -ge 1 && "$1" == "funnel" ]]; then
+  _bin="$(rust_bin cms-funnel cms-cli)" || exit 1
+  CMS_REPO_ROOT="$PWD" exec "$_bin" "${@:2}"
+fi
+
 # Bare `backup` is Rust (`backend/crates/cms-cli`): the `make backup` dispatcher — a running
 # `cms-monitor` container takes the backup through `docker exec`, otherwise `scripts/__backup.sh`
 # runs directly under `BACKUP_HOST_DIR` (default `<repo>/backups`), otherwise the recipe's refusal.

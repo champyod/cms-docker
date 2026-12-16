@@ -1,0 +1,3 @@
+tailscale status --json
+tailscale funnel --bg --https=8443 http://127.0.0.1:8892
+tailscale funnel --bg --https=10000 http://127.0.0.1:8893

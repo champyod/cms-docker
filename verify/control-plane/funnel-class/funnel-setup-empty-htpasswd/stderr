@@ -1,0 +1,1 @@
+[FAIL] no valid credentials in config/funnel.htpasswd — run: ./cms funnel passwd <user>

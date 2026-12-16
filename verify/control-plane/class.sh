@@ -58,6 +58,14 @@
 # sandbox (`classes/status/sandbox.sh`), where the stub `docker` answers every subcommand from
 # `STUB_STATUS_LIST` (`name:service:privileged` entries) and fails `ps -q` on `STUB_STATUS_PS_FAIL=1`;
 # `cms-status` takes no verb word, so `verb_arg = no`, and each row's `order` pins the docker argv.
+# The `funnel` class's captures come from `scripts/__funnel.sh` before its deletion, in the class's
+# sandbox (`classes/funnel/sandbox.sh`), where the stub `tailscale`/`docker`/`openssl` answer from the
+# scenario's `STUB_*` switches and log their argv. `cms-funnel` takes the sub-verb first, so the class
+# is `verb_arg = no`. Two rows are re-baselined (the script printed its own `$0` as `<tree>/scripts/__funnel.sh`):
+#   usage: <tree>/scripts/__funnel.sh passwd <user> [password]  ->  usage: ./cms funnel passwd <user> [password]
+#   usage: <tree>/scripts/__funnel.sh [setup|remove|status|passwd <user> [pw]]
+#                                                        ->  usage: ./cms funnel [setup|remove|status|passwd <user> [pw]]
+# Every other row is the script's bytes verbatim.
 #
 #
 # Row columns: `leaf  row  verb  env  ref  binary_args`. `ref` is the shell shape the answer was taken
@@ -129,6 +137,16 @@ SCENARIO_STUB_SCRIPT_CODE=""
 # comma separated) and whether `ps -q` fails, so the host-privilege row can be driven to UNKNOWN.
 SCENARIO_STUB_STATUS_LIST=""
 SCENARIO_STUB_STATUS_PS_FAIL=""
+# The `funnel` class's switches: the stub `tailscale`'s status JSON, serve-status text and the port
+# whose funnel call fails; the stub `docker`'s rendered config file, htpasswd answer and exit code;
+# the stub `openssl`'s blank-answer flag; and the container override `status` reads.
+SCENARIO_STUB_TAILSCALE_JSON=""
+SCENARIO_STUB_SERVE_STATUS=""
+SCENARIO_STUB_FUNNEL_FAIL_ON=""
+SCENARIO_STUB_PROXY_CONTAINER=""
+SCENARIO_STUB_OPENSSL_BLANK=""
+SCENARIO_STUB_DOCKER_CONFIG=""
+SCENARIO_STUB_DOCKER_HTPASSWD=""
 # A `tool`-class scenario's extra environment as `NAME=value` assignments (space-separated), e.g.
 # the inherited value a `.env` has to win over.
 SCENARIO_STUB_ENV=""
@@ -210,6 +228,13 @@ make_sandbox() {
       STUB_ENV) SCENARIO_STUB_ENV="$value" ;;
       STUB_STATUS_LIST) SCENARIO_STUB_STATUS_LIST="$value" ;;
       STUB_STATUS_PS_FAIL) SCENARIO_STUB_STATUS_PS_FAIL="$value" ;;
+      STUB_TAILSCALE_JSON) SCENARIO_STUB_TAILSCALE_JSON="$value" ;;
+      STUB_SERVE_STATUS) SCENARIO_STUB_SERVE_STATUS="$value" ;;
+      STUB_FUNNEL_FAIL_ON) SCENARIO_STUB_FUNNEL_FAIL_ON="$value" ;;
+      STUB_PROXY_CONTAINER) SCENARIO_STUB_PROXY_CONTAINER="$value" ;;
+      STUB_OPENSSL_BLANK) SCENARIO_STUB_OPENSSL_BLANK="$value" ;;
+      STUB_DOCKER_CONFIG) SCENARIO_STUB_DOCKER_CONFIG="$value" ;;
+      STUB_DOCKER_HTPASSWD) SCENARIO_STUB_DOCKER_HTPASSWD="$value" ;;
       CMS_SANDBOX_HOME) SCENARIO_SANDBOX_HOME="$value" ;;
       # A sandbox that prints CMS_SANDBOX_PATH runs the row with exactly that PATH instead of the
       # tree's `bin` first on the caller's PATH: a row that asks what happens with no `openssl`
@@ -257,6 +282,13 @@ reset_switches() {
   SCENARIO_STUB_ENV=""
   SCENARIO_STUB_STATUS_LIST=""
   SCENARIO_STUB_STATUS_PS_FAIL=""
+  SCENARIO_STUB_TAILSCALE_JSON=""
+  SCENARIO_STUB_SERVE_STATUS=""
+  SCENARIO_STUB_FUNNEL_FAIL_ON=""
+  SCENARIO_STUB_PROXY_CONTAINER=""
+  SCENARIO_STUB_OPENSSL_BLANK=""
+  SCENARIO_STUB_DOCKER_CONFIG=""
+  SCENARIO_STUB_DOCKER_HTPASSWD=""
 }
 
 pick_where() {
@@ -311,11 +343,11 @@ row_command() {
   # A sandbox that prints CMS_SANDBOX_HOME pins HOME there (and unsets BUN_INSTALL) for the row, so a
   # lookup of `$BUN_INSTALL/bin/bun` or `~/.bun/bin/bun` finds nothing on a box where bun is installed.
   [[ -z "$SCENARIO_SANDBOX_HOME" ]] || home_set="env -u BUN_INSTALL HOME='$SCENARIO_SANDBOX_HOME' "
-  printf "cd '%s' && %s%s%s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' STUB_BOUND='%s' STUB_COUNT='%s' STUB_ACTIVE='%s' STUB_TABLE='%s' STUB_SERVICES='%s' STUB_DOCKER_PS='%s' STUB_DOCKER_FILES='%s' STUB_DOCKER_TOOLS='%s' STUB_DOCKER_PROBES='%s' STUB_DOCKER_CODE='%s' STUB_SCRIPT_CODE='%s' STUB_STATUS_LIST='%s' STUB_STATUS_PS_FAIL='%s' %s" \
+  printf "cd '%s' && %s%s%s%sPATH='%s' STUB_RUNNING='%s' STUB_PSQL='%s' STUB_LOG='%s' STUB_FAIL_TARGET='%s' CONFIRM_DB_MIGRATE='%s' CMS_STUB_DIR='%s' STUB_CODE='%s' STUB_SYNC_CODE='%s' STUB_OLD_LAYOUT='%s' STUB_PS='%s' STUB_BOUND='%s' STUB_COUNT='%s' STUB_ACTIVE='%s' STUB_TABLE='%s' STUB_SERVICES='%s' STUB_DOCKER_PS='%s' STUB_DOCKER_FILES='%s' STUB_DOCKER_TOOLS='%s' STUB_DOCKER_PROBES='%s' STUB_DOCKER_CODE='%s' STUB_SCRIPT_CODE='%s' STUB_STATUS_LIST='%s' STUB_STATUS_PS_FAIL='%s' STUB_TAILSCALE_JSON='%s' STUB_SERVE_STATUS='%s' STUB_FUNNEL_FAIL_ON='%s' STUB_OPENSSL_BLANK='%s' STUB_DOCKER_CONFIG='%s' STUB_DOCKER_HTPASSWD='%s' FUNNEL_PROXY_CONTAINER='%s' %s" \
     "$where" "$bun_guard" "$home_set" "$admin_set" "$env_set" "$path_value" "$SCENARIO_STUB_RUNNING" "$SCENARIO_STUB_PSQL" "$SCENARIO_STUB_LOG" \
     "$SCENARIO_STUB_FAIL_TARGET" "$SCENARIO_STUB_CONFIRM" "$SCENARIO_STUB_DIR" "$SCENARIO_STUB_CODE" \
     "$SCENARIO_STUB_SYNC_CODE" "$SCENARIO_STUB_OLD_LAYOUT" "$SCENARIO_STUB_PS" "$SCENARIO_STUB_BOUND" \
-    "$SCENARIO_STUB_COUNT" "$SCENARIO_STUB_ACTIVE" "$SCENARIO_STUB_TABLE" "$SCENARIO_STUB_SERVICES" "$SCENARIO_STUB_DOCKER_PS" "$SCENARIO_STUB_DOCKER_FILES" "$SCENARIO_STUB_DOCKER_TOOLS" "$SCENARIO_STUB_DOCKER_PROBES" "$SCENARIO_STUB_DOCKER_CODE" "$SCENARIO_STUB_SCRIPT_CODE" "$SCENARIO_STUB_STATUS_LIST" "$SCENARIO_STUB_STATUS_PS_FAIL" "$target"
+    "$SCENARIO_STUB_COUNT" "$SCENARIO_STUB_ACTIVE" "$SCENARIO_STUB_TABLE" "$SCENARIO_STUB_SERVICES" "$SCENARIO_STUB_DOCKER_PS" "$SCENARIO_STUB_DOCKER_FILES" "$SCENARIO_STUB_DOCKER_TOOLS" "$SCENARIO_STUB_DOCKER_PROBES" "$SCENARIO_STUB_DOCKER_CODE" "$SCENARIO_STUB_SCRIPT_CODE" "$SCENARIO_STUB_STATUS_LIST" "$SCENARIO_STUB_STATUS_PS_FAIL" "$SCENARIO_STUB_TAILSCALE_JSON" "$SCENARIO_STUB_SERVE_STATUS" "$SCENARIO_STUB_FUNNEL_FAIL_ON" "$SCENARIO_STUB_OPENSSL_BLANK" "$SCENARIO_STUB_DOCKER_CONFIG" "$SCENARIO_STUB_DOCKER_HTPASSWD" "$SCENARIO_STUB_PROXY_CONTAINER" "$target"
 }
 
 normalise() {

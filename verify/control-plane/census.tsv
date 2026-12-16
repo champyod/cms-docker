@@ -28,7 +28,6 @@ scripts/__domain.sh	2174	tui,scripts,panel,docs,tests,docker-compose.domain.yml	
 scripts/__domain_proxy_reload.sh	62	tui,scripts,makefile,panel,docs,tests	rust-cli
 scripts/__domain_routes.sh	519	backend,scripts,docs,tests	rust-cli
 scripts/__fail2ban-setup.sh	247	makefile,tests	rust-cli
-scripts/__funnel.sh	159	tui,docs,tests	rust-cli
 scripts/__gates.sh	45	docs,tests,workflows/ci.yml	rust-service
 scripts/__generate_rls_sql.sh	497	scripts,makefile,panel,docs,tests	rust-cli
 scripts/__generate_role_sql.sh	337	panel,tests	rust-cli
@@ -60,7 +59,7 @@ scripts/__smoke-test.sh	615	tui,makefile,docs,tests	rust-cli
 scripts/__tailscale_serve.sh	168	cms,tui,docs	rust-cli
 scripts/__tui/__dashboard.sh	263	tests	rust-cli
 scripts/__tui/__engine.sh	222	scripts	rust-cli
-scripts/__tui/menus/__funnel.sh	49	tui,docs,tests	rust-cli
+scripts/__tui/menus/__funnel.sh	49	backend,docs,tests	rust-cli
 scripts/__tui/menus/__update-server.sh	32	tui,scripts,panel,docs,tests	rust-cli
 scripts/__tui/runners/__simple.sh	65	scripts	rust-cli
 scripts/__update-server.sh	411	tui,scripts,panel,docs,tests	rust-cli

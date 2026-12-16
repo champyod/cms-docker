@@ -1,0 +1,2 @@
+tailscale serve status
+docker exec cms-nginx-contest cat /etc/nginx/conf.d/default.conf

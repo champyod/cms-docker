@@ -1,0 +1,4 @@
+tailscale funnel --https=8443 off
+sudo tailscale funnel --https=8443 off
+tailscale funnel --https=10000 off
+sudo tailscale funnel --https=10000 off

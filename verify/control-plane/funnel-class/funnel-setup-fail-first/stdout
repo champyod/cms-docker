@@ -1,0 +1,1 @@
+[INFO] funnel :8443 -> 127.0.0.1:8892 (admin-panel, basic-auth protected)

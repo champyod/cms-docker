@@ -1,0 +1,3 @@
+[INFO] funnel :8443 -> 127.0.0.1:8892 (admin-panel, basic-auth protected)
+[INFO] funnel :10000 -> 127.0.0.1:8893 (ranking, basic-auth protected)
+[INFO] note: funnel serves only ports 443/8443/10000 — 443 is typically Portainer's

@@ -1,8 +1,8 @@
 use super::{
     CommandSpec, ARGS_CONTEST_ID, ARGS_DOMAIN_SETUP, ARGS_DOMAIN_VERB, ARGS_FUNNEL, ARGS_NONE,
-    ARGS_TAILSCALE, ARGS_WORKER, MAKE_CERT_TIMER_INSTALL, SCRIPT_DOMAIN, SCRIPT_FUNNEL,
+    ARGS_TAILSCALE, ARGS_WORKER, MAKE_CERT_TIMER_INSTALL, SCRIPT_DOMAIN,
     SCRIPT_TAILSCALE_SERVE, SCRIPT_UPDATE_SERVER, SCRIPT_WORKER_CGROUP, SCRIPT_WORKER_TUI,
-    VERB_CONFIG_SYNC, VERB_CONTEST_CREATE, VERB_CONTEST_SET_ACTIVE,
+    VERB_CONFIG_SYNC, VERB_CONTEST_CREATE, VERB_CONTEST_SET_ACTIVE, VERB_FUNNEL,
 };
 use crate::core::dispatch::{DispatchKey, DispatchTarget};
 
@@ -90,7 +90,7 @@ pub const FLEET_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::FunnelSetup,
-        target: DispatchTarget::Script(SCRIPT_FUNNEL),
+        target: DispatchTarget::Verb(VERB_FUNNEL),
         args: ARGS_FUNNEL,
         about: "Funnel setup",
         requires_tty: true,
@@ -99,7 +99,7 @@ pub const FLEET_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::FunnelPasswd,
-        target: DispatchTarget::Script(SCRIPT_FUNNEL),
+        target: DispatchTarget::Verb(VERB_FUNNEL),
         args: ARGS_FUNNEL,
         about: "Funnel passwd",
         requires_tty: true,
@@ -108,7 +108,7 @@ pub const FLEET_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::FunnelRemove,
-        target: DispatchTarget::Script(SCRIPT_FUNNEL),
+        target: DispatchTarget::Verb(VERB_FUNNEL),
         args: ARGS_FUNNEL,
         about: "Funnel remove",
         requires_tty: true,
@@ -117,7 +117,7 @@ pub const FLEET_CATALOG: &[CommandSpec] = &[
     },
     CommandSpec {
         key: DispatchKey::FunnelStatus,
-        target: DispatchTarget::Script(SCRIPT_FUNNEL),
+        target: DispatchTarget::Verb(VERB_FUNNEL),
         args: ARGS_FUNNEL,
         about: "Funnel status",
         requires_tty: false,

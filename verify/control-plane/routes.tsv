@@ -9,7 +9,7 @@ deploy	no	yes	yes
 doctor	yes	yes	yes
 domain	no	yes	yes
 fix	no	yes	yes
-funnel	no	yes	yes
+funnel	yes	yes	yes
 help	yes	yes	yes
 monitor	no	yes	yes
 panel	yes	no	yes

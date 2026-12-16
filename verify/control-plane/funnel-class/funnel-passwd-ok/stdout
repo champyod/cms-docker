@@ -1,0 +1,2 @@
+[INFO] credentials written to config/funnel.htpasswd (user: admin)
+[INFO] recreate the proxy to pick them up: ./cms deploy contest --img

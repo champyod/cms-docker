@@ -1,0 +1,4 @@
+--- planned funnel mapping ---
+  https://<node>.ts.net:8443   -> 127.0.0.1:8892   (admin-panel)
+  https://<node>.ts.net:10000  -> 127.0.0.1:8893   (ranking)
+  client identity:            PASS (both funnel gateways rewrite the client from the trusted hop)

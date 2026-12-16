@@ -9,6 +9,8 @@ pub mod db;
 pub mod dbaddr;
 pub mod docker;
 pub mod dotenv;
+pub mod funnel;
+pub mod funnel_script;
 pub mod panel;
 pub mod secrets;
 pub mod secrets_apply;

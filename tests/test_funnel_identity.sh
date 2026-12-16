@@ -17,7 +17,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 SNIPPET="${REPO_ROOT}/scripts/__nginx_funnel_identity.sh"
 RENDER="${REPO_ROOT}/scripts/__nginx-proxy-render.sh"
-FUNNEL="${REPO_ROOT}/scripts/__funnel.sh"
+FUNNEL="${REPO_ROOT}/backend/target/debug/cms-funnel"
 
 pass=0
 fail=0
@@ -26,6 +26,11 @@ no() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+
+# `./cms funnel` is Rust now: build the binary when missing or stale, as the other Rust suites do.
+if [[ ! -x "$FUNNEL" ]] || [[ -n "$(find "${REPO_ROOT}/backend/crates/cms-cli/src" -name '*.rs' -newer "$FUNNEL" -print -quit)" ]]; then
+  ( cd "${REPO_ROOT}/backend" && cargo build --offline -q -p cms-cli --bin cms-funnel ) || exit 1
+fi
 
 # --- gateway discovery ----------------------------------------------------------------------
 # A default route as the kernel writes it: destination 00000000, gateway a little-endian u32.
@@ -87,7 +92,7 @@ chmod +x "${WORK}/bin/tailscale"
 
 status_row() {
   env -i PATH="${WORK}/bin:${PATH}" HOME="${HOME:-/tmp}" CFG_FILE="$1" \
-    bash "$FUNNEL" status 2>&1 | grep 'client identity' || true
+    "$FUNNEL" status 2>&1 | grep 'client identity' || true
 }
 
 cat > "${WORK}/good.conf" <<'EOF'

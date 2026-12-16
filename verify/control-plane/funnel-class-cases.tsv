@@ -1,0 +1,26 @@
+leaf	row	verb	env	ref	binary_args
+funnel-status	funnel-status-pass	status	stub-status-pass	scripts/__funnel.sh	status
+funnel-status	funnel-status-warn	status	stub-status-warn	scripts/__funnel.sh	status
+funnel-status	funnel-status-not-rendered	status	stub-status-not-rendered	scripts/__funnel.sh	status
+funnel-status	funnel-status-unknown	status	stub-status-unknown	scripts/__funnel.sh	status
+funnel-status	funnel-status-no-htpasswd	status	stub-status-no-htpasswd	scripts/__funnel.sh	status
+funnel-status	funnel-status-invalid-htpasswd	status	stub-status-invalid-htpasswd	scripts/__funnel.sh	status
+funnel-status	funnel-default-status	status	stub-status-pass	scripts/__funnel.sh	
+funnel-setup	funnel-setup-ok	setup	stub-setup-ok	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-dotted	setup	stub-setup-dotted	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-no-fqdn	setup	stub-setup-no-fqdn	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-fail-first	setup	stub-setup-fail-first	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-no-tailscale	setup	stub-setup-no-tailscale	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-disabled	setup	stub-setup-disabled	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-no-env	setup	stub-setup-no-env	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-no-htpasswd	setup	stub-setup-no-htpasswd	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-invalid-htpasswd	setup	stub-setup-invalid-htpasswd	scripts/__funnel.sh	setup
+funnel-setup	funnel-setup-empty-htpasswd	setup	stub-setup-empty-htpasswd	scripts/__funnel.sh	setup
+funnel-remove	funnel-remove-ok	remove	stub-remove-ok	scripts/__funnel.sh	remove
+funnel-passwd	funnel-passwd-ok	passwd	stub-passwd-ok	scripts/__funnel.sh	passwd admin longenoughpw
+funnel-passwd	funnel-passwd-openssl-blank	passwd	stub-passwd-openssl-blank	scripts/__funnel.sh	passwd admin longenoughpw
+funnel-passwd	funnel-passwd-fallback-code7	passwd	stub-passwd-fallback-code7	scripts/__funnel.sh	passwd admin longenoughpw
+funnel-passwd	funnel-passwd-short	passwd	stub-passwd-short	scripts/__funnel.sh	passwd admin short
+funnel-passwd	funnel-passwd-colon	passwd	stub-passwd-colon	scripts/__funnel.sh	passwd a:b longenoughpw
+funnel-usage	funnel-passwd-no-user	passwd	stub-passwd-no-user	scripts/__funnel.sh	passwd
+funnel-usage	funnel-unknown-verb	status	stub-unknown-verb	scripts/__funnel.sh	nope

@@ -1,0 +1,2 @@
+openssl passwd -apr1 longenoughpw
+docker run --rm httpd:alpine htpasswd -nb admin longenoughpw
