@@ -33,7 +33,7 @@ services:
   # and the only other one besides certbot allowed to write the store at all.
   cert-bootstrap:
     logging: *cms-logging
-    image: nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
+    image: nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     container_name: grader-cert-bootstrap
     restart: "no"
     entrypoint: >
@@ -59,7 +59,7 @@ services:
 
   grader-nginx-proxy:
     logging: *cms-logging
-    image: nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
+    image: nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     container_name: grader-nginx-proxy
     restart: unless-stopped
     depends_on:

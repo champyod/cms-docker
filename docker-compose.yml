@@ -130,7 +130,7 @@ services:
   # PostgreSQL Database
   database:
     logging: *cms-logging
-    image: postgres:15@sha256:868b5ee219026c0f34c99d696d4494ccb3705cf1a18bed1e0b9de64d9c011ccd
+    image: postgres:15@sha256:3b20550d48c2ef3e63b1ad306b2189e13cea84344278a91d40ad1ece79ccea81
     container_name: cms-database
     restart: unless-stopped
     profiles:
@@ -511,7 +511,7 @@ services:
   # Optional contest front door (TLS via ENABLE_TLS=true).
   nginx-proxy:
     logging: *cms-logging
-    image: nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
+    image: nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     container_name: cms-nginx-contest
     restart: unless-stopped
     profiles:
