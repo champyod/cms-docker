@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { useState } from 'react';
 
-import { recalculateSubmission, toggleSubmissionOfficial } from '@/app/actions/submissions';
+import { recalculateSubmission, toggleSubmissionOfficial } from '@/lib/api/submissions';
 import { BulkActionBar } from '@/components/core/BulkActionBar';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ReasonDialog } from '@/components/core/ReasonDialog';

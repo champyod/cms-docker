@@ -223,3 +223,129 @@ export const submissionListResponseSchema = z.object({
   totalPages: z.number().int(),
   total: z.number().int(),
 });
+
+export const recalcTypeSchema = z.enum(['score', 'evaluation', 'full']);
+export type RecalcType = z.infer<typeof recalcTypeSchema>;
+
+export const recalcOptionsSchema = z.object({
+  reason: z.string(),
+  datasetId: z.number().int().optional(),
+});
+export type RecalcOptions = z.infer<typeof recalcOptionsSchema>;
+
+export const batchRecalcScopeSchema = z.object({
+  contestId: z.number().int().optional(),
+  taskId: z.number().int().optional(),
+  userId: z.number().int().optional(),
+});
+export type BatchRecalcScope = z.infer<typeof batchRecalcScopeSchema>;
+
+export const batchRecalcPreviewSchema = z.object({
+  matched: z.number().int(),
+  willProcess: z.number().int(),
+  capped: z.boolean(),
+  limit: z.number().int(),
+});
+export type BatchRecalcPreview = z.infer<typeof batchRecalcPreviewSchema>;
+
+export const batchRecalcPreviewResponseSchema = batchRecalcPreviewSchema.extend({
+  success: z.literal(true),
+});
+
+export const batchRecalcOutcomeSchema = z.object({
+  submissionId: z.number().int(),
+  ok: z.boolean(),
+  error: z.string().optional(),
+  datasetId: z.number().int().nullable().optional(),
+  timedOut: z.boolean().optional(),
+});
+
+export const batchRecalcReportSchema = z.object({
+  processed: z.number().int(),
+  succeeded: z.number().int(),
+  failed: z.number().int(),
+  capped: z.boolean(),
+  outcomes: z.array(batchRecalcOutcomeSchema),
+  error: z.string().optional(),
+});
+export type BatchRecalcReport = z.infer<typeof batchRecalcReportSchema>;
+
+export const batchRecalcReportResponseSchema = batchRecalcReportSchema.extend({
+  success: z.literal(true),
+});
+
+export const batchCommentOutcomeSchema = z.object({
+  submissionId: z.number().int(),
+  ok: z.boolean(),
+  changed: z.boolean(),
+  error: z.string().optional(),
+});
+
+export const batchCommentReportSchema = z.object({
+  processed: z.number().int(),
+  updated: z.number().int(),
+  failed: z.number().int(),
+  capped: z.boolean(),
+  outcomes: z.array(batchCommentOutcomeSchema),
+  error: z.string().optional(),
+});
+export type BatchCommentReport = z.infer<typeof batchCommentReportSchema>;
+
+export const batchCommentReportResponseSchema = batchCommentReportSchema.extend({
+  success: z.literal(true),
+});
+
+export const submissionWriteResponseSchema = z.object({
+  success: z.literal(true),
+});
+
+export const submissionCommentRequestSchema = z.object({
+  comment: z.string(),
+});
+
+export const submissionBatchOfficialRequestSchema = z.object({
+  ids: z.array(z.number().int()),
+  official: z.boolean(),
+});
+
+export const submissionBatchOfficialResponseSchema = z.object({
+  success: z.literal(true),
+  updated: z.number().int(),
+});
+
+export const submissionRecalcRequestSchema = z.object({
+  type: recalcTypeSchema,
+  options: recalcOptionsSchema,
+});
+
+export const submissionRecalcResponseSchema = z.object({
+  success: z.literal(true),
+  message: z.string().optional(),
+  datasetId: z.number().int().nullable().optional(),
+  timedOut: z.boolean().optional(),
+});
+
+export const submissionBatchTargetSchema = z.union([
+  z.object({ kind: z.literal('scope'), scope: batchRecalcScopeSchema }),
+  z.object({ kind: z.literal('ids'), ids: z.array(z.number().int()) }),
+]);
+
+export const submissionBatchRecalcRequestSchema = z.union([
+  z.object({
+    kind: z.literal('scope'),
+    scope: batchRecalcScopeSchema,
+    type: recalcTypeSchema,
+    options: recalcOptionsSchema,
+  }),
+  z.object({
+    kind: z.literal('ids'),
+    ids: z.array(z.number().int()),
+    type: recalcTypeSchema,
+    options: recalcOptionsSchema,
+  }),
+]);
+
+export const submissionBatchCommentRequestSchema = z.union([
+  z.object({ kind: z.literal('scope'), scope: batchRecalcScopeSchema, comment: z.string() }),
+  z.object({ kind: z.literal('ids'), ids: z.array(z.number().int()), comment: z.string() }),
+]);

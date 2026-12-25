@@ -40,7 +40,7 @@ const mocks = vi.hoisted(() => ({
   applyCommentToSubmissionIds: vi.fn(),
 }));
 
-vi.mock('@/app/actions/submissions', () => ({
+vi.mock('@/lib/api/submissions', () => ({
   previewBatchRecalculation: mocks.previewBatchRecalculation,
   previewRecalculationByIds: mocks.previewRecalculationByIds,
   recalculateSubmissionIds: mocks.recalculateSubmissionIds,

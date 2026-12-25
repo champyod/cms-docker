@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { toggleSubmissionOfficial } from '@/app/actions/submissions';
+import { toggleSubmissionOfficial } from '@/lib/api/submissions';
 import { Button } from '@/components/core/Button';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { useDictionary } from '@/hooks/useDictionary';

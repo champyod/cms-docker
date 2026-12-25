@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { getTaskDatasets } from '@/lib/api/tasks';
-import { recalculateSubmission } from '@/app/actions/submissions';
+import { recalculateSubmission } from '@/lib/api/submissions';
 import { Button } from '@/components/core/Button';
 import { Dialog, DialogFooter } from '@/components/core/Dialog';
 import { Input } from '@/components/core/Input';
