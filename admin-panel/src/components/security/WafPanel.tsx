@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from 'react';
 
-import { applyWafSettings, restartWaf, saveWafSettings, type WafState } from '@/app/actions/securityWaf';
+import { applyWafSettings, restartWaf, saveWafSettings } from '@/lib/api/security';
+import type { WafState } from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';

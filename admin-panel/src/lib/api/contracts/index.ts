@@ -19,3 +19,5 @@ export * from './limits';
 export * from './files';
 export * from './evaluationLanes';
 export * from './security';
+export * from './securityTls';
+export * from './securityWaf';

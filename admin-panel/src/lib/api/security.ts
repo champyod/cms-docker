@@ -5,10 +5,18 @@ import {
   queueUnbanRequestSchema,
   revokeExemptionRequestSchema,
   securityActionResponseSchema,
+  tlsActionResponseSchema,
+  tlsRenewRequestSchema,
   unlockLockoutRequestSchema,
+  wafActionResponseSchema,
+  wafReasonRequestSchema,
+  wafSaveRequestSchema,
   type ExemptionScopeInput,
   type LoginAttempt,
   type SecurityActionResult,
+  type TlsActionResult,
+  type WafActionResult,
+  type WafSettingsInput,
 } from '@/lib/api/contracts';
 import { callApi, firstIssueMessage } from '@/lib/api/endpoint';
 
@@ -103,4 +111,59 @@ export async function revokeLoginExemption(
     schema: securityActionResponseSchema,
   });
   return result(outcome);
+}
+
+export async function requestCertificateRenewal(reason: string): Promise<TlsActionResult> {
+  const parsed = tlsRenewRequestSchema.safeParse({ reason });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi('/api/security/tls/renew', {
+    method: 'POST',
+    body: parsed.data,
+    schema: tlsActionResponseSchema,
+  });
+  return outcome.ok
+    ? { success: true, message: outcome.value.message }
+    : { success: false, error: outcome.error };
+}
+
+function wafResult(outcome: { ok: boolean; error?: string; value?: { output?: string } }): WafActionResult {
+  return outcome.ok
+    ? { success: true, output: outcome.value?.output }
+    : { success: false, error: outcome.error ?? 'The request was refused' };
+}
+
+export async function saveWafSettings(
+  input: WafSettingsInput,
+  reason: string,
+): Promise<WafActionResult> {
+  const parsed = wafSaveRequestSchema.safeParse({ settings: input, reason });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi('/api/security/waf/save', {
+    method: 'POST',
+    body: parsed.data,
+    schema: wafActionResponseSchema,
+  });
+  return wafResult(outcome);
+}
+
+export async function applyWafSettings(reason: string): Promise<WafActionResult> {
+  const parsed = wafReasonRequestSchema.safeParse({ reason });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi('/api/security/waf/apply', {
+    method: 'POST',
+    body: parsed.data,
+    schema: wafActionResponseSchema,
+  });
+  return wafResult(outcome);
+}
+
+export async function restartWaf(reason: string): Promise<WafActionResult> {
+  const parsed = wafReasonRequestSchema.safeParse({ reason });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi('/api/security/waf/restart', {
+    method: 'POST',
+    body: parsed.data,
+    schema: wafActionResponseSchema,
+  });
+  return wafResult(outcome);
 }
