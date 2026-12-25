@@ -1,8 +1,7 @@
 import { Sidebar, SIDEBAR_STORAGE_KEY } from "@/components/layout/Sidebar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Header } from "@/components/layout/Header";
-import { getSession, readSessionStatus } from "@/lib/auth";
-import { getFreshPermissions } from "@/lib/permissions";
+import { loadSessionBootstrap } from "@/lib/api/server/auth";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { PageBackground } from "@/components/core/PageBackground";
@@ -34,37 +33,21 @@ export default async function AuthenticatedLayout({
   const { locale } = resolvedParams;
   const loginPath = `/${servedLocale(locale)}/auth/login`;
 
-  const session = await getSession();
-
+  const session = await loadSessionBootstrap();
   if (!session) {
     redirect(loginPath);
   }
 
-  // Why: once the session is known these four are independent — status, the sidebar
-  // cookie, the dictionary and the fresh permissions — so they resolve in one
-  // round-trip instead of a serial chain per request.
-  const [sessionStatus, cookieStore, dict, freshPermissions] = await Promise.all([
-    readSessionStatus(session.userId),
-    cookies(),
-    getDictionary(locale),
-    getFreshPermissions(session.userId),
-  ]);
-
-  // Why: liveness is read-only here because rendering cannot write cookies; the session
-  // slide and the disabled-admin clear happen on the proxy response. Anything but active
-  // means timeout or revoked, so redirect once.
-  if (sessionStatus.state !== "active") {
-    redirect(loginPath);
-  }
+  const [cookieStore, dict] = await Promise.all([cookies(), getDictionary(locale)]);
 
   const sidebarExpanded = cookieStore.get(SIDEBAR_STORAGE_KEY)?.value !== '0';
 
-  // Why: Sidebar must reflect current database permissions not stale token claims
-  const permissionKeys: readonly string[] = freshPermissions ? Array.from(freshPermissions) : [];
+  // Why: the API session names the admin and the fresh permissions in one read.
+  const permissionKeys: readonly string[] = session.permissions;
 
   return (
     <DictionaryProvider dict={dict}>
-      <PanelProviders adminId={session.userId}>
+      <PanelProviders adminId={String(session.admin.id)}>
         <ConfirmProvider>
         {/* Why the notification service wraps the whole shell rather than the header: the header and
             the palette read the same service, and two providers would open the alert stream twice. */}
@@ -79,7 +62,7 @@ export default async function AuthenticatedLayout({
             <Stack as="main" className="flex-1 min-h-0 relative overflow-hidden" gap={0}>
               {/* The provider wraps the header too, so the command palette shares the one deploy context. */}
               <DeployContestProvider>
-                <Header className="z-10" username={session.username} permissionKeys={permissionKeys} />
+                <Header className="z-10" username={session.admin.username} permissionKeys={permissionKeys} />
 
                 <div id={MAIN_SCROLL_CONTAINER_ID} className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8 z-10 scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
                   {children}

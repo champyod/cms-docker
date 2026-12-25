@@ -27,6 +27,7 @@ const NO_SESSION = null;
 async function redirectTargetFor(
   locale: string,
   session: SessionFixture | null,
+  options: { readonly expired?: boolean } = {},
 ): Promise<string> {
   vi.resetModules();
   vi.doMock('next/navigation', () => ({
@@ -34,11 +35,16 @@ async function redirectTargetFor(
       throw new RedirectSignal(target);
     },
   }));
-  vi.doMock('@/lib/auth', () => ({
-    getSession: async () => session,
-    readSessionStatus: async () => ({ state: 'timeout' }),
+  vi.doMock('@/lib/api/server/auth', () => ({
+    loadSessionBootstrap: async () =>
+      session === null || options.expired === true
+        ? null
+        : {
+            success: true,
+            admin: { id: Number(session.userId), username: session.username },
+            permissions: [],
+          },
   }));
-  vi.doMock('@/lib/permissions', () => ({ getFreshPermissions: async () => new Set<string>() }));
   vi.doMock('@/i18n', () => ({ getDictionary: async () => ({}) }));
   vi.doMock('next/headers', () => ({
     cookies: async () => ({ get: () => undefined }),
@@ -107,7 +113,7 @@ describe('authenticated layout login redirect', () => {
   });
 
   it('applies the same rule to the expired-session redirect', async () => {
-    const target = await redirectTargetFor('sitemap.xml', { userId: '7', username: 'ada' });
+    const target = await redirectTargetFor('sitemap.xml', { userId: '7', username: 'ada' }, { expired: true });
 
     expect(target).toBe(`/${DEFAULT_LOCALE}/auth/login`);
   });
