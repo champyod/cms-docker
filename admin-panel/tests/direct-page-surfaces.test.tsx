@@ -8,7 +8,8 @@ import ContestsPage from '@/app/[locale]/(authenticated)/contests/page';
 import TasksPage from '@/app/[locale]/(authenticated)/tasks/page';
 import { loadContestsPage } from '@/lib/api/server/contests';
 import { loadTasksPage } from '@/lib/api/server/tasks';
-import { getServiceStatus } from '@/app/actions/services';
+import { loadDashboard } from '@/lib/api/server/dashboard';
+import { loadServiceStatus } from '@/lib/api/server/services';
 import { prisma } from '@/lib/prisma';
 import { checkPermission } from '@/lib/permissions';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
@@ -37,7 +38,8 @@ vi.mock('@/lib/navigation/page-authorization', () => ({
 
 vi.mock('@/lib/api/server/contests', () => ({ loadContestsPage: vi.fn() }));
 vi.mock('@/lib/api/server/tasks', () => ({ loadTasksPage: vi.fn() }));
-vi.mock('@/app/actions/services', () => ({ getServiceStatus: vi.fn() }));
+vi.mock('@/lib/api/server/dashboard', () => ({ loadDashboard: vi.fn() }));
+vi.mock('@/lib/api/server/services', () => ({ loadServiceStatus: vi.fn() }));
 
 vi.mock('@/components/contests/ContestList', () => ({ ContestList: vi.fn(() => null) }));
 vi.mock('@/components/tasks/TaskList', () => ({ TaskList: vi.fn(() => null) }));
@@ -76,12 +78,18 @@ async function renderTasks(locale: string): Promise<string> {
 }
 
 async function renderDashboard(locale: string): Promise<string> {
-  vi.mocked(getServiceStatus).mockResolvedValue({
-    success: true,
-    status: 'online',
-    running: 3,
-    total: 3,
-  } as never);
+  vi.mocked(loadDashboard).mockResolvedValue({
+    stats: {
+      usersCount: 3,
+      contestsCount: 2,
+      activeContestsCount: 0,
+      submissionsCount: 5,
+      pendingSubmissions: 0,
+      activeContesters: 1,
+    },
+    recentActivity: [],
+  });
+  vi.mocked(loadServiceStatus).mockResolvedValue({ status: 'ok', running: 3, total: 3 });
   const element = await DashboardPage({ params: Promise.resolve({ locale }) });
   return renderToStaticMarkup(element);
 }

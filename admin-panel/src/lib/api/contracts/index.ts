@@ -11,3 +11,5 @@ export * from './submissions';
 export * from './audit';
 export * from './ranking';
 export * from './communications';
+export * from './dashboard';
+export * from './services';

@@ -15,9 +15,8 @@ describe('the overview states only measured facts', () => {
     expect(source).not.toMatch(/text-success/);
   });
 
-  it('counts the people it names, from participations in running contests', () => {
-    expect(source).toMatch(/participations\.count/);
-    expect(source).toMatch(/start:\s*\{\s*lte:\s*now\s*\}/);
-    expect(source).toMatch(/stop:\s*\{\s*gte:\s*now\s*\}/);
+  it('shows the active-contester count the dashboard endpoint measures', () => {
+    expect(source).toMatch(/activeContesters/);
+    expect(source).not.toMatch(/@\/lib\/prisma/);
   });
 });
