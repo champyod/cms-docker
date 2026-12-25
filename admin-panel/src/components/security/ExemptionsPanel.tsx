@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 
-import { grantLoginExemption, revokeLoginExemption } from '@/app/actions/securityExemptions';
+import { grantLoginExemption, revokeLoginExemption } from '@/lib/api/security';
+import type { SecurityBlock } from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
 import { ReasonDialog } from '@/components/core/ReasonDialog';
 import { useReasonPrompt } from '@/hooks/useReasonPrompt';
-import type { SecurityBlock } from '@/lib/security/block-ledger';
 import { EXEMPTION_SCOPES, type ExemptionScope } from '@/lib/security/exemption-scopes';
 
 // The native select is the one control with no core wrapper, so it carries the

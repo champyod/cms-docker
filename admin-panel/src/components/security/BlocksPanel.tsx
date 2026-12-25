@@ -6,9 +6,13 @@ import {
   clearLoginActivity,
   queueUnban,
   unlockLoginLockout,
-  type BannedAddressView,
-  type LoginActivityResult,
-} from '@/app/actions/securityBlocks';
+} from '@/lib/api/security';
+import type {
+  BannedAddressView,
+  CaptchaStatus,
+  LoginActivityResult,
+  SecurityBlock,
+} from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
@@ -18,9 +22,7 @@ import { CaptchaStatusCard } from '@/components/security/CaptchaStatusCard';
 import { ExemptionsPanel } from '@/components/security/ExemptionsPanel';
 import { LoginActivityCard } from '@/components/security/LoginActivityCard';
 import { useReasonPrompt } from '@/hooks/useReasonPrompt';
-import type { CaptchaStatus } from '@/lib/captcha-status';
 import type { Dictionary } from '@/lib/dictionary';
-import type { SecurityBlock } from '@/lib/security/block-ledger';
 
 interface BlocksPanelProps {
   readonly banned: BannedAddressView | null;
@@ -185,7 +187,7 @@ export function BlocksPanel({ banned, lockouts, exemptions, activity, captcha, c
                   >
                     <span className="font-mono text-sm">
                       {lockout.subject ?? 'unknown'} · {lockout.ip ?? 'local'} · until{' '}
-                      {lockout.expiresAt === null ? 'unknown' : lockout.expiresAt.toISOString()}
+                      {lockout.expiresAt ?? 'unknown'}
                     </span>
                     <Button
                       size="sm"

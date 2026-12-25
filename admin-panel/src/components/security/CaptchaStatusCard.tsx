@@ -10,7 +10,7 @@ import {
   TableRow,
 } from '@/components/core/Table';
 import { Text } from '@/components/core/Typography';
-import type { CaptchaStatus } from '@/lib/captcha-status';
+import type { CaptchaStatus } from '@/lib/api/contracts';
 import type { Dictionary } from '@/lib/dictionary';
 
 type BlocksCopy = Dictionary['security']['blocks'];

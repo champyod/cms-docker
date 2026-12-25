@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 
-vi.mock('@/app/actions/securityBlocks', () => ({
+vi.mock('@/lib/api/security', () => ({
   clearLoginActivity: vi.fn(),
   queueUnban: vi.fn(),
   unlockLoginLockout: vi.fn(),
@@ -18,7 +18,7 @@ import en from '@/dictionaries/en.json';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { LockedSection } from '@/components/core/LockedSection';
 import { BlocksPanel } from '@/components/security/BlocksPanel';
-import type { BannedAddressView } from '@/app/actions/securityBlocks';
+import type { BannedAddressView } from '@/lib/api/contracts';
 
 afterEach(cleanup);
 

@@ -2,7 +2,8 @@
 
 import { Fragment, useState } from 'react';
 
-import { readCounterAttempts, type LoginActivityResult } from '@/app/actions/securityBlocks';
+import { readCounterAttempts } from '@/lib/api/security';
+import type { LoginActivityResult, LoginAttempt } from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import {
@@ -13,7 +14,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/core/Table';
-import type { LoginAttempt } from '@/lib/login-attempts';
 
 interface LoginActivityCardProps {
   readonly activity: LoginActivityResult;
@@ -21,8 +21,8 @@ interface LoginActivityCardProps {
   readonly onClear: (key: string) => void;
 }
 
-function stamp(value: Date | null): string {
-  return value === null ? '—' : value.toISOString();
+function stamp(value: string | null): string {
+  return value === null ? '—' : new Date(value).toISOString();
 }
 
 function surfaceName(labels: Readonly<Record<string, string>>, key: string): string {
