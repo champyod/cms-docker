@@ -33,7 +33,8 @@ These are the first slice and have no Rust route today.
 - `POST /api/auth/login`: JSON `{ username, password, captchaToken?, captchaProvider? }`; 200 sets the rotating access and refresh cookies (HttpOnly) and returns `{ success: true, admin: { id, username } }`; refusals return `{ success: false, error, captchaRequired?, captchaProvider?, captchaSiteKey? }` with 401 (bad credentials), 429 (rate limited) or 400 (missing fields).
 - `POST /api/auth/logout`: clears both cookies, returns `{ success: true }`.
 - `POST /api/auth/refresh`: D13, no body, 200 on rotation, 401 `{ code: "session_expired" }` when the family is dead or replayed.
-- The panel's `getSession` and `checkPermission` helpers stop reading Prisma and call `GET /api/auth/session` through `serverApiFetch` with `cache: 'no-store'`.
+- The authenticated layout, the page authorization adapter and the login page already read and post these endpoints; the remaining old `getSession` and permission helpers stop reading Prisma and call `GET /api/auth/session` through `serverApiFetch` with `cache: 'no-store'`.
+- Proxy and sign-out: the shell's proxy will check the session through `GET /api/auth/session` instead of verifying a local JWT, and the sign-out handler will forward `POST /api/auth/logout` and relay its `Set-Cookie` headers. Please confirm the access and refresh cookie names, paths and attributes, and keep the logout response's `Set-Cookie` headers answerable over the internal hop.
 
 ## Endpoint families still missing
 
