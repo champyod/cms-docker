@@ -1,4 +1,17 @@
-import { contestListResponseSchema } from '@/lib/api/contracts';
+import type { ZodType } from 'zod';
+
+import {
+  contestCountdownResponseSchema,
+  contestDetailSummaryResponseSchema,
+  contestEditResponseSchema,
+  contestListResponseSchema,
+  contestOverviewResponseSchema,
+  contestParticipantsResponseSchema,
+  contestRosterResponseSchema,
+  contestSettingsResponseSchema,
+  contestTasksResponseSchema,
+} from '@/lib/api/contracts';
+import { ServerApiError } from '@/lib/api/serverApiFetch';
 import { serverApiRequest } from '@/lib/api/serverApiRequest';
 import { listSortQuery, type ListSortInput } from '@/lib/list-sorting';
 
@@ -43,4 +56,51 @@ export async function loadContestsPage(query: ContestListQuery = {}): Promise<Co
     })),
     totalPages: page.totalPages,
   };
+}
+
+async function readContestResource<T extends { success: true }>(
+  contestId: number,
+  resource: string,
+  schema: ZodType<T>,
+): Promise<Omit<T, 'success'> | null> {
+  try {
+    const body = await serverApiRequest(`/api/contests/${contestId}/${resource}`, { schema });
+    const { success: _success, ...data } = body;
+    return data;
+  } catch (error) {
+    if (error instanceof ServerApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function loadContestSummary(contestId: number) {
+  return readContestResource(contestId, 'summary', contestDetailSummaryResponseSchema);
+}
+
+export async function loadContestOverview(contestId: number) {
+  return readContestResource(contestId, 'overview', contestOverviewResponseSchema);
+}
+
+export async function loadContestTasks(contestId: number) {
+  return readContestResource(contestId, 'tasks', contestTasksResponseSchema);
+}
+
+export async function loadContestParticipants(contestId: number) {
+  return readContestResource(contestId, 'participants', contestParticipantsResponseSchema);
+}
+
+export async function loadContestRoster(contestId: number) {
+  return readContestResource(contestId, 'roster', contestRosterResponseSchema);
+}
+
+export async function loadContestSettings(contestId: number) {
+  return readContestResource(contestId, 'settings', contestSettingsResponseSchema);
+}
+
+export async function loadContestCountdown(contestId: number) {
+  return readContestResource(contestId, 'countdown', contestCountdownResponseSchema);
+}
+
+export async function loadContestEditData(contestId: number) {
+  return readContestResource(contestId, 'edit', contestEditResponseSchema);
 }
