@@ -1,15 +1,15 @@
 import { notFound } from 'next/navigation';
-import { getLaneBoard } from '@/app/actions/evaluation-lanes-board';
-import { type LaneBoard as LaneBoardData } from '@/app/actions/evaluationLanes';
+import { loadEvaluationLaneBoard } from '@/lib/api/server/evaluation';
+import type { LaneBoard as LaneBoardData } from '@/lib/api/contracts';
 import { PageSurface } from '@/components/core/PageSurface';
 import { LaneBoard } from '@/components/submissions/LaneBoard';
 import { LiveRefresh } from '@/lib/live/live-refresh';
 import { getDictionary } from '@/i18n';
 import type { Dictionary } from '@/lib/dictionary';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
+import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteDescriptor, RouteId } from '@/lib/navigation/types';
-import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
 function labelForDescriptor(dictionary: Dictionary, descriptor: RouteDescriptor): string {
   const label = descriptor.labelKey.split('.').reduce<unknown>((value, segment) => {
@@ -30,16 +30,9 @@ function evaluationRouteDescriptor(routeId: RouteId): RouteDescriptor {
   return descriptor;
 }
 
-// Why: the board is built from lane audit rows behind evaluation:list, and a
-// caller without that key sees the concealed 404 surface instead.
 async function loadLanesPage(): Promise<{ board: LaneBoardData; permissionKeys: string[] }> {
-  try {
-    const effective = await requirePermission('evaluation:list');
-    return { board: await getLaneBoard(), permissionKeys: [...effective] };
-  } catch (error: unknown) {
-    if (error instanceof AuthorizationError && error.status === 403) notFound();
-    throw error;
-  }
+  const effective = await authorizeRoutePage('evaluation.lanes');
+  return { board: await loadEvaluationLaneBoard(), permissionKeys: [...effective] };
 }
 
 export default async function EvaluationLanesPage({

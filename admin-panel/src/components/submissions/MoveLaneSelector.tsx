@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { moveEvaluationLane } from '@/app/actions/evaluationLanes';
+import { moveEvaluationLane } from '@/lib/api/evaluation';
 import { Button } from '@/components/core/Button';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { cn } from '@/lib/utils';

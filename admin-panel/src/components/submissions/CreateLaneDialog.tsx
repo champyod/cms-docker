@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 
-import { moveEvaluationLane, type LaneBoardItem } from '@/app/actions/evaluationLanes';
+import { moveEvaluationLane } from '@/lib/api/evaluation';
+import type { LaneBoardItem } from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
 import { useActionFeedback } from '@/hooks/useActionFeedback';

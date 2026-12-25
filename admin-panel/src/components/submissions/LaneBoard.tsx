@@ -6,7 +6,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { moveEvaluationLane, type LaneBoard as LaneBoardData, type LaneBoardItem } from '@/app/actions/evaluationLanes';
+import { moveEvaluationLane } from '@/lib/api/evaluation';
+import type { LaneBoard as LaneBoardData, LaneBoardItem } from '@/lib/api/contracts';
 import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { EmptyState } from '@/components/core/EmptyState';
