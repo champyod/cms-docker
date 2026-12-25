@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { PageSurface } from '@/components/core/PageSurface';
-import { getUsers } from '@/app/actions/users';
+import { loadContestOptions } from '@/lib/api/server/contests';
+import { loadUsersPage } from '@/lib/api/server/users';
 import { UserList } from '@/components/users/UserList';
 import { UserListHeader } from '@/components/users/UserListHeader';
 import { getDictionary } from '@/i18n';
@@ -9,8 +10,7 @@ import type { Dictionary } from '@/lib/dictionary';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteDescriptor } from '@/lib/navigation/types';
-import { prisma } from '@/lib/prisma';
-import { AuthorizationError } from '@/lib/server/authorization';
+import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 
 function labelForDescriptor(dictionary: Dictionary, descriptor: RouteDescriptor): string {
@@ -31,7 +31,7 @@ function usersRouteDescriptor(): RouteDescriptor {
 }
 
 interface UsersListPage {
-  readonly result: Awaited<ReturnType<typeof getUsers>>;
+  readonly result: Awaited<ReturnType<typeof loadUsersPage>> & { readonly effectivePermissions: ReadonlySet<string> };
   readonly search: string;
   readonly contests: Array<{ id: number; name: string }>;
   readonly canReadContests: boolean;
@@ -46,24 +46,19 @@ async function loadUsersListPage(
   const query = await searchParams;
   const search = query.search || '';
   const sort = readListSort({ sort: query.sort, dir: query.dir });
-  let result: Awaited<ReturnType<typeof getUsers>>;
-  try {
-    result = await getUsers({
+  const effectivePermissions = await authorizeRoutePage('people.users');
+  const result = {
+    ...(await loadUsersPage({
       page: Number(query.page) || 1,
       search,
       perPage: Number(query.perPage) || 20,
       sort,
-    });
-  } catch (error: unknown) {
-    if (error instanceof AuthorizationError && error.status === 403) notFound();
-    throw error;
-  }
-  const canReadContests = hasEffectivePermission(result.effectivePermissions, 'contest:read');
+    })),
+    effectivePermissions,
+  };
+  const canReadContests = hasEffectivePermission(effectivePermissions, 'contest:read');
   const contests = canReadContests
-    ? await prisma.contests.findMany({
-        select: { id: true, name: true },
-        orderBy: { id: 'desc' },
-      })
+    ? await loadContestOptions()
     : [];
   return { result, search, contests, canReadContests, sort };
 }

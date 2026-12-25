@@ -26,6 +26,7 @@ export const contestListResponseSchema = z.object({
 
 export const contestListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
+  perPage: z.coerce.number().int().min(1).max(100).optional(),
   search: z.string().default(''),
   sort: z.string().optional(),
   dir: z.enum(['asc', 'desc']).optional(),

@@ -50,7 +50,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/app/actions/contests', () => ({ getContests: vi.fn() }));
-vi.mock('@/app/actions/users', () => ({ listUserIds: vi.fn(async () => []) }));
+vi.mock('@/lib/api/users', () => ({ listUserIds: vi.fn(async () => []) }));
 vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
 vi.mock('@/app/actions/teams', () => ({ getTeams: vi.fn() }));
 vi.mock('@/lib/apiClient', () => ({ apiClient: { get: vi.fn() } }));

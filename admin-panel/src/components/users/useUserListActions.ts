@@ -7,7 +7,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
 import { apiClient } from '@/lib/apiClient';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 export interface UserCapabilities {
   readonly canCreate: boolean;

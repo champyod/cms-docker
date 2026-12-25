@@ -1,6 +1,6 @@
 'use client';
 
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 import { UserTable } from './UserTable';
 import type { UserListRows } from './useUserListRows';

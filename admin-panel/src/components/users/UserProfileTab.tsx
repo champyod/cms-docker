@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import { revealUserPassword } from '@/app/actions/users';
+import { revealUserPassword } from '@/lib/api/users';
 import { SavedSecretReveal } from '@/components/core/SavedSecretReveal';
 import { Card } from '@/components/core/Card';
 import type { Dictionary } from '@/lib/dictionary';
 import { hasEffectivePermission } from '@/lib/permission-engine';
-import type { UserProfile, UserSummary } from '@/lib/people-read-model-types';
+import type { UserProfile, UserSummary } from '@/lib/api/contracts';
 
 export interface UserProfileTabProps {
   readonly profile: UserProfile;

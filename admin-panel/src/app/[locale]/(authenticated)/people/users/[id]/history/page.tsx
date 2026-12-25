@@ -4,7 +4,7 @@ import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
 import { getDictionary } from '@/i18n';
-import { getUserHistory } from '@/lib/people-read-models';
+import { loadUserHistory } from '@/lib/api/server/users';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { UserHistoryTab } from '@/components/users/UserHistoryTab';
 
@@ -28,6 +28,6 @@ export default async function UserHistoryPage({ params }: { params: Promise<{ lo
   if (id === null) notFound();
   await authorizeUserTab('people.user-tabs.history');
   const dictionary = await getDictionary(locale);
-  const history = await readRecordOrNotFound(() => getUserHistory(id));
+  const history = await readRecordOrNotFound(() => loadUserHistory(id));
   return <UserHistoryTab history={history} navigation={dictionary.navigation} copy={dictionary.users} />;
 }

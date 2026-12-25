@@ -1,4 +1,4 @@
-import type { SafeUser } from '@/lib/prisma-selects';
+import type { SafeUser } from '@/lib/api/contracts';
 
 export const DEFAULT_TIMEZONE = 'Asia/Bangkok';
 

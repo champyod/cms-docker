@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 
-import { revealUserPassword } from '@/app/actions/users';
+import { revealUserPassword } from '@/lib/api/users';
 import { Dialog } from '@/components/core/Dialog';
 import { ModalFooter } from '@/components/core/ModalFooter';
 import { PasswordFieldWithKind } from '@/components/core/PasswordFieldWithKind';
@@ -15,7 +15,7 @@ import { getFieldAccess, stripDisallowedFields } from '@/lib/field-permissions';
 import type { Dictionary } from '@/lib/dictionary';
 import { normalizeLanguageCode } from '@/lib/constants/languages';
 import type { PasswordKind } from '@/lib/password-format';
-import type { SafeUser } from '@/lib/prisma-selects';
+import type { SafeUser } from '@/lib/api/contracts';
 
 import { EMPTY_USER_FORM, formFromUser, type UserFormState } from './userFormState';
 import { UserIdentityFields } from './UserIdentityFields';

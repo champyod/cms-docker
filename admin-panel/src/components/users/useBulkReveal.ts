@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { revealUserPassword } from '@/app/actions/users';
+import { revealUserPassword } from '@/lib/api/users';
 import type { SelectedUser } from './bulkEditActions';
 
 interface RevealState {

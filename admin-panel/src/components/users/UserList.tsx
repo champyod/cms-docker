@@ -3,7 +3,7 @@
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { useDictionary } from '@/hooks/useDictionary';
 import { buildRoute } from '@/lib/navigation/routes';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 import { UserBulkEditDialog } from './UserBulkEditDialog';
 import { UserListPagination } from './UserListPagination';

@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from 'react';
 
 import { useListSession } from '@/hooks/useListSession';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 const USERS_LIST_ROUTE_ID = 'people.users';
 

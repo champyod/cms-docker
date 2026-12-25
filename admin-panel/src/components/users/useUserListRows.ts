@@ -6,12 +6,12 @@ import { usePathname } from 'next/navigation';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
 import { useTable } from '@/hooks/useTable';
-import { listUserIds } from '@/app/actions/users';
+import { listUserIds } from '@/lib/api/users';
 import { apiClient, type ApiResponse } from '@/lib/apiClient';
 import { listSortQuery, type ListSortInput } from '@/lib/list-sorting';
 import { writeListQuery, type ListQueryState } from '@/lib/list-state';
 import { useLiveCursor } from '@/lib/live/use-live-cursor';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 const SEARCH_DEBOUNCE_MS = 300;
 

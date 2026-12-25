@@ -109,10 +109,11 @@ export function createFakeCmsContestsApi(options: { contests?: FakeContestSeed[]
       );
       const ordered = sorted(filtered.map(rowOf), search);
       const page = Math.max(1, Number.parseInt(search.get('page') ?? '1', 10) || 1);
+      const perPage = Math.max(1, Number.parseInt(search.get('perPage') ?? String(PAGE_SIZE), 10) || PAGE_SIZE);
       return json({
         success: true,
-        contests: ordered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-        totalPages: Math.max(1, Math.ceil(ordered.length / PAGE_SIZE)),
+        contests: ordered.slice((page - 1) * perPage, page * perPage),
+        totalPages: Math.max(1, Math.ceil(ordered.length / perPage)),
         total: ordered.length,
       });
     }

@@ -32,6 +32,7 @@ export interface ContestListPage {
 
 export interface ContestListQuery {
   readonly page?: number;
+  readonly perPage?: number;
   readonly search?: string;
   readonly sort?: ListSortInput;
 }
@@ -43,6 +44,7 @@ export async function loadContestsPage(query: ContestListQuery = {}): Promise<Co
     schema: contestListResponseSchema,
     query: {
       page: query.page ?? 1,
+      perPage: query.perPage,
       search: query.search ?? '',
       sort: sort.sort,
       dir: sort.dir,
@@ -56,6 +58,14 @@ export async function loadContestsPage(query: ContestListQuery = {}): Promise<Co
     })),
     totalPages: page.totalPages,
   };
+}
+
+export async function loadContestOptions(): Promise<Array<{ id: number; name: string }>> {
+  const page = await serverApiRequest('/api/contests', {
+    schema: contestListResponseSchema,
+    query: { page: 1, perPage: 100 },
+  });
+  return page.contests.map((row) => ({ id: row.id, name: row.name }));
 }
 
 async function readContestResource<T extends { success: true }>(

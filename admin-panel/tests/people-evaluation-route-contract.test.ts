@@ -8,7 +8,8 @@ import EvaluationSubmissionsPage from '@/app/[locale]/(authenticated)/evaluation
 import UserHistoryPage from '@/app/[locale]/(authenticated)/people/users/[id]/history/page';
 import TeamMembersPage from '@/app/[locale]/(authenticated)/people/teams/[id]/members/page';
 import SubmissionResultsPage from '@/app/[locale]/(authenticated)/evaluation/submissions/[id]/results/page';
-import { getTeams, getSubmissions, getTeamMembers, getUserHistory } from '@/lib/people-read-models';
+import { getTeams, getSubmissions, getTeamMembers } from '@/lib/people-read-models';
+import { loadUserHistory } from '@/lib/api/server/users';
 import { getSubmissionResults } from '@/lib/evaluation-read-models';
 import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
@@ -32,8 +33,8 @@ vi.mock('@/lib/people-read-models', () => ({
   getTeams: vi.fn(),
   getSubmissions: vi.fn(),
   getTeamMembers: vi.fn(),
-  getUserHistory: vi.fn(),
 }));
+vi.mock('@/lib/api/server/users', () => ({ loadUserHistory: vi.fn() }));
 
 vi.mock('@/lib/evaluation-read-models', () => ({
   getSubmissionResults: vi.fn(),
@@ -123,7 +124,7 @@ describe('nested record tab access', () => {
 
     await expect(UserHistoryPage({ params: RECORD_PARAMS })).rejects.toThrow('NEXT_NOT_FOUND');
 
-    expect(getUserHistory).not.toHaveBeenCalled();
+    expect(loadUserHistory).not.toHaveBeenCalled();
   });
 
   it('conceals a team members tab before the reader runs for a missing user:read', async () => {
@@ -144,7 +145,7 @@ describe('nested record tab access', () => {
 
   it('hides a permitted tab whose row is missing behind the same concealed view', async () => {
     grant(['user:read', 'participation:list', 'submission:read']);
-    vi.mocked(getUserHistory).mockResolvedValue(null);
+    vi.mocked(loadUserHistory).mockResolvedValue(null);
 
     await expect(UserHistoryPage({ params: RECORD_PARAMS })).rejects.toThrow('NEXT_NOT_FOUND');
 

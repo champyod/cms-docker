@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ notFound: mocks.notFound }));
-vi.mock('@/lib/people-read-models', () => ({ getUserTeams: mocks.getUserTeams }));
+vi.mock('@/lib/api/server/users', () => ({ loadUserTeams: mocks.getUserTeams }));
 vi.mock('@/i18n', () => ({
   getDictionary: vi.fn(async () => ({
     navigation: { people: { 'user-record': { label: 'User' } } },

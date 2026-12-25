@@ -4,7 +4,7 @@ import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
 import { getDictionary } from '@/i18n';
-import { getUserTeams } from '@/lib/people-read-models';
+import { loadUserTeams } from '@/lib/api/server/users';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { UserTeamsTab } from '@/components/users/UserTeamsTab';
 
@@ -28,6 +28,6 @@ export default async function UserTeamsPage({ params }: { params: Promise<{ loca
   if (id === null) notFound();
   await authorizeUserTab('people.user-tabs.teams');
   const dictionary = await getDictionary(locale);
-  const memberships = await readRecordOrNotFound(async () => ((await getUserTeams(id)) ?? null));
+  const memberships = await readRecordOrNotFound(async () => ((await loadUserTeams(id)) ?? null));
   return <UserTeamsTab memberships={memberships} navigation={dictionary.navigation} copy={dictionary.users} locale={locale as 'en' | 'th'} />;
 }

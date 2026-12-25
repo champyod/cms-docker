@@ -4,3 +4,4 @@ export * from './admins';
 export * from './groups';
 export * from './contests';
 export * from './tasks';
+export * from './users';
