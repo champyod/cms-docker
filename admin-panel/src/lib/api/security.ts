@@ -11,6 +11,14 @@ import {
   wafActionResponseSchema,
   wafReasonRequestSchema,
   wafSaveRequestSchema,
+  bulkWaiveInputSchema,
+  bulkWaiveResponseSchema,
+  waiverInputSchema,
+  waiverEndRequestSchema,
+  waiverEndResponseSchema,
+  waiverWriteResponseSchema,
+  type BulkWaiveInput,
+  type BulkWaiveResult,
   type ExemptionScopeInput,
   type LoginAttempt,
   type SecurityActionResult,
@@ -166,4 +174,69 @@ export async function restartWaf(reason: string): Promise<WafActionResult> {
     schema: wafActionResponseSchema,
   });
   return wafResult(outcome);
+}
+
+export async function createPatchingWaiver(input: {
+  source: string;
+  match: string;
+  reason: string;
+  reviewBy: string;
+}): Promise<{ success: boolean; error?: string; id?: number }> {
+  const parsed = waiverInputSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi('/api/security/patching/waivers', {
+    method: 'POST',
+    body: parsed.data,
+    schema: waiverWriteResponseSchema,
+  });
+  return outcome.ok
+    ? { success: true, id: outcome.value.id }
+    : { success: false, error: outcome.error };
+}
+
+export async function endPatchingWaiver(
+  waiverId: number,
+  reason: string,
+): Promise<{ success: boolean; error?: string }> {
+  const parsed = waiverEndRequestSchema.safeParse({ reason });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`/api/security/patching/waivers/${waiverId}/end`, {
+    method: 'POST',
+    body: parsed.data,
+    schema: waiverEndResponseSchema,
+  });
+  return outcome.ok ? { success: true } : { success: false, error: outcome.error };
+}
+
+function refusedBulkWaive(input: BulkWaiveInput, error: string): BulkWaiveResult {
+  return {
+    success: false,
+    error,
+    dryRun: input.dryRun === true,
+    reviewBy: input.reviewBy,
+    counts: {
+      candidates: 0,
+      alreadyWaived: 0,
+      refusedReachable: 0,
+      refusedUnknown: 0,
+      findingsWaived: 0,
+      planned: 0,
+      waived: 0,
+    },
+    plan: [],
+    refusals: [],
+    waiverIds: [],
+    failures: [],
+  };
+}
+
+export async function bulkWaiveUnreachable(input: BulkWaiveInput): Promise<BulkWaiveResult> {
+  const parsed = bulkWaiveInputSchema.safeParse(input);
+  if (!parsed.success) return refusedBulkWaive(input, firstIssueMessage(parsed.error));
+  const outcome = await callApi('/api/security/patching/bulk-waive', {
+    method: 'POST',
+    body: parsed.data,
+    schema: bulkWaiveResponseSchema,
+  });
+  return outcome.ok ? outcome.value.result : refusedBulkWaive(input, outcome.error);
 }

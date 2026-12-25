@@ -23,10 +23,13 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/en/security/patching',
 }));
 vi.mock('@/lib/navigation/page-authorization', () => ({ authorizeRoutePage: mocks.authorizeRoutePage }));
-vi.mock('@/app/actions/securityPatching', () => ({
-  readPatchingFindingsPage: mocks.readPatchingFindingsPage,
+vi.mock('@/lib/api/server/security', () => ({
+  loadPatchingFindingsPage: mocks.readPatchingFindingsPage,
+}));
+vi.mock('@/lib/api/security', () => ({
   createPatchingWaiver: mocks.createPatchingWaiver,
   endPatchingWaiver: mocks.endPatchingWaiver,
+  bulkWaiveUnreachable: vi.fn(),
 }));
 vi.mock('@/i18n', () => ({ getDictionary: async () => en }));
 

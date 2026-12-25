@@ -4,10 +4,12 @@ import { SecuritySignalCard } from '@/components/security/SecuritySignalCard';
 import { getDictionary } from '@/i18n';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { hasEffectivePermission } from '@/lib/permission-engine';
-import { readBannedAddresses, readLoginLockouts } from '@/app/actions/securityBlocks';
-import { readPatchingState } from '@/app/actions/securityPatching';
-import { readTlsState } from '@/app/actions/securityTls';
-import { readWafState } from '@/app/actions/securityWaf';
+import {
+  loadPatchingSnapshot,
+  loadSecurityBlocks,
+  loadTlsState,
+  loadWafState,
+} from '@/lib/api/server/security';
 
 interface Tile {
   readonly label: string;
@@ -33,17 +35,18 @@ export default async function SecurityOverviewPage({
   const canLockout = hasEffectivePermission(effective, 'lockout:read');
   const canTls = hasEffectivePermission(effective, 'tls:read');
   const canPatching = hasEffectivePermission(effective, 'patching:read');
-  const [waf, banned, lockouts, tls, patching, dict] = await Promise.all([
-    canWaf ? readWafState() : null,
-    canBan ? readBannedAddresses() : null,
-    canLockout ? readLoginLockouts() : null,
-    canTls ? readTlsState() : null,
+  const [waf, blocks, tls, patching, dict] = await Promise.all([
+    canWaf ? loadWafState() : null,
+    canBan || canLockout ? loadSecurityBlocks() : null,
+    canTls ? loadTlsState() : null,
     // Why the page action and not a query of its own: the four patching cards must show the
     // same numbers the patching page lists, and two reads would be two definitions of
     // "unresolved" the day one of them changes.
-    canPatching ? readPatchingState() : null,
+    canPatching ? loadPatchingSnapshot() : null,
     getDictionary(locale),
   ]);
+  const banned = blocks?.banned ?? null;
+  const lockouts = blocks?.lockouts ?? null;
   const expiring = tls === null ? null : tls.lineages.filter((lineage) => lineage.expiresSoon);
   const labels = dict.security.overview.cards;
   const values = dict.security.overview.values;

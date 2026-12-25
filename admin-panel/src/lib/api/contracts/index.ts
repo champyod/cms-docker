@@ -21,3 +21,4 @@ export * from './evaluationLanes';
 export * from './security';
 export * from './securityTls';
 export * from './securityWaf';
+export * from './securityPatching';

@@ -22,7 +22,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => '/en/security/patching',
 }));
-vi.mock('@/app/actions/securityPatching', () => ({
+vi.mock('@/lib/api/security', () => ({
   bulkWaiveUnreachable: mocks.bulkWaiveUnreachable,
   createPatchingWaiver: mocks.createPatchingWaiver,
   endPatchingWaiver: mocks.endPatchingWaiver,

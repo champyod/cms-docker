@@ -137,19 +137,19 @@ describe('one read path', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('feeds both the page and the overview cards from the actions module', () => {
+  it('feeds both the page and the overview cards from the server loaders', () => {
     const page = read('src/app/[locale]/(authenticated)/security/patching/page.tsx');
     const overview = read('src/app/[locale]/(authenticated)/security/overview/page.tsx');
     for (const source of [page, overview]) {
-      expect(source).toContain("from '@/app/actions/securityPatching'");
+      expect(source).toContain("from '@/lib/api/server/security'");
       // Neither surface may reach for the read path or the client itself: the action is where the
       // gate lives, and a query beside it would be a second definition of "unresolved".
       expect(source).not.toContain('patching-read');
       expect(source).not.toContain('prisma.');
     }
     // The page asks for one page of the feed; the overview asks for the numbers over all of it.
-    expect(page).toContain('readPatchingFindingsPage(');
-    expect(overview).toContain('readPatchingState(');
+    expect(page).toContain('loadPatchingFindingsPage(');
+    expect(overview).toContain('loadPatchingSnapshot(');
     const actions = read('src/app/actions/securityPatching.ts');
     expect(actions).toContain("from '@/lib/security/patching-read'");
     expect(actions).toContain('readPatchingSnapshot(');
