@@ -7,7 +7,7 @@ import { LimitField } from '@/components/core/LimitField';
 import { useDictionary } from '@/hooks/useDictionary';
 import { interpolate } from '@/lib/interpolate';
 import { normalizeNonNegativeInt, type LimitFieldName } from '@/lib/limits';
-import type { TaskData } from '@/app/actions/tasks';
+import type { TaskData } from '@/lib/api/contracts';
 
 export function InfoButton({ text }: { text: string }): React.JSX.Element {
   return (

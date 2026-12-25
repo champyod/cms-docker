@@ -3,7 +3,7 @@ import { AuthorizationError, requirePermission } from '@/lib/server/authorizatio
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
-import { getTaskFiles } from '@/lib/queries/task-detail';
+import { loadTaskFiles } from '@/lib/api/server/tasks';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { TaskFilesTab } from '@/components/tasks/task-detail/TaskFilesTab';
 
@@ -32,6 +32,6 @@ export default async function TaskFilesPage({ params }: TaskRouteProps): Promise
   const taskId = parseRecordId(id);
   if (taskId === null) notFound();
   await authorizeTaskTab('tasks.tabs.files');
-  const data = await readRecordOrNotFound(() => getTaskFiles(taskId));
+  const data = await readRecordOrNotFound(() => loadTaskFiles(taskId));
   return <TaskFilesTab data={data} />;
 }

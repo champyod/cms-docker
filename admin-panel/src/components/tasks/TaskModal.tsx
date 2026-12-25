@@ -3,7 +3,7 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 import { FileCode, Clock, Cpu, FileType, FileText, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
-import type { TaskData } from '@/app/actions/tasks';
+import type { TaskData } from '@/lib/api/contracts';
 import { apiClient } from '@/lib/apiClient';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { Dialog } from '@/components/core/Dialog';

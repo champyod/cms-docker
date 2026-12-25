@@ -6,7 +6,7 @@ import en from '@/dictionaries/en.json';
 import { TaskRecordHeader } from '@/components/tasks/TaskRecordHeader';
 import { UserRecordHeader } from '@/components/users/UserRecordHeader';
 import { TeamRecordHeader } from '@/components/teams/TeamRecordHeader';
-import { getTaskSettings } from '@/app/actions/tasks';
+import { getTaskSettings } from '@/lib/api/tasks';
 import { getUserEditData } from '@/app/actions/users';
 import { getTeamEditData } from '@/app/actions/teams';
 
@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/en/tasks/9',
 }));
 
-vi.mock('@/app/actions/tasks', () => ({ getTaskSettings: vi.fn() }));
+vi.mock('@/lib/api/tasks', () => ({ getTaskSettings: vi.fn() }));
 vi.mock('@/app/actions/users', () => ({ getUserEditData: vi.fn() }));
 vi.mock('@/app/actions/teams', () => ({ getTeamEditData: vi.fn() }));
 

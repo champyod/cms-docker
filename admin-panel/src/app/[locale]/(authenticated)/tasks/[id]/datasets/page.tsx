@@ -3,7 +3,7 @@ import { AuthorizationError, requirePermission } from '@/lib/server/authorizatio
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
-import { getTaskDatasets } from '@/lib/queries/task-detail';
+import { loadTaskDatasets } from '@/lib/api/server/tasks';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { getDictionary } from '@/i18n';
 import { TaskDatasetsTab } from '@/components/tasks/task-detail/TaskDatasetsTab';
@@ -34,7 +34,7 @@ export default async function TaskDatasetsPage({ params }: TaskRouteProps): Prom
   if (taskId === null) notFound();
   await authorizeTaskTab('tasks.tabs.datasets');
   const [data, dict] = await Promise.all([
-    readRecordOrNotFound(() => getTaskDatasets(taskId)),
+    readRecordOrNotFound(() => loadTaskDatasets(taskId)),
     getDictionary(locale),
   ]);
   return <TaskDatasetsTab data={data} docsLinkLabel={dict.docs.viewDocumentation} />;

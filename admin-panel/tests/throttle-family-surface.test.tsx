@@ -9,7 +9,7 @@ import type { ContestFormData, ExistingContest } from '@/components/contests/con
 import { LimitsTab as ContestLimitsTab } from '@/components/contests/contest-modal/tabs/LimitsTab';
 import { LimitsTab as TaskLimitsTab } from '@/components/tasks/task-modal-sections';
 import { interpolate } from '@/lib/interpolate';
-import type { TaskData } from '@/app/actions/tasks';
+import type { TaskData } from '@/lib/api/contracts';
 import en from '@/dictionaries/en.json';
 import th from '@/dictionaries/th.json';
 

@@ -7,7 +7,7 @@ import DashboardPage from '@/app/[locale]/(authenticated)/page';
 import ContestsPage from '@/app/[locale]/(authenticated)/contests/page';
 import TasksPage from '@/app/[locale]/(authenticated)/tasks/page';
 import { loadContestsPage } from '@/lib/api/server/contests';
-import { getTasks } from '@/app/actions/tasks';
+import { loadTasksPage } from '@/lib/api/server/tasks';
 import { getServiceStatus } from '@/app/actions/services';
 import { prisma } from '@/lib/prisma';
 import { checkPermission } from '@/lib/permissions';
@@ -36,7 +36,7 @@ vi.mock('@/lib/navigation/page-authorization', () => ({
 }));
 
 vi.mock('@/lib/api/server/contests', () => ({ loadContestsPage: vi.fn() }));
-vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
+vi.mock('@/lib/api/server/tasks', () => ({ loadTasksPage: vi.fn() }));
 vi.mock('@/app/actions/services', () => ({ getServiceStatus: vi.fn() }));
 
 vi.mock('@/components/contests/ContestList', () => ({ ContestList: vi.fn(() => null) }));
@@ -67,7 +67,7 @@ async function renderContests(locale: string): Promise<string> {
 }
 
 async function renderTasks(locale: string): Promise<string> {
-  vi.mocked(getTasks).mockResolvedValue({ tasks: [], totalPages: 1 } as never);
+  vi.mocked(loadTasksPage).mockResolvedValue({ tasks: [], totalPages: 1 });
   const element = await TasksPage({
     params: Promise.resolve({ locale }),
     searchParams: Promise.resolve({ page: '1', search: '' }),
@@ -149,7 +149,7 @@ describe('direct page concealment', () => {
   });
 
   it('conceals the tasks list from a reader without task:list', async () => {
-    vi.mocked(checkPermission).mockResolvedValue(false);
+    vi.mocked(authorizeRoutePage).mockRejectedValueOnce(Object.assign(new Error('NEXT_NOT_FOUND')));
 
     await expect(
       TasksPage({
