@@ -316,3 +316,14 @@ export const contestParticipantTeamResponseSchema = z.object({
   success: z.literal(true),
   added: z.number().int().optional(),
 });
+
+export const contestAvailableRowSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  is_active: z.boolean(),
+});
+
+export const contestAvailableResponseSchema = z.object({
+  success: z.literal(true),
+  contests: z.array(contestAvailableRowSchema),
+});

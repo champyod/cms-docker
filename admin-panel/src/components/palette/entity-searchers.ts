@@ -1,5 +1,5 @@
 import { getContests } from '@/app/actions/contests';
-import { getTasks } from '@/app/actions/tasks';
+import { getTasks } from '@/lib/api/tasks';
 import { getTeams } from '@/app/actions/teams';
 import { apiClient, type ApiResponse } from '@/lib/apiClient';
 import { buildRoute } from '@/lib/navigation/routes';

@@ -162,3 +162,37 @@ export const taskSettingsResponseSchema = z.object({
   task: taskSettingsRecordSchema,
   permissionKeys,
 });
+
+export type TaskSettingsRecord = z.infer<typeof taskSettingsRecordSchema>;
+
+export const taskCreateResponseSchema = z.object({
+  success: z.literal(true),
+  id: z.number().int().optional(),
+});
+
+export const taskWriteResponseSchema = z.object({
+  success: z.literal(true),
+});
+
+export const taskBatchAssignRequestSchema = z.object({
+  action: z.literal('assign'),
+  taskIds: z.array(z.number().int()),
+  contestIds: z.array(z.number().int()),
+});
+
+export const taskBatchAssignResponseSchema = z.object({
+  success: z.literal(true),
+  assignedCount: z.number().int().optional(),
+  failed: z
+    .array(z.object({ id: z.number().int(), reason: z.string().optional() }))
+    .optional(),
+  contestIds: z.array(z.number().int()).optional(),
+});
+
+export type TaskStatementSummary = z.infer<typeof taskStatementSummarySchema>;
+export type TaskDatasetSummary = z.infer<typeof taskDatasetSummarySchema>;
+export type TaskDetailSummary = Omit<z.infer<typeof taskDetailSummaryResponseSchema>, 'success'>;
+export type TaskOverviewData = Omit<z.infer<typeof taskOverviewResponseSchema>, 'success'>;
+export type TaskDatasetsData = Omit<z.infer<typeof taskDatasetsResponseSchema>, 'success'>;
+export type TaskFilesData = Omit<z.infer<typeof taskFilesResponseSchema>, 'success'>;
+export type TaskSettingsData = Omit<z.infer<typeof taskSettingsResponseSchema>, 'success'>;

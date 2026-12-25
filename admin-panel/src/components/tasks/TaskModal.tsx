@@ -4,7 +4,7 @@ import { createContext, useContext, useMemo, useState } from 'react';
 import { FileCode, Clock, Cpu, FileType, FileText, CheckSquare } from 'lucide-react';
 import { toast } from 'sonner';
 import type { TaskData } from '@/lib/api/contracts';
-import { apiClient } from '@/lib/apiClient';
+import { createTask, updateTask } from '@/lib/api/tasks';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { Dialog } from '@/components/core/Dialog';
 import { ResponsiveModalShell } from '@/components/core/ResponsiveModalShell';
@@ -162,16 +162,14 @@ export function TaskModal({ isOpen, onClose, task, onSuccess, permissionKeys }: 
           description: task ? 'Task updated successfully' : 'Task created successfully',
         },
         () =>
-          task
-            ? apiClient.put(`/api/tasks/${task.id}`, formData)
-            : apiClient.post('/api/tasks', formData)
+          task ? updateTask(task.id, formData) : createTask(formData)
       );
       if (!result) return;
       if (!result.success) {
         setError(result.error ?? 'An error occurred');
         return;
       }
-      const savedTaskId = task ? task.id : (typeof result.id === 'number' ? result.id : undefined);
+      const savedTaskId = task ? task.id : 'id' in result && typeof result.id === 'number' ? result.id : undefined;
       // The task is already saved, so a statement failure is reported without
       // blocking the close — the file can be re-added from the Overview tab.
       if (savedTaskId !== undefined && statementQueue.length > 0) {

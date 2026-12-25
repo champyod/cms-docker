@@ -55,6 +55,10 @@ vi.mock('@/lib/api/groups', () => ({
 vi.mock('@/lib/api/contests', () => ({
   addTeamToContest: vi.fn(() => Promise.resolve({ success: false, error: 'Team already in contest' })),
 }));
+vi.mock('@/lib/api/tasks', () => ({
+  createTask: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
+  updateTask: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
+}));
 vi.mock('@/app/actions/users', () => ({ revealUserPassword: vi.fn(() => Promise.resolve({ success: true, data: null })) }));
 vi.mock('@/app/actions/teams', () => ({ getTeams: vi.fn(() => Promise.resolve({ success: true, data: [] })) }));
 vi.mock('@/app/actions/containerConfig', () => ({

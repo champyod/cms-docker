@@ -1,6 +1,6 @@
 'use client';
 
-import type { TaskFilesData } from '@/lib/queries/task-detail';
+import type { TaskFilesData } from '@/lib/api/contracts';
 import { AttachmentModal } from '../AttachmentModal';
 import { AttachmentsSection } from '../task-detail-datasets';
 import { useTaskFileActions } from './useTaskFileActions';

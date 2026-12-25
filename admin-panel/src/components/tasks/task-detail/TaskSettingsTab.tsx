@@ -4,7 +4,7 @@ import { Settings } from 'lucide-react';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { hasEffectivePermission } from '@/lib/permission-engine';
-import type { TaskSettingsData } from '@/lib/queries/task-detail';
+import type { TaskSettingsData } from '@/lib/api/contracts';
 import { TaskModal } from '../TaskModal';
 import { useTaskSettingsState } from './useTaskSettingsState';
 

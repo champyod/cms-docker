@@ -1,4 +1,5 @@
 import {
+  contestAvailableResponseSchema,
   contestCountdownResponseSchema,
   contestEditResponseSchema,
   contestParticipantAddRequestSchema,
@@ -177,4 +178,16 @@ export async function addTeamToContest(
     schema: contestParticipantTeamResponseSchema,
   });
   return outcome.ok ? { success: true, added: outcome.value.added } : { success: false, error: outcome.error };
+}
+
+export async function getAvailableContests(): Promise<
+  | { success: true; contests: Array<{ id: number; name: string; is_active: boolean }> }
+  | { success: false; error: string }
+> {
+  const outcome = await callApi('/api/contests/available', {
+    schema: contestAvailableResponseSchema,
+  });
+  return outcome.ok
+    ? { success: true, contests: outcome.value.contests }
+    : { success: false, error: outcome.error };
 }

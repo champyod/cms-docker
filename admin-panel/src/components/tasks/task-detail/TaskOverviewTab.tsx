@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import type { TaskOverviewData } from '@/lib/queries/task-detail';
+import type { TaskOverviewData } from '@/lib/api/contracts';
 import type { Dictionary } from '@/lib/dictionary';
 import { StatementModal } from '../StatementModal';
 import { ConfigSection, StatementsSection } from '../task-detail-sections';

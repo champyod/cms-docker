@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import type { TaskDatasetsData } from '@/lib/queries/task-detail';
+import type { TaskDatasetsData } from '@/lib/api/contracts';
 import type { Dictionary } from '@/lib/dictionary';
 import { DatasetModal } from '../DatasetModal';
 import { TestcaseUploadModal } from '../TestcaseUploadModal';

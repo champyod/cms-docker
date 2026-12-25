@@ -8,7 +8,16 @@ import {
   loadTaskSummary,
   loadTasksPage,
 } from '@/lib/api/server/tasks';
-import { getTaskSettings } from '@/lib/api/tasks';
+import {
+  batchAssignTasks,
+  createTask,
+  deleteTask,
+  getTaskDatasets,
+  getTaskSettings,
+  getTasks,
+  updateTask,
+} from '@/lib/api/tasks';
+import { getAvailableContests } from '@/lib/api/contests';
 
 vi.mock('next/headers', () => ({
   cookies: async () => ({ getAll: () => [{ name: 'session', value: 'task-cookie' }] }),
@@ -172,5 +181,62 @@ describe('the task API contracts and loaders', () => {
 
     fetchStub.mockResolvedValue(reply({ success: false, error: 'API down' }, 503));
     await expect(getTaskSettings(9)).rejects.toThrow('API down');
+  });
+
+  it('reads the task list and datasets on the client with the same query and 404 rules', async () => {
+    fetchStub
+      .mockResolvedValueOnce(reply({ success: true, tasks: [TASK_ROW], totalPages: 2, total: 21 }))
+      .mockResolvedValueOnce(reply({ success: true, ...DATASETS }))
+      .mockResolvedValueOnce(reply({ success: false, error: 'Not found' }, 404));
+    expect(await getTasks({ page: 2, search: 'sum', sort: { key: 'name', direction: 'desc' } })).toEqual({
+      tasks: [TASK_ROW],
+      totalPages: 2,
+      total: 21,
+    });
+    expect(fetchStub.mock.calls[0][0]).toBe('/api/tasks?page=2&search=sum&sort=name&dir=desc');
+
+    expect(await getTaskDatasets(9)).toEqual(DATASETS);
+    expect(fetchStub.mock.calls[1][0]).toBe('/api/tasks/9/datasets');
+
+    expect(await getTaskDatasets(9)).toBeNull();
+  });
+
+  it('creates, updates, deletes and batch-assigns tasks through their endpoints', async () => {
+    fetchStub
+      .mockResolvedValueOnce(reply({ success: true, message: 'Task created successfully', id: 42 }))
+      .mockResolvedValueOnce(reply({ success: true, message: 'Task updated successfully' }))
+      .mockResolvedValueOnce(reply({ success: true, message: 'Task deleted successfully' }))
+      .mockResolvedValueOnce(reply({ success: true, assignedCount: 2, failed: [], contestIds: [3] }));
+    expect(await createTask({ name: 'sum', title: 'Sum' })).toEqual({ success: true, id: 42 });
+    expect(fetchStub.mock.calls[0][0]).toBe('/api/tasks');
+    expect((fetchStub.mock.calls[0][1] as RequestInit).method).toBe('POST');
+
+    expect(await updateTask(9, { name: 'sum', title: 'Sum 2' })).toEqual({ success: true });
+    expect(fetchStub.mock.calls[1][0]).toBe('/api/tasks/9');
+    expect((fetchStub.mock.calls[1][1] as RequestInit).method).toBe('PUT');
+
+    expect(await deleteTask(9)).toEqual({ success: true });
+    expect(fetchStub.mock.calls[2][0]).toBe('/api/tasks/9');
+    expect((fetchStub.mock.calls[2][1] as RequestInit).method).toBe('DELETE');
+
+    expect(await batchAssignTasks([1, 2], [3])).toEqual({ success: true, assignedCount: 2 });
+    expect(fetchStub.mock.calls[3][0]).toBe('/api/tasks/batch');
+    expect((fetchStub.mock.calls[3][1] as RequestInit).method).toBe('POST');
+    expect(JSON.parse(String((fetchStub.mock.calls[3][1] as RequestInit).body))).toEqual({
+      action: 'assign',
+      taskIds: [1, 2],
+      contestIds: [3],
+    });
+  });
+
+  it('loads the available contests for the bulk assign dialog', async () => {
+    fetchStub.mockResolvedValue(
+      reply({ success: true, contests: [{ id: 3, name: 'Thailand Cup', is_active: true }] }),
+    );
+    expect(await getAvailableContests()).toEqual({
+      success: true,
+      contests: [{ id: 3, name: 'Thailand Cup', is_active: true }],
+    });
+    expect(fetchStub.mock.calls[0][0]).toBe('/api/contests/available');
   });
 });

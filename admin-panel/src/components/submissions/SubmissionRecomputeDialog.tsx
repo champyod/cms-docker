@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { getTaskDatasets } from '@/app/actions/tasks';
+import { getTaskDatasets } from '@/lib/api/tasks';
 import { recalculateSubmission } from '@/app/actions/submissions';
 import { Button } from '@/components/core/Button';
 import { Dialog, DialogFooter } from '@/components/core/Dialog';
