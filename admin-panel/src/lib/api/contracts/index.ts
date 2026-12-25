@@ -8,3 +8,4 @@ export * from './users';
 export * from './teams';
 export * from './participations';
 export * from './submissions';
+export * from './audit';

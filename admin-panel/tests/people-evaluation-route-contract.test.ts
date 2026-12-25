@@ -8,7 +8,7 @@ import EvaluationSubmissionsPage from '@/app/[locale]/(authenticated)/evaluation
 import UserHistoryPage from '@/app/[locale]/(authenticated)/people/users/[id]/history/page';
 import TeamMembersPage from '@/app/[locale]/(authenticated)/people/teams/[id]/members/page';
 import SubmissionResultsPage from '@/app/[locale]/(authenticated)/evaluation/submissions/[id]/results/page';
-import { getSubmissions } from '@/lib/people-read-models';
+import { loadSubmissionsPage } from '@/lib/api/server/submissions';
 import { loadUserHistory } from '@/lib/api/server/users';
 import { loadTeamMembers, loadTeams } from '@/lib/api/server/teams';
 import { getSubmissionResults } from '@/lib/evaluation-read-models';
@@ -30,18 +30,21 @@ vi.mock('@/lib/server/authorization', () => ({
   },
 }));
 
-vi.mock('@/lib/people-read-models', () => ({
-  getSubmissions: vi.fn(),
-}));
 vi.mock('@/lib/api/server/users', () => ({ loadUserHistory: vi.fn() }));
 vi.mock('@/lib/api/server/teams', () => ({ loadTeams: vi.fn(), loadTeamMembers: vi.fn() }));
+vi.mock('@/lib/api/server/submissions', () => ({
+  loadSubmissionsPage: vi.fn(),
+  loadSubmissionResults: vi.fn(),
+  loadSubmissionSummary: vi.fn(),
+}));
 vi.mock('@/lib/navigation/page-authorization', async () => {
   const auth = await import('@/lib/server/authorization');
   const navigation = await import('next/navigation');
   return {
-    authorizeRoutePage: async () => {
+    authorizeRoutePage: async (routeId: string) => {
+      const permission = routeId === 'evaluation.submissions' ? 'submission:list' : 'team:list';
       try {
-        return await auth.requirePermission('team:list');
+        return await auth.requirePermission(permission);
       } catch (error) {
         if (error instanceof auth.AuthorizationError && error.status === 403) navigation.notFound();
         throw error;
@@ -129,7 +132,7 @@ describe('canonical People and Evaluation list pages', () => {
       EvaluationSubmissionsPage({ params: LIST_PARAMS, searchParams: EMPTY_SEARCH }),
     ).rejects.toThrow('NEXT_NOT_FOUND');
 
-    expect(getSubmissions).not.toHaveBeenCalled();
+    expect(loadSubmissionsPage).not.toHaveBeenCalled();
   });
 });
 

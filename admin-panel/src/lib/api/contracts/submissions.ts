@@ -187,3 +187,39 @@ export const submissionTestcaseDetailResponseSchema = z.union([
   submissionTestcaseReadableSchema.extend({ success: z.literal(true) }),
   submissionTestcaseHiddenSchema.extend({ success: z.literal(true) }),
 ]);
+
+export const submissionListResultSchema = z.object({
+  score: z.number().nullable(),
+  compilation_outcome: z.string().nullable(),
+  evaluation_outcome: z.string().nullable(),
+});
+
+export const submissionListRowSchema = z.object({
+  id: z.number().int(),
+  participation_id: z.number().int(),
+  task_id: z.number().int(),
+  timestamp: z.string(),
+  language: nullableText,
+  comment: z.string(),
+  official: z.boolean(),
+  tasks: z.object({
+    id: z.number().int(),
+    name: z.string(),
+    title: z.string(),
+  }),
+  participations: z.object({
+    users: z.object({ username: z.string() }),
+    contests: z.object({ name: z.string() }),
+  }),
+  submission_results: z.array(submissionListResultSchema),
+  files: z.array(z.object({ filename: z.string(), digest: z.string() })),
+});
+
+export type SubmissionListItem = z.infer<typeof submissionListRowSchema>;
+
+export const submissionListResponseSchema = z.object({
+  success: z.literal(true),
+  submissions: z.array(submissionListRowSchema),
+  totalPages: z.number().int(),
+  total: z.number().int(),
+});

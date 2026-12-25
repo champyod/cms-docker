@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import en from '@/dictionaries/en.json';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { SubmissionList } from '@/components/submissions/SubmissionList';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 // Why: globals are disabled in vitest.config.ts, so the automatic afterEach cleanup
 // does not run, and the selection store lives in sessionStorage — both must be reset

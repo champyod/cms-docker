@@ -2,14 +2,14 @@ import { Clock, FileCode, User as UserIcon } from 'lucide-react';
 
 import { Badge } from '@/components/core/Badge';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 type SubmissionResult = SubmissionListItem['submission_results'][number];
 
 // Why module scope: built per call otherwise, and every row cell asks for the same shape.
 const SUBMISSION_TIME_FORMAT = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-export function formatSubmissionDate(date: Date): string {
+export function formatSubmissionDate(date: string | Date): string {
   return SUBMISSION_TIME_FORMAT.format(new Date(date));
 }
 

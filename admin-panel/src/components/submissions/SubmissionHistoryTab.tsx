@@ -1,6 +1,6 @@
 'use client';
 
-import type { SubmissionHistoryEntry, SubmissionHistoryResult } from '@/app/actions/audit';
+import type { SubmissionHistoryEntry, SubmissionHistoryResult } from '@/lib/api/contracts';
 import { Card } from '@/components/core/Card';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { useFormatTimestamp } from '@/components/layout/TimezoneProvider';

@@ -6,10 +6,10 @@ import { getDictionary } from '@/i18n';
 import type { Dictionary } from '@/lib/dictionary';
 import { LiveRefresh } from '@/lib/live/live-refresh';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
+import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteDescriptor, RouteId } from '@/lib/navigation/types';
-import { getSubmissions } from '@/lib/people-read-models';
-import type { SubmissionsPageResult } from '@/lib/people-read-model-types';
+import { loadSubmissionsPage } from '@/lib/api/server/submissions';
 import { readListSort, type ListSortInput } from '@/lib/list-sorting';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 
@@ -28,7 +28,6 @@ const RECALC_GATE_KEYS = [
   'evaluation:delete',
   'submissionresult:delete',
 ] as const;
-import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
 function labelForDescriptor(dictionary: Dictionary, descriptor: RouteDescriptor): string {
   const label = descriptor.labelKey.split('.').reduce<unknown>((value, segment) => {
@@ -49,20 +48,14 @@ function evaluationRouteDescriptor(routeId: RouteId): RouteDescriptor {
   return descriptor;
 }
 
-// Why: a caller without submission:list sees the concealed 404 surface, while a
-// 401 or an unexpected failure keeps propagating to the session and error paths.
 async function loadSubmissionsListPage(
   page: number,
   sort: ListSortInput,
   filters: SubmissionFilters,
-): Promise<SubmissionsPageResult> {
-  try {
-    await requirePermission('submission:list');
-    return await getSubmissions({ page, sort, ...filters });
-  } catch (error: unknown) {
-    if (error instanceof AuthorizationError && error.status === 403) notFound();
-    throw error;
-  }
+): Promise<Awaited<ReturnType<typeof loadSubmissionsPage>> & { readonly effectivePermissions: ReadonlySet<string> }> {
+  const effectivePermissions = await authorizeRoutePage('evaluation.submissions');
+  const result = await loadSubmissionsPage({ page, sort, ...filters });
+  return { ...result, effectivePermissions };
 }
 
 /**

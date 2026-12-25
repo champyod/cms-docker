@@ -5,7 +5,7 @@ import en from '@/dictionaries/en.json';
 import { buildRoute } from '@/lib/navigation/routes';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { SubmissionList } from '@/components/submissions/SubmissionList';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 // Why: globals are disabled in vitest.config.ts, so @testing-library/react's
 // automatic afterEach cleanup does not run; without it, later row queries

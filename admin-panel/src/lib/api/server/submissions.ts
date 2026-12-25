@@ -3,6 +3,7 @@ import type { ZodType } from 'zod';
 import {
   submissionEvaluationResponseSchema,
   submissionJudgingStateResponseSchema,
+  submissionListResponseSchema,
   submissionLogsResponseSchema,
   submissionPreviousResponseSchema,
   submissionResultsResponseSchema,
@@ -12,6 +13,33 @@ import {
 } from '@/lib/api/contracts';
 import { ServerApiError } from '@/lib/api/serverApiFetch';
 import { serverApiRequest } from '@/lib/api/serverApiRequest';
+import { listSortQuery, type ListSortInput } from '@/lib/list-sorting';
+
+export interface SubmissionListQuery {
+  readonly page?: number;
+  readonly search?: string;
+  readonly contestId?: number;
+  readonly taskId?: number;
+  readonly userId?: number;
+  readonly sort?: ListSortInput;
+}
+
+export async function loadSubmissionsPage(query: SubmissionListQuery = {}) {
+  const sort = listSortQuery(query.sort);
+  const body = await serverApiRequest('/api/submissions', {
+    schema: submissionListResponseSchema,
+    query: {
+      page: query.page ?? 1,
+      search: query.search ?? '',
+      contestId: query.contestId,
+      taskId: query.taskId,
+      userId: query.userId,
+      sort: sort.sort,
+      dir: sort.dir,
+    },
+  });
+  return { submissions: body.submissions, totalPages: body.totalPages, total: body.total };
+}
 
 async function readSubmissionResource<T extends { success: true }>(
   submissionId: number,

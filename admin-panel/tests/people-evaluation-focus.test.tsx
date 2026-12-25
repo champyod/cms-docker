@@ -12,7 +12,7 @@ import { SubmissionList } from '@/components/submissions/SubmissionList';
 import { TeamList } from '@/components/teams/TeamList';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { RouteTab } from '@/lib/navigation/types';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 afterEach(() => cleanup());
 

@@ -54,11 +54,16 @@ vi.mock('@/lib/evaluation-read-models', () => ({
 vi.mock('@/lib/api/server/submissions', async () => {
   const readModels = await import('@/lib/evaluation-read-models');
   return {
+    loadSubmissionsPage: mocks.getSubmissions,
     loadSubmissionSummary: readModels.getSubmissionSummary,
     loadSubmissionPrevious: readModels.getPreviousSubmission,
     loadSubmissionJudgingState: vi.fn(async () => null),
   };
 });
+vi.mock('@/lib/navigation/page-authorization', () => ({
+  authorizeRoutePage: vi.fn(async () => new Set(['submission:list'])),
+  getRoutePermissions: vi.fn(async () => new Set(['submission:list'])),
+}));
 
 vi.mock('@/i18n', async () => {
   const en = await vi.importActual<{ default: Dictionary }>('@/dictionaries/en.json');

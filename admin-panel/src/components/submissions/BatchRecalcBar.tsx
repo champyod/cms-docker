@@ -26,7 +26,7 @@ import { useDictionary } from '@/hooks/useDictionary';
 import { useReasonPrompt, type ReasonActionResult } from '@/hooks/useReasonPrompt';
 import type { Dictionary } from '@/lib/dictionary';
 import { interpolate } from '@/lib/interpolate';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 import { CommentApplyControl } from './CommentApplyControl';
 import { watchSubmissionsForCompletion } from './SubmissionRequeueToasts';
