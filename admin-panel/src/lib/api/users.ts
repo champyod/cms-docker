@@ -1,10 +1,19 @@
 import {
+  userBatchResponseSchema,
+  userBulkRequestSchema,
+  userBulkResponseSchema,
+  userDeleteResponseSchema,
   userEditResponseSchema,
   userIdsResponseSchema,
   userListResponseSchema,
   userRevealResponseSchema,
+  userWritePayloadSchema,
+  userWriteResponseSchema,
+  type SafeUser,
+  type UserBatchResult,
+  type UserBulkResult,
 } from '@/lib/api/contracts';
-import { callApi } from '@/lib/api/endpoint';
+import { callApi, firstIssueMessage, type EndpointSimpleResult } from '@/lib/api/endpoint';
 import { listSortQuery, type ListSortInput } from '@/lib/list-sorting';
 
 export interface UserListParams {
@@ -64,4 +73,63 @@ export async function revealUserPassword(
     schema: userRevealResponseSchema,
   });
   return outcome.ok ? outcome.value : { success: false, error: outcome.error };
+}
+
+export async function createUser(
+  payload: Record<string, unknown>,
+): Promise<{ success: true; user: SafeUser } | { success: false; error: string }> {
+  const parsed = userWritePayloadSchema.safeParse(payload);
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi('/api/users', {
+    method: 'POST',
+    body: parsed.data,
+    schema: userWriteResponseSchema,
+  });
+  return outcome.ok ? { success: true, user: outcome.value.user } : { success: false, error: outcome.error };
+}
+
+export async function updateUser(
+  userId: number,
+  payload: Record<string, unknown>,
+): Promise<{ success: true; user: SafeUser } | { success: false; error: string }> {
+  const parsed = userWritePayloadSchema.safeParse(payload);
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`/api/users/${userId}`, {
+    method: 'PUT',
+    body: parsed.data,
+    schema: userWriteResponseSchema,
+  });
+  return outcome.ok ? { success: true, user: outcome.value.user } : { success: false, error: outcome.error };
+}
+
+export async function deleteUser(userId: number): Promise<EndpointSimpleResult> {
+  const outcome = await callApi(`/api/users/${userId}`, {
+    method: 'DELETE',
+    schema: userDeleteResponseSchema,
+  });
+  return outcome.ok ? { success: true } : { success: false, error: outcome.error };
+}
+
+export async function batchUsers(payload: Record<string, unknown>): Promise<UserBatchResult> {
+  const outcome = await callApi('/api/users/batch', {
+    method: 'POST',
+    body: payload,
+    schema: userBatchResponseSchema,
+  });
+  if (!outcome.ok) return { success: false, error: outcome.error };
+  const { success: _success, ...data } = outcome.value;
+  return { success: true, ...data };
+}
+
+export async function bulkCreateUsers(payload: Record<string, unknown>): Promise<UserBulkResult> {
+  const parsed = userBulkRequestSchema.safeParse(payload);
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi('/api/users/bulk', {
+    method: 'POST',
+    body: parsed.data,
+    schema: userBulkResponseSchema,
+  });
+  if (!outcome.ok) return { success: false, error: outcome.error };
+  const { success: _success, ...data } = outcome.value;
+  return { success: true, ...data };
 }

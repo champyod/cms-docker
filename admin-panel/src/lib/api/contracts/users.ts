@@ -32,7 +32,10 @@ export const userListResponseSchema = z.object({
   currentPage: z.number().int(),
   perPage: z.number().int(),
   search: z.string().optional(),
-  sort: z.unknown().optional(),
+  sort: z
+    .object({ key: z.string(), direction: z.enum(['asc', 'desc']) })
+    .nullable()
+    .optional(),
 });
 
 export const userSummarySchema = z.object({
@@ -159,3 +162,108 @@ export const userRevealResponseSchema = z.union([
   z.object({ success: z.literal(true), kind: z.literal('bcrypt') }),
   z.object({ success: z.literal(true), kind: z.literal('plaintext'), value: z.string() }),
 ]);
+
+export const userWritePayloadSchema = z.object({
+  first_name: z.string().optional(),
+  last_name: z.string().optional(),
+  username: z.string().optional(),
+  email: z.string().optional(),
+  password: z.string().optional(),
+  timezone: z.string().optional(),
+  preferred_languages: z.array(z.string()).optional(),
+  contestId: z.union([z.number().int(), z.string()]).optional(),
+  teamCode: z.string().optional(),
+  passwordKind: z.enum(['bcrypt', 'plaintext']).optional(),
+});
+
+export type UserWritePayload = z.infer<typeof userWritePayloadSchema>;
+
+export const userWriteResponseSchema = z.object({
+  success: z.literal(true),
+  user: safeUserSchema,
+});
+
+export const userDeleteResponseSchema = z.object({
+  success: z.literal(true),
+});
+
+export const userBatchFailureSchema = z.object({
+  id: z.number().int().optional(),
+  reason: z.string(),
+});
+
+export type UserBatchFailure = z.infer<typeof userBatchFailureSchema>;
+
+export const userBatchResponseSchema = z.object({
+  success: z.literal(true),
+  error: z.string().optional(),
+  addedCount: z.number().int().optional(),
+  removedCount: z.number().int().optional(),
+  updatedCount: z.number().int().optional(),
+  count: z.number().int().optional(),
+  downloadUrl: z.string().optional(),
+  failed: z.array(userBatchFailureSchema).optional(),
+  note: z.string().optional(),
+  teamId: z.number().int().optional(),
+  teamCode: z.string().optional(),
+});
+
+export interface UserBatchResult {
+  success: boolean;
+  error?: string;
+  addedCount?: number;
+  removedCount?: number;
+  updatedCount?: number;
+  count?: number;
+  downloadUrl?: string;
+  failed?: UserBatchFailure[];
+  note?: string;
+  teamId?: number;
+  teamCode?: string;
+}
+
+export const userBulkRowRequestSchema = z.object({
+  rowIndex: z.number().int(),
+  first_name: z.string(),
+  last_name: z.string(),
+  username: z.string(),
+  password: z.string().optional(),
+  email: z.string().optional(),
+  timezone: z.string().optional(),
+  team: z.string().optional(),
+});
+
+export const userBulkRequestSchema = z.object({
+  rows: z.array(userBulkRowRequestSchema),
+  usernameTemplate: z.string().optional(),
+  passwordTemplate: z.string().optional(),
+  usernameConfig: z.unknown().optional(),
+  passwordConfig: z.unknown().optional(),
+  contestId: z.union([z.number().int(), z.string()]).optional(),
+  ip: z.string().optional(),
+  passwordKind: z.enum(['bcrypt', 'plaintext']).optional(),
+});
+
+export const userBulkResponseSchema = z.object({
+  success: z.literal(true),
+  error: z.string().optional(),
+  createdCount: z.number().int().optional(),
+  failedCount: z.number().int().optional(),
+  downloadUrl: z.string().optional(),
+  count: z.number().int().optional(),
+  note: z.string().optional(),
+  failed: z
+    .array(z.object({ rowIndex: z.number().int(), reason: z.string() }))
+    .optional(),
+});
+
+export interface UserBulkResult {
+  success: boolean;
+  error?: string;
+  createdCount?: number;
+  failedCount?: number;
+  downloadUrl?: string;
+  count?: number;
+  note?: string;
+  failed?: Array<{ rowIndex: number; reason: string }>;
+}

@@ -6,8 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch';
 import { useTable } from '@/hooks/useTable';
-import { listUserIds } from '@/lib/api/users';
-import { apiClient, type ApiResponse } from '@/lib/apiClient';
+import { getUsers, listUserIds } from '@/lib/api/users';
 import { listSortQuery, type ListSortInput } from '@/lib/list-sorting';
 import { writeListQuery, type ListQueryState } from '@/lib/list-state';
 import { useLiveCursor } from '@/lib/live/use-live-cursor';
@@ -87,14 +86,11 @@ function resolveRequest(query: UserListQuery, table: UserTableState, sort: ListS
 // Why null, not a throw: a failed read leaves the current rows on screen, so the
 // caller only has to skip the update instead of handling a second failure path.
 async function requestUserPage(request: UserPageRequest): Promise<UserPageResponse | null> {
-  const params = new URLSearchParams({
-    page: String(request.page),
-    perPage: String(request.perPage),
-    search: request.search,
-    ...listSortQuery(request.sort),
-  });
-  const result = (await apiClient.get(`/api/users?${params.toString()}`)) as ApiResponse & UserPageResponse;
-  return result.success ? result : null;
+  try {
+    return await getUsers(request);
+  } catch {
+    return null;
+  }
 }
 
 export function useUserListRows({ initialUsers, totalPages, currentPage, perPage, initialSearch, initialSort }: UserListRowsInput): UserListRows {

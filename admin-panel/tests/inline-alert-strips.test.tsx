@@ -59,6 +59,11 @@ vi.mock('@/lib/api/tasks', () => ({
   createTask: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
   updateTask: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
 }));
+vi.mock('@/lib/api/users', () => ({
+  createUser: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
+  updateUser: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
+  revealUserPassword: vi.fn(() => Promise.resolve({ success: false, error: 'Not available' })),
+}));
 vi.mock('@/app/actions/users', () => ({ revealUserPassword: vi.fn(() => Promise.resolve({ success: true, data: null })) }));
 vi.mock('@/app/actions/teams', () => ({ getTeams: vi.fn(() => Promise.resolve({ success: true, data: [] })) }));
 vi.mock('@/app/actions/containerConfig', () => ({

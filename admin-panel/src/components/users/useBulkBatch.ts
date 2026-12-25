@@ -1,6 +1,6 @@
 'use client';
 
-import { apiClient } from '@/lib/apiClient';
+import { batchUsers } from '@/lib/api/users';
 import { openServerDownload } from '@/lib/csv-download';
 import type { BatchActionResult, ContestOption, SelectedUser } from './bulkEditActions';
 
@@ -39,7 +39,7 @@ export function useBulkBatch(deps: BatchDeps) {
     deps.setLoading(true);
     deps.setErrorMessage('');
     deps.setStatusMessage('');
-    const result = (await apiClient.post('/api/users/batch', payload)) as BatchActionResult;
+    const result = await batchUsers(payload);
     if (!result.success) {
       deps.setErrorMessage(result.error || options.fallbackError || 'Failed to update users');
       deps.setLoading(false);
@@ -57,10 +57,10 @@ export function useBulkBatch(deps: BatchDeps) {
     deps.setErrorMessage('');
     deps.setStatusMessage('');
     try {
-      const result = (await apiClient.post('/api/users/batch', {
+      const result = await batchUsers({
         action: 'export-current',
         userIds: deps.selectedUserIds,
-      })) as BatchActionResult;
+      });
       if (!result.success) {
         deps.setErrorMessage(result.error || 'Export failed');
         deps.setLoading(false);

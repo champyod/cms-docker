@@ -10,10 +10,15 @@ import {
   loadUsersPage,
 } from '@/lib/api/server/users';
 import {
+  batchUsers,
+  bulkCreateUsers,
+  createUser,
+  deleteUser,
   getUserEditData,
   getUsers,
   listUserIds,
   revealUserPassword,
+  updateUser,
 } from '@/lib/api/users';
 
 vi.mock('next/headers', () => ({
@@ -219,5 +224,67 @@ describe('the users API contracts and loaders', () => {
     expect((fetchStub.mock.calls[2][1] as RequestInit).method).toBe('POST');
     expect(await revealUserPassword(17)).toEqual({ success: true, kind: 'plaintext', value: 'hunter2' });
     expect(await revealUserPassword(17)).toEqual({ success: false, error: 'Forbidden' });
+  });
+
+  it('creates, updates and deletes users with the payload and refusal mapping', async () => {
+    fetchStub
+      .mockResolvedValueOnce(reply({ success: true, user: EDIT_USER }))
+      .mockResolvedValueOnce(reply({ success: false, error: 'Username already exists' }, 400))
+      .mockResolvedValueOnce(reply({ success: true, user: EDIT_USER }))
+      .mockResolvedValueOnce(reply({ success: true, message: 'User deleted successfully' }));
+
+    expect(
+      await createUser({ first_name: 'Ada', last_name: 'Lovelace', username: 'ada', passwordKind: 'bcrypt' }),
+    ).toEqual({ success: true, user: EDIT_USER });
+    expect(fetchStub.mock.calls[0][0]).toBe('/api/users');
+    expect((fetchStub.mock.calls[0][1] as RequestInit).method).toBe('POST');
+    expect(JSON.parse(String((fetchStub.mock.calls[0][1] as RequestInit).body))).toEqual({
+      first_name: 'Ada',
+      last_name: 'Lovelace',
+      username: 'ada',
+      passwordKind: 'bcrypt',
+    });
+
+    expect(await createUser({ username: 'ada' })).toEqual({ success: false, error: 'Username already exists' });
+    expect(await updateUser(17, { first_name: 'Augusta' })).toEqual({ success: true, user: EDIT_USER });
+    expect(fetchStub.mock.calls[2][0]).toBe('/api/users/17');
+    expect((fetchStub.mock.calls[2][1] as RequestInit).method).toBe('PUT');
+
+    expect(await deleteUser(17)).toEqual({ success: true });
+    expect(fetchStub.mock.calls[3][0]).toBe('/api/users/17');
+    expect((fetchStub.mock.calls[3][1] as RequestInit).method).toBe('DELETE');
+  });
+
+  it('drives the user batch and bulk create endpoints', async () => {
+    fetchStub
+      .mockResolvedValueOnce(reply({ success: true, addedCount: 2, removedCount: 0 }))
+      .mockResolvedValueOnce(reply({ success: false, error: 'Forbidden' }, 403))
+      .mockResolvedValueOnce(reply({ success: true, createdCount: 1, failedCount: 0, failed: [] }))
+      .mockResolvedValueOnce(reply({ success: false, error: 'No rows provided' }, 400));
+
+    expect(
+      await batchUsers({ action: 'contest', mode: 'add', contestId: 4, userIds: [17, 18] }),
+    ).toEqual({ success: true, addedCount: 2, removedCount: 0 });
+    expect(fetchStub.mock.calls[0][0]).toBe('/api/users/batch');
+    expect(JSON.parse(String((fetchStub.mock.calls[0][1] as RequestInit).body))).toEqual({
+      action: 'contest',
+      mode: 'add',
+      contestId: 4,
+      userIds: [17, 18],
+    });
+    expect(await batchUsers({ action: 'export-current', userIds: [17] })).toEqual({
+      success: false,
+      error: 'Forbidden',
+    });
+
+    expect(
+      await bulkCreateUsers({
+        rows: [{ rowIndex: 1, first_name: 'Ada', last_name: 'Lovelace', username: 'ada', password: 'pw' }],
+        contestId: 4,
+        passwordKind: 'plaintext',
+      }),
+    ).toEqual({ success: true, createdCount: 1, failedCount: 0, failed: [] });
+    expect(fetchStub.mock.calls[2][0]).toBe('/api/users/bulk');
+    expect(await bulkCreateUsers({ rows: [] })).toEqual({ success: false, error: 'No rows provided' });
   });
 });
