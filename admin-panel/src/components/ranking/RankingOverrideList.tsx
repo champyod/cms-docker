@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import { Ban } from 'lucide-react';
 
-import { endRankingOverrides, type RankingOverride } from '@/app/actions/rankingOverrides';
+import { endRankingOverrides } from '@/lib/api/ranking';
+import type { RankingOverride } from '@/lib/api/contracts';
 import { Badge } from '@/components/core/Badge';
 import { BulkActionBar } from '@/components/core/BulkActionBar';
 import { Button } from '@/components/core/Button';

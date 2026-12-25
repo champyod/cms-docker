@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { getRankingImpact } from '@/app/actions/ranking';
+import { getRankingImpact } from '@/lib/api/ranking';
 import { RankingImpactDiff } from '@/components/ranking/RankingImpactDiff';
 import {
   RankingOverrideForm,
@@ -10,7 +10,7 @@ import {
   type RankingOverrideKey,
 } from '@/components/ranking/RankingOverrideForm';
 import type { Dictionary } from '@/lib/dictionary';
-import type { RankingImpact } from '@/lib/ranking-impact';
+import type { RankingImpact } from '@/lib/api/contracts';
 
 const IMPACT_DEBOUNCE_MS = 300;
 

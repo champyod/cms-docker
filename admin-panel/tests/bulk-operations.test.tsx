@@ -20,11 +20,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => '/en/ranking/users',
 }));
-vi.mock('@/app/actions/ranking', () => ({
+vi.mock('@/lib/api/ranking', () => ({
   getRankingImpact: vi.fn(),
   searchRankingTargets: vi.fn(async () => []),
-}));
-vi.mock('@/app/actions/rankingOverrides', () => ({
   endRankingOverrides: mocks.endRankingOverrides,
   saveRankingOverride: mocks.saveRankingOverride,
   saveRankingOverrides: mocks.saveRankingOverrides,
@@ -52,7 +50,7 @@ import type { UserSelection } from '@/components/users/useUserSelection';
 import type { UserListRows } from '@/components/users/useUserListRows';
 import en from '@/dictionaries/en.json';
 import { interpolate } from '@/lib/interpolate';
-import type { RankingOverride } from '@/app/actions/rankingOverrides';
+import type { RankingOverride } from '@/lib/api/contracts';
 import type { UsersPageRow } from '@/lib/prisma-selects';
 
 const OVERRIDE_COPY = en.ranking.overrides;

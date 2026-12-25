@@ -244,3 +244,74 @@ export const rankingHidesResponseSchema = z.object({
   success: z.literal(true),
   hides: z.array(rankingHideSchema),
 });
+
+export const rankingTargetMatchSchema = z.object({
+  kind: z.string(),
+  key: z.string(),
+  label: z.string(),
+});
+
+export type RankingTargetMatch = z.infer<typeof rankingTargetMatchSchema>;
+
+export const rankingTargetSearchResponseSchema = z.object({
+  success: z.literal(true),
+  matches: z.array(rankingTargetMatchSchema),
+});
+
+export const shownTargetCreateSchema = z.object({
+  kind: z.string(),
+  targetKey: z.string(),
+  reason: z.string(),
+});
+
+export const shownTargetEndSchema = z.object({
+  reason: z.string(),
+});
+
+export const rankingWriteResponseSchema = z.object({
+  success: z.literal(true),
+});
+
+export const rankingImpactSchema = z.object({
+  columns: z.array(z.string()),
+  users: z.array(z.string()),
+  teams: z.array(z.string()),
+  scopeMismatch: z.boolean(),
+  unknownTarget: z.boolean(),
+});
+
+export type RankingImpact = z.infer<typeof rankingImpactSchema>;
+
+export const rankingImpactResponseSchema = rankingImpactSchema.extend({
+  success: z.literal(true),
+});
+
+export const rankingOverrideInputSchema = z.object({
+  contestId: z.string(),
+  targetKind: z.string(),
+  targetKey: z.string(),
+  action: z.string(),
+  value: z.string(),
+  reason: z.string(),
+});
+
+export type RankingOverrideInput = z.infer<typeof rankingOverrideInputSchema>;
+
+export const rankingOverrideBatchRequestSchema = z.object({
+  overrides: z.array(rankingOverrideInputSchema),
+});
+
+export const rankingOverrideBatchResponseSchema = z.object({
+  success: z.literal(true),
+  filed: z.number().int(),
+});
+
+export const rankingOverrideEndRequestSchema = z.object({
+  ids: z.array(z.number().int()),
+  reason: z.string(),
+});
+
+export const rankingOverrideEndResponseSchema = z.object({
+  success: z.literal(true),
+  ended: z.number().int(),
+});

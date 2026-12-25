@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Ban, Play } from 'lucide-react';
 
-import { endTarget, showTarget } from '@/app/actions/rankingConfig';
+import { endRankingTarget, showRankingTarget } from '@/lib/api/ranking';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
@@ -16,7 +16,8 @@ import { AttributionMark } from '@/components/ranking/AttributionMark';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { useReasonPrompt } from '@/hooks/useReasonPrompt';
 import type { Dictionary } from '@/lib/dictionary';
-import { SHOWN_KIND, type ShownTarget, type ShownTargetChoice } from '@/lib/ranking-config';
+import type { ShownTarget } from '@/lib/api/contracts';
+import { SHOWN_KIND, type ShownTargetChoice } from '@/lib/ranking-config';
 
 type ShownCopy = Dictionary['ranking']['shown'];
 
@@ -69,7 +70,11 @@ export function RankingConfigSurface({
           setFailure(null);
           setPending(true);
           try {
-            await showTarget(formData);
+            await showRankingTarget({
+              kind: String(formData.get('kind') ?? ''),
+              targetKey: String(formData.get('targetKey') ?? ''),
+              reason: String(formData.get('reason') ?? ''),
+            });
             router.refresh();
           } catch (error) {
             setFailure(error instanceof Error ? error.message : copy.showFailed);
@@ -116,7 +121,7 @@ export function RankingConfigSurface({
             submitLabel: copy.end,
             run: async (reason) => {
               try {
-                await endTarget(row.id, reason);
+                await endRankingTarget(row.id, reason);
                 router.refresh();
                 return { success: true, message: copy.ended };
               } catch (error) {

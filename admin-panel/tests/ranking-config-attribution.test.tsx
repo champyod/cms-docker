@@ -6,9 +6,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => '/en/ranking/users',
 }));
-vi.mock('@/app/actions/rankingConfig', () => ({
-  endTarget: vi.fn(),
-  showTarget: vi.fn(),
+vi.mock('@/lib/api/ranking', () => ({
+  endRankingTarget: vi.fn(),
+  showRankingTarget: vi.fn(),
 }));
 
 import { RankingConfigSurface } from '@/components/ranking/RankingConfigSurface';

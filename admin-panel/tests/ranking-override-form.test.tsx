@@ -7,8 +7,11 @@ const mocks = vi.hoisted(() => ({
   searchRankingTargets: vi.fn(async () => []),
 }));
 
-vi.mock('@/app/actions/rankingOverrides', () => ({ saveRankingOverride: mocks.saveRankingOverride }));
-vi.mock('@/app/actions/ranking', () => ({ searchRankingTargets: mocks.searchRankingTargets }));
+vi.mock('@/lib/api/ranking', () => ({
+  saveRankingOverride: mocks.saveRankingOverride,
+  saveRankingOverrides: vi.fn(),
+  searchRankingTargets: mocks.searchRankingTargets,
+}));
 
 import { RankingOverrideForm } from '@/components/ranking/RankingOverrideForm';
 import en from '@/dictionaries/en.json';
