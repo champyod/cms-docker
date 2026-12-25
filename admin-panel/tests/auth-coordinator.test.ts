@@ -202,4 +202,33 @@ describe('the rotating-session coordinator', () => {
     expect(reader.readDraft('note', 'admin-1')?.data).toEqual({ text: 'kept' });
     expect(reader.readDraft('note')).toBeNull();
   });
+
+  it('stores a pending action apart from drafts, scrubs its secrets and never replays it', () => {
+    const storage = new MemoryStorage();
+    const { coordinator } = tab({ storage });
+    coordinator.setPrincipal('admin-1');
+
+    expect(coordinator.readPendingAction('team-save')).toBeNull();
+    expect(
+      coordinator.savePendingAction('team-save', {
+        label: 'Save Team Alpha',
+        description: 'Interrupted edit',
+        data: { name: 'Team Alpha', secret: 'x' },
+      }),
+    ).toBe(true);
+
+    expect(coordinator.readPendingAction('team-save')?.data).toEqual({
+      label: 'Save Team Alpha',
+      description: 'Interrupted edit',
+      data: { name: 'Team Alpha' },
+    });
+    expect(coordinator.readDraft('team-save')).toBeNull();
+
+    coordinator.clearPendingAction('team-save');
+    expect(coordinator.readPendingAction('team-save')).toBeNull();
+
+    coordinator.savePendingAction('team-save', { label: 'Save', data: {} });
+    coordinator.setPrincipal('admin-2');
+    expect(coordinator.readPendingAction('team-save')).toBeNull();
+  });
 });

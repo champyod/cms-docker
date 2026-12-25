@@ -15,6 +15,7 @@ export const AUTH_CHANNEL_NAME = 'cms_auth';
 export const SESSION_EXPIRED_EVENT = 'cms-authentication-expired';
 export const DRAFT_TTL_MS = 15 * 60 * 1000;
 export const DRAFT_PREFIX = 'cms.draft:';
+export const PENDING_PREFIX = 'cms.pending:';
 
 const ROTATION_STORAGE_KEY = 'cms_auth_rotated_at';
 const REFRESH_FAILED_STORAGE_KEY = 'cms_auth_refresh_failed_at';
@@ -34,6 +35,13 @@ export interface DraftPayload<T = unknown> {
   readonly data: T;
 }
 
+/** A write the admin started but the session interrupted; it is only ever resumed by a click. */
+export interface PendingAction<T = unknown> {
+  readonly label: string;
+  readonly description?: string;
+  readonly data: T;
+}
+
 export interface RefreshOutcome {
   readonly refreshed: boolean;
 }
@@ -47,6 +55,10 @@ export interface AuthCoordinator {
   readDraft<T = unknown>(key: string, forAdminId?: string): DraftPayload<T> | null;
   clearDraft(key: string): void;
   clearDrafts(): void;
+  savePendingAction(key: string, action: PendingAction, route?: string): boolean;
+  readPendingAction<T = unknown>(key: string, forAdminId?: string): DraftPayload<PendingAction<T>> | null;
+  clearPendingAction(key: string): void;
+  clearPendingActions(): void;
   loginUrl(nextPath?: string | null): string;
 }
 
@@ -240,31 +252,31 @@ export function createAuthCoordinator(deps: AuthCoordinatorDeps = {}): AuthCoord
     }
   }
 
-  function readDraft<T>(key: string, forAdminId?: string): DraftPayload<T> | null {
+  function readStored<T>(prefix: string, key: string, forAdminId?: string): DraftPayload<T> | null {
     const storage = sessionStore();
     if (!storage) return null;
-    const raw = storage.getItem(DRAFT_PREFIX + key);
+    const raw = storage.getItem(prefix + key);
     if (raw === null) return null;
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
     } catch {
-      storage.removeItem(DRAFT_PREFIX + key);
+      storage.removeItem(prefix + key);
       return null;
     }
     if (!isDraftPayload(parsed)) {
-      storage.removeItem(DRAFT_PREFIX + key);
+      storage.removeItem(prefix + key);
       return null;
     }
     const expected = forAdminId ?? principal;
     if (expected === null || parsed.adminId !== expected || parsed.expiresAt <= now()) {
-      storage.removeItem(DRAFT_PREFIX + key);
+      storage.removeItem(prefix + key);
       return null;
     }
     return parsed as DraftPayload<T>;
   }
 
-  function saveDraft(key: string, data: unknown, route?: string): boolean {
+  function writeStored(prefix: string, key: string, data: unknown, route?: string): boolean {
     const storage = sessionStore();
     if (!storage || principal === null) return false;
     const savedAt = now();
@@ -276,18 +288,34 @@ export function createAuthCoordinator(deps: AuthCoordinatorDeps = {}): AuthCoord
       data: sanitizeDraftData(data),
     };
     try {
-      storage.setItem(DRAFT_PREFIX + key, JSON.stringify(payload));
+      storage.setItem(prefix + key, JSON.stringify(payload));
       return true;
     } catch {
       return false;
     }
   }
 
-  function draftKeys(storage: Storage): string[] {
+  function readDraft<T>(key: string, forAdminId?: string): DraftPayload<T> | null {
+    return readStored<T>(DRAFT_PREFIX, key, forAdminId);
+  }
+
+  function saveDraft(key: string, data: unknown, route?: string): boolean {
+    return writeStored(DRAFT_PREFIX, key, data, route);
+  }
+
+  function readPendingAction<T>(key: string, forAdminId?: string): DraftPayload<PendingAction<T>> | null {
+    return readStored<PendingAction<T>>(PENDING_PREFIX, key, forAdminId);
+  }
+
+  function savePendingAction(key: string, action: PendingAction, route?: string): boolean {
+    return writeStored(PENDING_PREFIX, key, action, route);
+  }
+
+  function storedKeys(storage: Storage): string[] {
     const keys: string[] = [];
     for (let index = 0; index < storage.length; index += 1) {
       const key = storage.key(index);
-      if (key?.startsWith(DRAFT_PREFIX)) keys.push(key);
+      if (key?.startsWith(DRAFT_PREFIX) || key?.startsWith(PENDING_PREFIX)) keys.push(key);
     }
     return keys;
   }
@@ -295,18 +323,32 @@ export function createAuthCoordinator(deps: AuthCoordinatorDeps = {}): AuthCoord
   function clearDrafts(): void {
     const storage = sessionStore();
     if (!storage) return;
-    for (const key of draftKeys(storage)) storage.removeItem(key);
+    for (const key of storedKeys(storage)) {
+      if (key.startsWith(DRAFT_PREFIX)) storage.removeItem(key);
+    }
+  }
+
+  function clearPendingActions(): void {
+    const storage = sessionStore();
+    if (!storage) return;
+    for (const key of storedKeys(storage)) {
+      if (key.startsWith(PENDING_PREFIX)) storage.removeItem(key);
+    }
   }
 
   function clearDraft(key: string): void {
     sessionStore()?.removeItem(DRAFT_PREFIX + key);
   }
 
-  function scrubExpired(exceptKey?: string): void {
+  function clearPendingAction(key: string): void {
+    sessionStore()?.removeItem(PENDING_PREFIX + key);
+  }
+
+  function scrubStored(adminId: string | null): void {
     const storage = sessionStore();
     if (!storage) return;
     const cutoff = now();
-    for (const storageKey of draftKeys(storage)) {
+    for (const storageKey of storedKeys(storage)) {
       const raw = storage.getItem(storageKey);
       if (raw === null) continue;
       let parsed: unknown;
@@ -316,8 +358,8 @@ export function createAuthCoordinator(deps: AuthCoordinatorDeps = {}): AuthCoord
         storage.removeItem(storageKey);
         continue;
       }
-      if (!isDraftPayload(parsed) || parsed.expiresAt <= cutoff || parsed.adminId !== principal) {
-        if (storageKey !== DRAFT_PREFIX + (exceptKey ?? '')) storage.removeItem(storageKey);
+      if (!isDraftPayload(parsed) || parsed.expiresAt <= cutoff || parsed.adminId !== adminId) {
+        storage.removeItem(storageKey);
       }
     }
   }
@@ -326,19 +368,9 @@ export function createAuthCoordinator(deps: AuthCoordinatorDeps = {}): AuthCoord
     if (adminId === principal) return;
     const storage = sessionStore();
     if (adminId === null) {
-      clearDrafts();
+      scrubStored(null);
     } else if (storage) {
-      scrubExpired();
-      for (const key of draftKeys(storage)) {
-        const raw = storage.getItem(key);
-        if (raw === null) continue;
-        try {
-          const parsed: unknown = JSON.parse(raw);
-          if (!isDraftPayload(parsed) || parsed.adminId !== adminId) storage.removeItem(key);
-        } catch {
-          storage.removeItem(key);
-        }
-      }
+      scrubStored(adminId);
     }
     principal = adminId;
   }
@@ -417,6 +449,10 @@ export function createAuthCoordinator(deps: AuthCoordinatorDeps = {}): AuthCoord
     readDraft,
     clearDraft,
     clearDrafts,
+    savePendingAction,
+    readPendingAction,
+    clearPendingAction,
+    clearPendingActions,
     loginUrl: loginUrlFor,
   };
 }

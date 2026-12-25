@@ -90,6 +90,18 @@ async function attemptLogin(login: LoginAction): Promise<LoginActionState> {
   }
 }
 
+async function loginTarget(login: LoginAction, data: FormData): Promise<string | undefined> {
+  try {
+    await login(null, data);
+    return undefined;
+  } catch (error) {
+    if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
+      return (error as Error & { redirectedTo?: string }).redirectedTo;
+    }
+    throw error;
+  }
+}
+
 describe('signing in requires admin:login', () => {
   beforeEach(() => {
     vi.stubEnv('AUTH_SECRET', 'auth-login-permission-suite-fixture-secret');
@@ -158,5 +170,21 @@ describe('signing in requires admin:login', () => {
 
     expect(state.error).toBe('Invalid credentials');
     expect(harness.createSession).not.toHaveBeenCalled();
+  });
+
+  it('returns the admin to the validated next path after signing in', async () => {
+    const { login } = await loadLoginWith(['admin:login']);
+    const form = credentials();
+    form.set('next', '/en/contests?page=2');
+
+    expect(await loginTarget(login, form)).toBe('/en/contests?page=2');
+  });
+
+  it('ignores a next path that leaves the panel', async () => {
+    const { login } = await loadLoginWith(['admin:login']);
+    const form = credentials();
+    form.set('next', 'https://evil.example/phish');
+
+    expect(await loginTarget(login, form)).toBe('/');
   });
 });
