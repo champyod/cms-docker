@@ -2,15 +2,15 @@ import { notFound } from 'next/navigation';
 import { PageSurface } from '@/components/core/PageSurface';
 import { TeamList } from '@/components/teams/TeamList';
 import { LiveRefresh } from '@/lib/live/live-refresh';
+import { loadTeams } from '@/lib/api/server/teams';
+import type { TeamSummary } from '@/lib/api/contracts';
 import { getDictionary } from '@/i18n';
 import type { Dictionary } from '@/lib/dictionary';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
+import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteDescriptor } from '@/lib/navigation/types';
-import { getTeams } from '@/lib/people-read-models';
-import type { TeamsPageResult } from '@/lib/people-read-model-types';
 import { readListSort, type ListSortInput } from '@/lib/list-sorting';
-import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
 function labelForDescriptor(dictionary: Dictionary, descriptor: RouteDescriptor): string {
   const label = descriptor.labelKey.split('.').reduce<unknown>((value, segment) => {
@@ -29,16 +29,12 @@ function teamsRouteDescriptor(): RouteDescriptor {
   return teamsRoute;
 }
 
-// Why: a caller without team:list sees the concealed 404 surface, while a 401
-// or an unexpected failure keeps propagating to the session and error paths.
-async function loadTeamsListPage(sort: ListSortInput): Promise<TeamsPageResult> {
-  try {
-    await requirePermission('team:list');
-    return await getTeams(sort);
-  } catch (error: unknown) {
-    if (error instanceof AuthorizationError && error.status === 403) notFound();
-    throw error;
-  }
+async function loadTeamsListPage(sort: ListSortInput): Promise<{
+  readonly teams: readonly TeamSummary[];
+  readonly effectivePermissions: ReadonlySet<string>;
+}> {
+  const effectivePermissions = await authorizeRoutePage('people.teams');
+  return { teams: await loadTeams(sort), effectivePermissions };
 }
 
 export default async function PeopleTeamsPage({ params, searchParams }: {

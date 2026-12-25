@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { Dialog } from '@/components/core/Dialog';
 import { ModalFooter } from '@/components/core/ModalFooter';
 import { InlineAlert } from '@/components/core/InlineAlert';
-import { addUsersToTeamByUsername, applyTeamParticipationSettings } from '@/app/actions/team-members';
-import { updateTeam } from '@/app/actions/teams';
+import { applyTeamParticipationSettings } from '@/lib/api/participations';
+import { addUsersToTeamByUsername, updateTeam } from '@/lib/api/teams';
 import type { Dictionary } from '@/lib/dictionary';
 
 interface ContestOption {

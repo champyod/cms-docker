@@ -1,6 +1,6 @@
 import type { Dictionary } from '@/lib/dictionary';
 import type { ListSortInput } from '@/lib/list-sorting';
-import type { TeamSummary } from '@/lib/people-read-model-types';
+import type { TeamSummary } from '@/lib/api/contracts';
 
 import type { TeamListCopy } from './TeamListTable';
 

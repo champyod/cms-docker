@@ -8,8 +8,9 @@ import EvaluationSubmissionsPage from '@/app/[locale]/(authenticated)/evaluation
 import UserHistoryPage from '@/app/[locale]/(authenticated)/people/users/[id]/history/page';
 import TeamMembersPage from '@/app/[locale]/(authenticated)/people/teams/[id]/members/page';
 import SubmissionResultsPage from '@/app/[locale]/(authenticated)/evaluation/submissions/[id]/results/page';
-import { getTeams, getSubmissions, getTeamMembers } from '@/lib/people-read-models';
+import { getSubmissions } from '@/lib/people-read-models';
 import { loadUserHistory } from '@/lib/api/server/users';
+import { loadTeamMembers, loadTeams } from '@/lib/api/server/teams';
 import { getSubmissionResults } from '@/lib/evaluation-read-models';
 import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
@@ -30,11 +31,25 @@ vi.mock('@/lib/server/authorization', () => ({
 }));
 
 vi.mock('@/lib/people-read-models', () => ({
-  getTeams: vi.fn(),
   getSubmissions: vi.fn(),
-  getTeamMembers: vi.fn(),
 }));
 vi.mock('@/lib/api/server/users', () => ({ loadUserHistory: vi.fn() }));
+vi.mock('@/lib/api/server/teams', () => ({ loadTeams: vi.fn(), loadTeamMembers: vi.fn() }));
+vi.mock('@/lib/navigation/page-authorization', async () => {
+  const auth = await import('@/lib/server/authorization');
+  const navigation = await import('next/navigation');
+  return {
+    authorizeRoutePage: async () => {
+      try {
+        return await auth.requirePermission('team:list');
+      } catch (error) {
+        if (error instanceof auth.AuthorizationError && error.status === 403) navigation.notFound();
+        throw error;
+      }
+    },
+    getRoutePermissions: async () => auth.requirePermission('team:list'),
+  };
+});
 
 vi.mock('@/lib/evaluation-read-models', () => ({
   getSubmissionResults: vi.fn(),
@@ -104,7 +119,7 @@ describe('canonical People and Evaluation list pages', () => {
     await expect(PeopleTeamsPage({ params: LIST_PARAMS, searchParams: Promise.resolve({}) })).rejects.toThrow('NEXT_NOT_FOUND');
 
     expect(notFound).toHaveBeenCalled();
-    expect(getTeams).not.toHaveBeenCalled();
+    expect(loadTeams).not.toHaveBeenCalled();
   });
 
   it('conceals the submission list before the reader runs for a missing submission:list', async () => {
@@ -132,7 +147,7 @@ describe('nested record tab access', () => {
 
     await expect(TeamMembersPage({ params: RECORD_PARAMS })).rejects.toThrow('NEXT_NOT_FOUND');
 
-    expect(getTeamMembers).not.toHaveBeenCalled();
+    expect(loadTeamMembers).not.toHaveBeenCalled();
   });
 
   it('conceals a submission results tab before the reader runs for a missing file:read', async () => {
@@ -160,7 +175,7 @@ describe('nested record tab access', () => {
     ).rejects.toThrow('NEXT_NOT_FOUND');
 
     expect(requirePermission).not.toHaveBeenCalled();
-    expect(getTeamMembers).not.toHaveBeenCalled();
+    expect(loadTeamMembers).not.toHaveBeenCalled();
   });
 });
 
@@ -176,7 +191,7 @@ describe('unconcealed authorization failures', () => {
   it('lets an unexpected failure reach the error boundary instead of the not-found boundary', async () => {
     const failure = new Error('database unavailable');
     grant(['team:read', 'participation:list', 'user:read']);
-    vi.mocked(getTeamMembers).mockRejectedValue(failure);
+    vi.mocked(loadTeamMembers).mockRejectedValue(failure);
 
     await expect(TeamMembersPage({ params: RECORD_PARAMS })).rejects.toThrow(failure);
 

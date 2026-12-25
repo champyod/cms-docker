@@ -6,7 +6,7 @@ import { useAppRouter } from '@/hooks/useAppRouter';
 import { useSyncedState } from '@/hooks/useSyncedState';
 import type { ListSortInput } from '@/lib/list-sorting';
 import { buildRoute } from '@/lib/navigation/routes';
-import type { TeamSummary } from '@/lib/people-read-model-types';
+import type { TeamSummary } from '@/lib/api/contracts';
 
 import { TeamListHeader } from './TeamListHeader';
 import { TeamListTable } from './TeamListTable';

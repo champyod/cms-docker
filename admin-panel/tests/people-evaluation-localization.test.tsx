@@ -15,7 +15,7 @@ import { TeamMembersTab } from '@/components/teams/TeamMembersTab';
 import { TeamOverviewTab } from '@/components/teams/TeamOverviewTab';
 import { buildConfirmationCopy } from '@/lib/confirmation-copy';
 import type { UserHistory, UserProfile, UserSummary } from '@/lib/api/contracts';
-import type { TeamContest, TeamMember, TeamSummary } from '@/lib/people-read-model-types';
+import type { TeamContest, TeamMember, TeamSummary } from '@/lib/api/contracts';
 
 afterEach(() => cleanup());
 

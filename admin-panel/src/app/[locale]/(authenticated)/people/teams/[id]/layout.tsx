@@ -9,8 +9,8 @@ import { recordBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { RouteDescriptor, RouteId, RouteTab } from '@/lib/navigation/types';
-import { getTeamSummary } from '@/lib/people-read-models';
-import type { TeamSummary } from '@/lib/people-read-model-types';
+import { loadTeamSummary } from '@/lib/api/server/teams';
+import type { TeamSummary } from '@/lib/api/contracts';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
@@ -79,7 +79,7 @@ async function loadTeamRecord(teamId: number): Promise<{
     if (error instanceof AuthorizationError && error.status === 403) notFound();
     throw error;
   }
-  return { effective, summary: await readRecordOrNotFound(() => getTeamSummary(teamId)) };
+  return { effective, summary: await readRecordOrNotFound(() => loadTeamSummary(teamId)) };
 }
 
 export default async function TeamRecordLayout({

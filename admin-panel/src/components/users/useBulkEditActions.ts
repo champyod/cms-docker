@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { getTeams } from '@/app/actions/teams';
+import { getTeams } from '@/lib/api/teams';
 import { PASSWORD_CONFIG, USERNAME_CONFIG, type GeneratorConfig } from '@/lib/credential-template';
 import { downloadCsvFile } from '@/lib/csv-download';
 import type { PasswordKind } from '@/lib/password-format';
@@ -76,7 +76,9 @@ export function useBulkEditActions({ selectedUsers, contests, onSuccess, onClose
       }
       try {
         const teams = await getTeams();
-        setTeamsOptions(teams.map((team: { code: string }) => team.code).filter(Boolean));
+        setTeamsOptions(
+          teams.map((team) => team.code).filter((code): code is string => code !== null && code !== ''),
+        );
       } catch {
         setTeamsOptions([]);
       }

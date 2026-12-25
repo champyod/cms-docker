@@ -8,7 +8,7 @@ import { UserRecordHeader } from '@/components/users/UserRecordHeader';
 import { TeamRecordHeader } from '@/components/teams/TeamRecordHeader';
 import { getTaskSettings } from '@/lib/api/tasks';
 import { getUserEditData } from '@/lib/api/users';
-import { getTeamEditData } from '@/app/actions/teams';
+import { getTeamEditData } from '@/lib/api/teams';
 
 vi.mock('next/navigation', () => ({
   useParams: () => ({ locale: 'en' }),
@@ -18,7 +18,7 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/lib/api/tasks', () => ({ getTaskSettings: vi.fn() }));
 vi.mock('@/lib/api/users', () => ({ getUserEditData: vi.fn() }));
-vi.mock('@/app/actions/teams', () => ({ getTeamEditData: vi.fn() }));
+vi.mock('@/lib/api/teams', () => ({ getTeamEditData: vi.fn() }));
 
 // Why the stubs: the affordance under test is the header, and each real modal
 // pulls its own API client, dictionary and field-access surface. The stub

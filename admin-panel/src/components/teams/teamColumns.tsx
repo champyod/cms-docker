@@ -1,6 +1,6 @@
 import { CellText } from '@/components/core/CellText';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
-import type { TeamSummary } from '@/lib/people-read-model-types';
+import type { TeamSummary } from '@/lib/api/contracts';
 
 export function leaderName(team: TeamSummary): string {
   if (!team.leader) return '—';

@@ -5,7 +5,7 @@ import { Pencil, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/core/Button';
 import { RowActionLink } from '@/components/list/RowActionLink';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { TeamSummary } from '@/lib/people-read-model-types';
+import type { TeamSummary } from '@/lib/api/contracts';
 
 export interface TeamRowActionsProps {
   readonly team: TeamSummary;

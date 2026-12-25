@@ -5,3 +5,5 @@ export * from './groups';
 export * from './contests';
 export * from './tasks';
 export * from './users';
+export * from './teams';
+export * from './participations';

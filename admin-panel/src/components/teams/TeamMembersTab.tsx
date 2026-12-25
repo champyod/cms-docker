@@ -17,7 +17,7 @@ import type { Dictionary } from '@/lib/dictionary';
 import { interpolate } from '@/lib/interpolate';
 import { buildRoute } from '@/lib/navigation/routes';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { TeamMember } from '@/lib/people-read-model-types';
+import type { TeamMember } from '@/lib/api/contracts';
 
 export interface TeamMembersTabProps {
   readonly teamId: number;

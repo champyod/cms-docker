@@ -5,7 +5,7 @@ import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
 import type { Dictionary } from '@/lib/dictionary';
 import { buildRoute } from '@/lib/navigation/routes';
-import type { TeamContest } from '@/lib/people-read-model-types';
+import type { TeamContest } from '@/lib/api/contracts';
 
 export interface TeamContestsTabProps {
   readonly contests: readonly TeamContest[];

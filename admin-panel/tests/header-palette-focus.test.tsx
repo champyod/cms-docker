@@ -37,11 +37,11 @@ vi.mock('@/hooks/useDeployContest', () => ({
     reset: vi.fn(),
   }),
 }));
-vi.mock('@/app/actions/tasks', () => ({
-  getTasks: vi.fn(() => Promise.resolve({ tasks: [] })),
+vi.mock('@/lib/api/tasks', () => ({
+  getTasks: vi.fn(() => Promise.resolve({ tasks: [], totalPages: 1 })),
 }));
-vi.mock('@/app/actions/teams', () => ({
-  getTeams: vi.fn(() => Promise.resolve({ success: true, data: [] })),
+vi.mock('@/lib/api/teams', () => ({
+  getTeams: vi.fn(() => Promise.resolve([])),
 }));
 // Why: the header reads the shared notification service, whose provider wraps the shell in the real
 // app; this render supplies the header alone, so the service arrives stubbed and opens no stream.

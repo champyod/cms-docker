@@ -4,7 +4,7 @@ import { AuthorizationError, requirePermission } from '@/lib/server/authorizatio
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
-import { getTeamSummary } from '@/lib/people-read-models';
+import { loadTeamSummary } from '@/lib/api/server/teams';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { TeamOverviewTab } from '@/components/teams/TeamOverviewTab';
 
@@ -30,7 +30,7 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ l
   if (id === null) notFound();
   const effective = await authorizeTeamTab('people.team-tabs.overview');
   const dictionary = await getDictionary(locale);
-  const summary = await readRecordOrNotFound(() => getTeamSummary(id));
+  const summary = await readRecordOrNotFound(() => loadTeamSummary(id));
   return (
     <TeamOverviewTab
       team={summary}
