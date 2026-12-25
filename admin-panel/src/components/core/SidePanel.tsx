@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useContext, useRef } from 'react';
+import type { DialogRootChangeEventDetails } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 
 import { Button } from '@/components/core/Button';
@@ -68,29 +69,37 @@ export function SidePanel({
   const closeLabel = (dictionary ?? en).sidePanel.close;
   const invokeRef = useRef<HTMLElement | null>(null);
 
-  const rememberInvoker = useCallback((): void => {
+  const rememberInvoker = useCallback((): boolean => {
     if (invokeRef.current === null && document.activeElement instanceof HTMLElement) {
       invokeRef.current = document.activeElement;
     }
+    return false;
   }, []);
 
-  const restoreInvoker = useCallback((event: Event): void => {
-    event.preventDefault();
+  const restoreInvoker = useCallback((): HTMLElement | boolean => {
     const invoker = invokeRef.current;
     invokeRef.current = null;
-    if (invoker?.isConnected === true) invoker.focus();
+    return invoker?.isConnected === true ? invoker : true;
   }, []);
+
+  const handleOpenChange = useCallback((nextOpen: boolean, details: DialogRootChangeEventDetails): void => {
+    if (nextOpen) return;
+    if (details.reason === 'focus-out') {
+      details.cancel();
+      return;
+    }
+    onOpenChange(false);
+  }, [onOpenChange]);
 
   if (!open) return null;
 
   return (
-    <Sheet modal={false} open onOpenChange={onOpenChange}>
+    <Sheet modal={false} open onOpenChange={handleOpenChange}>
       <SheetContent
         data-slot="side-panel"
         className={cn('flex flex-col gap-4', className)}
-        onOpenAutoFocus={rememberInvoker}
-        onCloseAutoFocus={restoreInvoker}
-        onFocusOutside={(event) => { event.preventDefault(); }}
+        initialFocus={rememberInvoker}
+        finalFocus={restoreInvoker}
       >
         <PanelHeader
           title={title}

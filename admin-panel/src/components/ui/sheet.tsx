@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 
 import { cn } from '@/lib/utils';
 
@@ -13,19 +13,19 @@ function SheetContent({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content>) {
+}: React.ComponentProps<typeof DialogPrimitive.Popup>) {
   return (
     <DialogPrimitive.Portal data-slot="sheet-portal">
-      <DialogPrimitive.Content
+      <DialogPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          'bg-background text-foreground fixed inset-y-0 right-0 z-40 flex h-full w-full max-w-md flex-col gap-4 border-l border-border p-4 shadow-lg outline-none sm:max-w-md',
+          'bg-background text-foreground isolate fixed inset-y-0 right-0 z-40 flex h-full w-full max-w-md flex-col gap-4 border-l border-border p-4 shadow-lg outline-none sm:max-w-md',
           className,
         )}
         {...props}
       >
         {children}
-      </DialogPrimitive.Content>
+      </DialogPrimitive.Popup>
     </DialogPrimitive.Portal>
   );
 }

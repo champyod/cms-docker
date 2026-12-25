@@ -127,9 +127,9 @@ describe('alert popup layering', () => {
     render(<Harness events={[alert()]} />);
 
     const panel = screen.getByRole('dialog');
-    // Why the parent: the panel is drawn from the portal, so no header's own overflow or stacking
-    // context can clip it, and nothing the shell renders decides where it lands.
-    expect(panel.parentElement).toBe(document.body);
+    // Why the portal root: the panel is drawn from a portal owned by the document, so no header's
+    // own overflow or stacking context can clip it, and nothing the shell renders decides where it lands.
+    expect(panel.closest('[data-base-ui-portal]')?.parentElement).toBe(document.body);
     expect(screen.getByTestId('bell-anchor').contains(panel)).toBe(false);
     expect(panel.className).toContain('fixed');
   });

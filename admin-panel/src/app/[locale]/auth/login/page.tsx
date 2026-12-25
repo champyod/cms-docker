@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useActionState, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useActionState, useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { LogoMark } from '@/components/brand/Logo';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
@@ -12,6 +13,7 @@ import { AuthBackground } from '@/components/core/PageBackground';
 import { Stack } from '@/components/core/Layout';
 import { Text } from '@/components/core/Typography';
 import type { CaptchaProvider } from '@/lib/captcha';
+import { sanitizeNextPath } from '@/lib/auth/authCoordinator';
 
 const CAPTCHA_SCRIPTS: Record<CaptchaProvider, string> = {
   turnstile: 'https://challenges.cloudflare.com/turnstile/v0/api.js',
@@ -31,8 +33,10 @@ interface CaptchaUiState {
   banThreshold: number;
 }
 
-export default function LoginPage() {
+function LoginForm() {
   const [state, loginAction, pending] = useActionState(login, null);
+  const searchParams = useSearchParams();
+  const next = sanitizeNextPath(searchParams.get('next')) ?? '';
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaUi, setCaptchaUi] = useState<CaptchaUiState | null>(null);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -129,6 +133,7 @@ export default function LoginPage() {
         </Stack>
 
         <form action={loginAction}>
+          {next !== '' && <input type="hidden" name="next" value={next} />}
           <Stack gap={6}>
             {state?.error && (
               <Stack direction="row" align="center" gap={3} className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm animate-in fade-in slide-in-from-top-2">
@@ -195,5 +200,13 @@ export default function LoginPage() {
         </form>
       </Card>
     </AuthBackground>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }

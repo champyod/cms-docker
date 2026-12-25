@@ -1,7 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Input as AdapterInput } from '@/components/ui/input';
+import { Field } from '@base-ui/react/field';
+
+import { INPUT_SURFACE } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -17,12 +19,12 @@ const ICON_INDENT = 'pl-10';
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, icon, required, ...props }, ref) => {
     return (
-      <div className="space-y-1.5 w-full">
+      <Field.Root invalid={error !== undefined} className="space-y-1.5 w-full">
         {label && (
-          <label className="text-sm font-medium text-foreground ml-1">
+          <Field.Label className="text-sm font-medium text-foreground ml-1">
             {label}
             {required && <span className="text-destructive ml-0.5" aria-hidden="true">*</span>}
-          </label>
+          </Field.Label>
         )}
         <div className="relative">
           {icon && (
@@ -30,18 +32,20 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               {icon}
             </div>
           )}
-          <AdapterInput
+          <Field.Control
             ref={ref}
             required={required}
-            aria-invalid={error ? true : undefined}
-            className={cn(icon && ICON_INDENT, className)}
+            data-slot="input"
+            className={cn(INPUT_SURFACE, icon && ICON_INDENT, className)}
             {...props}
           />
         </div>
-        {error && (
-          <p className="text-xs text-destructive ml-1">{error}</p>
+        {error !== undefined && (
+          <Field.Error match className="text-xs text-destructive ml-1" role="alert">
+            {error}
+          </Field.Error>
         )}
-      </div>
+      </Field.Root>
     );
   }
 );

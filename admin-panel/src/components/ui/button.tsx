@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Slot } from '@radix-ui/react-slot';
+import { useRender } from '@base-ui/react/use-render';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
@@ -51,24 +51,19 @@ function Button({
   ButtonRecipeProps & {
     asChild?: boolean;
   }) {
-  const Comp = asChild ? Slot : 'button';
   const isEmpty = children === null || children === undefined;
-  if (isEmpty && !asChild) {
-    return (
-      <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} aria-label="No action available" {...props}>
-        No action available
-      </Comp>
-    );
-  }
-  return (
-    <Comp
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    >
-      {children}
-    </Comp>
-  );
+  const composed = asChild && React.isValidElement(children) ? children : undefined;
+  return useRender({
+    defaultTagName: 'button',
+    render: composed,
+    props: {
+      'data-slot': 'button',
+      className: cn(buttonVariants({ variant, size, className })),
+      ...(isEmpty && !asChild ? { 'aria-label': 'No action available' } : {}),
+      ...props,
+      children: composed === undefined ? (isEmpty ? 'No action available' : children) : undefined,
+    },
+  });
 }
 
 export { Button, buttonVariants };

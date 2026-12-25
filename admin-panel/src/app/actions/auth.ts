@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import bcrypt from 'bcryptjs';
 
 import { createSession, deleteSession, getSession } from '@/lib/auth';
+import { sanitizeNextPath } from '@/lib/auth/authCoordinator';
 import { SYSTEM_IDENTITIES, withActor } from '@/lib/db-actor';
 import { getFreshPermissions } from '@/lib/permissions';
 import { hasEffectivePermission } from '@/lib/permission-engine';
@@ -207,7 +208,8 @@ export async function login(_prevState: LoginActionState | null, formData: FormD
     return { error: 'An unexpected error occurred' };
   }
   revalidatePath('/');
-  return redirect('/');
+  const next = sanitizeNextPath(String(formData.get('next') ?? ''));
+  return redirect(next ?? '/');
 }
 
 export async function logout(): Promise<void> {
