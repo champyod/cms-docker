@@ -23,7 +23,7 @@ const RANKING_PAGES: readonly [RouteId, string, string][] = [
   ['ranking.board', 'src/app/[locale]/(authenticated)/ranking/page.tsx', '<RankingLogoCard'],
   ['ranking.users', 'src/app/[locale]/(authenticated)/ranking/users/page.tsx', 'RankingOverrideSurface'],
   ['ranking.appearance', 'src/app/[locale]/(authenticated)/ranking/appearance/page.tsx', 'AppearanceForm'],
-  ['ranking.credits', 'src/app/[locale]/(authenticated)/ranking/credits/page.tsx', 'submitRankingCredits'],
+  ['ranking.credits', 'src/app/[locale]/(authenticated)/ranking/credits/page.tsx', 'RankingCreditsForm'],
 ];
 
 const SETTINGS_STUB = 'src/app/[locale]/(authenticated)/ranking/settings/page.tsx';
@@ -70,8 +70,10 @@ describe('Ranking ownership and wiring', () => {
     const appearance = readSource('src/app/[locale]/(authenticated)/ranking/appearance/page.tsx');
     expect(appearance).not.toContain('name="credits"');
     const credits = readSource('src/app/[locale]/(authenticated)/ranking/credits/page.tsx');
-    expect(credits).toContain('name="credits"');
-    expect(credits).toContain('submitRankingCredits');
+    expect(credits).toContain('RankingCreditsForm');
+    const creditsForm = readSource('src/components/ranking/RankingCreditsForm.tsx');
+    expect(creditsForm).toContain('name="credits"');
+    expect(creditsForm).toContain('saveRankingCredits');
   });
 
   it('drives the appearance form from the shared schema, not hand-written fields', () => {

@@ -1,4 +1,4 @@
-import type { AppearanceFields } from '@/app/actions/rankingAppearance';
+import type { AppearanceFields } from '@/lib/api/contracts';
 import type { Dictionary } from '@/lib/dictionary';
 import { ACCESS_MODE_PROTECTED, ACCESS_MODE_PUBLIC } from '@/lib/ranking-access-mode';
 
