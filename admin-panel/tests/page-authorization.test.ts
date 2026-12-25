@@ -6,8 +6,7 @@ import type { RouteDescriptor } from '@/lib/navigation/types';
 
 const mocks = vi.hoisted(() => ({
   routes: [] as RouteDescriptor[],
-  getSession: vi.fn(),
-  getFreshPermissions: vi.fn(),
+  loadSessionBootstrap: vi.fn(),
   notFound: vi.fn(() => {
     throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
   }),
@@ -15,9 +14,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/navigation/registry', () => ({ ROUTE_REGISTRY: mocks.routes }));
-vi.mock('@/lib/auth', () => ({ getSession: mocks.getSession }));
-vi.mock('@/lib/permissions', () => ({
-  getFreshPermissions: mocks.getFreshPermissions,
+vi.mock('@/lib/api/server/auth', () => ({
+  loadSessionBootstrap: mocks.loadSessionBootstrap,
 }));
 vi.mock('next/navigation', () => ({ notFound: mocks.notFound }));
 
@@ -41,13 +39,14 @@ function descriptor(enabled: boolean): RouteDescriptor {
   };
 }
 
+function bootstrap(permissions: string[]) {
+  return { success: true, admin: { id: 1, username: 'ada' }, permissions };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.routes.length = 0;
-  mocks.getSession.mockResolvedValue({ userId: '1' });
-  mocks.getFreshPermissions.mockResolvedValue(
-    new Set(['audit:read', 'audit:list']),
-  );
+  mocks.loadSessionBootstrap.mockResolvedValue(bootstrap(['audit:read', 'audit:list']));
 });
 
 describe('authorizeRoutePage route-state and auth contract', () => {
@@ -64,8 +63,7 @@ describe('authorizeRoutePage route-state and auth contract', () => {
     await expect(authorizeRoutePage('administration.audit')).rejects.toThrow(
       'NEXT_HTTP_ERROR_FALLBACK;404',
     );
-    expect(mocks.getSession).not.toHaveBeenCalled();
-    expect(mocks.getFreshPermissions).not.toHaveBeenCalled();
+    expect(mocks.loadSessionBootstrap).not.toHaveBeenCalled();
   });
 
   it('returns not-found for a disabled descriptor before session loading', async () => {
@@ -73,41 +71,29 @@ describe('authorizeRoutePage route-state and auth contract', () => {
     await expect(authorizeRoutePage('administration.audit')).rejects.toThrow(
       'NEXT_HTTP_ERROR_FALLBACK;404',
     );
-    expect(mocks.getSession).not.toHaveBeenCalled();
-    expect(mocks.getFreshPermissions).not.toHaveBeenCalled();
+    expect(mocks.loadSessionBootstrap).not.toHaveBeenCalled();
   });
 
-  it('throws typed 401 when no session exists', async () => {
+  it('throws typed 401 when the session read has no session', async () => {
     mocks.routes.push(descriptor(true));
-    mocks.getSession.mockResolvedValue(null);
+    mocks.loadSessionBootstrap.mockResolvedValue(null);
     await expect(authorizeRoutePage('administration.audit')).rejects.toMatchObject({
       name: 'AuthorizationError',
       status: 401,
     });
-    expect(mocks.getFreshPermissions).not.toHaveBeenCalled();
   });
 
-  it('throws typed 403 when effective permissions cannot resolve', async () => {
+  it('returns the API permission keys for an enabled permitted route', async () => {
     mocks.routes.push(descriptor(true));
-    mocks.getFreshPermissions.mockResolvedValue(null);
-    await expect(authorizeRoutePage('administration.audit')).rejects.toMatchObject({
-      name: 'AuthorizationError',
-      status: 403,
-    });
-  });
+    const effective = await authorizeRoutePage('administration.audit');
 
-  it('returns effective permissions for an enabled permitted route', async () => {
-    mocks.routes.push(descriptor(true));
-    const effective = new Set(['audit:read', 'audit:list']);
-    mocks.getFreshPermissions.mockResolvedValue(effective);
-    await expect(authorizeRoutePage('administration.audit')).resolves.toBe(effective);
-    expect(mocks.getSession).toHaveBeenCalledOnce();
-    expect(mocks.getFreshPermissions).toHaveBeenCalledExactlyOnceWith('1');
+    expect(effective).toEqual(new Set(['audit:read', 'audit:list']));
+    expect(mocks.loadSessionBootstrap).toHaveBeenCalledOnce();
   });
 
   it('conceals an enabled route when its permission predicate fails', async () => {
     mocks.routes.push(descriptor(true));
-    mocks.getFreshPermissions.mockResolvedValue(new Set(['audit:list']));
+    mocks.loadSessionBootstrap.mockResolvedValue(bootstrap(['audit:list']));
     await expect(authorizeRoutePage('administration.audit')).rejects.toThrow(
       'NEXT_HTTP_ERROR_FALLBACK;404',
     );
@@ -117,7 +103,7 @@ describe('authorizeRoutePage route-state and auth contract', () => {
   it('rethrows an unexpected session failure unchanged', async () => {
     mocks.routes.push(descriptor(true));
     const failure = new Error('session store unavailable');
-    mocks.getSession.mockRejectedValue(failure);
+    mocks.loadSessionBootstrap.mockRejectedValue(failure);
     await expect(authorizeRoutePage('administration.audit')).rejects.toBe(failure);
   });
 });
@@ -130,32 +116,22 @@ describe('AuthorizationError contract used by the adapter', () => {
 });
 
 describe('getRoutePermissions legacy-redirect adapter', () => {
-  it('returns the effective set for a permitted caller', async () => {
-    const effective = new Set(['admin:list', 'admin:read']);
-    mocks.getFreshPermissions.mockResolvedValue(effective);
-    await expect(getRoutePermissions()).resolves.toBe(effective);
+  it('returns the API permission set for a permitted caller', async () => {
+    mocks.loadSessionBootstrap.mockResolvedValue(bootstrap(['admin:list', 'admin:read']));
+    await expect(getRoutePermissions()).resolves.toEqual(new Set(['admin:list', 'admin:read']));
   });
 
-  it('throws typed 401 without resolving permissions', async () => {
-    mocks.getSession.mockResolvedValue(null);
+  it('throws typed 401 when the session read has no session', async () => {
+    mocks.loadSessionBootstrap.mockResolvedValue(null);
     await expect(getRoutePermissions()).rejects.toMatchObject({
       name: 'AuthorizationError',
       status: 401,
-    });
-    expect(mocks.getFreshPermissions).not.toHaveBeenCalled();
-  });
-
-  it('throws typed 403 when effective permissions fail closed', async () => {
-    mocks.getFreshPermissions.mockResolvedValue(null);
-    await expect(getRoutePermissions()).rejects.toMatchObject({
-      name: 'AuthorizationError',
-      status: 403,
     });
   });
 
   it('rethrows an unexpected permission-store failure unchanged', async () => {
     const failure = new Error('permission store unavailable');
-    mocks.getFreshPermissions.mockRejectedValue(failure);
+    mocks.loadSessionBootstrap.mockRejectedValue(failure);
     await expect(getRoutePermissions()).rejects.toBe(failure);
   });
 });
