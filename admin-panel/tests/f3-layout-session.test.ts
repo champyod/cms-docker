@@ -1,4 +1,3 @@
-import type { ReactElement, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/headers', () => ({
@@ -48,20 +47,7 @@ import AuthenticatedLayout from '@/app/[locale]/(authenticated)/layout';
 import { Header } from '@/components/layout/Header';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { PanelProviders } from '@/components/providers/PanelProviders';
-
-function findElement(node: ReactNode, type: unknown): ReactElement<Record<string, unknown>> | null {
-  if (Array.isArray(node)) {
-    for (const child of node) {
-      const found = findElement(child, type);
-      if (found !== null) return found;
-    }
-    return null;
-  }
-  if (typeof node !== 'object' || node === null || !('type' in node)) return null;
-  const element = node as ReactElement<Record<string, unknown>>;
-  if (element.type === type) return element;
-  return findElement(element.props.children as ReactNode, type);
-}
+import { findElement } from './helpers/findElement';
 
 describe('the authenticated layout session bootstrap', () => {
   it('passes the API session admin and permission keys into the shell', async () => {

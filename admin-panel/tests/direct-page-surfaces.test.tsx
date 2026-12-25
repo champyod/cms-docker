@@ -6,11 +6,12 @@ import th from '@/dictionaries/th.json';
 import DashboardPage from '@/app/[locale]/(authenticated)/page';
 import ContestsPage from '@/app/[locale]/(authenticated)/contests/page';
 import TasksPage from '@/app/[locale]/(authenticated)/tasks/page';
-import { getContests } from '@/app/actions/contests';
+import { loadContestsPage } from '@/lib/api/server/contests';
 import { getTasks } from '@/app/actions/tasks';
 import { getServiceStatus } from '@/app/actions/services';
 import { prisma } from '@/lib/prisma';
 import { checkPermission } from '@/lib/permissions';
+import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 
 vi.mock('next/navigation', () => ({
   notFound: vi.fn(() => {
@@ -29,8 +30,12 @@ vi.mock('@/lib/permissions', () => ({
   checkPermission: vi.fn(async () => true),
   getPermissions: vi.fn(async () => new Set(['contest:list', 'task:list', 'user:read'])),
 }));
+vi.mock('@/lib/navigation/page-authorization', () => ({
+  authorizeRoutePage: vi.fn(),
+  getRoutePermissions: vi.fn(),
+}));
 
-vi.mock('@/app/actions/contests', () => ({ getContests: vi.fn() }));
+vi.mock('@/lib/api/server/contests', () => ({ loadContestsPage: vi.fn() }));
 vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
 vi.mock('@/app/actions/services', () => ({ getServiceStatus: vi.fn() }));
 
@@ -53,7 +58,7 @@ function headerOf(html: string): string {
 }
 
 async function renderContests(locale: string): Promise<string> {
-  vi.mocked(getContests).mockResolvedValue({ contests: [], totalPages: 1 } as never);
+  vi.mocked(loadContestsPage).mockResolvedValue({ contests: [], totalPages: 1 });
   const element = await ContestsPage({
     params: Promise.resolve({ locale }),
     searchParams: Promise.resolve({ page: '1', search: '' }),
@@ -84,6 +89,7 @@ async function renderDashboard(locale: string): Promise<string> {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(checkPermission).mockResolvedValue(true);
+  vi.mocked(authorizeRoutePage).mockResolvedValue(new Set(['contest:list']));
 });
 
 describe('direct page surfaces', () => {
@@ -132,7 +138,7 @@ describe('direct page surfaces', () => {
 
 describe('direct page concealment', () => {
   it('conceals the contests list from a reader without contest:list', async () => {
-    vi.mocked(checkPermission).mockResolvedValue(false);
+    vi.mocked(authorizeRoutePage).mockRejectedValueOnce(Object.assign(new Error('NEXT_NOT_FOUND')));
 
     await expect(
       ContestsPage({
@@ -167,7 +173,7 @@ describe('direct page concealment', () => {
   });
 
   it('reads no contest row for a concealed reader', async () => {
-    vi.mocked(checkPermission).mockResolvedValue(false);
+    vi.mocked(authorizeRoutePage).mockRejectedValueOnce(Object.assign(new Error('NEXT_NOT_FOUND')));
 
     await expect(
       ContestsPage({
@@ -175,7 +181,7 @@ describe('direct page concealment', () => {
         searchParams: Promise.resolve({ page: '1', search: '' }),
       }),
     ).rejects.toThrow('NEXT_NOT_FOUND');
-    expect(getContests).not.toHaveBeenCalled();
+    expect(loadContestsPage).not.toHaveBeenCalled();
     expect(prisma.users.count).not.toHaveBeenCalled();
   });
 });
