@@ -1,5 +1,5 @@
-import { getSession } from '@/lib/auth';
-import { getFreshPermissions, type PermissionKey } from '@/lib/permissions';
+import { loadSessionBootstrap } from '@/lib/api/server/auth';
+import type { PermissionKey } from '@/lib/permissions';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 
 // Why re-exported here: a service states which action it is, and reaches the key that action
@@ -32,11 +32,11 @@ export class AuthorizationError extends Error {
 export async function requirePermission(
   permission: PermissionKey,
 ): Promise<ReadonlySet<string>> {
-  const session = await getSession();
-  if (!session) throw new AuthorizationError(401);
+  const session = await loadSessionBootstrap();
+  if (session === null) throw new AuthorizationError(401);
 
-  const effective = await getFreshPermissions(session.userId);
-  if (!effective || !hasEffectivePermission(effective, permission)) {
+  const effective = new Set(session.permissions);
+  if (!hasEffectivePermission(effective, permission)) {
     throw new AuthorizationError(403, permission);
   }
   return effective;

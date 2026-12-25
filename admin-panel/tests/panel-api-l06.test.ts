@@ -16,9 +16,15 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 vi.mock('client-only', () => ({}));
 vi.mock('next/headers', () => ({
-  cookies: async () => ({ get: () => undefined, set: () => undefined, delete: () => undefined }),
+  cookies: async () => ({
+    get: () => undefined,
+    getAll: () => [],
+    set: () => undefined,
+    delete: () => undefined,
+  }),
   headers: async () => new Headers({ host: 'localhost:3000' }),
 }));
+vi.mock('@/lib/api/server/auth', () => ({ loadSessionBootstrap: async () => null }));
 vi.mock('next/cache', () => ({ revalidatePath: () => undefined }));
 
 const API_ROOT = join(process.cwd(), 'src', 'app', 'api');

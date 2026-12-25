@@ -19,11 +19,6 @@ function groupKeys(name: string): string[] {
   return [...group.permissions];
 }
 
-/** The group_permissions rows the seed writes for this group, in the shape getFreshPermissions reads. */
-function groupPermissionRows(name: string): Array<{ permissions: { key: string } }> {
-  return groupKeys(name).map((key) => ({ permissions: { key } }));
-}
-
 describe('every role that may deploy may also activate', () => {
   it('grants contest:switch everywhere deployment:deploy is granted', () => {
     const registryKeys = new Set(PERMISSION_REGISTRY.map((definition) => definition.key));
@@ -43,22 +38,15 @@ describe('the contest:switch gate accepts a deploy-holding role', () => {
   beforeEach(() => vi.resetModules());
 
   async function loadContestServiceAs(roleName: string) {
-    vi.doMock('@/lib/auth', () => ({
-      getSession: vi.fn(async () => ({
-        userId: '4242',
-        username: 'operator',
-        expiresAt: new Date().toISOString(),
+    vi.doMock('@/lib/api/server/auth', () => ({
+      loadSessionBootstrap: vi.fn(async () => ({
+        success: true,
+        admin: { id: 4242, username: 'operator' },
+        permissions: groupKeys(roleName),
       })),
     }));
     vi.doMock('@/lib/prisma', () => ({
       prisma: {
-        admins: {
-          findUnique: vi.fn(async () => ({
-            enabled: true,
-            admin_groups: [{ groups: { group_permissions: groupPermissionRows(roleName) } }],
-            permission_overrides: [],
-          })),
-        },
         $executeRaw: vi.fn(async () => 1),
         $transaction: vi.fn(async (operations: Array<Promise<number>>) => Promise.all(operations)),
       },

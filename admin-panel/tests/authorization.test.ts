@@ -8,13 +8,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const testDir = dirname(fileURLToPath(import.meta.url));
 
 const mocks = vi.hoisted(() => ({
-  getSession: vi.fn(),
-  getFreshPermissions: vi.fn(),
+  loadSessionBootstrap: vi.fn(),
 }));
 
-vi.mock('@/lib/auth', () => ({ getSession: mocks.getSession }));
-vi.mock('@/lib/permissions', () => ({
-  getFreshPermissions: mocks.getFreshPermissions,
+vi.mock('@/lib/api/server/auth', () => ({
+  loadSessionBootstrap: mocks.loadSessionBootstrap,
 }));
 
 import {
@@ -31,19 +29,21 @@ describe('requirePermission', () => {
   });
 
   it('throws the existing 401 contract when no session exists', async () => {
-    mocks.getSession.mockResolvedValue(null);
+    mocks.loadSessionBootstrap.mockResolvedValue(null);
 
     await expect(requirePermission('contest:list')).rejects.toMatchObject({
       name: 'AuthorizationError',
       status: 401,
       message: 'Unauthorized',
     });
-    expect(mocks.getFreshPermissions).not.toHaveBeenCalled();
   });
 
-  it('throws the existing 403 contract when effective permissions cannot resolve', async () => {
-    mocks.getSession.mockResolvedValue({ userId: '7' });
-    mocks.getFreshPermissions.mockResolvedValue(null);
+  it('throws 403 with the missing PermissionKey in the message', async () => {
+    mocks.loadSessionBootstrap.mockResolvedValue({
+      success: true,
+      admin: { id: 7, username: 'ada' },
+      permissions: ['task:list'],
+    });
 
     await expect(requirePermission('contest:list')).rejects.toMatchObject({
       name: 'AuthorizationError',
@@ -53,27 +53,24 @@ describe('requirePermission', () => {
     });
   });
 
-  it('throws 403 with the missing PermissionKey', async () => {
-    mocks.getSession.mockResolvedValue({ userId: '7' });
-    mocks.getFreshPermissions.mockResolvedValue(new Set(['task:list']));
-
-    await expect(requirePermission('contest:list')).rejects.toMatchObject({
-      status: 403,
-      permission: 'contest:list',
-    });
-  });
-
   it('returns the same effective set used by field stripping', async () => {
-    const effective = new Set(['contest:create', 'contest:update']);
-    mocks.getSession.mockResolvedValue({ userId: '7' });
-    mocks.getFreshPermissions.mockResolvedValue(effective);
+    mocks.loadSessionBootstrap.mockResolvedValue({
+      success: true,
+      admin: { id: 7, username: 'ada' },
+      permissions: ['contest:create', 'contest:update'],
+    });
 
-    await expect(requirePermission('contest:create')).resolves.toBe(effective);
+    await expect(requirePermission('contest:create')).resolves.toEqual(
+      new Set(['contest:create', 'contest:update']),
+    );
   });
 
   it('keeps the audited all:all bypass', async () => {
-    mocks.getSession.mockResolvedValue({ userId: '7' });
-    mocks.getFreshPermissions.mockResolvedValue(new Set(['all:all']));
+    mocks.loadSessionBootstrap.mockResolvedValue({
+      success: true,
+      admin: { id: 7, username: 'ada' },
+      permissions: ['all:all'],
+    });
 
     await expect(requirePermission('backup:create')).resolves.toEqual(new Set(['all:all']));
   });

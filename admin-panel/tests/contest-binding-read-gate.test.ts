@@ -16,28 +16,16 @@ function groupKeys(name: string): string[] {
   return [...group.permissions];
 }
 
-/** The group_permissions rows the seed writes for this group, in the shape getFreshPermissions reads. */
-function groupPermissionRows(name: string): Array<{ permissions: { key: string } }> {
-  return groupKeys(name).map((key) => ({ permissions: { key } }));
-}
-
 function loadContestServiceAs(roleName: string, readFile: () => Promise<string>) {
-  vi.doMock('@/lib/auth', () => ({
-    getSession: vi.fn(async () => ({
-      userId: '4242',
-      username: 'operator',
-      expiresAt: new Date().toISOString(),
+  vi.doMock('@/lib/api/server/auth', () => ({
+    loadSessionBootstrap: vi.fn(async () => ({
+      success: true,
+      admin: { id: 4242, username: 'operator' },
+      permissions: groupKeys(roleName),
     })),
   }));
   vi.doMock('@/lib/prisma', () => ({
     prisma: {
-      admins: {
-        findUnique: vi.fn(async () => ({
-          enabled: true,
-          admin_groups: [{ groups: { group_permissions: groupPermissionRows(roleName) } }],
-          permission_overrides: [],
-        })),
-      },
       services: { findMany: vi.fn(async () => [{ shard: 2, contest_id: 3 }]) },
     },
   }));
