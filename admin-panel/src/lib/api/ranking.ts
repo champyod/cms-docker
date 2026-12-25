@@ -1,6 +1,7 @@
 import {
   appearanceFieldsSchema,
   rankingImpactResponseSchema,
+  rankingBoardResponseSchema,
   rankingOverrideBatchRequestSchema,
   rankingOverrideBatchResponseSchema,
   rankingOverrideEndRequestSchema,
@@ -17,6 +18,7 @@ import {
   type RankingImpact,
   type RankingOverrideInput,
   type RankingAppearance,
+  type RankingBoard,
   type RankingTargetMatch,
 } from '@/lib/api/contracts';
 import { callApi, firstIssueMessage } from '@/lib/api/endpoint';
@@ -47,6 +49,16 @@ export async function saveRankingCredits(
     schema: rankingCreditsSaveResponseSchema,
   });
   return outcome.ok ? { success: true } : { success: false, error: outcome.error };
+}
+
+export async function getRanking(contestId: number): Promise<RankingBoard> {
+  const outcome = await callApi('/api/ranking', {
+    schema: rankingBoardResponseSchema,
+    query: { contestId },
+  });
+  if (!outcome.ok) throw new Error(outcome.error);
+  const { success: _success, ...board } = outcome.value;
+  return board;
 }
 
 export async function showRankingTarget(input: {

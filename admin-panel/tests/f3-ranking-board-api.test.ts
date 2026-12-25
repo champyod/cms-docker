@@ -6,6 +6,7 @@ import {
   loadRankingDiagnostics,
   loadShownContestId,
 } from '@/lib/api/server/ranking';
+import { getRanking } from '@/lib/api/ranking';
 
 vi.mock('next/headers', () => ({
   cookies: async () => ({ getAll: () => [{ name: 'session', value: 'ranking-board-cookie' }] }),
@@ -96,5 +97,15 @@ describe('the ranking board API loaders', () => {
   it('throws loudly when the board payload breaks the contract', async () => {
     fetchStub.mockResolvedValue(reply({ success: true, ranking: [{ ...ENTRY, rank: '1' }], tasks: [TASK] }));
     await expect(loadRanking(3)).rejects.toThrow(/did not match its contract/);
+  });
+
+  it('reads one contest board through the client call', async () => {
+    fetchStub
+      .mockResolvedValueOnce(reply({ success: true, ...BOARD }))
+      .mockResolvedValueOnce(reply({ success: false, error: 'Forbidden' }, 403));
+
+    expect(await getRanking(3)).toEqual(BOARD);
+    expect(fetchStub.mock.calls[0][0]).toBe('/api/ranking?contestId=3');
+    await expect(getRanking(3)).rejects.toThrow('Forbidden');
   });
 });
