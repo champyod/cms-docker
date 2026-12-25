@@ -1,5 +1,3 @@
-import 'server-only';
-
 import { groupsWithPermissionsResponseSchema, type GroupWithPermissions } from '@/lib/api/contracts';
 import { serverApiRequest } from '@/lib/api/serverApiRequest';
 import { listSortQuery, type ListSortInput } from '@/lib/list-sorting';

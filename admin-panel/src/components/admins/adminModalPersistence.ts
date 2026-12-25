@@ -1,8 +1,7 @@
-import { createAdmin, updateAdmin, getAdmins } from '@/app/actions/admins';
-import { setAdminGroups, setAdminOverride, clearAdminOverride, type AdminAccessOverride } from '@/app/actions/adminPermissions';
+import { clearAdminOverride, createAdmin, setAdminGroups, setAdminOverride, updateAdmin } from '@/lib/api/admins';
+import type { AdminAccessOverride, AdminRow } from '@/lib/api/contracts';
 import { stripDisallowedFields } from '@/lib/field-permissions';
 import type { OverrideEffect } from '@/lib/permission-engine';
-import type { AdminWithLogin } from '@/lib/prisma-selects';
 import type { AdminFormState } from './adminFormConfig';
 
 export interface OverrideDraft {
@@ -61,7 +60,7 @@ export async function persistAdminAccessChanges(adminId: number, draft: AdminAcc
 }
 
 export interface PersistAdminAccountParams {
-  initialData: AdminWithLogin | null | undefined;
+  initialData: AdminRow | null | undefined;
   formData: AdminFormState;
   callerPermissionSet: ReadonlySet<string>;
 }
@@ -77,22 +76,15 @@ export async function persistAdminAccount({
       name: allowed.name as string | undefined,
           ...(allowed.password ? { password: allowed.password as string } : {}),
     });
-    return { success: updated.success, error: updated.error, adminId: initialData.id };
+    if (!updated.success) return { success: false, error: updated.error, adminId: initialData.id };
+    return { success: true, adminId: initialData.id };
   }
 
-  // Why: the per-field update keys model the UPDATE contract, so a create payload is built straight
-  // from the validated form data — creation itself is gated by admin:create on the server.
   const created = await createAdmin({
     name: formData.name,
     username: formData.username,
     password: formData.password,
-    });
+  });
   if (!created.success) return { success: false, error: created.error, adminId: null };
-
-  const admins = await getAdmins();
-  const located = admins.find((admin) => admin.username === formData.username.trim());
-  if (!located) {
-    return { success: false, error: 'Admin created but could not be located to assign access', adminId: null };
-  }
-  return { success: true, adminId: located.id };
+  return { success: true, adminId: created.data.adminId };
 }

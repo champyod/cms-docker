@@ -1,17 +1,14 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import {
-  getAdminAccess,
-  listGroupsWithPermissions,
-  type GroupWithPermissions,
-  type AdminAccessOverride,
-} from '@/app/actions/adminPermissions';
+import { getAdminAccess } from '@/lib/api/admins';
+import { listGroupsWithPermissions } from '@/lib/api/groups';
+import type { AdminAccessOverride, GroupWithPermissions } from '@/lib/api/contracts';
 import { Dialog } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { toast } from 'sonner';
 import { ACTION_PERMISSIONS, hasEffectivePermission, resolveEffectivePermissions } from '@/lib/permission-engine';
-import type { AdminWithLogin } from '@/lib/prisma-selects';
+import type { AdminRow } from '@/lib/api/contracts';
 import { getFieldAccess } from '@/lib/field-permissions';
 
 import {
@@ -33,7 +30,7 @@ interface AdminModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  initialData?: AdminWithLogin | null;
+  initialData?: AdminRow | null;
   callerPermissions: string[];
   canRevealPassword: boolean;
 }

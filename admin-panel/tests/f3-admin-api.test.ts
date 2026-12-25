@@ -18,8 +18,6 @@ import { loadSessionBootstrap } from '@/lib/api/server/auth';
 import { loadGroupsWithPermissions } from '@/lib/api/server/groups';
 import { createFakeCmsAdminApi, type FakeCmsApi } from './fakes/cmsAdminApi';
 
-vi.mock('server-only', () => ({}));
-
 vi.mock('next/headers', () => ({
   cookies: async () => ({ getAll: () => [{ name: 'session', value: 'cookie-value' }] }),
   headers: async () => new Headers({ 'x-request-id': 'req-7', 'x-locale': 'en' }),

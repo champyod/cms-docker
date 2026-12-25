@@ -1,5 +1,3 @@
-import 'server-only';
-
 import { sessionResponseSchema, type SessionBootstrap } from '@/lib/api/contracts';
 import { ServerApiError } from '@/lib/api/serverApiFetch';
 import { serverApiRequest } from '@/lib/api/serverApiRequest';

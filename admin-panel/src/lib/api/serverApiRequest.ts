@@ -1,5 +1,3 @@
-import 'server-only';
-
 import { cookies, headers } from 'next/headers';
 
 import { serverApiFetch, type ServerApiFetchOptions } from '@/lib/api/serverApiFetch';

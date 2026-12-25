@@ -36,17 +36,21 @@ vi.mock('@/app/actions/participations', () => ({
   revealParticipationPassword: vi.fn(() => Promise.resolve({ success: true, data: null })),
   sendMessage: vi.fn(() => Promise.resolve({ success: false, error: 'Send rejected' })),
 }));
-vi.mock('@/app/actions/admins', () => ({
-  getAdmins: vi.fn(() => Promise.resolve([])),
+vi.mock('@/lib/api/admins', () => ({
   createAdmin: vi.fn(() => Promise.resolve({ success: true, data: null })),
   updateAdmin: vi.fn(() => Promise.resolve({ success: true, data: null })),
+  deleteAdmin: vi.fn(() => Promise.resolve({ success: true })),
   revealAdminPassword: vi.fn(() => Promise.resolve({ success: true, data: null })),
-}));
-vi.mock('@/app/actions/adminPermissions', () => ({
   getAdminAccess: vi.fn(() => Promise.resolve({ success: true, data: null })),
+  listAdminsAccessSummary: vi.fn(() => Promise.resolve({ success: true, data: [] })),
   setAdminGroups: vi.fn(() => Promise.resolve({ success: true })),
   setAdminOverride: vi.fn(() => Promise.resolve({ success: true })),
   clearAdminOverride: vi.fn(() => Promise.resolve({ success: true })),
+}));
+vi.mock('@/lib/api/groups', () => ({
+  createGroup: vi.fn(() => Promise.resolve({ success: true, data: null })),
+  updateGroup: vi.fn(() => Promise.resolve({ success: true, data: null })),
+  deleteGroup: vi.fn(() => Promise.resolve({ success: true, data: null })),
   listGroupsWithPermissions: vi.fn(() => Promise.resolve({ success: true, data: [] })),
 }));
 vi.mock('@/app/actions/users', () => ({ revealUserPassword: vi.fn(() => Promise.resolve({ success: true, data: null })) }));

@@ -20,7 +20,12 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush, replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn(), forward: vi.fn() }),
   usePathname: () => '/en/tasks',
 }));
-vi.mock('@/app/actions/groups', () => ({ createGroup: vi.fn(), updateGroup: vi.fn(), deleteGroup: vi.fn() }));
+vi.mock('@/lib/api/groups', () => ({
+  createGroup: vi.fn(),
+  updateGroup: vi.fn(),
+  deleteGroup: vi.fn(),
+  listGroupsWithPermissions: vi.fn(),
+}));
 vi.mock('@/lib/apiClient', () => ({ apiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 vi.mock('sonner', () => ({ toast: { loading: vi.fn(), success: vi.fn(), error: vi.fn() } }));
 

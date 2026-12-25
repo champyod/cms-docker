@@ -1,5 +1,11 @@
-import { groupWriteRequestSchema, groupWriteResponseSchema } from '@/lib/api/contracts';
+import {
+  groupWriteRequestSchema,
+  groupWriteResponseSchema,
+  groupsWithPermissionsResponseSchema,
+  type GroupWithPermissions,
+} from '@/lib/api/contracts';
 import { callApi, firstIssueMessage, type EndpointResult } from '@/lib/api/endpoint';
+import { listSortQuery, type ListSortInput } from '@/lib/list-sorting';
 
 const GROUP_BASE = '/api/groups';
 
@@ -43,4 +49,15 @@ export async function deleteGroup(id: number, reason: string): Promise<EndpointR
     schema: groupWriteResponseSchema,
   });
   return outcome.ok ? { success: true, data: { id: outcome.value.id } } : { success: false, error: outcome.error };
+}
+
+export async function listGroupsWithPermissions(
+  sort?: ListSortInput,
+): Promise<EndpointResult<GroupWithPermissions[]>> {
+  const query = listSortQuery(sort);
+  const outcome = await callApi('/api/access/groups', {
+    schema: groupsWithPermissionsResponseSchema,
+    query: { sort: query.sort, dir: query.dir },
+  });
+  return outcome.ok ? { success: true, data: outcome.value.groups } : { success: false, error: outcome.error };
 }
