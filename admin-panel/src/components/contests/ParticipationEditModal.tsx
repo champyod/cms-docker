@@ -2,7 +2,7 @@
 
 import { Shield, Mail } from 'lucide-react';
 import { useParticipationEditState } from './participation-edit/useParticipationEditState';
-import { revealParticipationPassword } from '@/app/actions/participations';
+import { revealParticipationPassword } from '@/lib/api/participations';
 import { SettingsTab, MessageTab } from './participation-edit/ParticipationEditTabs';
 import { Dialog } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';

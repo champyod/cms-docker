@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateParticipation, sendMessage } from '@/app/actions/participations';
+import { sendMessage, updateParticipation } from '@/lib/api/participations';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import type { PasswordKind } from '@/lib/password-format';
 

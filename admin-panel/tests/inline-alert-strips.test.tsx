@@ -29,7 +29,7 @@ vi.mock('@/lib/apiClient', () => {
   const reject = vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' }));
   return { apiClient: { get: reject, post: reject, put: reject } };
 });
-vi.mock('@/app/actions/participations', () => ({
+vi.mock('@/lib/api/participations', () => ({
   getParticipationDetails: vi.fn(() => Promise.reject(new Error('offline'))),
   updateParticipation: vi.fn(() => Promise.resolve({ success: false, error: 'Participation rejected' })),
   revealParticipationPassword: vi.fn(() => Promise.resolve({ success: true, data: null })),
