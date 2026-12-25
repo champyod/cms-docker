@@ -15,6 +15,8 @@ import {
   contestTeamRegisterableRequestSchema,
   contestTeamRosterRequestSchema,
   contestWriteResponseSchema,
+  rotateContestAccountsRequestSchema,
+  rotateContestAccountsResponseSchema,
   shardContestBindingsResponseSchema,
   type ContestRosterRow,
   type ContestSettingsUpdateInput,
@@ -243,4 +245,22 @@ export async function activateContest(contestId: number): Promise<EndpointSimple
     schema: contestWriteResponseSchema,
   });
   return outcome.ok ? { success: true } : { success: false, error: outcome.error };
+}
+
+export async function rotateContestAccounts(
+  contestId: number,
+  userIds: readonly number[],
+  teamId: number | null,
+  reason: string,
+): Promise<{ success: boolean; error?: string; rotated?: number; assigned?: number }> {
+  const parsed = rotateContestAccountsRequestSchema.safeParse({ userIds, teamId, reason });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`/api/contests/${contestId}/accounts/rotate`, {
+    method: 'POST',
+    body: parsed.data,
+    schema: rotateContestAccountsResponseSchema,
+  });
+  return outcome.ok
+    ? { success: true, rotated: outcome.value.rotated, assigned: outcome.value.assigned }
+    : { success: false, error: outcome.error };
 }

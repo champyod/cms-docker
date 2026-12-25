@@ -2,7 +2,7 @@
 
 import { useSearchParams, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { searchAll } from '@/app/actions/search';
+import { searchAll } from '@/lib/api/search';
 import { buildRoute } from '@/lib/navigation/routes';
 import { Users, Trophy, ClipboardList, Shield, SearchX } from 'lucide-react';
 import Link from 'next/link';

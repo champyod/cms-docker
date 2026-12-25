@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { getFileByDigest } from '@/app/actions/statements';
+import { getFileByDigest } from '@/lib/api/files';
 import { Button } from '@/components/core/Button';
 import { useDictionary } from '@/hooks/useDictionary';
 import { decodeFileBytes, detectFileEncoding } from '@/lib/file-encoding';

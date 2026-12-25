@@ -10,7 +10,7 @@ import { DisplayTab } from '@/components/appearance/DisplayTab';
 import { Card } from '@/components/core/Card';
 import { SurfaceLoadState } from '@/components/core/SurfaceLoadState';
 import { Tabs } from '@/components/core/Tabs';
-import { readConfigToml } from '@/app/actions/appearance';
+import { readConfigToml } from '@/lib/api/appearance';
 import { useDictionary } from '@/hooks/useDictionary';
 import { surfaceLoadMessages, useSurfaceLoad } from '@/hooks/useSurfaceLoad';
 import { withBasePath } from '@/lib/base-path';

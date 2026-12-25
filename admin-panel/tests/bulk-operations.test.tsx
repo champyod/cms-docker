@@ -30,8 +30,6 @@ vi.mock('@/lib/api/ranking', () => ({
 vi.mock('@/lib/api/contests', () => ({
   detachContestTasks: mocks.detachContestTasks,
   attachContestTasks: mocks.attachContestTasks,
-}));
-vi.mock('@/app/actions/contest-accounts', () => ({
   rotateContestAccounts: mocks.rotateContestAccounts,
 }));
 vi.mock('@/app/actions/team-members', () => ({

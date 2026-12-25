@@ -13,3 +13,7 @@ export * from './ranking';
 export * from './communications';
 export * from './dashboard';
 export * from './services';
+export * from './appearance';
+export * from './search';
+export * from './limits';
+export * from './files';

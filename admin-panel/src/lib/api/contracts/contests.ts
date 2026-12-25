@@ -358,3 +358,15 @@ export const shardContestBindingsResponseSchema = z.object({
   success: z.literal(true),
   bindings: z.array(shardContestBindingSchema),
 });
+
+export const rotateContestAccountsRequestSchema = z.object({
+  userIds: z.array(z.number().int()),
+  teamId: z.number().int().nullable(),
+  reason: z.string(),
+});
+
+export const rotateContestAccountsResponseSchema = z.object({
+  success: z.literal(true),
+  rotated: z.number().int(),
+  assigned: z.number().int(),
+});

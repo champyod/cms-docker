@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { rotateContestAccounts } from '@/app/actions/contest-accounts';
+import { rotateContestAccounts } from '@/lib/api/contests';
 import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';

@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { ApplyToTargetsDialog, type TargetKind } from '@/components/core/ApplyToTargetsDialog';
 import { Button } from '@/components/core/Button';
 import type { TargetOption } from '@/components/core/TargetMultiSelect';
-import { listLimitTargets } from '@/app/actions/limitTargets';
+import { listLimitTargets } from '@/lib/api/limits';
 import type { LimitFieldName } from '@/lib/limits';
 
 export interface ApplyLimitsButtonProps {

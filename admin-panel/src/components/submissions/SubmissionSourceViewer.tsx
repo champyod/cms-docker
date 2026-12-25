@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { getFileByDigest } from '@/app/actions/statements';
+import { getFileByDigest } from '@/lib/api/files';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { InlineAlert } from '@/components/core/InlineAlert';
