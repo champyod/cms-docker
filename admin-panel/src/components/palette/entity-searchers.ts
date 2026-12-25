@@ -1,4 +1,4 @@
-import { getContests } from '@/app/actions/contests';
+import { getContests } from '@/lib/api/contests';
 import { getTasks } from '@/lib/api/tasks';
 import { getTeams } from '@/lib/api/teams';
 import { apiClient, type ApiResponse } from '@/lib/apiClient';

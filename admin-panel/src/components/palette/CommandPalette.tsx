@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from '@/components/core/Dialog';
 import { toast } from 'sonner';
-import { getAvailableContests } from '@/app/actions/contests';
+import { getAvailableContests } from '@/lib/api/contests';
 import { useDeployContest } from '@/hooks/useDeployContest';
 import { hasEffectivePermission, ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import { buildEntitySearchers } from './entity-searchers';

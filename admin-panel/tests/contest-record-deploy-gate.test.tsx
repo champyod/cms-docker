@@ -26,7 +26,7 @@ vi.mock('@/app/actions/deployActions', () => ({
   deployContest: vi.fn(async () => ({ success: true, operationId: 'op-1' })),
   fetchActiveDeployOperation: vi.fn(async () => null),
 }));
-vi.mock('@/app/actions/contests', () => ({
+vi.mock('@/lib/api/contests', () => ({
   getContestEditData: vi.fn(async () => null),
   activateContest: vi.fn(async () => ({ success: true })),
 }));

@@ -5,10 +5,14 @@ import {
   addTaskToContest,
   addTeamToContest,
   addTeamToRoster,
+  activateContest,
   attachContestTasks,
   detachContestTasks,
   getContestCountdown,
   getContestEditData,
+  getBoundContestId,
+  getContests,
+  getShardContestBindings,
   listContestRoster,
   removeParticipant,
   removeTaskFromContest,
@@ -219,5 +223,73 @@ describe('the contest and participation client endpoints', () => {
       url: '/api/contests/7/participants/teams',
       body: { teamId: 3, hidden: true },
     });
+  });
+
+  it('reads the contest list, bound contest and shard bindings on the client', async () => {
+    const row = {
+      id: 4,
+      name: 'Autumn Open',
+      is_active: true,
+      start: '2026-09-01T10:00:00.000Z',
+      stop: '2026-09-02T10:00:00.000Z',
+      timezone: 'Asia/Bangkok',
+    };
+    responder = (method, url) => {
+      if (url === '/api/contests?page=1&search=Autumn') {
+        return { status: 200, body: { success: true, contests: [row], totalPages: 1, total: 1 } };
+      }
+      if (url === '/api/contests/bound') {
+        return {
+          status: 200,
+          body: {
+            success: true,
+            binding: { source: 'registry', contestId: 3, matchedBy: 'declared-shard' },
+          },
+        };
+      }
+      if (url === '/api/contests/shard-bindings') {
+        return {
+          status: 200,
+          body: {
+            success: true,
+            bindings: [{ id: 1, name: 'contest-web', role: 'contest-web-server', shard: 0, contestId: 3 }],
+          },
+        };
+      }
+      return { status: 200, body: { success: true } };
+    };
+
+    expect(await getContests({ page: 1, search: 'Autumn' })).toEqual({
+      contests: [row],
+      totalPages: 1,
+      total: 1,
+    });
+
+    expect(await getBoundContestId()).toEqual({
+      success: true,
+      binding: { source: 'registry', contestId: 3, matchedBy: 'declared-shard' },
+    });
+    expect(calls.at(-1)?.url).toBe('/api/contests/bound');
+
+    expect(await getShardContestBindings()).toEqual({
+      success: true,
+      bindings: [{ id: 1, name: 'contest-web', role: 'contest-web-server', shard: 0, contestId: 3 }],
+    });
+
+    responder = () => ({ status: 503, body: { success: false, error: 'API down' } });
+    expect(await getBoundContestId()).toEqual({ success: false, error: 'API down' });
+    expect(await getShardContestBindings()).toEqual({
+      success: false,
+      bindings: [],
+      error: 'API down',
+    });
+  });
+
+  it('activates a contest and maps a refusal', async () => {
+    expect(await activateContest(3)).toEqual({ success: true });
+    expect(calls.at(-1)).toMatchObject({ method: 'POST', url: '/api/contests/3/activate' });
+
+    responder = () => ({ status: 400, body: { success: false, error: 'Contest not found' } });
+    expect(await activateContest(3)).toEqual({ success: false, error: 'Contest not found' });
   });
 });

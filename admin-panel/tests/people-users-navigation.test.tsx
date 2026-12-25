@@ -49,7 +49,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/actions/contests', () => ({ getContests: vi.fn() }));
+vi.mock('@/lib/api/contests', () => ({ getContests: vi.fn() }));
 vi.mock('@/lib/api/users', () => ({ listUserIds: vi.fn(async () => []) }));
 vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
 vi.mock('@/app/actions/teams', () => ({ getTeams: vi.fn() }));

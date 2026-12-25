@@ -1,10 +1,12 @@
 import {
   contestAvailableResponseSchema,
+  contestBindingResponseSchema,
   contestCountdownResponseSchema,
   contestEditResponseSchema,
   contestParticipantAddRequestSchema,
   contestParticipantTeamRequestSchema,
   contestParticipantTeamResponseSchema,
+  contestListResponseSchema,
   contestRosterResponseSchema,
   contestSettingsUpdateSchema,
   contestTaskAddRequestSchema,
@@ -13,6 +15,7 @@ import {
   contestTeamRegisterableRequestSchema,
   contestTeamRosterRequestSchema,
   contestWriteResponseSchema,
+  shardContestBindingsResponseSchema,
   type ContestRosterRow,
   type ContestSettingsUpdateInput,
 } from '@/lib/api/contracts';
@@ -190,4 +193,54 @@ export async function getAvailableContests(): Promise<
   return outcome.ok
     ? { success: true, contests: outcome.value.contests }
     : { success: false, error: outcome.error };
+}
+
+export async function getContests(params: { page?: number; search?: string } = {}) {
+  const outcome = await callApi('/api/contests', {
+    schema: contestListResponseSchema,
+    query: { page: params.page ?? 1, search: params.search ?? '' },
+  });
+  if (!outcome.ok) throw new Error(outcome.error);
+  const { success: _success, ...page } = outcome.value;
+  return page;
+}
+
+export async function getBoundContestId(): Promise<
+  | {
+      success: true;
+      binding: {
+        source: 'registry' | 'deployment';
+        contestId: number | null;
+        matchedBy: 'declared-shard' | 'consensus' | null;
+      };
+    }
+  | { success: false; error?: string }
+> {
+  const outcome = await callApi('/api/contests/bound', { schema: contestBindingResponseSchema });
+  return outcome.ok
+    ? { success: true, binding: outcome.value.binding }
+    : { success: false, error: outcome.error };
+}
+
+export async function getShardContestBindings(): Promise<
+  | {
+      success: true;
+      bindings: Array<{ id: number; name: string; role: string; shard: number; contestId: number }>;
+    }
+  | { success: false; bindings: []; error: string }
+> {
+  const outcome = await callApi('/api/contests/shard-bindings', {
+    schema: shardContestBindingsResponseSchema,
+  });
+  return outcome.ok
+    ? { success: true, bindings: outcome.value.bindings }
+    : { success: false, bindings: [], error: outcome.error };
+}
+
+export async function activateContest(contestId: number): Promise<EndpointSimpleResult> {
+  const outcome = await callApi(`/api/contests/${contestId}/activate`, {
+    method: 'POST',
+    schema: contestWriteResponseSchema,
+  });
+  return outcome.ok ? { success: true } : { success: false, error: outcome.error };
 }

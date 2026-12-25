@@ -24,7 +24,7 @@ vi.mock('@/app/actions/configTomlActions', () => ({
   readConfigTomlValues: actions.readConfigTomlValues,
   updateConfigTomlValues: actions.updateConfigTomlValues,
 }));
-vi.mock('@/app/actions/contests', () => ({
+vi.mock('@/lib/api/contests', () => ({
   getAvailableContests: actions.getAvailableContests,
   getBoundContestId: actions.getBoundContestId,
   getShardContestBindings: actions.getShardContestBindings,

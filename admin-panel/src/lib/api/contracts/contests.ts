@@ -328,3 +328,33 @@ export const contestAvailableResponseSchema = z.object({
   success: z.literal(true),
   contests: z.array(contestAvailableRowSchema),
 });
+
+export const bindingMatchSchema = z.enum(['declared-shard', 'consensus']);
+
+export const contestBindingSchema = z.object({
+  source: z.enum(['registry', 'deployment']),
+  contestId: z.number().int().nullable(),
+  matchedBy: bindingMatchSchema.nullable(),
+});
+
+export type ContestBinding = z.infer<typeof contestBindingSchema>;
+
+export const contestBindingResponseSchema = z.object({
+  success: z.literal(true),
+  binding: contestBindingSchema,
+});
+
+export const shardContestBindingSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  role: z.string(),
+  shard: z.number().int(),
+  contestId: z.number().int(),
+});
+
+export type ShardContestBinding = z.infer<typeof shardContestBindingSchema>;
+
+export const shardContestBindingsResponseSchema = z.object({
+  success: z.literal(true),
+  bindings: z.array(shardContestBindingSchema),
+});

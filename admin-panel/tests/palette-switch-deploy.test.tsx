@@ -25,7 +25,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/app/actions/questions', () => ({
   getUnansweredQuestions: vi.fn(() => Promise.resolve([])),
 }));
-vi.mock('@/app/actions/contests', () => ({
+vi.mock('@/lib/api/contests', () => ({
   getContests: vi.fn(() => Promise.resolve({ contests: [] })),
   getAvailableContests: vi.fn(() => Promise.resolve({ success: true, contests: [{ id: 5, name: 'Spring', is_active: false }] })),
   activateContest,

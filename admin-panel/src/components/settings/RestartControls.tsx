@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { getBoundContestId } from '@/app/actions/contests';
+import { getBoundContestId } from '@/lib/api/contests';
 import { restartServices } from '@/app/actions/services';
 import { Button } from '@/components/core/Button';
 import { ReasonDialog } from '@/components/core/ReasonDialog';

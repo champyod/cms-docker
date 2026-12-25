@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   usersGet: vi.fn(),
 }));
 
-vi.mock('@/app/actions/contests', () => ({ getContests: mocks.getContests }));
+vi.mock('@/lib/api/contests', () => ({ getContests: mocks.getContests }));
 vi.mock('@/app/actions/tasks', () => ({ getTasks: mocks.getTasks }));
 vi.mock('@/lib/apiClient', () => ({ apiClient: { get: mocks.usersGet } }));
 
