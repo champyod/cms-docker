@@ -12,6 +12,7 @@ import { MAIN_SCROLL_CONTAINER_ID, ScrollReset } from "@/components/layout/Scrol
 import { DeployContestProvider } from "@/components/providers/DeployContestProvider";
 import { DictionaryProvider } from "@/components/providers/DictionaryProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
+import { PanelProviders } from "@/components/providers/PanelProviders";
 import { LiveNotificationProvider } from "@/lib/live/notifications";
 import { getDictionary } from "@/i18n";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "@/lib/locales";
@@ -63,7 +64,8 @@ export default async function AuthenticatedLayout({
 
   return (
     <DictionaryProvider dict={dict}>
-      <ConfirmProvider>
+      <PanelProviders adminId={session.userId}>
+        <ConfirmProvider>
         {/* Why the notification service wraps the whole shell rather than the header: the header and
             the palette read the same service, and two providers would open the alert stream twice. */}
         <LiveNotificationProvider permissionKeys={permissionKeys}>
@@ -89,7 +91,8 @@ export default async function AuthenticatedLayout({
             <ShortcutLayer permissionKeys={permissionKeys} />
           </PageBackground>
         </LiveNotificationProvider>
-      </ConfirmProvider>
+        </ConfirmProvider>
+      </PanelProviders>
     </DictionaryProvider>
   );
 }

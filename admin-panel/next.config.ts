@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
   output: "standalone",
+  reactCompiler: true,
   experimental: {
     // WHY set explicitly: a server action buffers its body, and the framework
     // default is 1 MB, which would silently cap an action upload before the

@@ -63,8 +63,9 @@ export const Header: React.FC<{ className?: string; username?: string; permissio
   // Why the header answers a dead session: it is mounted on every authenticated page, so it is the one
   // place a 401 raised anywhere in the panel is turned into a single redirect to the login page.
   useEffect(() => {
-    const handleAuthenticationExpired = (): void => {
+    const handleAuthenticationExpired = (event: Event): void => {
       if (authenticationExpiredRef.current) return;
+      if ((event as CustomEvent<{ handled?: boolean }>).detail?.handled === true) return;
       authenticationExpiredRef.current = true;
       router.push(`/${localeFromPathname(pathname)}/auth/login`);
     };
