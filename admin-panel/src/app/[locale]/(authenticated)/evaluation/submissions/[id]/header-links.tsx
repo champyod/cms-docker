@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { useDictionary } from '@/hooks/useDictionary';
 import { interpolate } from '@/lib/interpolate';
-import type { SubmissionSummary } from '@/lib/evaluation-read-model-types';
+import type { SubmissionSummary } from '@/lib/api/contracts';
 import { buildRoute } from '@/lib/navigation/routes';
 
 function identityLink(key: string, href: string, label: string): React.JSX.Element {

@@ -34,6 +34,15 @@ vi.mock('@/lib/evaluation-read-models', () => ({
   getSubmissionLogs: vi.fn(),
   getSubmissionEvaluation: vi.fn(),
 }));
+vi.mock('@/lib/api/server/submissions', async () => {
+  const readModels = await import('@/lib/evaluation-read-models');
+  return {
+    loadSubmissionSummary: readModels.getSubmissionSummary,
+    loadSubmissionResults: readModels.getSubmissionResults,
+    loadSubmissionLogs: readModels.getSubmissionLogs,
+    loadSubmissionEvaluation: readModels.getSubmissionEvaluation,
+  };
+});
 
 vi.mock('@/components/submissions/SubmissionResultsTab', () => ({
   SubmissionResultsTab: () => null,

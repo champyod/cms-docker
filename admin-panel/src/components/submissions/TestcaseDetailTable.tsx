@@ -8,11 +8,11 @@ import { EmptyState } from '@/components/core/EmptyState';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/core/Table';
 import { RowExpandAction } from '@/components/list/RowExpandAction';
-import { withBasePath } from '@/lib/base-path';
+import { getSubmissionTestcaseDetail } from '@/lib/api/submissions';
 import type {
   SubmissionEvaluationModel,
   SubmissionTestcaseDetailModel,
-} from '@/lib/evaluation-read-model-types';
+} from '@/lib/api/contracts';
 
 type EvaluationRow = SubmissionEvaluationModel['evaluations'][number];
 
@@ -150,13 +150,12 @@ export function TestcaseDetailTable({ model, canReadTestcase }: TestcaseDetailTa
     if (!canReadTestcase) return;
     setLoading(true);
     try {
-      const response = await fetch(withBasePath(`/api/submissions/${model.submissionId}/testcase/${row.testcaseId}`));
-      const payload = await response.json() as SubmissionTestcaseDetailModel & { error?: string };
-      if (!response.ok) {
-        setError(payload.error ?? 'Could not load this testcase.');
+      const detail = await getSubmissionTestcaseDetail(model.submissionId, row.testcaseId);
+      if (detail === null) {
+        setError('Could not load this testcase.');
         return;
       }
-      setDetail(payload);
+      setDetail(detail);
     } catch (cause: unknown) {
       setError(cause instanceof Error ? cause.message : 'Could not load this testcase.');
     } finally {

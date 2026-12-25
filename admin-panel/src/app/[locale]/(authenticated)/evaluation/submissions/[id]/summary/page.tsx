@@ -1,6 +1,10 @@
 import { notFound } from 'next/navigation';
 import { SubmissionSummaryTab } from '@/components/submissions/SubmissionSummaryTab';
-import { getPreviousSubmission, getSubmissionSource, getSubmissionSummary } from '@/lib/evaluation-read-models';
+import {
+  loadSubmissionPrevious,
+  loadSubmissionSource,
+  loadSubmissionSummary,
+} from '@/lib/api/server/submissions';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
@@ -31,9 +35,9 @@ export default async function SubmissionSummaryPage({ params }: { params: Promis
   // Why the source read is not wrapped in readRecordOrNotFound: storing no file is
   // a valid record, so a null source renders as an empty viewer rather than a 404.
   const [summary, source, previous] = await Promise.all([
-    readRecordOrNotFound(() => getSubmissionSummary(id)),
-    getSubmissionSource(id),
-    getPreviousSubmission(id),
+    readRecordOrNotFound(() => loadSubmissionSummary(id)),
+    loadSubmissionSource(id),
+    loadSubmissionPrevious(id),
   ]);
   return (
     <SubmissionSummaryTab

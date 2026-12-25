@@ -44,6 +44,15 @@ vi.mock('@/lib/evaluation-read-models', () => ({
 vi.mock('@/lib/evaluation-read-model-judging-state', () => ({
   getSubmissionJudgingState: vi.fn(),
 }));
+vi.mock('@/lib/api/server/submissions', async () => {
+  const readModels = await import('@/lib/evaluation-read-models');
+  const judging = await import('@/lib/evaluation-read-model-judging-state');
+  return {
+    loadSubmissionSummary: readModels.getSubmissionSummary,
+    loadSubmissionPrevious: readModels.getPreviousSubmission,
+    loadSubmissionJudgingState: judging.getSubmissionJudgingState,
+  };
+});
 
 vi.mock('@/i18n', () => ({ getDictionary: vi.fn(async () => en) }));
 

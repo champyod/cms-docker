@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { SubmissionLogsTab } from '@/components/submissions/SubmissionLogsTab';
-import { getSubmissionLogs } from '@/lib/evaluation-read-models';
+import { loadSubmissionLogs } from '@/lib/api/server/submissions';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
@@ -26,6 +26,6 @@ export default async function SubmissionLogsPage({ params }: { params: Promise<{
   const id = parseRecordId(rawId);
   if (id === null) notFound();
   await authorizeSubmissionTab('evaluation.submission-tabs.logs');
-  const model = await readRecordOrNotFound(() => getSubmissionLogs(id));
+  const model = await readRecordOrNotFound(() => loadSubmissionLogs(id));
   return <SubmissionLogsTab model={model} submissionId={id} />;
 }

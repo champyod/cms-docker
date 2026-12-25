@@ -6,7 +6,7 @@ import { AlertCircle, ArrowRight } from 'lucide-react';
 import { Card } from '@/components/core/Card';
 import { useFormatTimestamp } from '@/components/layout/TimezoneProvider';
 import { useDictionary } from '@/hooks/useDictionary';
-import type { SubmissionPreviousModel, SubmissionSourceModel, SubmissionSummary } from '@/lib/evaluation-read-model-types';
+import type { SubmissionPreviousModel, SubmissionSourceModel, SubmissionSummary } from '@/lib/api/contracts';
 import { interpolate } from '@/lib/interpolate';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';

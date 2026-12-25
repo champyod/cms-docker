@@ -51,6 +51,14 @@ vi.mock('@/lib/evaluation-read-models', () => ({
   getSubmissionSummary: mocks.getSubmissionSummary,
   getPreviousSubmission: mocks.getPreviousSubmission,
 }));
+vi.mock('@/lib/api/server/submissions', async () => {
+  const readModels = await import('@/lib/evaluation-read-models');
+  return {
+    loadSubmissionSummary: readModels.getSubmissionSummary,
+    loadSubmissionPrevious: readModels.getPreviousSubmission,
+    loadSubmissionJudgingState: vi.fn(async () => null),
+  };
+});
 
 vi.mock('@/i18n', async () => {
   const en = await vi.importActual<{ default: Dictionary }>('@/dictionaries/en.json');

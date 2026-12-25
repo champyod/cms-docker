@@ -5,7 +5,7 @@ import { Terminal } from 'lucide-react';
 import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
 import { useDictionary } from '@/hooks/useDictionary';
-import type { SubmissionLogsModel } from '@/lib/evaluation-read-model-types';
+import type { SubmissionLogsModel } from '@/lib/api/contracts';
 import { interpolate } from '@/lib/interpolate';
 
 export interface SubmissionLogsTabProps {

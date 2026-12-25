@@ -1,6 +1,6 @@
 'use client';
 
-import type { SubmissionEvaluationModel } from '@/lib/evaluation-read-model-types';
+import type { SubmissionEvaluationModel } from '@/lib/api/contracts';
 
 import { TestcaseDetailTable } from './TestcaseDetailTable';
 

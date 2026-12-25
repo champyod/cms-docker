@@ -6,7 +6,7 @@ import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
 import { useFormatTimestamp } from '@/components/layout/TimezoneProvider';
 import type { Dictionary } from '@/lib/dictionary';
-import type { SubmissionJudgingPhase, SubmissionResultsModel } from '@/lib/evaluation-read-model-types';
+import type { SubmissionJudgingPhase, SubmissionResultsModel } from '@/lib/api/contracts';
 import { judgingPhaseLabelKey, judgingPhaseOf } from '@/lib/evaluation-read-model-judging';
 import { useDictionary } from '@/hooks/useDictionary';
 import { interpolate } from '@/lib/interpolate';

@@ -6,9 +6,12 @@ import { SubmissionQueuedBanner } from '@/components/submissions/SubmissionQueue
 import { SubmissionRecordLiveRefresh } from '@/components/submissions/SubmissionRecordLiveRefresh';
 import { getDictionary } from '@/i18n';
 import type { Dictionary } from '@/lib/dictionary';
-import { getSubmissionJudgingState } from '@/lib/evaluation-read-model-judging-state';
-import { getPreviousSubmission, getSubmissionSummary } from '@/lib/evaluation-read-models';
-import type { SubmissionJudgingState, SubmissionSummary } from '@/lib/evaluation-read-model-types';
+import {
+  loadSubmissionJudgingState,
+  loadSubmissionPrevious,
+  loadSubmissionSummary,
+} from '@/lib/api/server/submissions';
+import type { SubmissionJudgingState, SubmissionSummary } from '@/lib/api/contracts';
 import { judgingPhaseLabelKey, type JudgingPhaseLabelKey } from '@/lib/evaluation-read-model-judging';
 import { interpolate } from '@/lib/interpolate';
 import { recordBreadcrumbs } from '@/lib/navigation/breadcrumbs';
@@ -151,7 +154,7 @@ async function loadSubmissionRecord(submissionId: number): Promise<{
     if (error instanceof AuthorizationError && error.status === 403) notFound();
     throw error;
   }
-  return { effective, summary: await readRecordOrNotFound(() => getSubmissionSummary(submissionId)) };
+  return { effective, summary: await readRecordOrNotFound(() => loadSubmissionSummary(submissionId)) };
 }
 
 // Why null instead of a guessed pill: a reader without the outcome column key gets no fabricated "Judging…".
@@ -160,7 +163,7 @@ async function loadJudgingState(
   effective: ReadonlySet<string>,
 ): Promise<SubmissionJudgingState | null> {
   if (!hasEffectivePermission(effective, 'submissionresult:read')) return null;
-  return getSubmissionJudgingState(submissionId);
+  return loadSubmissionJudgingState(submissionId);
 }
 
 function buildDescription(
@@ -201,7 +204,7 @@ export default async function SubmissionRecordLayout({
   const { effective, summary } = await loadSubmissionRecord(id);
   const [judging, previous] = await Promise.all([
     loadJudgingState(id, effective),
-    getPreviousSubmission(id),
+    loadSubmissionPrevious(id),
   ]);
   return (
     <DetailSurface

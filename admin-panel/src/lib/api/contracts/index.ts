@@ -7,3 +7,4 @@ export * from './tasks';
 export * from './users';
 export * from './teams';
 export * from './participations';
+export * from './submissions';

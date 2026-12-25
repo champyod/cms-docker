@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { SubmissionEvaluationTab } from '@/components/submissions/SubmissionEvaluationTab';
-import { getSubmissionEvaluation } from '@/lib/evaluation-read-models';
+import { loadSubmissionEvaluation } from '@/lib/api/server/submissions';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
@@ -27,7 +27,7 @@ export default async function SubmissionEvaluationPage({ params }: { params: Pro
   const id = parseRecordId(rawId);
   if (id === null) notFound();
   const effective = await authorizeSubmissionTab('evaluation.submission-tabs.evaluation');
-  const model = await readRecordOrNotFound(() => getSubmissionEvaluation(id));
+  const model = await readRecordOrNotFound(() => loadSubmissionEvaluation(id));
   return (
     <SubmissionEvaluationTab
       model={model}
