@@ -1,6 +1,6 @@
 import { Badge } from '@/components/core/Badge';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
-import type { AuditLogRow } from '@/app/actions/audit';
+import type { AuditLogRow } from '@/lib/api/contracts';
 import type { AuditDict } from './auditTypes';
 
 export interface AuditColumnHelpers {

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { SidePanel } from '@/components/core/SidePanel';
 import { toast } from 'sonner';
-import type { AuditLogRow, AuditDetailRow } from '@/app/actions/audit';
+import type { AuditLogRow, AuditDetailRow } from '@/lib/api/contracts';
 import { AuditDetailContent } from './AuditDetail';
 import type { AuditDict } from './auditTypes';
 

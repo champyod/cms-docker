@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { AuditTable } from '@/components/audit/AuditTable';
-import { getAuditEntry } from '@/app/actions/audit';
-import type { AuditLogRow } from '@/app/actions/audit';
+import { getAuditEntry } from '@/lib/api/audit';
+import type { AuditLogRow } from '@/lib/api/contracts';
 
 // Why: globals are disabled in vitest.config.ts, so @testing-library/react's
 // automatic afterEach cleanup does not run; without it, queries bind to the
@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/en/audit',
 }));
 
-vi.mock('@/app/actions/audit', () => ({
+vi.mock('@/lib/api/audit', () => ({
   getDistinctEntities: () => Promise.resolve({ success: true, data: [] }),
   getAuditEntry: vi.fn(),
 }));
