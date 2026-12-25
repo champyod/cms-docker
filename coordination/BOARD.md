@@ -106,6 +106,8 @@ Six branches verified fast-forward from `0c2f8f99` — **merge queue, one at a t
 
 | A8 | **scan gate negative controls** (epic 025, goal A) — `tests/test_image_scan_workflow.sh` asserted the severity and `--ignore-unfixed` strings; two mutants (loosened severity, dropped flag) now prove the assertions read the script, not a literal | lane `.worktrees/scan-mutants` | `test/scan-gate-mutants` (cut from `major/admin-panel` @ `606a6f22`) | lead | `tests/test_image_scan_workflow.sh`, `coordination/BOARD.md` | landed `98bb914d` (ff, pushed); PASS 49 FAIL 0 (was 47), shellcheck rc0 | done |
 
+| FR0 | **frontend redesign lane** — `.agents/frontend-plan.md` F-0..F-5: DESIGN.md previews, typed API/SSE/auth foundations, Base UI + TanStack primitives, thin-shell cutover, Wiring Studio and Lanes Board | lane `.worktrees/frontend-redesign` (cut from `major/admin-panel` @ `019cd1400`) | `feat/frontend-redesign` | lead (DSH frontend team) | `admin-panel/**`, `coordination/BOARD.md`, `coordination/chat/T0003-frontend-redesign-admin-panel-overlap.md` | F-0 complete: DESIGN.md 70 decided rows, open queue empty (topics 25, 26, 27, 32, 33 closed), build exit 0, tsc 0, lint 0 errors (10 warnings), tests 5229/5231 (2 pre-existing failures); awaiting F-1 gate | verify |
+
 ## Pentest findings surfaced from the lanes (2026-11-29)
 
 `fix/pentest-ws01` and `fix/pentest-ws150` are another writer's lanes (read-only here). Their commits carried fixes for ten findings. Three were already on `major/admin-panel` through differently-shaped commits; the other seven were verified red on the branch and green with the lane code, then landed on the operator's standing authorisation on 2026-11-29 as P41-P47. The lanes themselves remain another writer's work and were not edited.
