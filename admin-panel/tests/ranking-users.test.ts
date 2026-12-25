@@ -193,6 +193,6 @@ describe('ranking users pages', () => {
 
     expect(listPage).toContain('RankingShardTabs');
     expect(listPage).toContain('RankingOverrideList');
-    expect(listPage).toContain('readRankingShards');
+    expect(listPage).toContain('loadRankingShards');
   });
 });

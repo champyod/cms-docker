@@ -119,3 +119,128 @@ export const rankingDiagnosticsResponseSchema = z.object({
   success: z.literal(true),
   diagnostics: rankingDiagnosticsSchema,
 });
+
+export const shownTargetSchema = z.object({
+  id: z.string(),
+  kind: z.string(),
+  key: z.string(),
+  reason: z.string(),
+  createdBy: z.number().int().nullable(),
+  createdByName: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export type ShownTarget = z.infer<typeof shownTargetSchema>;
+
+export const shownTargetsResponseSchema = z.object({
+  success: z.literal(true),
+  targets: z.array(shownTargetSchema),
+  shownContestIds: z.array(z.number().int()),
+});
+
+export const rankingShardSchema = z.object({
+  shard: z.number().int(),
+  contestId: z.number().int(),
+  contestName: z.string(),
+});
+
+export type RankingShard = z.infer<typeof rankingShardSchema>;
+
+export const rankingShardsResponseSchema = z.object({
+  success: z.literal(true),
+  shards: z.array(rankingShardSchema),
+});
+
+export const rankingOverrideSchema = z.object({
+  id: z.string(),
+  contestId: z.number().int(),
+  targetKind: z.string(),
+  targetKey: z.string(),
+  action: z.string(),
+  value: z.string(),
+  reason: z.string(),
+  createdAt: z.string(),
+  createdBy: z.number().int().nullable(),
+  createdByName: z.string().nullable(),
+});
+
+export type RankingOverride = z.infer<typeof rankingOverrideSchema>;
+
+export const rankingOverridesResponseSchema = z.object({
+  success: z.literal(true),
+  overrides: z.array(rankingOverrideSchema),
+});
+
+export const rankingOverrideOptionsSchema = z.object({
+  contests: z.array(z.object({ id: z.number().int(), name: z.string() })),
+  userKeys: z.array(z.object({ key: z.string(), label: z.string() })),
+  teamKeys: z.array(z.string()),
+  contestKeys: z.array(z.object({ key: z.string(), label: z.string() })),
+  taskKeys: z.array(z.object({ key: z.string(), label: z.string() })),
+});
+
+export type RankingOverrideOptions = z.infer<typeof rankingOverrideOptionsSchema>;
+
+export const rankingOverrideOptionsResponseSchema = rankingOverrideOptionsSchema.extend({
+  success: z.literal(true),
+});
+
+export const rankingUserEntrySchema = z.object({
+  participationId: z.number().int(),
+  contestId: z.number().int(),
+  userId: z.number().int(),
+  username: z.string(),
+  displayName: z.string(),
+  teamName: z.string().nullable(),
+  hidden: z.boolean(),
+  taskScores: z.record(z.string(), z.number()),
+  totalScore: z.number(),
+  rank: z.number().int(),
+});
+
+export type RankingUserEntry = z.infer<typeof rankingUserEntrySchema>;
+
+export const rankingTaskSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  title: z.string(),
+  scorePrecision: z.number().int(),
+});
+
+export type RankingTask = z.infer<typeof rankingTaskSchema>;
+
+export const rankingUserDetailSchema = z.object({
+  entry: rankingUserEntrySchema,
+  tasks: z.array(rankingTaskSchema),
+});
+
+export type RankingUserDetail = z.infer<typeof rankingUserDetailSchema>;
+
+export const rankingUserDetailResponseSchema = rankingUserDetailSchema.extend({
+  success: z.literal(true),
+});
+
+export const rankingHideSourceSchema = z.union([
+  z.object({
+    source: z.literal('override'),
+    reason: z.string().nullable(),
+    createdBy: z.number().int().nullable(),
+    createdByName: z.string().nullable(),
+  }),
+  z.object({ source: z.literal('participation') }),
+]);
+
+export const rankingHideSchema = z.object({
+  id: z.string(),
+  targetKind: z.string(),
+  targetKey: z.string(),
+  label: z.string().nullable(),
+  sources: z.array(rankingHideSourceSchema),
+});
+
+export type RankingHide = z.infer<typeof rankingHideSchema>;
+
+export const rankingHidesResponseSchema = z.object({
+  success: z.literal(true),
+  hides: z.array(rankingHideSchema),
+});

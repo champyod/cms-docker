@@ -1,12 +1,15 @@
 import { notFound } from 'next/navigation';
 
 import {
-  getRankingOverrideOptions,
-  getRankingUserDetail,
-  type RankingTask,
-  type RankingUserEntry,
-} from '@/app/actions/ranking';
-import { getRankingOverrides, type RankingOverride } from '@/app/actions/rankingOverrides';
+  loadRankingOverrideOptions,
+  loadRankingOverrides,
+  loadRankingUserDetail,
+} from '@/lib/api/server/ranking';
+import type {
+  RankingOverride,
+  RankingTask,
+  RankingUserEntry,
+} from '@/lib/api/contracts';
 import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
 import { Grid, Stack } from '@/components/core/Layout';
@@ -27,7 +30,7 @@ import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 
 type UsersCopy = Dictionary['ranking']['users'];
 type RankingCopy = Dictionary['ranking'];
-type OverrideOptions = Awaited<ReturnType<typeof getRankingOverrideOptions>>;
+type OverrideOptions = Awaited<ReturnType<typeof loadRankingOverrideOptions>>;
 
 const EMPTY_VALUE = '—';
 const MUTED = 'text-muted-foreground';
@@ -173,11 +176,11 @@ export default async function RankingUserDetailPage({
     authorizeRoutePage('ranking.users'),
   ]);
   const copy = (await getDictionary(locale)).ranking;
-  const detail = await getRankingUserDetail(key);
+  const detail = await loadRankingUserDetail(key);
   if (detail === null) notFound();
   const canOverride = effective.has('ranking:override');
-  const options = canOverride ? await getRankingOverrideOptions() : null;
-  const overrides = userOverrides(await getRankingOverrides(detail.entry.contestId), detail.entry);
+  const options = canOverride ? await loadRankingOverrideOptions() : null;
+  const overrides = userOverrides(await loadRankingOverrides(detail.entry.contestId), detail.entry);
   return (
     <Stack gap={6}>
       <Identity entry={detail.entry} copy={copy.users} />
