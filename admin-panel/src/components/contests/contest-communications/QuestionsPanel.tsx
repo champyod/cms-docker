@@ -8,7 +8,7 @@ import { useDictionary } from '@/hooks/useDictionary';
 import { useFormatTimestamp } from '@/components/layout/TimezoneProvider';
 import { ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import type { Dictionary } from '@/lib/dictionary';
-import type { QuestionResolutionKind } from '@/app/actions/questions';
+import type { QuestionResolutionKind } from '@/lib/api/contracts';
 
 export interface QuestionRow {
   id: number;

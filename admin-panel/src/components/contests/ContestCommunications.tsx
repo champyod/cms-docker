@@ -6,8 +6,8 @@ import { Megaphone, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDictionary } from '@/hooks/useDictionary';
 import { useContestCommunications } from './contest-communications/useContestCommunications';
-import { AnnouncementsPanel, type AnnouncementRow } from './contest-communications/AnnouncementsPanel';
-import { QuestionsPanel, type QuestionRow } from './contest-communications/QuestionsPanel';
+import { AnnouncementsPanel } from './contest-communications/AnnouncementsPanel';
+import { QuestionsPanel } from './contest-communications/QuestionsPanel';
 
 interface ContestCommunicationsProps {
   contestId: number;
@@ -42,8 +42,8 @@ export function ContestCommunications({ contestId, permissionKeys = [] }: Contes
           />
         ) : (
           <>
-            {activeTab === 'announcements' && <AnnouncementsPanel announcements={announcements as AnnouncementRow[]} showForm={showAnnouncementForm} subject={announcementSubject} text={announcementText} permissionKeys={permissionKeys} onShowForm={setShowAnnouncementForm} onSubject={setAnnouncementSubject} onText={setAnnouncementText} onCreate={handleCreateAnnouncement} onDelete={handleDeleteAnnouncement} />}
-            {activeTab === 'questions' && <QuestionsPanel questions={questions as QuestionRow[]} replyingTo={replyingTo} replySubject={replySubject} replyText={replyText} replySettled={replySettled} permissionKeys={permissionKeys} onReplyingTo={setReplyingTo} onReplySubject={setReplySubject} onReplyText={setReplyText} onReplySettled={setReplySettled} onReply={handleReply} onIgnore={handleIgnore} />}
+            {activeTab === 'announcements' && <AnnouncementsPanel announcements={announcements} showForm={showAnnouncementForm} subject={announcementSubject} text={announcementText} permissionKeys={permissionKeys} onShowForm={setShowAnnouncementForm} onSubject={setAnnouncementSubject} onText={setAnnouncementText} onCreate={handleCreateAnnouncement} onDelete={handleDeleteAnnouncement} />}
+            {activeTab === 'questions' && <QuestionsPanel questions={questions} replyingTo={replyingTo} replySubject={replySubject} replyText={replyText} replySettled={replySettled} permissionKeys={permissionKeys} onReplyingTo={setReplyingTo} onReplySubject={setReplySubject} onReplyText={setReplyText} onReplySettled={setReplySettled} onReply={handleReply} onIgnore={handleIgnore} />}
           </>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getCurrentUser } from '@/app/actions/auth';
+import { loadSessionBootstrap } from '@/lib/api/server/auth';
 import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
@@ -33,7 +33,7 @@ export default async function ContestCommunicationsPage({ params }: ContestRoute
   const contestId = parseRecordId(id);
   if (contestId === null) notFound();
   const effective = await authorizeContestTab('contests.tabs.communications');
-  const admin = await getCurrentUser();
-  if (!admin) notFound();
+  const session = await loadSessionBootstrap();
+  if (!session) notFound();
   return <ContestCommunicationsTab contestId={contestId} permissionKeys={[...effective]} />;
 }

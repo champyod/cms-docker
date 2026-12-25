@@ -17,13 +17,11 @@ const mocks = vi.hoisted(() => ({
   deleteAnnouncement: vi.fn(),
 }));
 
-vi.mock('@/app/actions/questions', () => ({
+vi.mock('@/lib/api/communications', () => ({
   getQuestions: mocks.getQuestions,
   replyToQuestion: mocks.replyToQuestion,
   ignoreQuestion: mocks.ignoreQuestion,
   unignoreQuestion: mocks.unignoreQuestion,
-}));
-vi.mock('@/app/actions/announcements', () => ({
   getAnnouncements: mocks.getAnnouncements,
   createAnnouncement: mocks.createAnnouncement,
   deleteAnnouncement: mocks.deleteAnnouncement,

@@ -10,3 +10,4 @@ export * from './participations';
 export * from './submissions';
 export * from './audit';
 export * from './ranking';
+export * from './communications';
