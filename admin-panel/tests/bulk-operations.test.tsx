@@ -29,7 +29,7 @@ vi.mock('@/app/actions/rankingOverrides', () => ({
   saveRankingOverride: mocks.saveRankingOverride,
   saveRankingOverrides: mocks.saveRankingOverrides,
 }));
-vi.mock('@/app/actions/contest-tasks', () => ({
+vi.mock('@/lib/api/contests', () => ({
   detachContestTasks: mocks.detachContestTasks,
   attachContestTasks: mocks.attachContestTasks,
 }));

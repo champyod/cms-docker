@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
-import { removeTaskFromContest } from '@/app/actions/contests';
+import { removeTaskFromContest } from '@/lib/api/contests';
 import { useTabConfirmationCopy, useTabRefresh } from './useContestSettingsState';
 
 export function useContestTaskActions(contestId: number): {

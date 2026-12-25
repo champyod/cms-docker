@@ -1,0 +1,180 @@
+import {
+  contestCountdownResponseSchema,
+  contestEditResponseSchema,
+  contestParticipantAddRequestSchema,
+  contestParticipantTeamRequestSchema,
+  contestParticipantTeamResponseSchema,
+  contestRosterResponseSchema,
+  contestSettingsUpdateSchema,
+  contestTaskAddRequestSchema,
+  contestTasksBatchRequestSchema,
+  contestTasksBatchResponseSchema,
+  contestTeamRegisterableRequestSchema,
+  contestTeamRosterRequestSchema,
+  contestWriteResponseSchema,
+  type ContestRosterRow,
+  type ContestSettingsUpdateInput,
+} from '@/lib/api/contracts';
+import { callApi, firstIssueMessage, type EndpointSimpleResult } from '@/lib/api/endpoint';
+
+const CONTESTS = '/api/contests';
+
+function simpleResult(outcome: { readonly ok: boolean; readonly error?: string }): EndpointSimpleResult {
+  return outcome.ok ? { success: true } : { success: false, error: outcome.error ?? 'The request was refused' };
+}
+
+export async function getContestCountdown(contestId: number) {
+  const outcome = await callApi(`${CONTESTS}/${contestId}/countdown`, {
+    schema: contestCountdownResponseSchema,
+  });
+  if (outcome.ok) {
+    const { success: _success, ...data } = outcome.value;
+    return data;
+  }
+  if (outcome.status === 404) return null;
+  throw new Error(outcome.error);
+}
+
+export async function getContestEditData(contestId: number) {
+  const outcome = await callApi(`${CONTESTS}/${contestId}/edit`, {
+    schema: contestEditResponseSchema,
+  });
+  if (outcome.ok) {
+    const { success: _success, ...data } = outcome.value;
+    return data;
+  }
+  if (outcome.status === 404) return null;
+  throw new Error(outcome.error);
+}
+
+export async function updateContestSettings(
+  contestId: number,
+  data: ContestSettingsUpdateInput,
+): Promise<EndpointSimpleResult> {
+  const parsed = contestSettingsUpdateSchema.safeParse(data);
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`${CONTESTS}/${contestId}/settings`, {
+    method: 'PUT',
+    body: parsed.data,
+    schema: contestWriteResponseSchema,
+  });
+  return simpleResult(outcome);
+}
+
+export async function listContestRoster(contestId: number): Promise<readonly ContestRosterRow[]> {
+  const outcome = await callApi(`${CONTESTS}/${contestId}/roster`, {
+    schema: contestRosterResponseSchema,
+  });
+  if (!outcome.ok) throw new Error(outcome.error);
+  return outcome.value.roster;
+}
+
+export async function setContestTeamRegisterable(
+  contestId: number,
+  teamId: number,
+  registerable: boolean,
+): Promise<EndpointSimpleResult> {
+  const parsed = contestTeamRegisterableRequestSchema.safeParse({ registerable });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`${CONTESTS}/${contestId}/teams/${teamId}`, {
+    method: 'PUT',
+    body: parsed.data,
+    schema: contestWriteResponseSchema,
+  });
+  return simpleResult(outcome);
+}
+
+export async function addTeamToRoster(contestId: number, teamId: number): Promise<EndpointSimpleResult> {
+  const parsed = contestTeamRosterRequestSchema.safeParse({ teamId });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`${CONTESTS}/${contestId}/teams`, {
+    method: 'POST',
+    body: parsed.data,
+    schema: contestWriteResponseSchema,
+  });
+  return simpleResult(outcome);
+}
+
+export async function removeTeamFromRoster(contestId: number, teamId: number): Promise<EndpointSimpleResult> {
+  const outcome = await callApi(`${CONTESTS}/${contestId}/teams/${teamId}`, {
+    method: 'DELETE',
+    schema: contestWriteResponseSchema,
+  });
+  return simpleResult(outcome);
+}
+
+export async function addParticipant(contestId: number, userId: number): Promise<EndpointSimpleResult> {
+  const parsed = contestParticipantAddRequestSchema.safeParse({ userId });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`${CONTESTS}/${contestId}/participants`, {
+    method: 'POST',
+    body: parsed.data,
+    schema: contestWriteResponseSchema,
+  });
+  return simpleResult(outcome);
+}
+
+export async function removeParticipant(participationId: number): Promise<EndpointSimpleResult> {
+  const outcome = await callApi(`/api/participations/${participationId}`, {
+    method: 'DELETE',
+    schema: contestWriteResponseSchema,
+  });
+  return simpleResult(outcome);
+}
+
+export async function addTaskToContest(contestId: number, taskId: number): Promise<EndpointSimpleResult> {
+  const parsed = contestTaskAddRequestSchema.safeParse({ taskId });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`${CONTESTS}/${contestId}/tasks`, {
+    method: 'POST',
+    body: parsed.data,
+    schema: contestWriteResponseSchema,
+  });
+  return simpleResult(outcome);
+}
+
+export async function removeTaskFromContest(contestId: number, taskId: number): Promise<EndpointSimpleResult> {
+  const outcome = await callApi(`${CONTESTS}/${contestId}/tasks/${taskId}`, {
+    method: 'DELETE',
+    schema: contestWriteResponseSchema,
+  });
+  return simpleResult(outcome);
+}
+
+async function writeTaskBatch(
+  contestId: number,
+  action: 'attach' | 'detach',
+  taskIds: readonly number[],
+): Promise<EndpointSimpleResult & { changed?: number }> {
+  const parsed = contestTasksBatchRequestSchema.safeParse({ action, taskIds });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`${CONTESTS}/${contestId}/tasks/batch`, {
+    method: 'POST',
+    body: parsed.data,
+    schema: contestTasksBatchResponseSchema,
+  });
+  return outcome.ok ? { success: true, changed: outcome.value.changed } : { success: false, error: outcome.error };
+}
+
+export async function attachContestTasks(contestId: number, taskIds: readonly number[]) {
+  return writeTaskBatch(contestId, 'attach', taskIds);
+}
+
+export async function detachContestTasks(contestId: number, taskIds: readonly number[]) {
+  return writeTaskBatch(contestId, 'detach', taskIds);
+}
+
+export async function addTeamToContest(
+  contestId: number,
+  teamId: number,
+  options: { hidden?: boolean; unrestricted?: boolean } = {},
+): Promise<EndpointSimpleResult & { added?: number }> {
+  const parsed = contestParticipantTeamRequestSchema.safeParse({ teamId, ...options });
+  if (!parsed.success) return { success: false, error: firstIssueMessage(parsed.error) };
+  const outcome = await callApi(`${CONTESTS}/${contestId}/participants/teams`, {
+    method: 'POST',
+    body: parsed.data,
+    schema: contestParticipantTeamResponseSchema,
+  });
+  return outcome.ok ? { success: true, added: outcome.value.added } : { success: false, error: outcome.error };
+}

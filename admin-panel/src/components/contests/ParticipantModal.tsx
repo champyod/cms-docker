@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { addParticipant } from '@/app/actions/contests';
+import { addParticipant } from '@/lib/api/contests';
 import { Dialog } from '@/components/core/Dialog';
 import { Button } from '@/components/core/Button';
 

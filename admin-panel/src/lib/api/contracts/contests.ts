@@ -229,3 +229,90 @@ export const contestEditResponseSchema = z.object({
   contest: contestEditFieldsSchema,
   permissionKeys,
 });
+
+export type ContestRosterRow = z.infer<typeof contestRosterRowSchema>;
+export type ContestRosterState = z.infer<typeof contestRosterStateSchema>;
+
+export const contestWriteResponseSchema = z.object({
+  success: z.literal(true),
+});
+
+const dateInput = z.preprocess(
+  (value) => (value instanceof Date ? value.toISOString() : value),
+  z.string().nullable().optional(),
+);
+
+export interface ContestSettingsUpdateInput {
+  name?: string;
+  description?: string;
+  timezone?: string;
+  allow_questions?: boolean;
+  allow_user_tests?: boolean;
+  submissions_download_allowed?: boolean;
+  allow_password_authentication?: boolean;
+  allow_registration?: boolean;
+  analysis_enabled?: boolean;
+  token_mode?: string;
+  score_precision?: number;
+  start?: string | Date;
+  stop?: string | Date;
+  analysis_start?: string | Date | null;
+  analysis_stop?: string | Date | null;
+}
+
+export const contestSettingsUpdateSchema = z.object({
+  name: z.string().optional(),
+  description: z.string().optional(),
+  timezone: z.string().optional(),
+  allow_questions: z.boolean().optional(),
+  allow_user_tests: z.boolean().optional(),
+  submissions_download_allowed: z.boolean().optional(),
+  allow_password_authentication: z.boolean().optional(),
+  allow_registration: z.boolean().optional(),
+  analysis_enabled: z.boolean().optional(),
+  token_mode: z.string().optional(),
+  score_precision: z.number().int().optional(),
+  start: dateInput,
+  stop: dateInput,
+  analysis_start: dateInput,
+  analysis_stop: dateInput,
+});
+
+export type ContestSettingsUpdate = z.infer<typeof contestSettingsUpdateSchema>;
+
+export const contestParticipantAddRequestSchema = z.object({
+  userId: z.number().int(),
+});
+
+export const contestTaskAddRequestSchema = z.object({
+  taskId: z.number().int(),
+});
+
+export const contestTasksBatchRequestSchema = z.object({
+  action: z.enum(['attach', 'detach']),
+  taskIds: z.array(z.number().int()),
+});
+
+export const contestTasksBatchResponseSchema = z.object({
+  success: z.literal(true),
+  changed: z.number().int(),
+});
+
+export const contestTeamRosterRequestSchema = z.object({
+  teamId: z.number().int(),
+});
+
+export const contestTeamRegisterableRequestSchema = z.object({
+  registerable: z.boolean(),
+});
+
+export const contestParticipantTeamRequestSchema = z.object({
+  teamId: z.number().int(),
+  hidden: z.boolean().optional(),
+  unrestricted: z.boolean().optional(),
+});
+
+export const contestParticipantTeamResponseSchema = z.object({
+  success: z.literal(true),
+  added: z.number().int().optional(),
+});

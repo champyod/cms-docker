@@ -5,7 +5,7 @@ import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useJustSavedFlag } from '@/hooks/useJustSavedFlag';
 import { DictionaryContext } from '@/hooks/useDictionary';
 import { useRecordTabRefresh } from '@/hooks/useRecordTabRefresh';
-import { updateContestSettings } from '@/app/actions/contests';
+import { updateContestSettings } from '@/lib/api/contests';
 import { buildConfirmationCopy, type ConfirmationCopy } from '@/lib/confirmation-copy';
 import type { ContestData } from '@/lib/contests-repo';
 import type { ContestOverviewData, ContestSettingsFields } from '@/lib/queries/contest-detail';

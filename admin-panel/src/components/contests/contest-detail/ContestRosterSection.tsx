@@ -12,13 +12,13 @@ import { useDictionary } from '@/hooks/useDictionary';
 import { surfaceLoadMessages, useSurfaceLoad } from '@/hooks/useSurfaceLoad';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
 import type { Dictionary } from '@/lib/dictionary';
-import type { ContestRosterRow, ContestRosterState } from '@/lib/queries/contest-detail';
+import type { ContestRosterRow, ContestRosterState } from '@/lib/api/contracts';
 import {
   addTeamToRoster,
   listContestRoster,
   removeTeamFromRoster,
   setContestTeamRegisterable,
-} from '@/app/actions/contestTeams';
+} from '@/lib/api/contests';
 import { cn } from '@/lib/utils';
 
 type RosterCopy = Dictionary['contests']['roster'];

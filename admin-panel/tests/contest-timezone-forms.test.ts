@@ -11,7 +11,7 @@ const { updateContestSettings, ensurePermission, queryRaw, findUnique, executeRa
   executeRawUnsafe: vi.fn(),
 }));
 
-vi.mock('@/app/actions/contests', () => ({ updateContestSettings }));
+vi.mock('@/lib/api/contests', () => ({ updateContestSettings }));
 vi.mock('@/lib/prisma', () => ({
   prisma: { participations: { findUnique }, contests: { findUnique }, $queryRaw: queryRaw, $executeRawUnsafe: executeRawUnsafe },
 }));

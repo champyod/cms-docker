@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { useConfirm, type Confirm } from '@/hooks/useConfirm';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
-import { removeParticipant } from '@/app/actions/contests';
-import { setTestUser } from '@/app/actions/participations';
+import { removeParticipant } from '@/lib/api/contests';
+import { setTestUser } from '@/lib/api/participations';
 import type { ConfirmationCopy } from '@/lib/confirmation-copy';
 import { useTabConfirmationCopy, useTabRefresh } from './useContestSettingsState';
 

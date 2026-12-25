@@ -32,7 +32,6 @@ vi.mock('@/lib/apiClient', () => {
 vi.mock('@/app/actions/participations', () => ({
   getParticipationDetails: vi.fn(() => Promise.reject(new Error('offline'))),
   updateParticipation: vi.fn(() => Promise.resolve({ success: false, error: 'Participation rejected' })),
-  addTeamToContest: vi.fn(() => Promise.resolve({ success: false, error: 'Team already in contest' })),
   revealParticipationPassword: vi.fn(() => Promise.resolve({ success: true, data: null })),
   sendMessage: vi.fn(() => Promise.resolve({ success: false, error: 'Send rejected' })),
 }));
@@ -52,6 +51,9 @@ vi.mock('@/lib/api/groups', () => ({
   updateGroup: vi.fn(() => Promise.resolve({ success: true, data: null })),
   deleteGroup: vi.fn(() => Promise.resolve({ success: true, data: null })),
   listGroupsWithPermissions: vi.fn(() => Promise.resolve({ success: true, data: [] })),
+}));
+vi.mock('@/lib/api/contests', () => ({
+  addTeamToContest: vi.fn(() => Promise.resolve({ success: false, error: 'Team already in contest' })),
 }));
 vi.mock('@/app/actions/users', () => ({ revealUserPassword: vi.fn(() => Promise.resolve({ success: true, data: null })) }));
 vi.mock('@/app/actions/teams', () => ({ getTeams: vi.fn(() => Promise.resolve({ success: true, data: [] })) }));
