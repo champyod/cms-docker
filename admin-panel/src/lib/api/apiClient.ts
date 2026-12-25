@@ -31,6 +31,8 @@ export type ApiOutcome<T> =
       readonly status: number;
       readonly code?: string;
       readonly errors?: unknown;
+      /** The parsed error body, for a caller that maps a contract-specific failure shape. */
+      readonly payload?: unknown;
     };
 
 interface RawResponse {
@@ -48,6 +50,8 @@ export interface TypedRequestOptions<T> {
   readonly timeoutMs?: number;
   /** Skips the 401 refresh retry. The refresh call itself must set this. */
   readonly skipAuthRefresh?: boolean;
+  /** Returns the 401 body as a normal failure; for login, where a 401 is a wrong password. */
+  readonly skipAuthHandling?: boolean;
   readonly signal?: AbortSignal;
   readonly headers?: Record<string, string>;
 }
@@ -57,6 +61,7 @@ export interface LegacyRequestOptions {
   readonly body?: unknown;
   readonly timeoutMs?: number;
   readonly skipAuthRefresh?: boolean;
+  readonly skipAuthHandling?: boolean;
   readonly signal?: AbortSignal;
   readonly headers?: Record<string, string>;
 }
@@ -155,18 +160,17 @@ export class ApiClient {
     clearTimeout(timer);
     options.signal?.removeEventListener('abort', onExternalAbort);
 
-    if (response.status === 401 && retryOnUnauthorized && !options.skipAuthRefresh) {
-      const outcome = await this.auth().handleUnauthorized();
-      if (outcome.refreshed) return this.send(path, options, false);
-      return { status: 401, body: {}, ok: false, failure: 'Session expired' };
-    }
-    if (response.status === 401) {
-      this.auth().expireSession();
-      return { status: 401, body: {}, ok: false, failure: 'Session expired' };
-    }
-
     const text = await response.text().catch(() => '');
     const body = parseBody(text);
+    if (response.status === 401 && options.skipAuthHandling !== true) {
+      if (retryOnUnauthorized && !options.skipAuthRefresh) {
+        const outcome = await this.auth().handleUnauthorized();
+        if (outcome.refreshed) return this.send(path, options, false);
+        return { status: 401, body, ok: false, failure: failureMessage(body, 401) };
+      }
+      this.auth().expireSession();
+      return { status: 401, body, ok: false, failure: failureMessage(body, 401) };
+    }
     if (!response.ok) {
       return { status: response.status, body, ok: false, failure: failureMessage(body, response.status) };
     }
@@ -179,6 +183,7 @@ export class ApiClient {
       body: options.body,
       timeoutMs: options.timeoutMs,
       skipAuthRefresh: options.skipAuthRefresh,
+      skipAuthHandling: options.skipAuthHandling,
       signal: options.signal,
       headers: options.headers,
     });
@@ -190,6 +195,7 @@ export class ApiClient {
         status: raw.status,
         code: details.code,
         errors: details.errors,
+        payload: raw.body,
       };
     }
     const parsed = options.schema.safeParse(raw.body);
