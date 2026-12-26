@@ -2,7 +2,7 @@
 import { RowActions, rowActionGroupLabel } from '@/components/core/RowActions';
 import { useDictionary } from '@/hooks/useDictionary';
 import { cn } from '@/lib/utils';
-import { ContainerInfo } from '@/app/actions/docker';
+import type { ContainerInfo } from '@/lib/api/contracts';
 import { Play, Square, RotateCcw, ScrollText, Settings, Bell, BellOff, Check, Lock } from 'lucide-react';
 
 type ContainerRef = { id: string; name: string };

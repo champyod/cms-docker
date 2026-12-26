@@ -19,7 +19,7 @@ vi.mock('@/app/actions/deployActions', () => ({
   settleDeployOperations: actions.settleDeployOperations,
   getActiveDeployOperation: actions.getActiveDeployOperation,
 }));
-vi.mock('@/app/actions/configTomlActions', () => ({
+vi.mock('@/lib/api/configToml', () => ({
   readActiveContestId: actions.readActiveContestId,
   readConfigTomlValues: actions.readConfigTomlValues,
   updateConfigTomlValues: actions.updateConfigTomlValues,
@@ -29,7 +29,7 @@ vi.mock('@/lib/api/contests', () => ({
   getBoundContestId: actions.getBoundContestId,
   getShardContestBindings: actions.getShardContestBindings,
 }));
-vi.mock('@/app/actions/docker', () => ({ getContainerContestId: actions.getContainerContestId }));
+vi.mock('@/lib/api/containers', () => ({ getContainerContestId: actions.getContainerContestId }));
 
 import { DictionaryContext } from '@/hooks/useDictionary';
 import { READ_TIMEOUT_MS } from '@/lib/settled-read';

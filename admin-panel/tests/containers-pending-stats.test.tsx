@@ -4,19 +4,18 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/en/infrastructure/containers' }));
-vi.mock('@/app/actions/docker', () => ({
+vi.mock('@/lib/api/containers', () => ({
   controlContainer: vi.fn(),
   fetchContainerLogs: vi.fn(),
   getContainerLogs: vi.fn(),
   runCompose: vi.fn(),
-}));
-vi.mock('@/app/actions/containerConfig', () => ({
   getContainerConfig: vi.fn(),
   resetRestartCount: vi.fn(),
   syncContainerConfigWithDocker: vi.fn().mockResolvedValue({ success: true }),
   updateContainerConfig: vi.fn(),
+  getContainerContestId: vi.fn(),
 }));
-vi.mock('@/app/actions/services', () => ({
+vi.mock('@/lib/api/services', () => ({
   analyzeContainerDependencies: vi.fn().mockResolvedValue([]),
   analyzeRestartRequirements: vi.fn().mockResolvedValue({ requiredRestarts: [] }),
 }));

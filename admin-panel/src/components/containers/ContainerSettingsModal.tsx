@@ -7,7 +7,7 @@ import { Button } from '@/components/core/Button';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { cn } from '@/lib/utils';
 import { RotateCcw } from 'lucide-react';
-import { updateContainerConfig, resetRestartCount, getContainerConfig } from '@/app/actions/containerConfig';
+import { getContainerConfig, resetRestartCount, updateContainerConfig } from '@/lib/api/containers';
 import { getDiscordWebhookStatus } from '@/lib/discord-notifier';
 import { toast } from 'sonner';
 import { ContainerAutoRestartSection } from './ContainerAutoRestartSection';

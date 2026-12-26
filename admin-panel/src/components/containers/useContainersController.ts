@@ -3,14 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-import { syncContainerConfigWithDocker } from '@/app/actions/containerConfig';
+import { syncContainerConfigWithDocker } from '@/lib/api/containers';
 import { getDiscordWebhookStatus } from '@/lib/discord-notifier';
 import { useLiveStream } from '@/hooks/useLiveStream';
 import { useLiveReadInstants } from '@/lib/live/use-live-reads';
 import { useDictionary } from '@/hooks/useDictionary';
 import { useContainerActions } from '@/components/containers/useContainerActions';
-import type { ContainerRestartConfig } from '@/app/actions/containerConfig';
-import type { ContainerInfo } from '@/app/actions/docker';
+import type { ContainerInfo, ContainerRestartConfig } from '@/lib/api/contracts';
 import type { LiveStatus, LiveStream } from '@/hooks/useLiveStream';
 import type { ContainersFrame } from '@/lib/live-frames';
 import type { Dispatch, SetStateAction } from 'react';

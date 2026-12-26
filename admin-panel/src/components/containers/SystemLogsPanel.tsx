@@ -1,5 +1,5 @@
 import { Card } from '@/components/core/Card';
-import { ContainerInfo } from '@/app/actions/docker';
+import type { ContainerInfo } from '@/lib/api/contracts';
 
 interface SystemLogsPanelProps {
   containers: ContainerInfo[];
