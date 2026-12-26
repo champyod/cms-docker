@@ -1,24 +1,42 @@
 // @vitest-environment happy-dom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLiveStream } from '@/hooks/useLiveStream';
 
-class FakeEventSource {
-  static instances: FakeEventSource[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: ((event: MessageEvent<string>) => void) | null = null;
-  onerror: (() => void) | null = null;
-  readyState = 0;
-  constructor(readonly url: string) { FakeEventSource.instances.push(this); }
-  close(): void { this.readyState = 2; }
+interface FakeSubscription {
+  url: string;
+  onStatus?: (status: string) => void;
+  onFrame?: (frame: unknown, readAt: string, reads?: unknown) => void;
+  onError?: (error: { kind: string }) => void;
+  close: ReturnType<typeof vi.fn>;
+  refresh: ReturnType<typeof vi.fn>;
 }
 
+const hub = vi.hoisted(() => ({ subscriptions: [] as FakeSubscription[] }));
+
+vi.mock('@/lib/live/sseHub', () => ({
+  sseHub: {
+    subscribe: (url: string, handlers: Pick<FakeSubscription, 'onStatus' | 'onFrame' | 'onError'>) => {
+      const close = vi.fn();
+      const refresh = vi.fn();
+      hub.subscriptions.push({ url, ...handlers, close, refresh });
+      return { close, refresh, getStatus: () => 'connecting' };
+    },
+  },
+}));
+
 function Harness(): React.JSX.Element {
-  const { status } = useLiveStream<{ ok: true }>({
+  const { status, readAt, refresh } = useLiveStream<{ ok: true }>({
     url: '/api/resources/stream',
     onFrame: () => undefined,
   });
-  return <span>{status}</span>;
+  return (
+    <div>
+      <span>{status}</span>
+      <span>{readAt ?? 'none'}</span>
+      <button onClick={refresh}>refresh</button>
+    </div>
+  );
 }
 
 function DisabledHarness(): React.JSX.Element {
@@ -41,66 +59,78 @@ function FollowHiddenHarness(): React.JSX.Element {
 }
 
 beforeEach(() => {
-  FakeEventSource.instances = [];
-  vi.useFakeTimers();
-  vi.stubGlobal('EventSource', FakeEventSource);
+  hub.subscriptions = [];
   Object.defineProperty(document, 'hidden', { configurable: true, value: false });
 });
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
 });
 
-describe('Infrastructure stream route regression', () => {
-  it('opens one source and reconnects once after an error', () => {
+describe('the live stream hook over the shared SSE hub', () => {
+  it('subscribes once through the hub and follows its status', () => {
     render(<Harness />);
+    expect(hub.subscriptions).toHaveLength(1);
+    expect(hub.subscriptions[0].url).toBe('/api/resources/stream');
     expect(screen.getByText('connecting')).toBeTruthy();
-    act(() => FakeEventSource.instances[0].onopen?.());
+
+    act(() => hub.subscriptions[0].onStatus?.('live'));
     expect(screen.getByText('live')).toBeTruthy();
-    act(() => FakeEventSource.instances[0].onerror?.());
+    act(() => hub.subscriptions[0].onStatus?.('reconnecting'));
     expect(screen.getByText('reconnecting')).toBeTruthy();
-    act(() => vi.runOnlyPendingTimers());
-    expect(FakeEventSource.instances).toHaveLength(2);
-    expect(FakeEventSource.instances[1].url).toBe('/api/resources/stream');
+    act(() => hub.subscriptions[0].onStatus?.('denied'));
+    expect(screen.getByText('paused')).toBeTruthy();
+    act(() => hub.subscriptions[0].onStatus?.('expired'));
+    expect(screen.getByText('paused')).toBeTruthy();
+    expect(hub.subscriptions).toHaveLength(1);
   });
 
-  it('opens no source while the channel is not enabled, and reports the pause', () => {
+  it('delivers frames with their read instant and refreshes through the subscription', () => {
+    render(<Harness />);
+    expect(screen.getByText('none')).toBeTruthy();
+
+    act(() => hub.subscriptions[0].onFrame?.({ ok: true }, '2026-12-25T00:00:00.000Z'));
+    expect(screen.getByText('2026-12-25T00:00:00.000Z')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'refresh' }));
+    expect(hub.subscriptions[0].refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens no subscription while the channel is not enabled, and reports the pause', () => {
     render(<DisabledHarness />);
     expect(screen.getByText('paused')).toBeTruthy();
-    expect(FakeEventSource.instances).toHaveLength(0);
+    expect(hub.subscriptions).toHaveLength(0);
   });
 
-  it('releases the connection when the tab is hidden, for a channel that did not ask to follow it', () => {
+  it('releases the subscription when the tab is hidden and reopens it on return', () => {
     let hidden = false;
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
     render(<Harness />);
-    expect(FakeEventSource.instances).toHaveLength(1);
+    expect(hub.subscriptions).toHaveLength(1);
 
     hidden = true;
     act(() => document.dispatchEvent(new Event('visibilitychange')));
-
     expect(screen.getByText('paused')).toBeTruthy();
-    expect(FakeEventSource.instances[0].readyState).toBe(2);
+    expect(hub.subscriptions[0].close).toHaveBeenCalledTimes(1);
+
+    hidden = false;
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    expect(hub.subscriptions).toHaveLength(2);
+    expect(screen.getByText('connecting')).toBeTruthy();
   });
 
-  it('keeps a follow-hidden channel connected while the tab is hidden, and reopens nothing on return', () => {
+  it('keeps a follow-hidden channel subscribed while the tab is hidden, and reopens nothing on return', () => {
     let hidden = true;
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
     render(<FollowHiddenHarness />);
 
-    // Why it opens at all: the tab mounted while hidden, which is precisely the state this channel
-    // exists for, so the connection cannot wait for a show.
-    expect(FakeEventSource.instances).toHaveLength(1);
+    expect(hub.subscriptions).toHaveLength(1);
     act(() => document.dispatchEvent(new Event('visibilitychange')));
-    expect(FakeEventSource.instances[0].readyState).toBe(0);
+    expect(hub.subscriptions[0].close).not.toHaveBeenCalled();
 
     hidden = false;
     act(() => document.dispatchEvent(new Event('visibilitychange')));
-
-    // Why no second source: the one that stayed open is still the alert channel, and reopening it
-    // would only replay frames this connection already delivered.
-    expect(FakeEventSource.instances).toHaveLength(1);
+    expect(hub.subscriptions).toHaveLength(1);
+    expect(hub.subscriptions[0].close).not.toHaveBeenCalled();
   });
 });

@@ -196,4 +196,49 @@ describe('the SSE hub', () => {
     expect(calls).toHaveLength(1);
     subscription.close();
   });
+
+  it('reopens immediately on refresh without waiting for the reconnect delay', async () => {
+    let opened = 0;
+    const calls: Array<{ headers: Record<string, string> }> = [];
+    const hub = createSseHub({
+      fetch: async (_url, init) => {
+        calls.push({ headers: (init.headers ?? {}) as Record<string, string> });
+        opened += 1;
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            if (opened > 1) {
+              controller.enqueue(new TextEncoder().encode(`data: {"readAt":"${READ_AT}","frame":{"n":2}}\n\n`));
+            }
+            init.signal?.addEventListener('abort', () => {
+              controller.error(new DOMException('Aborted', 'AbortError'));
+            });
+          },
+        });
+        return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+      },
+      auth: noRefresh,
+      locks: null,
+      channelFactory: () => null,
+      schedule: scheduleShort,
+      random: () => 0.5,
+      reconnectMinMs: 1,
+      reconnectMaxMs: 4,
+      idleTimeoutMs: 60_000,
+    });
+    const statuses: SseStatus[] = [];
+    const frames: unknown[] = [];
+    const subscription = hub.subscribe('/api/users/stream', {
+      onFrame: (frame) => frames.push(frame),
+      onStatus: (status) => statuses.push(status),
+    });
+
+    await settle(() => calls.length === 1);
+    subscription.refresh();
+    await settle(() => frames.length === 1);
+
+    expect(calls.length).toBe(2);
+    expect(frames).toEqual([{ n: 2 }]);
+    expect(statuses[statuses.length - 1]).toBe('live');
+    subscription.close();
+  });
 });

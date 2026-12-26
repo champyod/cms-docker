@@ -5,23 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveRefresh } from '@/lib/live/live-refresh';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import en from '@/dictionaries/en.json';
-import { encodedFrame } from './stream-frames';
+import { fakeSseHub } from './fake-sse-hub';
 
 const mockRefresh = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: mockRefresh, prefetch: vi.fn(), back: vi.fn(), forward: vi.fn() }),
 }));
-
-class FakeEventSource {
-  static instances: FakeEventSource[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: ((event: MessageEvent<string>) => void) | null = null;
-  onerror: (() => void) | null = null;
-  readyState = 0;
-  constructor(readonly url: string) { FakeEventSource.instances.push(this); }
-  close(): void { this.readyState = 2; }
-}
+vi.mock('@/lib/live/sseHub', async () => {
+  const helper = await import('./fake-sse-hub');
+  return { sseHub: helper.fakeSseHub };
+});
 
 function surface(url: string): React.JSX.Element {
   return (
@@ -33,22 +27,18 @@ function surface(url: string): React.JSX.Element {
 
 function deliver(cursor: string | null): Promise<void> {
   return act(async () => {
-    FakeEventSource.instances.at(-1)?.onmessage?.(
-      new MessageEvent('message', { data: encodedFrame({ cursor }) }),
-    );
+    fakeSseHub.emitFrame({ cursor });
   });
 }
 
 beforeEach(() => {
-  FakeEventSource.instances = [];
+  fakeSseHub.reset();
   mockRefresh.mockClear();
-  vi.stubGlobal('EventSource', FakeEventSource);
   Object.defineProperty(document, 'hidden', { configurable: true, value: false });
 });
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
 });
 
 /**
@@ -58,8 +48,8 @@ afterEach(() => {
 describe('page-level live refresh', () => {
   it('opens the surface route it was given', () => {
     render(surface('/api/teams/stream'));
-    expect(FakeEventSource.instances).toHaveLength(1);
-    expect(FakeEventSource.instances[0].url).toBe('/api/teams/stream');
+    expect(fakeSseHub.subscriptions).toHaveLength(1);
+    expect(fakeSseHub.subscriptions[0].url).toBe('/api/teams/stream');
   });
 
   it('re-renders only on a cursor the page has not already read', async () => {
@@ -82,7 +72,7 @@ describe('page-level live refresh', () => {
 
   it('renders no connection state beside the surface it refreshes', () => {
     const { container } = render(surface('/api/ranking/stream'));
-    act(() => FakeEventSource.instances[0].onopen?.());
+    act(() => fakeSseHub.emitStatus('live'));
     // Why this is pinned: the live badge was the only place the channel's own state reached the
     // screen, and the operator retired it — the surface staying current is the signal, so a status
     // blob reappearing here is a regression rather than a nicety.

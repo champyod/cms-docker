@@ -30,6 +30,7 @@ export interface SseHandlers<T = unknown> {
 export interface SseSubscription {
   close(): void;
   getStatus(): SseStatus;
+  refresh(): void;
 }
 
 export interface SseHub {
@@ -49,7 +50,8 @@ interface MinimalChannel {
 type HubMessage =
   | { readonly kind: 'frame'; readonly url: string; readonly event: string; readonly data: string; readonly id: string | null }
   | { readonly kind: 'status'; readonly url: string; readonly status: SseStatus }
-  | { readonly kind: 'status-request'; readonly url: string };
+  | { readonly kind: 'status-request'; readonly url: string }
+  | { readonly kind: 'refresh'; readonly url: string };
 
 type Schedule = (fn: () => void, ms: number) => () => void;
 
@@ -127,6 +129,7 @@ export function createSseHub(deps: SseHubDeps = {}): SseHub {
     let closed = false;
     let terminal = false;
     let isLeader = false;
+    let pendingRefresh = false;
     let controller: AbortController | null = null;
     let idleCancel: (() => void) | null = null;
     let waitCancel: (() => void) | null = null;
@@ -173,6 +176,7 @@ export function createSseHub(deps: SseHubDeps = {}): SseHub {
       if (message.kind === 'frame') applyFrame({ event: message.event, data: message.data, id: message.id });
       else if (message.kind === 'status') setStatus(message.status);
       else if (message.kind === 'status-request' && isLeader) publish({ kind: 'status', url: key, status: state.status });
+      else if (message.kind === 'refresh' && isLeader) requestReconnect();
     }
     channel?.addEventListener('message', onChannelMessage);
 
@@ -235,11 +239,25 @@ export function createSseHub(deps: SseHubDeps = {}): SseHub {
       });
     }
 
+    function requestReconnect(): void {
+      if (closed || terminal) return;
+      pendingRefresh = true;
+      waitCancel?.();
+      waitCancel = null;
+      wake?.();
+      controller?.abort();
+    }
+
     async function connect(): Promise<void> {
       let attempt = 0;
       let authRetried = false;
       const base = withBasePath(key);
       while (!closed && !terminal) {
+        if (pendingRefresh) {
+          pendingRefresh = false;
+          attempt = 0;
+          authRetried = false;
+        }
         const streamController = new AbortController();
         controller = streamController;
         setStatus(attempt === 0 ? 'connecting' : 'reconnecting');
@@ -295,6 +313,12 @@ export function createSseHub(deps: SseHubDeps = {}): SseHub {
           controller = null;
         }
         if (closed || terminal) return;
+        if (pendingRefresh) {
+          pendingRefresh = false;
+          attempt = 0;
+          authRetried = false;
+          continue;
+        }
         if (stopped) continue;
         await sleep(retryAfter ?? backoff(attempt));
       }
@@ -332,6 +356,14 @@ export function createSseHub(deps: SseHubDeps = {}): SseHub {
         notifyHub();
       },
       getStatus: () => state.status,
+      refresh(): void {
+        if (closed || terminal) return;
+        if (useShared && channel && !isLeader) {
+          publish({ kind: 'refresh', url: key });
+          return;
+        }
+        requestReconnect();
+      },
     };
   }
 

@@ -6,18 +6,12 @@ import { ResourceView } from '@/components/resources/ResourceView';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import type { ResourceFrame } from '@/lib/live-frames';
 import en from '@/dictionaries/en.json';
-import { encodedFrame } from './stream-frames';
+import { fakeSseHub } from './fake-sse-hub';
 
-/** Why frames are driven in: the fault reaches the workers card on the stream, never as a prop. */
-class FakeEventSource {
-  static instances: FakeEventSource[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: ((event: MessageEvent<string>) => void) | null = null;
-  onerror: (() => void) | null = null;
-  readyState = 0;
-  constructor(readonly url: string) { FakeEventSource.instances.push(this); }
-  close(): void { this.readyState = 2; }
-}
+vi.mock('@/lib/live/sseHub', async () => {
+  const helper = await import('./fake-sse-hub');
+  return { sseHub: helper.fakeSseHub };
+});
 
 function surface(): React.JSX.Element {
   return (
@@ -30,9 +24,7 @@ function surface(): React.JSX.Element {
 /** Why awaited: the load of this surface ends in a promise, so the frame has to flush a microtask. */
 async function deliver(frame: ResourceFrame): Promise<void> {
   await act(async () => {
-    FakeEventSource.instances.at(-1)?.onmessage?.(
-      new MessageEvent('message', { data: encodedFrame(frame) }),
-    );
+    fakeSseHub.emitFrame(frame);
   });
 }
 
@@ -41,14 +33,12 @@ function states(copy: string): boolean {
 }
 
 beforeEach(() => {
-  FakeEventSource.instances = [];
-  vi.stubGlobal('EventSource', FakeEventSource);
+  fakeSseHub.reset();
   Object.defineProperty(document, 'hidden', { configurable: true, value: false });
 });
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
 });
 
 /**
