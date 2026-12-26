@@ -10,7 +10,6 @@ import {
   backboneDraftReducer,
   createDraftState,
   isDraftDirty,
-  type BackboneDraftState,
 } from './draft';
 import { matchWorkerLive } from './flow-elements';
 import { resolveStudioLayout } from './layout';
@@ -41,7 +40,7 @@ interface DraftInit {
   readonly restored: BackboneGraph | null;
 }
 
-function initDraft({ graph, restored }: DraftInit): BackboneDraftState {
+function initDraft({ graph, restored }: DraftInit): ReturnType<typeof createDraftState> {
   const base = createDraftState(graph);
   return restored === null
     ? base
@@ -52,11 +51,11 @@ function fingerprint(graph: BackboneGraph): string {
   return JSON.stringify(graph);
 }
 
-export function useWiringStudio(initialGraph: BackboneGraph, route: string) {
+export function useWiringStudio(initialGraph: BackboneGraph, route: string, allowRestore: boolean) {
   const baseFingerprint = useMemo(() => fingerprint(initialGraph), [initialGraph]);
   const { draft: savedDraft, save: saveSnapshot, clear: clearSnapshot } =
     useDraftSnapshot<StudioDraftSnapshot>(WIRING_STUDIO_SNAPSHOT_KEY, route);
-  const restoredDraft = savedDraft !== null &&
+  const restoredDraft = allowRestore && savedDraft !== null &&
     savedDraft.data.baseFingerprint === baseFingerprint &&
     fingerprint(savedDraft.data.draft) !== baseFingerprint
     ? savedDraft.data.draft
@@ -78,9 +77,10 @@ export function useWiringStudio(initialGraph: BackboneGraph, route: string) {
 
   const dirty = isDraftDirty(state);
   useEffect(() => {
+    if (!allowRestore) return;
     if (dirty) saveSnapshot({ baseFingerprint, draft: state.draft });
     else clearSnapshot();
-  }, [dirty, baseFingerprint, state.draft, saveSnapshot, clearSnapshot]);
+  }, [allowRestore, dirty, baseFingerprint, state.draft, saveSnapshot, clearSnapshot]);
 
   const liveByServiceId = useMemo(
     () => matchWorkerLive(state.draft, liveWorkers),

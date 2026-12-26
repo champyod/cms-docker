@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MotionGlobalConfig } from 'motion/react';
 
@@ -103,8 +104,6 @@ function renderStudio(): void {
         initialGraph={GRAPH}
         contests={CONTESTS}
         permissionKeys={['container:control']}
-        title="Services and wiring"
-        description="Manage the backbone."
         route="/infrastructure/services"
       />
     </DictionaryProvider>,
@@ -131,7 +130,6 @@ afterEach(cleanup);
 describe('the Wiring Studio shell', () => {
   it('renders the canvas view and switches to the synced table view', () => {
     renderStudio();
-    expect(screen.getByText('Services and wiring')).toBeTruthy();
     expect(screen.getByTestId('canvas')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Table' }));
     expect(screen.queryByTestId('canvas')).toBeNull();
@@ -237,6 +235,24 @@ describe('the Wiring Studio shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Discard draft' }));
     expect(screen.queryByText('node:service-1')).toBeNull();
     expect(screen.queryByText('Restored the unsaved topology draft.')).toBeNull();
+  });
+
+  it('keeps a stored draft out of the first server render so hydration matches', () => {
+    const draft = { ...GRAPH, services: [...GRAPH.services, service(-1, 'service-1', 'ContestWebServer')] };
+    mocks.snapshot = { data: { baseFingerprint: JSON.stringify(GRAPH), draft } };
+    const html = renderToStaticMarkup(
+      <DictionaryProvider dict={en}>
+        <WiringStudio
+          initialGraph={GRAPH}
+          contests={CONTESTS}
+          permissionKeys={['container:control']}
+          route="/infrastructure/services"
+        />
+      </DictionaryProvider>,
+    );
+    expect(html).not.toContain('node:service-1');
+    expect(html).not.toContain('Restored the unsaved topology draft.');
+    expect(html).toContain('node:web-1');
   });
 
   it('edits a wiring edge and adds a lane rule through the inspector', async () => {

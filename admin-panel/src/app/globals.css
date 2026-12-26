@@ -916,6 +916,16 @@
     opacity: 0.65;
   }
 
+  .studio-canvas .react-flow__node:focus-visible .studio-node {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .studio-canvas .react-flow__edge:focus-visible .studio-edge-base {
+    stroke: var(--ring);
+    stroke-width: 3;
+  }
+
   .studio-node-head {
     display: flex;
     justify-content: space-between;
@@ -1143,6 +1153,15 @@
   .lanes-chip-remove:hover,
   .lanes-remove:hover {
     color: var(--destructive);
+  }
+
+  .lanes-card:focus-visible,
+  .lanes-chip:focus-visible,
+  .lanes-chip-input:focus-visible,
+  .lanes-chip-remove:focus-visible,
+  .lanes-remove:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   .lanes-worker,

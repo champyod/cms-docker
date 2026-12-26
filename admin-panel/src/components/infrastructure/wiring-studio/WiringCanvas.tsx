@@ -12,6 +12,7 @@ import {
 } from '@xyflow/react';
 
 import type { BackboneGraph, NodePosition, WorkerNodeView } from '@/lib/api/contracts';
+import { useTheme } from '@/hooks/useTheme';
 import {
   buildFlowEdges,
   buildFlowNodes,
@@ -54,6 +55,7 @@ function CanvasInner({
   // React's memoization, so the compiler must not memoize this component's props into stale nodes.
   "use no memo";
   const flow = useReactFlow();
+  const { theme } = useTheme();
   const nodes = useMemo(
     () => buildFlowNodes(graph, positions, liveByServiceId, selectedNodeId),
     [graph, positions, liveByServiceId, selectedNodeId],
@@ -93,6 +95,7 @@ function CanvasInner({
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         fitView
+        colorMode={theme === 'dark' ? 'dark' : 'light'}
         fitViewOptions={{ padding: 0.18 }}
         minZoom={0.2}
         maxZoom={1.6}

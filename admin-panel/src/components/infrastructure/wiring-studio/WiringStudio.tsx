@@ -6,6 +6,7 @@ import { Button } from '@/components/core/Button';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { Tabs } from '@/components/core/Tabs';
 import { useDictionary } from '@/hooks/useDictionary';
+import { useHydrated } from '@/hooks/useHydrated';
 import type { BackboneGraph } from '@/lib/api/contracts';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 import { DryRunPanel } from './DryRunPanel';
@@ -19,22 +20,24 @@ export interface WiringStudioProps {
   readonly initialGraph: BackboneGraph;
   readonly contests: readonly { readonly id: number; readonly name: string }[];
   readonly permissionKeys: readonly string[];
-  readonly title: string;
-  readonly description: string;
   readonly route: string;
 }
 
-export function WiringStudio({
+export function WiringStudio(props: WiringStudioProps): React.JSX.Element {
+  const hydrated = useHydrated();
+  return <WiringStudioSurface key={hydrated ? 'hydrated' : 'ssr'} {...props} allowRestore={hydrated} />;
+}
+
+function WiringStudioSurface({
   initialGraph,
   contests,
   permissionKeys,
-  title,
-  description,
   route,
-}: WiringStudioProps): React.JSX.Element {
+  allowRestore,
+}: WiringStudioProps & { readonly allowRestore: boolean }): React.JSX.Element {
   const copy = useDictionary().infrastructure.services.studio;
   const canEdit = hasEffectivePermission(new Set(permissionKeys), 'container:control');
-  const studio = useWiringStudio(initialGraph, route);
+  const studio = useWiringStudio(initialGraph, route, allowRestore);
   const validation = useMemo(() => validateBackboneGraph(studio.state.draft), [studio.state.draft]);
   const draftServices = studio.state.draft.services;
   const hasService = draftServices.some((service) => service.role !== 'Worker');
@@ -43,11 +46,6 @@ export function WiringStudio({
 
   return (
     <div className="space-y-4">
-      <header className="space-y-1">
-        <h1 className="text-lg font-medium text-foreground">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </header>
-
       <div className="flex flex-wrap items-center gap-3">
         <Tabs
           items={[
