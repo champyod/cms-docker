@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T13:36:06.733Z",
+  "generatedAt": "2026-12-26T16:05:11.143Z",
   "waivers": [
     {
       "id": 2,
@@ -9691,6 +9691,61 @@
       "createdAt": "2026-11-12T09:04:48.550Z",
       "createdBy": 2,
       "createdByName": "CCYod",
+      "endedAt": null
+    },
+    {
+      "id": 883,
+      "source": "rootfs",
+      "match": "CVE-2026-97048",
+      "reason": "Go stdlib net/http fixes land in Go 1.27.5; Docker Compose 5.8.1 and Trivy 0.77.0 are built with Go 1.27.4 and OSV-Scanner 2.8.1 with Go 1.27.3, so no upstream release has rebuilt with the fix yet - bump those image versions and drop this waiver when one does",
+      "reviewBy": "2027-01-31T00:00:00.000Z",
+      "createdAt": "2026-12-26T16:04:56.246Z",
+      "createdBy": 31,
+      "createdByName": "root",
+      "endedAt": null
+    },
+    {
+      "id": 884,
+      "source": "rootfs",
+      "match": "CVE-2026-97049",
+      "reason": "Go stdlib net/http fixes land in Go 1.27.5; Docker Compose 5.8.1 and Trivy 0.77.0 are built with Go 1.27.4 and OSV-Scanner 2.8.1 with Go 1.27.3, so no upstream release has rebuilt with the fix yet - bump those image versions and drop this waiver when one does",
+      "reviewBy": "2027-01-31T00:00:00.000Z",
+      "createdAt": "2026-12-26T16:04:57.289Z",
+      "createdBy": 31,
+      "createdByName": "root",
+      "endedAt": null
+    },
+    {
+      "id": 885,
+      "source": "rootfs",
+      "match": "CVE-2026-97050",
+      "reason": "Go stdlib net/http fixes land in Go 1.27.5; Docker Compose 5.8.1 and Trivy 0.77.0 are built with Go 1.27.4 and OSV-Scanner 2.8.1 with Go 1.27.3, so no upstream release has rebuilt with the fix yet - bump those image versions and drop this waiver when one does",
+      "reviewBy": "2027-01-31T00:00:00.000Z",
+      "createdAt": "2026-12-26T16:04:57.959Z",
+      "createdBy": 31,
+      "createdByName": "root",
+      "endedAt": null
+    },
+    {
+      "id": 886,
+      "source": "rootfs",
+      "match": "CVE-2026-97053",
+      "reason": "Go stdlib net/http fixes land in Go 1.27.5; Docker Compose 5.8.1 and Trivy 0.77.0 are built with Go 1.27.4 and OSV-Scanner 2.8.1 with Go 1.27.3, so no upstream release has rebuilt with the fix yet - bump those image versions and drop this waiver when one does",
+      "reviewBy": "2027-01-31T00:00:00.000Z",
+      "createdAt": "2026-12-26T16:04:58.634Z",
+      "createdBy": 31,
+      "createdByName": "root",
+      "endedAt": null
+    },
+    {
+      "id": 887,
+      "source": "rootfs",
+      "match": "CVE-2026-97044",
+      "reason": "Go net/http fixes need Go 1.27.5 and x/net 0.64.0; Docker Compose 5.8.1 (Go 1.27.4, x/net 0.60.0), Trivy 0.77.0 (Go 1.27.4, x/net 0.62.0) and OSV-Scanner 2.8.1 (Go 1.27.3) still carry this CVE and no newer release rebuilds them - bump those image versions and drop this waiver when one does",
+      "reviewBy": "2027-01-31T00:00:00.000Z",
+      "createdAt": "2026-12-26T16:04:59.346Z",
+      "createdBy": 31,
+      "createdByName": "root",
       "endedAt": null
     }
   ]
