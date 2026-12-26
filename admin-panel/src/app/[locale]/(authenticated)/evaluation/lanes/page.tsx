@@ -1,9 +1,8 @@
 import { notFound } from 'next/navigation';
-import { loadEvaluationLaneBoard } from '@/lib/api/server/evaluation';
-import type { LaneBoard as LaneBoardData } from '@/lib/api/contracts';
+import { loadLanesBoard } from '@/lib/api/server/lanesBoard';
+import type { LanesBoardData } from '@/lib/api/contracts';
 import { PageSurface } from '@/components/core/PageSurface';
-import { LaneBoard } from '@/components/submissions/LaneBoard';
-import { LiveRefresh } from '@/lib/live/live-refresh';
+import { LanesBoard } from '@/components/evaluation/lanes-board/LanesBoard';
 import { getDictionary } from '@/i18n';
 import type { Dictionary } from '@/lib/dictionary';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
@@ -30,9 +29,9 @@ function evaluationRouteDescriptor(routeId: RouteId): RouteDescriptor {
   return descriptor;
 }
 
-async function loadLanesPage(): Promise<{ board: LaneBoardData; permissionKeys: string[] }> {
+async function loadLanesPage(): Promise<{ board: LanesBoardData; permissionKeys: string[] }> {
   const effective = await authorizeRoutePage('evaluation.lanes');
-  return { board: await loadEvaluationLaneBoard(), permissionKeys: [...effective] };
+  return { board: await loadLanesBoard(), permissionKeys: [...effective] };
 }
 
 export default async function EvaluationLanesPage({
@@ -49,9 +48,8 @@ export default async function EvaluationLanesPage({
       breadcrumbs={listBreadcrumbs(locale, 'evaluation', 'evaluation.lanes', dict)}
       title={lanesLabel}
       description={dict.submissions.lanesDescription}
-      actions={<LiveRefresh url="/api/evaluation/lanes/stream" />}
     >
-      <LaneBoard board={board} permissionKeys={permissionKeys} />
+      <LanesBoard initialBoard={board} permissionKeys={permissionKeys} />
     </PageSurface>
   );
 }

@@ -3,7 +3,7 @@ import type { ZodType } from 'zod';
 import { apiClient, type ApiOutcome } from '@/lib/api/apiClient';
 
 export interface CallApiOptions<T> {
-  readonly method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  readonly method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   readonly body?: unknown;
   readonly schema: ZodType<T>;
   readonly query?: Readonly<Record<string, string | number | boolean | null | undefined>>;

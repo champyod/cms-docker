@@ -33,3 +33,4 @@ export * from './deploy';
 export * from './workers';
 export * from './wiring';
 export * from './backbone';
+export * from './lanesBoard';
