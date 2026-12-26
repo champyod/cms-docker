@@ -1,10 +1,8 @@
 import { ServiceRegistryView } from '@/components/infrastructure/ServiceRegistryView';
 import { getDictionary } from '@/i18n';
+import { loadContestOptions } from '@/lib/api/server/contests';
+import { loadServiceRegistry } from '@/lib/api/server/wiring';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
-import { getPermissions } from '@/lib/permissions';
-import { prisma } from '@/lib/prisma';
-import { readRegistry } from '@/lib/service-wiring-store';
-import { readFrontVhosts } from '@/lib/front-vhosts';
 
 /**
  * The registry screen. WHY the page reads Prisma itself rather than the read action:
@@ -16,26 +14,25 @@ export default async function InfrastructureServicesPage({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<React.JSX.Element> {
-  await authorizeRoutePage('infrastructure.services');
+  const effective = await authorizeRoutePage('infrastructure.services');
 
-  const [{ locale }, registry, contests, permissions, frontVhosts] = await Promise.all([
+  const [{ locale }, { registry, frontVhosts }, contests] = await Promise.all([
     params,
-    readRegistry(),
-    prisma.contests.findMany({ select: { id: true, name: true }, orderBy: { id: 'asc' } }),
-    getPermissions(),
-    readFrontVhosts(),
+    loadServiceRegistry(),
+    loadContestOptions(),
   ]);
   const copy = (await getDictionary(locale)).navigation.infrastructure.services;
+  const contestOptions = [...contests].sort((left, right) => left.id - right.id);
 
   return (
     <ServiceRegistryView
       services={registry.services}
       wirings={registry.wirings}
       exposures={registry.exposures}
-      contests={contests}
+      contests={contestOptions}
       title={copy.label}
       description={copy.description}
-      permissionKeys={[...permissions]}
+      permissionKeys={[...effective]}
       frontVhosts={frontVhosts}
     />
   );

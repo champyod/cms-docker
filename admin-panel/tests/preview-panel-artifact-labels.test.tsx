@@ -11,7 +11,7 @@ import type { RegistryArtifact } from '@/lib/service-wiring-cli';
 
 const mocks = vi.hoisted(() => ({ previewRegistryAction: vi.fn() }));
 
-vi.mock('@/app/actions/serviceWiring', () => ({ previewRegistryAction: mocks.previewRegistryAction }));
+vi.mock('@/lib/api/wiring', () => ({ previewRegistryAction: mocks.previewRegistryAction }));
 
 const copy = en.infrastructure.services.preview;
 const thaiCopy = th.infrastructure.services.preview;

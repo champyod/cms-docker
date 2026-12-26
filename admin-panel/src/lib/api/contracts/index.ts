@@ -31,3 +31,4 @@ export * from './monitor';
 export * from './notifications';
 export * from './deploy';
 export * from './workers';
+export * from './wiring';

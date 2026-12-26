@@ -1,11 +1,11 @@
 import {
   saveExposureApplyAction,
   type ExposureApplyResult,
-} from '@/app/actions/exposureApply';
+} from '@/lib/api/wiring';
 import {
   saveServiceAction,
   saveWiringAction,
-} from '@/app/actions/serviceWiring';
+} from '@/lib/api/wiring';
 import type { WriteResult } from '@/lib/service-wiring-contract';
 import {
   optionalInt,
