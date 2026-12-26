@@ -3,9 +3,8 @@
 import { useCallback, useState } from 'react';
 import { CheckCircle2, History, RefreshCw } from 'lucide-react';
 
-import { listRuns, listSchedules } from '@/app/actions/schedules';
-// Type-only: the runtime module reaches Prisma and must stay out of the client bundle.
-import type { BackupRun } from '@/app/actions/schedules';
+import { listRuns, listSchedules } from '@/lib/api/schedules';
+import type { BackupRun } from '@/lib/api/contracts';
 import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
@@ -47,7 +46,7 @@ function statusVariant(status: string): BadgeVariant {
     return STATUS_VARIANT[status] ?? 'neutral';
 }
 
-function formatWhen(date: Date | null, fallback: string, formatTimestamp: TimestampFormatter): string {
+function formatWhen(date: string | null, fallback: string, formatTimestamp: TimestampFormatter): string {
     return date === null ? fallback : formatTimestamp(date);
 }
 
