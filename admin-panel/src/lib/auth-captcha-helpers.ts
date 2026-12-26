@@ -1,6 +1,6 @@
 import { getCaptchaEnv, getCaptchaPublicConfig, isCaptchaConfigured } from '@/lib/captcha';
 import { buildIpBucketKey, bucketAtOrAbove } from '@/lib/auth-rate-limit';
-import type { LoginActionState } from '@/app/actions/auth';
+import type { LoginActionState } from '@/lib/login-state';
 
 export function getCaptchaThreshold(): number {
   return getCaptchaEnv().threshold;

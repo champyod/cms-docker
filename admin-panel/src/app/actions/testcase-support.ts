@@ -1,13 +1,8 @@
 import { prisma } from '@/lib/prisma';
+export type { BulkItemResult } from '@/lib/testcase-bulk';
 
 export interface ActionResult {
   success: boolean;
-  error?: string;
-}
-
-export interface BulkItemResult {
-  codename: string;
-  status: 'created' | 'skipped' | 'failed';
   error?: string;
 }
 

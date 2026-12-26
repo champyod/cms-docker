@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { logToDiscord } from '@/lib/discord-notifier';
 import { parseDeployPercent } from '@/lib/deploy-percent.shared';
 import {
@@ -9,12 +10,13 @@ import {
   type DeployOutcome,
 } from '@/lib/deploy-operation-store';
 import { rollbackContestId } from '@/lib/deploy-config';
+import * as contestService from '@/lib/services/contests';
 import type { DeployStatusResult } from '@/lib/deploy-status';
 
 async function finalizeContestActivation(contestId: number): Promise<void> {
-  const { activateContest } = await import('@/app/actions/contests');
-  const result = await activateContest(contestId);
+  const result = await contestService.activateContest(contestId);
   if (!result.success) throw new Error(result.error ?? 'activateContest failed');
+  revalidatePath('/[locale]/contests', 'page');
 }
 
 /**

@@ -32,17 +32,12 @@ import {
 import type { LoginAttemptContext } from '@/lib/login-attempts';
 import { isLoginExempt } from '@/lib/security/exemptions';
 import { recordLoginLockout } from '@/lib/security/lockouts';
+import type { LoginActionState } from '@/lib/login-state';
+
+export type { LoginActionState } from '@/lib/login-state';
 
 const DUMMY_BCRYPT_HASH = '$2a$10$C6UzMDM.H6dfI/f/IKcEeO7ZBpQz0l8Dp5uJHnKzTKmPqR3sWbGyq';
 const BCRYPT_PREFIX = 'bcrypt:';
-
-export interface LoginActionState {
-  error?: string;
-  success?: boolean;
-  captchaRequired?: boolean;
-  captchaProvider?: CaptchaProvider;
-  captchaSiteKey?: string;
-}
 
 interface AuthenticatedAdmin {
   id: number;

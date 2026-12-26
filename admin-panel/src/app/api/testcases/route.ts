@@ -5,7 +5,8 @@ import { prisma } from '@/lib/prisma';
 import { recordAudit } from '@/lib/audit';
 import { getPermissions } from '@/lib/permissions';
 import { stripDisallowedFields } from '@/lib/field-permissions';
-import { toSafeActionError, type BulkItemResult } from '@/app/actions/testcase-support';
+import { toSafeActionError } from '@/app/actions/testcase-support';
+import type { BulkItemResult } from '@/lib/testcase-bulk';
 import {
   parseTestcaseFormData,
   persistTestcasePair,

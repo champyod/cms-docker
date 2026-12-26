@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Upload, Archive } from 'lucide-react';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
-import type { BulkItemResult } from '@/app/actions/testcase-support';
+import type { BulkItemResult } from '@/lib/testcase-bulk';
 import { apiClient } from '@/lib/apiClient';
 import { Dialog } from '@/components/core/Dialog';
 import { ModalFooter } from '@/components/core/ModalFooter';

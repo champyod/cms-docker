@@ -82,7 +82,8 @@ vi.mock('server-only', () => ({}));
 
 vi.mock('@/lib/discord-notifier', () => ({ logToDiscord: mocks.logToDiscord }));
 
-vi.mock('@/app/actions/contests', () => ({ activateContest: mocks.activateContest }));
+vi.mock('@/lib/services/contests', () => ({ activateContest: mocks.activateContest }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 
 vi.mock('child_process', async (importOriginal) => {
   const actual = await importOriginal<typeof import('child_process')>();
