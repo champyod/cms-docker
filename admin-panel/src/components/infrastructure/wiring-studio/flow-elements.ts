@@ -1,6 +1,6 @@
 import type { Edge, Node } from '@xyflow/react';
 
-import type { BackboneGraph, NodePosition, WorkerNodeView } from '@/lib/api/contracts';
+import type { BackboneGraph, NodePosition, ServiceRecord, WorkerNodeView } from '@/lib/api/contracts';
 import { laneRulesFor, studioNodes, type StudioNode } from './model';
 
 export type StudioNodeData = {
@@ -29,7 +29,7 @@ function serviceNodeId(service: { id: number; role: string }): string {
 
 /** Pairs each worker service row with the live worker reading that names the same address. */
 export function matchWorkerLive(
-  graph: BackboneGraph,
+  graph: { readonly services: readonly ServiceRecord[] },
   workers: readonly WorkerNodeView[],
 ): Record<number, WorkerNodeView> {
   const matched: Record<number, WorkerNodeView> = {};
