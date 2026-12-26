@@ -9,8 +9,8 @@ import {
   hasEffectivePermission,
   resolveEffectivePermissions,
 } from '@/lib/permission-engine';
-import { createGroup, updateGroup, deleteGroup } from '@/app/actions/groups';
-import type { GroupWithPermissions } from '@/app/actions/adminPermissions';
+import { createGroup, deleteGroup, updateGroup } from '@/lib/api/groups';
+import type { GroupWithPermissions } from '@/lib/api/contracts';
 import { groupPermissionsByModule } from './groupPermissions';
 import { EMPTY_FORM, type GroupFormData } from './groupListTypes';
 

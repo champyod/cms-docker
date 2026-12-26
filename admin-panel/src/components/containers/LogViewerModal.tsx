@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Download, RefreshCw, Search } from 'lucide-react';
 
-import { fetchContainerLogs, getContainerLogs, type ContainerLogResult } from '@/app/actions/docker';
+import { fetchContainerLogs, getContainerLogs } from '@/lib/api/containers';
+import type { ContainerLogResult } from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
 import { LogFollowButton } from '@/components/core/LogFollowButton';

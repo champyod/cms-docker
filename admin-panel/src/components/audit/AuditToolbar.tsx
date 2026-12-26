@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/core/Button';
 import { Download, RefreshCw } from 'lucide-react';
-import { exportAuditLog } from '@/app/actions/audit-export';
+import { exportAuditLog } from '@/lib/api/audit';
 import type { AuditDict } from './audit-dict';
 
 export interface AuditToolbarFilters {

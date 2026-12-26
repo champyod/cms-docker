@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Slot } from '@radix-ui/react-slot';
+import { useRender } from '@base-ui/react/use-render';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
@@ -34,16 +34,18 @@ function Badge({
   children,
   ...props
 }: React.ComponentProps<'span'> & BadgeVariantProps & { asChild?: boolean }) {
-  const Comp = asChild ? Slot : 'span';
   const isEmpty = children === null || children === undefined || children === '';
-  if (isEmpty) {
-    return <Comp data-slot="badge" className={cn(badgeVariants({ variant: 'neutral' }), className)} {...props}>No value</Comp>;
-  }
-  return (
-    <Comp data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props}>
-      {children}
-    </Comp>
-  );
+  const composed = asChild && React.isValidElement(children) ? children : undefined;
+  return useRender({
+    defaultTagName: 'span',
+    render: composed,
+    props: {
+      'data-slot': 'badge',
+      className: cn(badgeVariants({ variant: composed === undefined && isEmpty ? 'neutral' : variant }), className),
+      ...props,
+      children: composed === undefined ? (isEmpty ? 'No value' : children) : undefined,
+    },
+  });
 }
 
 export { Badge, badgeVariants };

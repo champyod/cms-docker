@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pencil, Power, Rocket } from 'lucide-react';
 import { hasEffectivePermission, ACTION_PERMISSIONS } from '@/lib/permission-engine';
-import { getContestEditData } from '@/app/actions/contests';
+import { getContestEditData } from '@/lib/api/contests';
 import { useDeployContest, type DeployPhase } from '@/hooks/useDeployContest';
 import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';

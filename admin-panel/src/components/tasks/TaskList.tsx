@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useMemo, useState } from 'react';
 import { useSyncedState } from '@/hooks/useSyncedState';
@@ -20,7 +20,7 @@ import { RecordListPager } from '@/components/list/RecordListPager';
 import { BulkActionBar } from '@/components/core/BulkActionBar';
 import { ApplyLimitsButton } from '@/components/limits/ApplyLimitsButton';
 import { useListSelection } from '@/hooks/useListSelection';
-import { apiClient } from '@/lib/apiClient';
+import { batchAssignTasks, deleteTask } from '@/lib/api/tasks';
 import { unsetLimitPatch } from '@/lib/limit-patch';
 import { hasEffectivePermission, ACTION_PERMISSIONS } from '@/lib/permission-engine';
 import { buildRoute } from '@/lib/navigation/routes';
@@ -83,7 +83,7 @@ export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys
     if (!(await confirm(destructiveConfirm('task')))) return;
     const result = await runAction(
       { pending: 'Deleting task...', success: 'Task deleted', failure: 'Failed to delete task' },
-      () => apiClient.delete(`/api/tasks/${id}`)
+      () => deleteTask(id)
     );
     if (result?.success) router.refresh();
   };
@@ -104,7 +104,7 @@ export function TaskList({ initialTasks, totalPages, currentPage, permissionKeys
     if (!(await confirm(removeTaskFromContestConfirm()))) return;
     const result = await runAction(
       { pending: 'Unassigning tasks...', success: 'Tasks unassigned', failure: 'Failed to unassign tasks' },
-      () => apiClient.post('/api/tasks/batch', { action: 'assign', taskIds: [...selection.selectedIds], contestIds: [] }),
+      () => batchAssignTasks([...selection.selectedIds], []),
     );
     if (result?.success) handleAssigned();
   };

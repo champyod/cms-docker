@@ -1,6 +1,6 @@
-import { getContests } from '@/app/actions/contests';
-import { getTasks } from '@/app/actions/tasks';
-import { getTeams } from '@/app/actions/teams';
+import { getContests } from '@/lib/api/contests';
+import { getTasks } from '@/lib/api/tasks';
+import { getTeams } from '@/lib/api/teams';
 import { apiClient, type ApiResponse } from '@/lib/apiClient';
 import { buildRoute } from '@/lib/navigation/routes';
 import { MAX_RESULTS_PER_ENTITY } from './search-scheduler';
@@ -67,8 +67,9 @@ export function buildUserSearcher(locale: string): EntitySearcher {
 
 export function buildTeamSearcher(locale: string): EntitySearcher {
   return async (query, signal) => {
-    const teams = await getTeams();
+    const rows = await getTeams();
     if (signal.aborted) return [];
+    const teams = rows.map((team) => ({ id: team.id, code: team.code ?? '', name: team.name ?? '' }));
     const matches = filterTeams(teams, query).slice(0, MAX_RESULTS_PER_ENTITY);
     return matches.map((team) => ({
       key: `team-${team.id}`,

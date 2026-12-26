@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateParticipation, sendMessage } from '@/app/actions/participations';
+import { sendMessage, updateParticipation } from '@/lib/api/participations';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 
 interface ParticipationInput { id: number; hidden: boolean; unrestricted: boolean; password: string | null; users: { username: string; first_name: string; last_name: string }; }
 

@@ -6,7 +6,7 @@ const BETA_BASE_PATH = '/beta';
 const ROOT_BASE_PATH = '';
 
 afterEach(() => {
-  vi.doUnmock('@/lib/auth');
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
 
@@ -23,7 +23,6 @@ async function buildRequest(pathname: string, basePath: string): Promise<NextReq
 async function loadProxy(basePath: string): Promise<typeof import('@/proxy')> {
   vi.stubEnv('NEXT_PUBLIC_BASE_PATH', basePath);
   vi.resetModules();
-  vi.doMock('@/lib/auth', () => ({ slideSessionCookie: async (): Promise<void> => undefined }));
   return await import('@/proxy');
 }
 

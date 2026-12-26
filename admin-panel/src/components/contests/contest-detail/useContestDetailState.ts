@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { updateContestSettings, removeParticipant, removeTaskFromContest } from '@/app/actions/contests';
-import { setTestUser } from '@/app/actions/participations';
+import { removeParticipant, removeTaskFromContest, updateContestSettings } from '@/lib/api/contests';
+import { setTestUser } from '@/lib/api/participations';
 import { useDeployContest } from '@/hooks/useDeployContest';
 import type { DeployPhase } from '@/hooks/useDeployContest';
 

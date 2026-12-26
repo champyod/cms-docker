@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useDictionary } from '@/hooks/useDictionary';
 import type { Dictionary } from '@/lib/dictionary';
 import { interpolate } from '@/lib/interpolate';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 import { submissionTerminalState } from './submissionColumns';
 

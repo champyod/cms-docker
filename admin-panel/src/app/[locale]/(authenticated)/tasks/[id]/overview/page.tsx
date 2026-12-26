@@ -3,7 +3,7 @@ import { AuthorizationError, requirePermission } from '@/lib/server/authorizatio
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
-import { getTaskOverview } from '@/lib/queries/task-detail';
+import { loadTaskOverview } from '@/lib/api/server/tasks';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { getDictionary } from '@/i18n';
 import { TaskOverviewTab } from '@/components/tasks/task-detail/TaskOverviewTab';
@@ -34,7 +34,7 @@ export default async function TaskOverviewPage({ params }: TaskRouteProps): Prom
   if (taskId === null) notFound();
   await authorizeTaskTab('tasks.tabs.overview');
   const [data, dict] = await Promise.all([
-    readRecordOrNotFound(() => getTaskOverview(taskId)),
+    readRecordOrNotFound(() => loadTaskOverview(taskId)),
     getDictionary(locale),
   ]);
   return <TaskOverviewTab data={data} docsLinkLabel={dict.docs.viewDocumentation} />;

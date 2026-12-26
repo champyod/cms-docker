@@ -14,12 +14,11 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => '/en/ranking/users',
 }));
-vi.mock('@/app/actions/ranking', () => ({
+vi.mock('@/lib/api/ranking', () => ({
   getRankingImpact: mocks.getRankingImpact,
   searchRankingTargets: mocks.searchRankingTargets,
-}));
-vi.mock('@/app/actions/rankingOverrides', () => ({
   saveRankingOverride: mocks.saveRankingOverride,
+  saveRankingOverrides: vi.fn(),
   endRankingOverrides: mocks.endRankingOverrides,
 }));
 

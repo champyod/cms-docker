@@ -1,6 +1,3 @@
-import { getRankingOverrideOptions } from '@/app/actions/ranking';
-import { getShownTargetChoices, getShownTargets } from '@/app/actions/rankingConfig';
-import { getRankingOverrides, type RankingOverride } from '@/app/actions/rankingOverrides';
 import { Card } from '@/components/core/Card';
 import { Stack } from '@/components/core/Layout';
 import { Text } from '@/components/core/Typography';
@@ -12,9 +9,21 @@ import { RankingShardTabs } from '@/components/ranking/RankingShardTabs';
 import { getDictionary } from '@/i18n';
 import type { Dictionary } from '@/lib/dictionary';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
-import { readBoardHides } from '@/lib/ranking-hides';
-import { readOrphanContestIds } from '@/lib/ranking-orphans';
-import { readRankingShards, selectShard, type RankingShard } from '@/lib/ranking-shards';
+import {
+  loadRankingBoardContests,
+  loadRankingHides,
+  loadRankingOverrideOptions,
+  loadRankingOverrides,
+  loadRankingShards,
+  loadRankingShownTargets,
+} from '@/lib/api/server/ranking';
+import type {
+  RankingHide,
+  RankingOverride,
+  RankingOverrideOptions,
+  RankingShard,
+  ShownTarget,
+} from '@/lib/api/contracts';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 type RankingCopy = Dictionary['ranking'];
@@ -24,11 +33,12 @@ function readShardParam(query: SearchParams): string | undefined {
   return Array.isArray(raw) ? raw[0] : raw;
 }
 
-/**
- * WHY the orphans ride beside the shard's own rows: a row filed under a contest no enabled binding
- * serves never appears in a shard-scoped list, which is exactly why it went unnoticed — the list
- * that is meant to show the operator what applies has to show what silently does not.
- */
+function selectShard(shards: readonly RankingShard[], raw: string | undefined): RankingShard | null {
+  if (shards.length === 0) return null;
+  const requested = Number(raw);
+  return shards.find((shard) => shard.shard === requested) ?? shards[0];
+}
+
 function rowsForShard(
   overrides: readonly RankingOverride[],
   shard: RankingShard,
@@ -39,39 +49,100 @@ function rowsForShard(
   );
 }
 
-/**
- * The board's config, mounted ahead of the override surface it precedes.
- *
- * WHY on this page and not a route of its own: the two surfaces answer one question in two
- * halves — what the board shows, then what wins over it — and an operator who can only find one
- * of them reads the other as the same control. The config half is gated on the same write
- * permission, because choosing what the board shows is the same act of control.
- */
-async function ShownConfig({
-  copy,
-  canShow,
+function orphanContestIds(overrides: readonly RankingOverride[], shownContestIds: readonly number[]): ReadonlySet<number> {
+  const shown = new Set(shownContestIds);
+  return new Set(overrides.map((override) => override.contestId).filter((contestId) => !shown.has(contestId)));
+}
+
+export default async function RankingOverridesPage({
+  params,
+  searchParams,
 }: {
-  readonly copy: RankingCopy;
-  readonly canShow: boolean;
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<SearchParams>;
 }): Promise<React.JSX.Element> {
-  const [rows, choices] = await Promise.all([getShownTargets(), getShownTargetChoices()]);
+  const [{ locale }, effective, query] = await Promise.all([
+    params,
+    authorizeRoutePage('ranking.users'),
+    searchParams,
+  ]);
+  const copy = (await getDictionary(locale)).ranking;
+  const shards = await loadRankingShards();
+  const shard = selectShard(shards, readShardParam(query));
+  if (shard === null) {
+    return (
+      <Stack gap={6}>
+        <Card>
+          <Text variant="muted">{copy.overrides.noShards}</Text>
+        </Card>
+      </Stack>
+    );
+  }
+  const canOverride = effective.has('ranking:override');
+  const [shown, choices, all, options, hides] = await Promise.all([
+    loadRankingShownTargets(),
+    loadRankingBoardContests(),
+    loadRankingOverrides(),
+    canOverride ? loadRankingOverrideOptions() : Promise.resolve(null),
+    loadRankingHides(shard.contestId),
+  ]);
+  const orphans = orphanContestIds(all, shown.shownContestIds);
+  const shownConfig: {
+    readonly copy: RankingCopy;
+    readonly canShow: boolean;
+    readonly rows: readonly ShownTarget[];
+    readonly choices: readonly { readonly id: number; readonly name: string }[];
+  } = { copy, canShow: canOverride, rows: shown.targets, choices };
+  const overrideCard: {
+    readonly copy: RankingCopy;
+    readonly shards: readonly RankingShard[];
+    readonly shard: RankingShard;
+    readonly canOverride: boolean;
+    readonly overrides: readonly RankingOverride[];
+    readonly orphans: ReadonlySet<number>;
+    readonly options: RankingOverrideOptions | null;
+  } = { copy, shards, shard, canOverride, overrides: all, orphans, options };
+  const hidesCard: { readonly copy: RankingCopy; readonly hides: readonly RankingHide[] } = { copy, hides };
   return (
-    <RankingConfigSurface copy={copy.shown} rows={rows} choices={choices} canShow={canShow} />
+    <Stack gap={6}>
+      <ShownConfig {...shownConfig} />
+      <ShardOverrides {...overrideCard} />
+      <ShardHides {...hidesCard} />
+    </Stack>
   );
 }
 
-interface ShardOverridesProps {
+function ShownConfig({
+  copy,
+  canShow,
+  rows,
+  choices,
+}: {
+  readonly copy: RankingCopy;
+  readonly canShow: boolean;
+  readonly rows: readonly ShownTarget[];
+  readonly choices: readonly { readonly id: number; readonly name: string }[];
+}): React.JSX.Element {
+  return <RankingConfigSurface copy={copy.shown} rows={rows} choices={choices} canShow={canShow} />;
+}
+
+function ShardOverrides({
+  copy,
+  shards,
+  shard,
+  canOverride,
+  overrides,
+  orphans,
+  options,
+}: {
   readonly copy: RankingCopy;
   readonly shards: readonly RankingShard[];
   readonly shard: RankingShard;
   readonly canOverride: boolean;
-}
-
-/** The toolbar and its diff pinned on top, the shard's list taking the rest; shape V2. */
-async function ShardOverrides({ copy, shards, shard, canOverride }: ShardOverridesProps): Promise<React.JSX.Element> {
-  const all = await getRankingOverrides();
-  const orphans = await readOrphanContestIds(all);
-  const options = canOverride ? await getRankingOverrideOptions() : null;
+  readonly overrides: readonly RankingOverride[];
+  readonly orphans: ReadonlySet<number>;
+  readonly options: RankingOverrideOptions | null;
+}): React.JSX.Element {
   return (
     <Card className="space-y-4">
       <Text as="h2" variant="h3">
@@ -93,7 +164,7 @@ async function ShardOverrides({ copy, shards, shard, canOverride }: ShardOverrid
       ) : null}
       <RankingOverrideList
         copy={copy.overrides}
-        rows={rowsForShard(all, shard, orphans)}
+        rows={rowsForShard(overrides, shard, orphans)}
         orphanContestIds={[...orphans]}
         canOverride={canOverride}
       />
@@ -101,22 +172,13 @@ async function ShardOverrides({ copy, shards, shard, canOverride }: ShardOverrid
   );
 }
 
-/**
- * What the shard's board hides, beside the rows that ask it to.
- *
- * WHY on this page and not a route of its own: the override list answers "what did the operator
- * file" and this answers "what did the board drop" — two halves of one question, and they differ
- * exactly where it matters, because a participation flag hides a row with no override row at all.
- * A separate route would make the operator remember which of the two to open.
- */
-async function ShardHides({
+function ShardHides({
   copy,
-  shard,
+  hides,
 }: {
   readonly copy: RankingCopy;
-  readonly shard: RankingShard;
-}): Promise<React.JSX.Element> {
-  const hides = await readBoardHides(shard.contestId);
+  readonly hides: readonly RankingHide[];
+}): React.JSX.Element {
   return (
     <Card className="space-y-4">
       <Text as="h2" variant="h3">
@@ -125,43 +187,5 @@ async function ShardHides({
       <Text variant="muted">{copy.hides.hint}</Text>
       <RankingHidesList copy={copy} hides={hides} />
     </Card>
-  );
-}
-
-export default async function RankingOverridesPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<SearchParams>;
-}): Promise<React.JSX.Element> {
-  const [{ locale }, effective, query] = await Promise.all([
-    params,
-    authorizeRoutePage('ranking.users'),
-    searchParams,
-  ]);
-  const copy = (await getDictionary(locale)).ranking;
-  const shards = await readRankingShards();
-  const shard = selectShard(shards, readShardParam(query));
-  if (shard === null) {
-    return (
-      <Stack gap={6}>
-        <Card>
-          <Text variant="muted">{copy.overrides.noShards}</Text>
-        </Card>
-      </Stack>
-    );
-  }
-  return (
-    <Stack gap={6}>
-      <ShownConfig copy={copy} canShow={effective.has('ranking:override')} />
-      <ShardOverrides
-        copy={copy}
-        shards={shards}
-        shard={shard}
-        canOverride={effective.has('ranking:override')}
-      />
-      <ShardHides copy={copy} shard={shard} />
-    </Stack>
   );
 }

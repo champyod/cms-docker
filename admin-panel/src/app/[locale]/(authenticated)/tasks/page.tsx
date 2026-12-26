@@ -1,11 +1,10 @@
-import { getTasks } from '@/app/actions/tasks';
+import { loadTasksPage } from '@/lib/api/server/tasks';
 import { PageSurface } from '@/components/core/PageSurface';
 import { TaskList } from '@/components/tasks/TaskList';
 import { getDictionary } from '@/i18n';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { readListSort } from '@/lib/list-sorting';
-import { checkPermission, getPermissions } from '@/lib/permissions';
-import { notFound } from 'next/navigation';
+import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 
 export default async function TasksPage({
   params: paramsPromise,
@@ -16,20 +15,13 @@ export default async function TasksPage({
 }): Promise<React.JSX.Element> {
   const { locale } = await paramsPromise;
   const dict = await getDictionary(locale);
-  const hasPermission = await checkPermission('task:list', false);
-
-  // Why: return 404 for forbidden access so existence is indistinguishable from missing page
-  if (!hasPermission) {
-    notFound();
-  }
-
-  const permissions = await getPermissions();
+  const permissions = await authorizeRoutePage('tasks.list');
   const params = await searchParams;
   const page = parseInt(params.page || '1', 10);
   const search = params.search || '';
   const sort = readListSort({ sort: params.sort, dir: params.dir });
 
-  const { tasks, totalPages } = await getTasks({ page, search, sort });
+  const { tasks, totalPages } = await loadTasksPage({ page, search, sort });
 
   return (
     <PageSurface

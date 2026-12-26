@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 
-import { revealUserPassword } from '@/app/actions/users';
+import { createUser, revealUserPassword, updateUser } from '@/lib/api/users';
 import { Dialog } from '@/components/core/Dialog';
 import { ModalFooter } from '@/components/core/ModalFooter';
 import { PasswordFieldWithKind } from '@/components/core/PasswordFieldWithKind';
@@ -10,12 +10,11 @@ import { SavedSecretReveal } from '@/components/core/SavedSecretReveal';
 import { RestrictedField } from '@/components/core/RestrictedField';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { toast } from 'sonner';
-import { apiClient } from '@/lib/apiClient';
 import { getFieldAccess, stripDisallowedFields } from '@/lib/field-permissions';
 import type { Dictionary } from '@/lib/dictionary';
 import { normalizeLanguageCode } from '@/lib/constants/languages';
-import type { PasswordKind } from '@/lib/password-format';
-import type { SafeUser } from '@/lib/prisma-selects';
+import type { PasswordKind } from '@/lib/password-kind';
+import type { SafeUser } from '@/lib/api/contracts';
 
 import { EMPTY_USER_FORM, formFromUser, type UserFormState } from './userFormState';
 import { UserIdentityFields } from './UserIdentityFields';
@@ -97,8 +96,8 @@ export function UserModal({ isOpen, onClose, user, contests = [], canReadContest
       payload.passwordKind = passwordKind;
 
       const result = user
-        ? await apiClient.put(`/api/users/${user.id}`, payload)
-        : await apiClient.post('/api/users', {
+        ? await updateUser(user.id, payload)
+        : await createUser({
             ...payload,
             contestId: formData.contestId ? Number(formData.contestId) : undefined,
             teamCode: formData.teamCode || undefined,

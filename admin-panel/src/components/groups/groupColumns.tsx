@@ -1,6 +1,6 @@
 import { Badge } from '@/components/core/Badge';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
-import type { GroupWithPermissions } from '@/app/actions/adminPermissions';
+import type { GroupWithPermissions } from '@/lib/api/contracts';
 import type { GroupsDict } from './groupListTypes';
 
 // Why: one column definition drives desktop rows and mobile cards, so

@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/core/EmptyState';
 import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import { AttributionMark } from '@/components/ranking/AttributionMark';
 import type { Dictionary } from '@/lib/dictionary';
-import type { RankingHide, RankingHideSource } from '@/lib/ranking-hides';
+import type { RankingHide, RankingHideSource } from '@/lib/api/contracts';
 
 type RankingCopy = Dictionary['ranking'];
 

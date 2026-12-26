@@ -1,27 +1,20 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NextRequest } from 'next/server';
 
 const ORIGIN = 'http://localhost:3000';
 const BETA_BASE_PATH = '/beta';
 const ROOT_BASE_PATH = '';
-const SECRET = 'proxy-session-gate-suite-secret';
 
-beforeAll(() => {
-  // Pinned so the auth module takes the configured-secret branch instead of minting a random one,
-  // which would make the signature in one module disagree with the verifier in another.
-  vi.stubEnv('AUTH_SECRET', SECRET);
-});
+interface LoadedProxy {
+  readonly proxy: typeof import('@/proxy')['proxy'];
+  readonly fetchMock: ReturnType<typeof vi.fn>;
+}
 
-afterAll(() => {
+afterEach(() => {
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
 
-afterEach(() => {
-  vi.doUnmock('@/lib/auth');
-  vi.doUnmock('@/lib/session-token');
-});
-
-/** A request as Next hands the proxy: the base path is reported separately from the pathname. */
 async function buildRequest(
   pathname: string,
   basePath: string,
@@ -36,21 +29,16 @@ async function buildRequest(
   return new RequestCtor(url, init);
 }
 
-async function loadProxy(basePath: string): Promise<typeof import('@/proxy')> {
+async function loadProxy(basePath: string, sessionOk = true): Promise<LoadedProxy> {
   vi.stubEnv('NEXT_PUBLIC_BASE_PATH', basePath);
-  vi.stubEnv('AUTH_SECRET', SECRET);
+  const fetchMock = vi.fn(async () => new Response(
+    sessionOk ? '{"success":true}' : '{"success":false,"error":"Unauthorized"}',
+    { status: sessionOk ? 200 : 401, headers: { 'content-type': 'application/json' } },
+  ));
+  vi.stubGlobal('fetch', fetchMock);
   vi.resetModules();
-  vi.doMock('@/lib/auth', () => ({ slideSessionCookie: async (): Promise<void> => undefined }));
-  return await import('@/proxy');
-}
-
-/** Mints a real token with the same module the proxy verifies with. */
-async function mintToken(claims: { userId: string; username: string }): Promise<string> {
-  vi.stubEnv('AUTH_SECRET', SECRET);
-  vi.resetModules();
-  const { encrypt, SESSION_COOKIE_NAME } = await import('@/lib/session-token');
-  const token = await encrypt({ ...claims, iat: Math.floor(Date.now() / 1000) });
-  return `${SESSION_COOKIE_NAME}=${token}`;
+  const loaded = await import('@/proxy');
+  return { proxy: loaded.proxy, fetchMock };
 }
 
 function locationOf(response: Response): string {
@@ -62,12 +50,13 @@ function locationOf(response: Response): string {
 
 describe('proxy session gate', () => {
   it('sends a session-less request for a protected page to the login, not into a page query', async () => {
-    const { proxy } = await loadProxy(ROOT_BASE_PATH);
+    const { proxy, fetchMock } = await loadProxy(ROOT_BASE_PATH);
 
     const response = await proxy(await buildRequest('/en/contests', ROOT_BASE_PATH));
 
     expect(response.status).toBe(307);
     expect(locationOf(response)).toBe('/en/auth/login');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('keeps the locale the caller used', async () => {
@@ -78,8 +67,8 @@ describe('proxy session gate', () => {
     expect(locationOf(response)).toBe('/th/auth/login');
   });
 
-  it('treats an unreadable cookie as no session', async () => {
-    const { proxy } = await loadProxy(ROOT_BASE_PATH);
+  it('treats a cookie the admin API rejects as no session', async () => {
+    const { proxy, fetchMock } = await loadProxy(ROOT_BASE_PATH, false);
 
     const response = await proxy(
       await buildRequest('/en/contests', ROOT_BASE_PATH, 'session=not-a-token'),
@@ -87,23 +76,46 @@ describe('proxy session gate', () => {
 
     expect(response.status).toBe(307);
     expect(locationOf(response)).toBe('/en/auth/login');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url.endsWith('/api/auth/session')).toBe(true);
+    expect((init.headers as Record<string, string>).Cookie).toBe('session=not-a-token');
   });
 
-  it('lets a request with a valid session through untouched', async () => {
-    const { proxy } = await loadProxy(ROOT_BASE_PATH);
-    const cookie = await mintToken({ userId: '2', username: 'CCYod' });
+  it('lets a request with a live session through untouched', async () => {
+    const { proxy, fetchMock } = await loadProxy(ROOT_BASE_PATH);
 
-    const response = await proxy(await buildRequest('/en/contests', ROOT_BASE_PATH, cookie));
+    const response = await proxy(
+      await buildRequest('/en/contests', ROOT_BASE_PATH, 'session=live; cms_refresh=rotate'),
+    );
 
     expect(response.status).not.toBe(307);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('treats an unreachable admin API as no session', async () => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_PATH', ROOT_BASE_PATH);
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw new Error('connect ECONNREFUSED');
+    }));
+    vi.resetModules();
+    const { proxy } = await import('@/proxy');
+
+    const response = await proxy(
+      await buildRequest('/en/contests', ROOT_BASE_PATH, 'session=live'),
+    );
+
+    expect(response.status).toBe(307);
+    expect(locationOf(response)).toBe('/en/auth/login');
   });
 
   it('never gates the auth routes themselves', async () => {
-    const { proxy } = await loadProxy(ROOT_BASE_PATH);
+    const { proxy, fetchMock } = await loadProxy(ROOT_BASE_PATH);
 
     const response = await proxy(await buildRequest('/en/auth/login', ROOT_BASE_PATH));
 
     expect(response.status).not.toBe(307);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('still resolves the locale before gating, so a bare path is not sent to login', async () => {

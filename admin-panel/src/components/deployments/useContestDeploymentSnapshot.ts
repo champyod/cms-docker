@@ -3,10 +3,10 @@
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 
-import { readActiveContestId, readConfigTomlValues, updateConfigTomlValues } from '@/app/actions/configTomlActions';
-import { getAvailableContests, getBoundContestId, getShardContestBindings } from '@/app/actions/contests';
-import { settleDeployOperations, getActiveDeployOperation } from '@/app/actions/deployActions';
-import { getContainerContestId } from '@/app/actions/docker';
+import { readActiveContestId, readConfigTomlValues, updateConfigTomlValues } from '@/lib/api/configToml';
+import { getAvailableContests, getBoundContestId, getShardContestBindings } from '@/lib/api/contests';
+import { getActiveDeployOperation, settleDeployOperations } from '@/lib/api/deploy';
+import { getContainerContestId } from '@/lib/api/containers';
 import { buildConfigTomlUpdates } from '@/lib/config-toml';
 import { readFailures, settleRead, type ReadFailure, type ReadOutcome } from '@/lib/settled-read';
 import { useDictionary } from '@/hooks/useDictionary';

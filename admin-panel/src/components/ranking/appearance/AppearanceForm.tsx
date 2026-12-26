@@ -2,11 +2,8 @@
 
 import { useState } from 'react';
 
-import {
-  updateRankingAppearance,
-  type AppearanceFields,
-  type RankingAppearance,
-} from '@/app/actions/rankingAppearance';
+import { updateRankingAppearance } from '@/lib/api/ranking';
+import type { AppearanceFields, RankingAppearance } from '@/lib/api/contracts';
 import { Card } from '@/components/core/Card';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { Grid } from '@/components/core/Layout';

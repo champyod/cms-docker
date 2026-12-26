@@ -1,7 +1,7 @@
 'use client';
 
-import { updateConfigTomlValues } from '@/app/actions/configTomlActions';
-import { restartServices } from '@/app/actions/services';
+import { updateConfigTomlValues } from '@/lib/api/configToml';
+import { restartServices } from '@/lib/api/services';
 import { useDictionary } from '@/hooks/useDictionary';
 import type { Dictionary } from '@/lib/dictionary';
 import { interpolate } from '@/lib/interpolate';

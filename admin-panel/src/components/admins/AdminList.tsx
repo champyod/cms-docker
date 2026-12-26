@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
@@ -8,8 +8,8 @@ import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/Respon
 import { Button } from '@/components/core/Button';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ShieldAlert, Plus, ShieldCheck } from 'lucide-react';
-import { updateAdmin, deleteAdmin } from '@/app/actions/admins';
-import { listAdminsAccessSummary, type AdminAccessSummary } from '@/app/actions/adminPermissions';
+import { deleteAdmin, listAdminsAccessSummary, updateAdmin } from '@/lib/api/admins';
+import type { AdminAccessSummary, AdminRow } from '@/lib/api/contracts';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
 import { useDictionary } from '@/hooks/useDictionary';
@@ -21,10 +21,9 @@ import { cn } from '@/lib/utils';
 import { AdminModal } from './AdminModal';
 import { AdminRowActions } from './AdminRowActions';
 import type { AdminCapabilities } from './adminCapabilities';
-import type { AdminWithLogin } from '@/lib/prisma-selects';
 
 interface AdminListProps {
-  initialAdmins: AdminWithLogin[];
+  initialAdmins: AdminRow[];
   initialSort?: ListSortInput;
   callerPermissions: string[];
   capabilities: AdminCapabilities;
@@ -41,7 +40,7 @@ export function AdminList({
   const [admins] = useSyncedState(initialAdmins);
   const [accessSummary, setAccessSummary] = useState<Record<number, AdminAccessSummary>>({});
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingAdmin, setEditingAdmin] = useState<AdminWithLogin | null>(null);
+  const [editingAdmin, setEditingAdmin] = useState<AdminRow | null>(null);
   const dict = useDictionary();
   const router = useRouter();
   // Why the hook and not window.location.pathname: it hands back the path with the base path stripped.
@@ -98,7 +97,7 @@ export function AdminList({
     router.refresh();
   }, [runAction, router]);
 
-  const startEdit = (admin: AdminWithLogin) => {
+  const startEdit = (admin: AdminRow) => {
     setEditingAdmin(admin);
     setIsModalOpen(true);
   };
@@ -132,7 +131,7 @@ export function AdminList({
     router.replace(query.length > 0 ? `?${query}` : pathname);
   };
 
-  const columns = useMemo<ResponsiveColumn<AdminWithLogin>[]>(() => [
+  const columns = useMemo<ResponsiveColumn<AdminRow>[]>(() => [
     {
       key: 'id',
       header: 'ID',

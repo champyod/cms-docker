@@ -1,4 +1,4 @@
-import type { GroupWithPermissions } from '@/app/actions/adminPermissions';
+import type { GroupWithPermissions } from '@/lib/api/contracts';
 import type { ListSortInput } from '@/lib/list-sorting';
 
 export interface GroupsDict {

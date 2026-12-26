@@ -4,7 +4,7 @@ import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
 import { getDictionary } from '@/i18n';
-import { getUserProfile, getUserSummary } from '@/lib/people-read-models';
+import { loadUserProfile, loadUserSummary } from '@/lib/api/server/users';
 import { readRecordOrNotFound, parseRecordId } from '@/lib/queries/record-access';
 import { UserProfileTab } from '@/components/users/UserProfileTab';
 
@@ -29,8 +29,8 @@ export default async function UserProfilePage({ params }: { params: Promise<{ lo
   const effective = await authorizeUserTab('people.user-tabs.profile');
   const dictionary = await getDictionary(locale);
   const [profile, summary] = await Promise.all([
-    readRecordOrNotFound(() => getUserProfile(id)),
-    readRecordOrNotFound(() => getUserSummary(id)),
+    readRecordOrNotFound(() => loadUserProfile(id)),
+    readRecordOrNotFound(() => loadUserSummary(id)),
   ]);
   return <UserProfileTab profile={profile} summary={summary} navigation={dictionary.navigation} copy={dictionary.users} permissionKeys={[...effective]} />;
 }

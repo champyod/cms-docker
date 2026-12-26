@@ -15,7 +15,7 @@ import {
   removeExposureAction,
   removeServiceAction,
   removeWiringAction,
-} from '@/app/actions/serviceWiring';
+} from '@/lib/api/wiring';
 import {
   type ExposureRecord,
   type ServiceRecord,

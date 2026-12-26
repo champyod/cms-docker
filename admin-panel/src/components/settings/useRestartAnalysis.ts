@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { analyzeRestartRequirements } from '@/app/actions/services';
+import { analyzeRestartRequirements } from '@/lib/api/services';
 import { createSearchScheduler, type SearchScheduler } from '@/components/palette/search-scheduler';
 import { EnvFilesData, computeChangedKeys } from './envConfigSections';
 

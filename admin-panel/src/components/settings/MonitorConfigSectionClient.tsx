@@ -13,19 +13,8 @@ import {
   removeMonitorTarget,
   toggleMonitorTarget,
   testMonitorTarget,
-} from '@/app/actions/monitor';
-
-interface MonitorTarget {
-  id: string;
-  url: string;
-  interval: number;
-  timeout: number;
-  expectedStatus: number;
-  alertDiscord: boolean;
-  enabled: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
+} from '@/lib/api/monitor';
+import type { MonitorTarget } from '@/lib/api/contracts';
 
 interface MonitorConfigSectionClientProps {
   initialTargets: MonitorTarget[];

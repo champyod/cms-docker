@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import type { ContestTasksData } from '@/lib/queries/contest-detail';
-import { addTaskToContest } from '@/app/actions/contests';
+import type { ContestTasksData } from '@/lib/api/contracts';
+import { addTaskToContest } from '@/lib/api/contests';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useDictionary } from '@/hooks/useDictionary';
 import { hasEffectivePermission } from '@/lib/permission-engine';

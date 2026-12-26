@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { apiClient } from '@/lib/apiClient';
+import { createTeam, updateTeam } from '@/lib/api/teams';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { ModalFooter } from '@/components/core/ModalFooter';
 import { Dialog } from '@/components/core/Dialog';
@@ -65,8 +65,8 @@ export function TeamModal({ isOpen, onClose, onSuccess, initialData, permissionK
       },
       () =>
         initialData && initialData.id
-          ? apiClient.put(`/api/teams/${initialData.id}`, allowed)
-          : apiClient.post('/api/teams', allowed)
+          ? updateTeam(initialData.id, allowed)
+          : createTeam(allowed)
     );
     if (!result) {
       setLoading(false);

@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ContestRecordHeader } from '@/components/contests/contest-detail/ContestRecordHeader';
 import { DeployContestProvider } from '@/components/providers/DeployContestProvider';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
-import { deployContest } from '@/app/actions/deployActions';
+import { deployContest } from '@/lib/api/deploy';
 import en from '@/dictionaries/en.json';
 
 /**
@@ -22,11 +22,11 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn(), forward: vi.fn() }),
   usePathname: () => '/en/contests',
 }));
-vi.mock('@/app/actions/deployActions', () => ({
+vi.mock('@/lib/api/deploy', () => ({
   deployContest: vi.fn(async () => ({ success: true, operationId: 'op-1' })),
   fetchActiveDeployOperation: vi.fn(async () => null),
 }));
-vi.mock('@/app/actions/contests', () => ({
+vi.mock('@/lib/api/contests', () => ({
   getContestEditData: vi.fn(async () => null),
   activateContest: vi.fn(async () => ({ success: true })),
 }));

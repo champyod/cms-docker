@@ -3,18 +3,19 @@
 import { useCallback } from 'react';
 import { toast } from 'sonner';
 
-import { controlContainer, runCompose } from '@/app/actions/docker';
 import {
+  controlContainer,
   resetRestartCount,
+  runCompose,
   updateContainerConfig,
-} from '@/app/actions/containerConfig';
+} from '@/lib/api/containers';
 import {
   analyzeContainerDependencies,
   analyzeRestartRequirements,
-} from '@/app/actions/services';
+} from '@/lib/api/services';
 import { interpolate } from '@/lib/interpolate';
 import { useDictionary } from '@/hooks/useDictionary';
-import type { ContainerInfo } from '@/app/actions/docker';
+import type { ContainerInfo } from '@/lib/api/contracts';
 import type { Dispatch, SetStateAction } from 'react';
 
 export interface ContainerActionContext {

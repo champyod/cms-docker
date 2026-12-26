@@ -6,9 +6,9 @@ import en from '@/dictionaries/en.json';
 import { TaskRecordHeader } from '@/components/tasks/TaskRecordHeader';
 import { UserRecordHeader } from '@/components/users/UserRecordHeader';
 import { TeamRecordHeader } from '@/components/teams/TeamRecordHeader';
-import { getTaskSettings } from '@/app/actions/tasks';
-import { getUserEditData } from '@/app/actions/users';
-import { getTeamEditData } from '@/app/actions/teams';
+import { getTaskSettings } from '@/lib/api/tasks';
+import { getUserEditData } from '@/lib/api/users';
+import { getTeamEditData } from '@/lib/api/teams';
 
 vi.mock('next/navigation', () => ({
   useParams: () => ({ locale: 'en' }),
@@ -16,9 +16,9 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/en/tasks/9',
 }));
 
-vi.mock('@/app/actions/tasks', () => ({ getTaskSettings: vi.fn() }));
-vi.mock('@/app/actions/users', () => ({ getUserEditData: vi.fn() }));
-vi.mock('@/app/actions/teams', () => ({ getTeamEditData: vi.fn() }));
+vi.mock('@/lib/api/tasks', () => ({ getTaskSettings: vi.fn() }));
+vi.mock('@/lib/api/users', () => ({ getUserEditData: vi.fn() }));
+vi.mock('@/lib/api/teams', () => ({ getTeamEditData: vi.fn() }));
 
 // Why the stubs: the affordance under test is the header, and each real modal
 // pulls its own API client, dictionary and field-access surface. The stub

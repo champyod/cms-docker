@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react';
 
-import { getAvailableContests } from '@/app/actions/contests';
+import { getAvailableContests } from '@/lib/api/contests';
+import { batchAssignTasks } from '@/lib/api/tasks';
 import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { TargetMultiSelect } from '@/components/core/TargetMultiSelect';
 import { useDictionary } from '@/hooks/useDictionary';
-import { apiClient } from '@/lib/apiClient';
 
 interface ContestOption {
   id: number;
@@ -71,7 +71,7 @@ export function TaskBulkAssignDialog({ isOpen, onClose, taskIds, onSuccess }: Ta
     }
     setLoading(true);
     setError('');
-    const result = await apiClient.post('/api/tasks/batch', { action: 'assign', taskIds, contestIds: selectedIds });
+    const result = await batchAssignTasks(taskIds, selectedIds);
     setLoading(false);
     if (result.success) {
       onSuccess();

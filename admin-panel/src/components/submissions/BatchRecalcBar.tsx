@@ -10,11 +10,13 @@ import {
   recalculateSubmissionIds,
   recalculateSubmissions,
   setSubmissionOfficial,
-  type BatchRecalcPreview,
-  type BatchRecalcReport,
-  type BatchRecalcScope,
-  type RecalcType,
-} from '@/app/actions/submissions';
+} from '@/lib/api/submissions';
+import type {
+  BatchRecalcPreview,
+  BatchRecalcReport,
+  BatchRecalcScope,
+  RecalcType,
+} from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { ReasonDialog } from '@/components/core/ReasonDialog';
@@ -26,7 +28,7 @@ import { useDictionary } from '@/hooks/useDictionary';
 import { useReasonPrompt, type ReasonActionResult } from '@/hooks/useReasonPrompt';
 import type { Dictionary } from '@/lib/dictionary';
 import { interpolate } from '@/lib/interpolate';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 import { CommentApplyControl } from './CommentApplyControl';
 import { watchSubmissionsForCompletion } from './SubmissionRequeueToasts';

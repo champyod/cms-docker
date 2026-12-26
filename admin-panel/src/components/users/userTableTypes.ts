@@ -1,6 +1,6 @@
 import type { ListSortInput } from '@/lib/list-sorting';
 import type { Dictionary } from '@/lib/dictionary';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 export interface UserListProps {
   initialUsers: UsersPageRow[];

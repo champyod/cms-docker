@@ -2,10 +2,16 @@
 
 import { useState } from 'react';
 
-import { deletePreview, getPreviewTables, getSampleRows, startPreview } from '@/app/actions/restore';
-import { promotePreview, validatePromote } from '@/app/actions/restore-apply';
-import { resolvePreviewConflict } from '@/app/actions/restore-apply-resolve';
-import type { ConflictResolution } from '@/app/actions/restore-apply-resolve';
+import {
+    deletePreview,
+    getPreviewTables,
+    getSampleRows,
+    promotePreview,
+    resolvePreviewConflict,
+    startPreview,
+    validatePromote,
+} from '@/lib/api/restore';
+import type { ConflictResolution } from '@/lib/api/contracts';
 import { describeError } from '@/components/backup-restore/archive-browser-helpers';
 import type { ConflictChoice } from '@/components/backup-restore/RestoreConflictDialog';
 import type { SampleView } from '@/components/backup-restore/RestorePreviewTable';

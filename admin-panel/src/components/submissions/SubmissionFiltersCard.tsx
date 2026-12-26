@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, MoreHorizontal } from 'lucide-react';
 
-import { getContests } from '@/app/actions/contests';
-import { getTasks } from '@/app/actions/tasks';
+import { getContests } from '@/lib/api/contests';
+import { getTasks } from '@/lib/api/tasks';
 import { Button } from '@/components/core/Button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/core/Command';
 import { Dialog } from '@/components/core/Dialog';

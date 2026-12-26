@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/core/EmptyState';
 import type { Dictionary } from '@/lib/dictionary';
 import { interpolate } from '@/lib/interpolate';
 import { buildRoute } from '@/lib/navigation/routes';
-import type { UserTeamMembership } from '@/lib/people-read-model-types';
+import type { UserTeamMembership } from '@/lib/api/contracts';
 
 export interface UserTeamsTabProps {
   readonly memberships: readonly UserTeamMembership[];

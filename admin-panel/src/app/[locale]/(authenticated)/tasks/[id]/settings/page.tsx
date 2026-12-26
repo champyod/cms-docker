@@ -3,7 +3,7 @@ import { AuthorizationError, requirePermission } from '@/lib/server/authorizatio
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
-import { getTaskSettings } from '@/lib/queries/task-detail';
+import { loadTaskSettings } from '@/lib/api/server/tasks';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { TaskSettingsTab } from '@/components/tasks/task-detail/TaskSettingsTab';
 
@@ -32,6 +32,6 @@ export default async function TaskSettingsPage({ params }: TaskRouteProps): Prom
   const taskId = parseRecordId(id);
   if (taskId === null) notFound();
   await authorizeTaskTab('tasks.tabs.settings');
-  const data = await readRecordOrNotFound(() => getTaskSettings(taskId));
+  const data = await readRecordOrNotFound(() => loadTaskSettings(taskId));
   return <TaskSettingsTab data={data} />;
 }

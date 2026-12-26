@@ -14,7 +14,7 @@ const { fetchContainerLogs, getContainerLogs } = vi.hoisted(() => ({
   getContainerLogs: vi.fn(),
 }));
 
-vi.mock('@/app/actions/docker', () => ({ fetchContainerLogs, getContainerLogs }));
+vi.mock('@/lib/api/containers', () => ({ fetchContainerLogs, getContainerLogs }));
 
 const TICK_MS = 5000;
 

@@ -8,7 +8,7 @@ import { buildRoute } from '@/lib/navigation/routes';
 import type { RouteDescriptor, RouteId, RouteTab } from '@/lib/navigation/types';
 import type { Dictionary } from '@/lib/dictionary';
 import { DetailSurface, type DetailSurfaceProps } from '@/components/core/DetailSurface';
-import { getTaskDetailSummary } from '@/lib/queries/task-detail';
+import { loadTaskSummary } from '@/lib/api/server/tasks';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { TaskRecordHeader } from '@/components/tasks/TaskRecordHeader';
 import { RecordTabRefreshRegistrar } from '@/hooks/useRecordTabRefresh';
@@ -65,7 +65,7 @@ export default async function TaskDetailLayout({
     throw error;
   }
 
-  const summary = await readRecordOrNotFound(() => getTaskDetailSummary(taskId));
+  const summary = await readRecordOrNotFound(() => loadTaskSummary(taskId));
   // Why: the summary carries `id` while the header contract takes
   // `taskId`, so the record fields map explicitly instead of spreading.
   const props = {

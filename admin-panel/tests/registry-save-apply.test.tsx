@@ -12,16 +12,15 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }));
 
-vi.mock('@/app/actions/serviceWiring', () => ({
+vi.mock('@/lib/api/wiring', () => ({
   saveServiceAction: vi.fn(),
   saveWiringAction: vi.fn(),
   saveExposureAction: vi.fn(),
+  saveExposureApplyAction: vi.fn(),
   removeServiceAction: vi.fn(),
   removeWiringAction: vi.fn(),
   removeExposureAction: vi.fn(),
 }));
-
-vi.mock('@/app/actions/exposureApply', () => ({ saveExposureApplyAction: vi.fn() }));
 vi.mock('@/components/providers/ToastProvider', () => ({ useToast: () => ({ addToast: vi.fn() }) }));
 vi.mock('@/hooks/useConfirm', () => ({ useConfirm: () => () => Promise.resolve(true) }));
 

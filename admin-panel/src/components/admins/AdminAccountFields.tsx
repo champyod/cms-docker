@@ -4,14 +4,14 @@ import { Input } from '@/components/core/Input';
 import { PasswordFieldWithGenerator } from '@/components/core/PasswordFieldWithGenerator';
 import { SavedSecretReveal } from '@/components/core/SavedSecretReveal';
 import { RestrictedField } from '@/components/core/RestrictedField';
-import { revealAdminPassword } from '@/app/actions/admins';
+import { revealAdminPassword } from '@/lib/api/admins';
 import type { FieldAccessTable } from '@/lib/field-permissions';
-import type { AdminWithLogin } from '@/lib/prisma-selects';
+import type { AdminRow } from '@/lib/api/contracts';
 import type { AdminFormState } from './adminFormConfig';
 
 interface AdminAccountFieldsProps {
   formData: AdminFormState;
-  initialData: AdminWithLogin | null | undefined;
+  initialData: AdminRow | null | undefined;
   canCreate: boolean;
   fieldAccess: FieldAccessTable<'admins'>;
   canRevealPassword: boolean;

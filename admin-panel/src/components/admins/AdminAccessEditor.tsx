@@ -7,7 +7,7 @@ import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
 import { PERMISSION_REGISTRY } from '@/lib/permission-registry';
 import type { OverrideEffect } from '@/lib/permission-engine';
-import type { GroupWithPermissions } from '@/app/actions/adminPermissions';
+import type { GroupWithPermissions } from '@/lib/api/contracts';
 import type { OverrideDraft } from './adminModalPersistence';
 
 interface AdminAccessEditorProps {

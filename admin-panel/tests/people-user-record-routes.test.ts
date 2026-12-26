@@ -8,7 +8,7 @@ import { buildUserTabs } from '@/app/[locale]/(authenticated)/people/users/[id]/
 import LegacyUsersPage from '@/app/[locale]/(authenticated)/users/page';
 import { UserDetailFrame } from '@/components/users/UserDetailFrame';
 import { interpolate } from '@/lib/interpolate';
-import type { UserSummary } from '@/lib/people-read-model-types';
+import type { UserSummary } from '@/lib/api/contracts';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
@@ -28,8 +28,8 @@ vi.mock('@/lib/server/authorization', () => ({
   },
 }));
 
-vi.mock('@/lib/people-read-models', () => ({
-  getUserSummary: vi.fn(),
+vi.mock('@/lib/api/server/users', () => ({
+  loadUserSummary: vi.fn(),
 }));
 
 vi.mock('@/i18n', () => ({ getDictionary: vi.fn() }));

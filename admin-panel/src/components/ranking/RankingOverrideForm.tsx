@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { searchRankingTargets } from '@/app/actions/ranking';
-import { saveRankingOverride, saveRankingOverrides } from '@/app/actions/rankingOverrides';
+import { saveRankingOverride, saveRankingOverrides, searchRankingTargets } from '@/lib/api/ranking';
 import { Button } from '@/components/core/Button';
 import { SelectField } from '@/components/core/FormField';
 import { Input } from '@/components/core/Input';
@@ -375,7 +374,19 @@ export function RankingOverrideForm(props: RankingOverrideFormProps): React.JSX.
   };
 
   return (
-    <form action={saveRankingOverride} className="space-y-3">
+    <form
+      action={async (formData: FormData) => {
+        await saveRankingOverride({
+          contestId: String(formData.get('contestId') ?? ''),
+          targetKind: String(formData.get('targetKind') ?? ''),
+          targetKey: String(formData.get('targetKey') ?? ''),
+          action: String(formData.get('action') ?? ''),
+          value: String(formData.get('value') ?? ''),
+          reason: String(formData.get('reason') ?? ''),
+        });
+      }}
+      className="space-y-3"
+    >
       <TargetPicker copy={copy} contestId={contestId} draft={draft} options={options} search={search} />
       <ActionField
         copy={copy}

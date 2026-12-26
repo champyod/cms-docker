@@ -3,7 +3,7 @@ import { AuthorizationError, requirePermission } from '@/lib/server/authorizatio
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
-import { getContestTasks } from '@/lib/queries/contest-detail';
+import { loadContestTasks } from '@/lib/api/server/contests';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { ContestTasksTab } from '@/components/contests/contest-detail/ContestTasksTab';
 
@@ -32,6 +32,6 @@ export default async function ContestTasksPage({ params }: ContestRouteProps) {
   const contestId = parseRecordId(id);
   if (contestId === null) notFound();
   await authorizeContestTab('contests.tabs.tasks');
-  const data = await readRecordOrNotFound(() => getContestTasks(contestId));
+  const data = await readRecordOrNotFound(() => loadContestTasks(contestId));
   return <ContestTasksTab data={data} />;
 }

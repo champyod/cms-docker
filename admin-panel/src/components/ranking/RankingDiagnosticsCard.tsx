@@ -3,7 +3,7 @@ import { InlineAlert } from '@/components/core/InlineAlert';
 import { Grid } from '@/components/core/Layout';
 import { Text } from '@/components/core/Typography';
 import type { Dictionary } from '@/lib/dictionary';
-import type { RankingDiagnostics } from '@/lib/ranking-diagnostics';
+import type { RankingDiagnostics } from '@/lib/api/contracts';
 
 export interface RankingDiagnosticsCardProps {
   readonly diagnostics: RankingDiagnostics;

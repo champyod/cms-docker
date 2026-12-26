@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from 'react';
 
-import { bulkWaiveUnreachable } from '@/app/actions/securityPatching';
+import { bulkWaiveUnreachable } from '@/lib/api/security';
 import type { Dictionary } from '@/lib/dictionary';
-import type { BulkWaiveResult } from '@/lib/panel-actions/patching-bulk-waive';
+import type { BulkWaiveResult } from '@/lib/api/contracts';
 
 export type BulkWaiveCopy = Dictionary['security']['patching']['bulkWaive'];
 

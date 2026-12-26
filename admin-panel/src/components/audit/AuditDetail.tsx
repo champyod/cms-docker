@@ -1,7 +1,7 @@
 'use client';
 
 import { Copy, Check } from 'lucide-react';
-import type { AuditDetailRow } from '@/app/actions/audit';
+import type { AuditDetailRow } from '@/lib/api/contracts';
 import type { AuditDict } from './auditTypes';
 
 interface AuditDetailContentProps {

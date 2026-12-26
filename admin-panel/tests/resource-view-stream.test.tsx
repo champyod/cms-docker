@@ -7,21 +7,12 @@ import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import type { ResourceFrame, ServerStats, StatsSource, WorkerNodeView } from '@/lib/live-frames';
 import type { LiveSectionReads } from '@/lib/live/frames';
 import en from '@/dictionaries/en.json';
-import { encodedFrame } from './stream-frames';
+import { fakeSseHub } from './fake-sse-hub';
 
-/**
- * Why this drives frames in rather than rendering a prop: the source label and the pending cards are
- * what the page does between two frames of one connection, and that is the state the operator sees.
- */
-class FakeEventSource {
-  static instances: FakeEventSource[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: ((event: MessageEvent<string>) => void) | null = null;
-  onerror: (() => void) | null = null;
-  readyState = 0;
-  constructor(readonly url: string) { FakeEventSource.instances.push(this); }
-  close(): void { this.readyState = 2; }
-}
+vi.mock('@/lib/live/sseHub', async () => {
+  const helper = await import('./fake-sse-hub');
+  return { sseHub: helper.fakeSseHub };
+});
 
 function stats(source: ServerStats['source'], networkSource?: StatsSource): ServerStats {
   const network = networkSource ?? source;
@@ -61,9 +52,7 @@ function surface(): React.JSX.Element {
 /** Why awaited: the load of this surface ends in a promise, so the frame has to flush a microtask. */
 async function deliver(frame: ResourceFrame): Promise<void> {
   await act(async () => {
-    FakeEventSource.instances.at(-1)?.onmessage?.(
-      new MessageEvent('message', { data: encodedFrame(frame) }),
-    );
+    fakeSseHub.emitFrame(frame);
   });
 }
 
@@ -73,9 +62,7 @@ async function deliver(frame: ResourceFrame): Promise<void> {
  */
 async function deliverAt(frame: ResourceFrame, readAt: string, reads?: LiveSectionReads): Promise<void> {
   await act(async () => {
-    FakeEventSource.instances.at(-1)?.onmessage?.(
-      new MessageEvent('message', { data: encodedFrame(frame, readAt, reads) }),
-    );
+    fakeSseHub.emitFrame(frame, readAt, reads);
   });
 }
 
@@ -105,14 +92,12 @@ function count(copy: string): number {
 }
 
 beforeEach(() => {
-  FakeEventSource.instances = [];
-  vi.stubGlobal('EventSource', FakeEventSource);
+  fakeSseHub.reset();
   Object.defineProperty(document, 'hidden', { configurable: true, value: false });
 });
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
 });
 
 describe('resources surface source label', () => {
@@ -293,7 +278,7 @@ describe('resources counter figures', () => {
     expect(sectionFreshness(CPU)).toBe('fresh');
 
     await act(async () => {
-      FakeEventSource.instances.at(-1)?.onerror?.();
+      fakeSseHub.emitStatus('reconnecting');
     });
 
     expect(sectionFreshness(CPU)).toBe('stale');

@@ -5,7 +5,7 @@ import { PROGRAMMING_LANGUAGES } from '@/lib/constants';
 import { ApplyLimitsButton } from '@/components/limits/ApplyLimitsButton';
 import { LimitField } from '@/components/core/LimitField';
 import { useDictionary } from '@/hooks/useDictionary';
-import type { TaskData } from '@/app/actions/tasks';
+import type { TaskData } from '@/lib/api/contracts';
 import { InfoButton } from './task-modal-sections';
 
 const SUBMISSION_FORMATS = ['%s.%l', '%s.zip'];

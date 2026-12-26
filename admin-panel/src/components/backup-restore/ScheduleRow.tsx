@@ -2,7 +2,7 @@
 
 import { Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 
-import type { BackupSchedule } from '@/app/actions/schedules';
+import type { BackupSchedule } from '@/lib/api/contracts';
 import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { Stack } from '@/components/core/Layout';
@@ -35,7 +35,7 @@ function plural(count: number, unit: string): string {
     return `${count} ${unit}${count === 1 ? '' : 's'}`;
 }
 
-function formatWhen(date: Date | null, fallback: string, formatTimestamp: TimestampFormatter): string {
+function formatWhen(date: string | null, fallback: string, formatTimestamp: TimestampFormatter): string {
     return date === null ? fallback : formatTimestamp(date);
 }
 

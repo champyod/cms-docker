@@ -10,7 +10,7 @@ import { LimitsTab as ContestLimitsTab } from '@/components/contests/contest-mod
 import { TokensTab as ContestTokensTab } from '@/components/contests/contest-modal/tabs/TokensTab';
 import { LimitsTab as TaskLimitsTab } from '@/components/tasks/task-modal-sections';
 import { TokensTab as TaskTokensTab } from '@/components/tasks/task-modal-extra';
-import type { TaskData } from '@/app/actions/tasks';
+import type { TaskData } from '@/lib/api/contracts';
 import en from '@/dictionaries/en.json';
 
 afterEach(cleanup);

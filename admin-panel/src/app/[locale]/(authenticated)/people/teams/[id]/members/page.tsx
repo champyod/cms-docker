@@ -4,10 +4,10 @@ import { AuthorizationError, requirePermission } from '@/lib/server/authorizatio
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
-import { getTeamMembers } from '@/lib/people-read-models';
+import { loadContestOptions } from '@/lib/api/server/contests';
+import { loadTeamMembers } from '@/lib/api/server/teams';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { hasEffectivePermission } from '@/lib/permission-engine';
-import { prisma } from '@/lib/prisma';
 import { TeamMembersTab } from '@/components/teams/TeamMembersTab';
 
 // Why: the reader enforces the same keys, but the page must resolve the exact
@@ -32,11 +32,11 @@ export default async function TeamMembersPage({ params }: { params: Promise<{ lo
   if (id === null) notFound();
   const effective = await authorizeTeamTab('people.team-tabs.members');
   const dictionary = await getDictionary(locale);
-  const members = await readRecordOrNotFound(async () => ((await getTeamMembers(id)) ?? null));
+  const members = await readRecordOrNotFound(async () => ((await loadTeamMembers(id)) ?? null));
   // Why contest:read gates the options: the bulk dialog targets a contest, and a
   // caller who may not list contests gets no selector rather than a leaked name.
   const contests = hasEffectivePermission(effective, 'contest:read')
-    ? await prisma.contests.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true } })
+    ? [...(await loadContestOptions())].sort((left, right) => left.name.localeCompare(right.name))
     : [];
   return (
     <TeamMembersTab

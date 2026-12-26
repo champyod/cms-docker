@@ -1,4 +1,4 @@
-import type { PermissionKey } from '@/lib/permissions';
+import type { PermissionKey } from '@/lib/permission-engine';
 
 export type BackupModeId =
   | 'from-file'

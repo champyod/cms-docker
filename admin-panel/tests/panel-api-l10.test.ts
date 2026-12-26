@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * The image optimizer is not an anonymous status oracle.
@@ -33,7 +33,10 @@ interface ProxyResult {
 
 async function runProxy(path: string, cookie?: string): Promise<ProxyResult> {
   vi.resetModules();
-  vi.doMock('@/lib/auth', () => ({ slideSessionCookie: async () => undefined }));
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{"success":true}', {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  })));
   const { proxy } = await import('@/proxy');
   const { NextRequest } = await import('next/server');
   const headers: Record<string, string> = {};
@@ -47,21 +50,13 @@ async function runProxy(path: string, cookie?: string): Promise<ProxyResult> {
   };
 }
 
-async function mintSessionCookie(): Promise<string> {
-  vi.resetModules();
-  vi.doUnmock('@/lib/auth');
-  const { encrypt, SESSION_COOKIE_NAME } = await import('@/lib/session-token');
-  const token = await encrypt({ userId: '2', username: 'ada', iat: Math.floor(Date.now() / 1000) });
-  return `${SESSION_COOKIE_NAME}=${token}`;
-}
-
 function optimizerUrl(target: string): string {
   return `${OPTIMIZER}?url=${encodeURIComponent(target)}&w=64&q=75`;
 }
 
 describe('anonymous image optimizer', () => {
-  beforeAll(() => {
-    vi.stubEnv('AUTH_SECRET', 'panel-api-l10-suite-secret');
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it.each([
@@ -90,8 +85,7 @@ describe('anonymous image optimizer', () => {
   });
 
   it('still lets a signed-in request reach the optimizer for a static asset', async () => {
-    const cookie = await mintSessionCookie();
-    const result = await runProxy(optimizerUrl('/favicon.ico'), cookie);
+    const result = await runProxy(optimizerUrl('/favicon.ico'), 'session=live');
 
     expect(result.status).not.toBe(401);
   });

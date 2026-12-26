@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { TestcaseDetailTable } from '@/components/submissions/TestcaseDetailTable';
-import type { SubmissionEvaluationModel } from '@/lib/evaluation-read-model-types';
+import type { SubmissionEvaluationModel } from '@/lib/api/contracts';
 
 // Why: globals are disabled in vitest.config.ts, so cleanup does not run on its own.
 afterEach(() => {
@@ -50,8 +50,11 @@ const DETAIL_PAYLOAD = {
 
 const mockFetch = vi.fn();
 
-function jsonResponse(ok: boolean, body: object): { ok: boolean; json: () => Promise<object> } {
-  return { ok, json: async () => body };
+function jsonResponse(ok: boolean, body: object): Response {
+  return new Response(JSON.stringify(body), {
+    status: ok ? 200 : 404,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }
 
 function toggleButton(label: string): HTMLElement {
@@ -83,7 +86,7 @@ describe('Submission testcase table', () => {
     fireEvent.click(toggleButton('test-2'));
 
     await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(1));
-    expect(mockFetch).toHaveBeenCalledWith('/api/submissions/19/testcase/2');
+    expect(mockFetch.mock.calls[0][0]).toBe('/api/submissions/19/testcase/2');
     await waitFor(() => expect(container.textContent).toContain('1 2'));
     expect(container.textContent).toContain('Expected output');
     expect(container.textContent).toContain('Submission output');
@@ -97,7 +100,7 @@ describe('Submission testcase table', () => {
     fireEvent.click(toggleButton('Testcase #3'));
 
     await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(1));
-    expect(mockFetch).toHaveBeenCalledWith('/api/submissions/19/testcase/3');
+    expect(mockFetch.mock.calls[0][0]).toBe('/api/submissions/19/testcase/3');
   });
 
   it('collapses the row and keeps its fetch count at one', async () => {

@@ -1,4 +1,4 @@
-import { getRankingAppearance } from '@/app/actions/rankingAppearance';
+import { loadRankingAppearance } from '@/lib/api/server/ranking';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { Stack } from '@/components/core/Layout';
 import { AppearanceForm } from '@/components/ranking/appearance/AppearanceForm';
@@ -16,7 +16,7 @@ export default async function RankingAppearancePage({
     authorizeRoutePage('ranking.appearance'),
   ]);
   const copy = (await getDictionary(locale)).ranking;
-  const appearance = await getRankingAppearance();
+  const appearance = await loadRankingAppearance();
   const canEdit = effective.has('ranking:appearance');
   return (
     <Stack gap={6}>

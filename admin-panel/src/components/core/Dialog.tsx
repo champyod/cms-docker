@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef } from 'react';
+import type { DialogRootChangeEventDetails } from '@base-ui/react/dialog';
 import {
   Dialog as UIDialog,
   DialogContent,
@@ -54,52 +55,54 @@ export function Dialog({
   onInteractOutside,
 }: DialogProps) {
   const invokeRef = useRef<HTMLElement | null>(null);
-  const reasonRef = useRef<DismissReason>('close');
   const isContentEmpty = children === null || children === undefined;
 
-  // Why the capture: every dialog in the panel is opened from a controlled
-  // `open` flag, so Radix has no trigger to return focus to and a close would
-  // otherwise drop focus on the document body mid-record.
-  const rememberInvoker = useCallback((): void => {
+  // Why the capture: a controlled dialog has no trigger for Base UI to return focus
+  // to, so a close would otherwise drop focus on the document body mid-record.
+  const rememberInvoker = useCallback((): boolean => {
     if (invokeRef.current === null && document.activeElement instanceof HTMLElement) {
       invokeRef.current = document.activeElement;
     }
+    return true;
   }, []);
 
-  const restoreInvoker = useCallback((event: Event): void => {
-    event.preventDefault();
+  const restoreInvoker = useCallback((): HTMLElement | boolean => {
     const invoker = invokeRef.current;
     invokeRef.current = null;
     // Why this guard: a row action that opened the dialog can unmount while it is
     // open — a delete that removes the row, a filter that drops it — and focusing a
     // detached node is a silent no-op that would strand focus on the document body.
-    if (invoker?.isConnected === true) invoker.focus();
+    return invoker?.isConnected === true ? invoker : true;
   }, []);
 
-  // Why the reason: Radix reports a dismissal as a bare `false`, so a form that
-  // has to ask before losing its edits cannot tell Escape from the overlay, and
-  // a caller that forwards the reason needs one value per dismissal path.
-  const handleOpenChange = useCallback((next: boolean): void => {
+  const handleOpenChange = useCallback((next: boolean, details: DialogRootChangeEventDetails): void => {
     if (next) {
-      reasonRef.current = 'close';
       onOpenChange(true, 'close');
       return;
     }
-    if (pending) return;
-    onOpenChange(false, reasonRef.current);
-  }, [onOpenChange, pending]);
+    if (pending) {
+      details.cancel();
+      return;
+    }
+    if (details.reason === 'outside-press') {
+      onInteractOutside?.(details.event);
+      if (details.event.defaultPrevented) {
+        details.cancel();
+        return;
+      }
+      onOpenChange(false, 'backdrop');
+      return;
+    }
+    onOpenChange(false, details.reason === 'escape-key' ? 'escape' : 'close');
+  }, [onOpenChange, onInteractOutside, pending]);
 
   return (
     <UIDialog modal={modal} open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         className={className}
-        onOpenAutoFocus={rememberInvoker}
-        onCloseAutoFocus={restoreInvoker}
-        onEscapeKeyDown={(): void => { reasonRef.current = 'escape'; }}
-        onInteractOutside={(event): void => {
-          reasonRef.current = 'backdrop';
-          onInteractOutside?.(event);
-        }}
+        showOverlay={modal}
+        initialFocus={rememberInvoker}
+        finalFocus={restoreInvoker}
       >
         {(title || description) && (
           <DialogHeader>

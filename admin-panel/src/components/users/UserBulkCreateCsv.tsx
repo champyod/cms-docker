@@ -8,10 +8,10 @@ import { CredentialTemplateField } from '@/components/core/CredentialTemplateFie
 import { Dialog } from '@/components/core/Dialog';
 import { ModalFooter } from '@/components/core/ModalFooter';
 import { PasswordKindSelector } from '@/components/core/PasswordFieldWithKind';
-import { apiClient } from '@/lib/apiClient';
+import { bulkCreateUsers } from '@/lib/api/users';
 import { downloadCsvFile, openServerDownload } from '@/lib/csv-download';
 import type { Dictionary } from '@/lib/dictionary';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 import {
   BulkCreateInputSection,
   HeaderWarnings,
@@ -70,7 +70,7 @@ export function UserBulkCreateCsv({ isOpen, onClose, onSuccess, contests, canRea
 
     setSubmitting(true);
     try {
-      const result = await apiClient.post('/api/users/bulk', {
+      const result = await bulkCreateUsers({
         rows: preview.submittableRows.map((row) => ({
           rowIndex: row.rowIndex,
           first_name: row.first_name,

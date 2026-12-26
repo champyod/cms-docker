@@ -3,7 +3,7 @@ import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
 import type { Dictionary } from '@/lib/dictionary';
 import { interpolate } from '@/lib/interpolate';
-import type { UserHistory } from '@/lib/people-read-model-types';
+import type { UserHistory } from '@/lib/api/contracts';
 
 export interface UserHistoryTabProps {
   readonly history: UserHistory;

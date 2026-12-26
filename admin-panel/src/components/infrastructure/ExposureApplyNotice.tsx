@@ -3,7 +3,7 @@
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { useDictionary } from '@/hooks/useDictionary';
 import { interpolate } from '@/lib/interpolate';
-import type { ExposureApplyOutcome } from '@/app/actions/exposureApply';
+import type { ExposureApplyOutcome } from '@/lib/api/contracts';
 
 /** What the last exposure save answered, and the row it was about. */
 export interface ExposureApplyReport {

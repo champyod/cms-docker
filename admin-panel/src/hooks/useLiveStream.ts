@@ -2,14 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { withBasePath } from '@/lib/base-path';
-import { decodeLiveEnvelope, type LiveSectionReads } from '@/lib/live/frames';
-import {
-  LIVE_IDLE_TIMEOUT_MS,
-  LIVE_RECONNECT_MAX_MS,
-  LIVE_RECONNECT_MIN_MS,
-  LIVE_WATCHDOG_CHECK_MS,
-} from '@/lib/constants/live-stream';
+import type { LiveSectionReads } from '@/lib/live/frames';
+import { sseHub, type SseStatus } from '@/lib/live/sseHub';
 
 export type LiveStatus = 'connecting' | 'live' | 'reconnecting' | 'paused';
 
@@ -58,33 +52,32 @@ export interface LiveStream {
   refresh: () => void;
 }
 
+function toLiveStatus(status: SseStatus): LiveStatus {
+  if (status === 'live') return 'live';
+  if (status === 'reconnecting') return 'reconnecting';
+  if (status === 'denied' || status === 'expired') return 'paused';
+  return 'connecting';
+}
+
 /**
  * Watches one server-push channel for as long as the component is mounted.
  *
- * Why the browser's own EventSource retry is not used: it is a fixed delay with no ceiling, so a
- * panel that is down gets hammered by every open tab. Here every `error` closes the source and hands
- * the reconnection to a doubling backoff, which also keeps exactly one source alive at a time.
- *
- * Why a hidden tab lets go of the stream: the pollers this replaces skipped their work while the tab
- * was hidden, and a stream would otherwise keep the server sampling for a tab nobody is looking at.
- * The reconnect on focus brings the panel back with a fresh snapshot. A channel that asks for
- * `followHidden` is the exception, and the one kind of channel that earns it: it exists to reach the
- * operator precisely when the tab is not on screen.
+ * Why the shared hub and not one EventSource per hook: HTTP/1.1 allows six connections per origin,
+ * so a tab that opens several live surfaces starves its own requests. The hub keeps one connection per
+ * stream, elects one leader tab per stream, fans frames out to every tab, reconnects with backoff and
+ * Last-Event-ID, and refreshes an expired session once before reporting the channel as stopped.
  */
 export function useLiveStream<TFrame>({ url, onFrame, onError, enabled = true, followHidden = false }: UseLiveStreamOptions<TFrame>): LiveStream {
   // Why the initial state is read from the document: a tab that mounted in the background must not
   // open a connection at all, and a status set from inside the effect would be a cascading render.
+  const initiallyHidden = typeof document !== 'undefined' && document.hidden;
+  const [hidden, setHidden] = useState(initiallyHidden);
   const [status, setStatus] = useState<LiveStatus>(() =>
-    typeof document !== 'undefined' && document.hidden && !followHidden ? 'paused' : 'connecting'
+    !enabled || (initiallyHidden && !followHidden) ? 'paused' : 'connecting',
   );
   const [readAt, setReadAt] = useState<string | null>(null);
   const onFrameRef = useRef(onFrame);
   const onErrorRef = useRef(onError);
-  const sourceRef = useRef<EventSource | null>(null);
-  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const watchdogRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const lastFrameAtRef = useRef(0);
-  const attemptsRef = useRef(0);
   const refreshRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
@@ -93,135 +86,41 @@ export function useLiveStream<TFrame>({ url, onFrame, onError, enabled = true, f
   });
 
   useEffect(() => {
-    if (!enabled) return;
-    let disposed = false;
-
-    const clearReconnect = (): void => {
-      if (reconnectTimerRef.current !== null) {
-        clearTimeout(reconnectTimerRef.current);
-        reconnectTimerRef.current = null;
-      }
-    };
-
-    const closeSource = (): void => {
-      if (sourceRef.current !== null) {
-        sourceRef.current.close();
-        sourceRef.current = null;
-      }
-    };
-
-    const scheduleReconnect = (): void => {
-      if (disposed) return;
-      closeSource();
-      if (reconnectTimerRef.current !== null) return;
-      setStatus('reconnecting');
-      const delay = Math.min(LIVE_RECONNECT_MAX_MS, LIVE_RECONNECT_MIN_MS * 2 ** attemptsRef.current);
-      attemptsRef.current += 1;
-      reconnectTimerRef.current = setTimeout(() => {
-        reconnectTimerRef.current = null;
-        connect();
-      }, delay);
-    };
-
-    const connect = (): void => {
-      if (disposed) return;
-      // Closing first is what makes "one refresh at a time" true: a second source can never exist
-      // while the previous one is still being torn down.
-      closeSource();
-      lastFrameAtRef.current = Date.now();
-      setStatus('connecting');
-
-      const source = new EventSource(withBasePath(url));
-      sourceRef.current = source;
-
-      source.onopen = () => {
-        if (disposed || sourceRef.current !== source) return;
-        attemptsRef.current = 0;
-        setStatus('live');
-      };
-
-      source.onmessage = (event) => {
-        if (disposed || sourceRef.current !== source) return;
-        // The frame clock is reset by every frame, including heartbeats, so it measures the
-        // connection and never the data.
-        lastFrameAtRef.current = Date.now();
-        setStatus('live');
-        try {
-          const envelope = decodeLiveEnvelope<TFrame>(event.data as string);
-          // A frame that is not an envelope is dropped as malformed rather than handed on as a
-          // payload; the watchdog below still bounds the connection's lifetime.
-          if (envelope === null) return;
-          setReadAt(envelope.readAt);
-          onFrameRef.current(envelope.frame, envelope.readAt, envelope.reads);
-        } catch {
-          // A malformed frame is dropped; the watchdog below still bounds the connection's lifetime.
-        }
-      };
-
-      source.onerror = () => {
-        if (disposed || sourceRef.current !== source) return;
-        onErrorRef.current?.();
-        scheduleReconnect();
-      };
-    };
-
-    const onVisibilityChange = (): void => {
-      if (document.hidden) {
-        // Why nothing is released here: this channel's one job is to reach the operator when the tab
-        // is not on screen, so a hide that closed it would make it unable to do that.
-        if (followHidden) return;
-        clearReconnect();
-        closeSource();
-        setStatus('paused');
-        return;
-      }
-      attemptsRef.current = 0;
-      clearReconnect();
-      // Why a still-open source is left alone: a follow-hidden channel kept its connection through the
-      // hide and its frames kept arriving, so reopening here would only replay what it already has.
-      if (followHidden && sourceRef.current !== null) return;
-      connect();
-    };
-
-    refreshRef.current = () => {
-      attemptsRef.current = 0;
-      clearReconnect();
-      if (document.hidden && !followHidden) return;
-      // A reconnect already in flight will deliver a fresh snapshot on its own, so a second one would
-      // only add a connection without adding freshness.
-      if (sourceRef.current !== null && sourceRef.current.readyState === EventSource.CONNECTING) return;
-      connect();
-    };
-
-    // Why the watchdog is not the reconnect timer: a connection can be open and dead — a proxy that
-    // swallowed the stream, a laptop that changed networks — and nothing but missing heartbeats says so.
-    // Why it keeps running for a follow-hidden channel: a dead connection there is a silently missed
-    // alert, so the one check that notices it cannot be the check the hide switches off.
-    watchdogRef.current = setInterval(() => {
-      if (disposed || (document.hidden && !followHidden)) return;
-      if (Date.now() - lastFrameAtRef.current > LIVE_IDLE_TIMEOUT_MS) scheduleReconnect();
-    }, LIVE_WATCHDOG_CHECK_MS);
-
+    const onVisibilityChange = (): void => setHidden(document.hidden);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    if (!document.hidden || followHidden) connect();
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
 
+  const active = enabled && (!hidden || followHidden);
+
+  useEffect(() => {
+    if (!active) {
+      refreshRef.current = () => undefined;
+      return;
+    }
+    const subscription = sseHub.subscribe<TFrame>(url, {
+      onFrame: (frame, frameReadAt, reads) => {
+        setReadAt(frameReadAt);
+        onFrameRef.current(frame, frameReadAt, reads);
+      },
+      onStatus: (next) => {
+        const mapped = toLiveStatus(next);
+        setStatus(mapped);
+        if (mapped === 'reconnecting' || mapped === 'paused') onErrorRef.current?.();
+      },
+    });
+    refreshRef.current = () => subscription.refresh();
     return () => {
-      disposed = true;
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      clearReconnect();
-      closeSource();
-      if (watchdogRef.current !== null) {
-        clearInterval(watchdogRef.current);
-        watchdogRef.current = null;
-      }
+      subscription.close();
       refreshRef.current = () => undefined;
     };
-  }, [url, enabled, followHidden]);
+  }, [url, active]);
 
   const refresh = useCallback((): void => refreshRef.current(), []);
 
   // Why the status is derived here: a disabled channel has no connection state of its own, and the
   // pause is the surface's own choice, not something the stream discovered. The read instant is
   // dropped with it: a channel the surface turned off has stated nothing about the data on screen.
-  return { status: enabled ? status : 'paused', readAt: enabled ? readAt : null, refresh };
+  const effectiveStatus: LiveStatus = !enabled || !active ? 'paused' : status;
+  return { status: effectiveStatus, readAt: enabled ? readAt : null, refresh };
 }

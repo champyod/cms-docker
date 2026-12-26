@@ -10,9 +10,8 @@ import {
     settleRun,
     toggleSchedule,
     updateSchedule,
-} from '@/app/actions/schedules';
-// Type-only: the runtime module reaches Prisma and must stay out of the client bundle.
-import type { BackupLocationOption, BackupSchedule, ScheduleMutationResult } from '@/app/actions/schedules';
+} from '@/lib/api/schedules';
+import type { BackupLocationOption, BackupSchedule, ScheduleMutationResult } from '@/lib/api/contracts';
 import { orderSelection, type FormValues } from '@/components/backup-restore/ScheduleForm';
 import { useDictionary } from '@/hooks/useDictionary';
 import { surfaceLoadMessages, useSurfaceLoad } from '@/hooks/useSurfaceLoad';

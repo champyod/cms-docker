@@ -4,7 +4,7 @@ import { AuthorizationError, requirePermission } from '@/lib/server/authorizatio
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
-import { getTeamContests } from '@/lib/people-read-models';
+import { loadTeamContests } from '@/lib/api/server/teams';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { TeamContestsTab } from '@/components/teams/TeamContestsTab';
 
@@ -30,6 +30,6 @@ export default async function TeamContestsPage({ params }: { params: Promise<{ l
   if (id === null) notFound();
   await authorizeTeamTab('people.team-tabs.contests');
   const dictionary = await getDictionary(locale);
-  const contests = await readRecordOrNotFound(async () => ((await getTeamContests(id)) ?? null));
+  const contests = await readRecordOrNotFound(async () => ((await loadTeamContests(id)) ?? null));
   return <TeamContestsTab contests={contests} navigation={dictionary.navigation} copy={dictionary.teams} locale={locale as 'en' | 'th'} />;
 }

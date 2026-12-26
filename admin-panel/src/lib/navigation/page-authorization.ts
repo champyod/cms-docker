@@ -2,27 +2,22 @@ import 'server-only';
 
 import { notFound } from 'next/navigation';
 
-import { getSession } from '@/lib/auth';
+import { loadSessionBootstrap } from '@/lib/api/server/auth';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteDescriptor, RouteId } from '@/lib/navigation/types';
-import { getFreshPermissions } from '@/lib/permissions';
 import { AuthorizationError } from '@/lib/server/authorization';
 
 /**
  * Effective permission keys for a legacy redirect or module shell.
  *
- * Why not the unauthenticated-tolerant reader in `@/lib/permissions`: it answers
- * with an empty set for an anonymous caller, which would erase the typed 401
- * distinction and let an anonymous request reach a concealment branch it should
- * never reach.
+ * Why the API session read directly: the Rust session endpoint already resolves the
+ * fresh permission keys, and its 401 covers both an anonymous caller and a dead session.
  */
 export async function getRoutePermissions(): Promise<ReadonlySet<string>> {
-  const session = await getSession();
-  if (!session) throw new AuthorizationError(401);
-  const effective = await getFreshPermissions(session.userId);
-  if (!effective) throw new AuthorizationError(403);
-  return effective;
+  const session = await loadSessionBootstrap();
+  if (session === null) throw new AuthorizationError(401);
+  return new Set(session.permissions);
 }
 
 function findEnabledDescriptor(routeId: RouteId): RouteDescriptor | undefined {

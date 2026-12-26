@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 
-import type { SubmissionHistoryEntry, SubmissionHistoryResult } from '@/app/actions/audit';
+import type { SubmissionHistoryEntry, SubmissionHistoryResult } from '@/lib/api/contracts';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { SubmissionHistoryTab } from '@/components/submissions/SubmissionHistoryTab';
 import en from '@/dictionaries/en.json';

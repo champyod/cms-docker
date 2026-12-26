@@ -2,7 +2,7 @@
 
 import type { ResponsiveRowProps } from '@/components/core/ResponsiveTable';
 import { RowExpandAction } from '@/components/list/RowExpandAction';
-import type { AuditLogRow } from '@/app/actions/audit';
+import type { AuditLogRow } from '@/lib/api/contracts';
 
 export function createAuditRowRenderers(
   expandedRowId: string | null,

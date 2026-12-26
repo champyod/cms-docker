@@ -1,11 +1,10 @@
-import { getContests } from '@/app/actions/contests';
+import { loadContestsPage } from '@/lib/api/server/contests';
 import { ContestList } from '@/components/contests/ContestList';
 import { PageSurface } from '@/components/core/PageSurface';
 import { getDictionary } from '@/i18n';
 import { readListSort } from '@/lib/list-sorting';
-import { checkPermission, getPermissions } from '@/lib/permissions';
+import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 import { listBreadcrumbs } from '@/lib/navigation/breadcrumbs';
-import { notFound } from 'next/navigation';
 
 export default async function ContestsPage({
   params,
@@ -16,20 +15,13 @@ export default async function ContestsPage({
 }): Promise<React.JSX.Element> {
   const { locale } = await params;
   const dict = await getDictionary(locale);
-  const hasPermission = await checkPermission('contest:list', false);
-
-  // Why: return 404 for forbidden access so existence is indistinguishable from missing page
-  if (!hasPermission) {
-    notFound();
-  }
-
-  const permissions = await getPermissions();
+  const permissions = await authorizeRoutePage('contests.list');
   const sParams = await searchParams;
   const page = Number(sParams.page) || 1;
   const search = sParams.search || '';
   const sort = readListSort({ sort: sParams.sort, dir: sParams.dir });
 
-  const { contests, totalPages } = await getContests({ page, search, sort });
+  const { contests, totalPages } = await loadContestsPage({ page, search, sort });
 
   return (
     <PageSurface

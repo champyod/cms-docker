@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { Pencil } from 'lucide-react';
-import { getTeamEditData } from '@/app/actions/teams';
+import { getTeamEditData } from '@/lib/api/teams';
 import { Button } from '@/components/core/Button';
 import { useRecordTabRefresh } from '@/hooks/useRecordTabRefresh';
 import type { Dictionary } from '@/lib/dictionary';
-import type { TeamEditData } from '@/lib/people-read-models';
+import type { TeamEditData } from '@/lib/api/contracts';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
 import { TeamModal } from './TeamModal';
 

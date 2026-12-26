@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { CalendarClock, Plus, RefreshCw, X } from 'lucide-react';
 
-// Type-only: the runtime module reaches Prisma and must stay out of the client bundle.
-import type { BackupSchedule } from '@/app/actions/schedules';
+import type { BackupSchedule } from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';

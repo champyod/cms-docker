@@ -4,19 +4,18 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/en/infrastructure/containers' }));
-vi.mock('@/app/actions/docker', () => ({
+vi.mock('@/lib/api/containers', () => ({
   controlContainer: vi.fn(),
   fetchContainerLogs: vi.fn(),
   getContainerLogs: vi.fn(),
   runCompose: vi.fn(),
-}));
-vi.mock('@/app/actions/containerConfig', () => ({
   getContainerConfig: vi.fn(),
   resetRestartCount: vi.fn(),
   syncContainerConfigWithDocker: vi.fn().mockResolvedValue({ success: true }),
   updateContainerConfig: vi.fn(),
+  getContainerContestId: vi.fn(),
 }));
-vi.mock('@/app/actions/services', () => ({
+vi.mock('@/lib/api/services', () => ({
   analyzeContainerDependencies: vi.fn().mockResolvedValue([]),
   analyzeRestartRequirements: vi.fn().mockResolvedValue({ requiredRestarts: [] }),
 }));
@@ -28,22 +27,17 @@ import { ContainersClient } from '@/components/containers/ContainersClient';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import type { ContainerInfo, ContainersFrame } from '@/lib/live-frames';
 import en from '@/dictionaries/en.json';
-import { encodedFrame } from './stream-frames';
+import { fakeSseHub } from './fake-sse-hub';
+
+vi.mock('@/lib/live/sseHub', async () => {
+  const helper = await import('./fake-sse-hub');
+  return { sseHub: helper.fakeSseHub };
+});
 
 /**
  * Why the surface and not a prop: the zeros were never a formatting bug — the grid was rendered from
  * an empty list while the first frame was still being built.
  */
-class FakeEventSource {
-  static instances: FakeEventSource[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: ((event: MessageEvent<string>) => void) | null = null;
-  onerror: (() => void) | null = null;
-  readyState = 0;
-  constructor(readonly url: string) { FakeEventSource.instances.push(this); }
-  close(): void { this.readyState = 2; }
-}
-
 const RESTART_CONFIG = { autoRestart: false, maxRestarts: 5, currentRestarts: 0, discordNotifications: true };
 
 function container(id: string, name: string, state: string): ContainerInfo {
@@ -66,9 +60,7 @@ function surface(): React.JSX.Element {
 
 function deliver(frame: ContainersFrame): void {
   act(() => {
-    FakeEventSource.instances.at(-1)?.onmessage?.(
-      new MessageEvent('message', { data: encodedFrame(frame) }),
-    );
+    fakeSseHub.emitFrame(frame);
   });
 }
 
@@ -82,21 +74,19 @@ function bodyText(): string {
 }
 
 beforeEach(() => {
-  FakeEventSource.instances = [];
-  vi.stubGlobal('EventSource', FakeEventSource);
+  fakeSseHub.reset();
   Object.defineProperty(document, 'hidden', { configurable: true, value: false });
 });
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
 });
 
 describe('containers stat grid', () => {
   it('states no count at all before the first frame lands', () => {
     render(surface());
 
-    expect(FakeEventSource.instances).toHaveLength(1);
+    expect(fakeSseHub.subscriptions).toHaveLength(1);
     expect(screen.queryByText(en.containers.stats.total)).toBeNull();
     expect(screen.queryAllByText('0')).toHaveLength(0);
     expect(document.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
@@ -154,7 +144,7 @@ describe('containers row freshness', () => {
 
   function dropStream(): void {
     act(() => {
-      FakeEventSource.instances.at(-1)?.onerror?.();
+      fakeSseHub.emitStatus('reconnecting');
     });
   }
 

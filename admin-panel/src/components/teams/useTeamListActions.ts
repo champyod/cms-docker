@@ -5,9 +5,9 @@ import { useMemo, useState } from 'react';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
-import { deleteTeam } from '@/app/actions/teams';
+import { deleteTeam } from '@/lib/api/teams';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { TeamSummary } from '@/lib/people-read-model-types';
+import type { TeamSummary } from '@/lib/api/contracts';
 
 export interface TeamCapabilities {
   readonly canCreate: boolean;

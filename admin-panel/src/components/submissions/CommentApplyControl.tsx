@@ -7,10 +7,12 @@ import {
   applyCommentToSubmissions,
   previewCommentApplication,
   previewCommentApplicationByIds,
-  type BatchCommentReport,
-  type BatchRecalcPreview,
-  type BatchRecalcScope,
-} from '@/app/actions/submissions';
+} from '@/lib/api/submissions';
+import type {
+  BatchCommentReport,
+  BatchRecalcPreview,
+  BatchRecalcScope,
+} from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Dialog, DialogFooter } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';

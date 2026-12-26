@@ -3,7 +3,7 @@
 import { Card } from '@/components/core/Card';
 import { StackActionButton } from '@/components/containers/StackActionButton';
 import { SystemLogsPanel } from '@/components/containers/SystemLogsPanel';
-import type { ContainerInfo } from '@/app/actions/docker';
+import type { ContainerInfo } from '@/lib/api/contracts';
 
 interface ContainerStackControlsProps {
   containers: ContainerInfo[];

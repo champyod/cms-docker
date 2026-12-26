@@ -1,17 +1,19 @@
 'use client';
 
-import React, { useActionState, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { LogoMark } from '@/components/brand/Logo';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';
 import { Button } from '@/components/core/Button';
 import { CaptchaWidget } from '@/components/core/CaptchaWidget';
 import { Lock, User, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { getCaptchaState, login } from '@/app/actions/auth';
+import { fetchCaptchaState as loadCaptchaState, submitLogin } from '@/lib/api/auth';
+import type { CaptchaProvider, LoginFailure } from '@/lib/api/contracts';
 import { AuthBackground } from '@/components/core/PageBackground';
 import { Stack } from '@/components/core/Layout';
 import { Text } from '@/components/core/Typography';
-import type { CaptchaProvider } from '@/lib/captcha';
+import { sanitizeNextPath } from '@/lib/auth/authCoordinator';
 
 const CAPTCHA_SCRIPTS: Record<CaptchaProvider, string> = {
   turnstile: 'https://challenges.cloudflare.com/turnstile/v0/api.js',
@@ -31,17 +33,21 @@ interface CaptchaUiState {
   banThreshold: number;
 }
 
-export default function LoginPage() {
-  const [state, loginAction, pending] = useActionState(login, null);
+function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = sanitizeNextPath(searchParams.get('next')) ?? '';
+  const [failure, setFailure] = useState<LoginFailure | null>(null);
+  const [pending, setPending] = useState(false);
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaUi, setCaptchaUi] = useState<CaptchaUiState | null>(null);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const usernameRef = useRef<HTMLInputElement>(null);
 
-  const fetchCaptchaState = useCallback(async (username?: string) => {
+  const refreshCaptchaState = useCallback(async (username?: string) => {
     try {
-      const result = await getCaptchaState(username);
-      if (!result.enabled) {
+      const result = await loadCaptchaState(username);
+      if (!result.enabled || result.siteKey === '') {
         setCaptchaUi(null);
         return;
       }
@@ -59,30 +65,8 @@ export default function LoginPage() {
   }, []);
 
   useEffect(() => {
-    queueMicrotask(() => void fetchCaptchaState());
-  }, [fetchCaptchaState]);
-
-  useEffect(() => {
-    if (state?.captchaRequired) {
-      queueMicrotask(() => {
-        setCaptchaUi({
-          required: true,
-          enabled: true,
-          provider: (state.captchaProvider as CaptchaProvider) ?? 'turnstile',
-          siteKey: state.captchaSiteKey ?? captchaUi?.siteKey ?? '',
-          threshold: captchaUi?.threshold ?? 0,
-          banThreshold: captchaUi?.banThreshold ?? 0,
-        });
-        const username = usernameRef.current?.value ?? '';
-        if (username) void fetchCaptchaState(username);
-      });
-    } else if (state?.error) {
-      queueMicrotask(() => {
-        const username = usernameRef.current?.value ?? '';
-        void fetchCaptchaState(username || undefined);
-      });
-    }
-  }, [state, captchaUi?.siteKey, fetchCaptchaState]);
+    queueMicrotask(() => void refreshCaptchaState());
+  }, [refreshCaptchaState]);
 
   useEffect(() => {
     window.onCaptchaSuccess = (token: string) => setCaptchaToken(token);
@@ -93,9 +77,12 @@ export default function LoginPage() {
     };
   }, []);
 
-  const needsCaptcha = Boolean(captchaUi?.required && captchaUi.siteKey) || Boolean(state?.captchaRequired && state.captchaSiteKey);
-  const activeProvider: CaptchaProvider = (state?.captchaProvider as CaptchaProvider) ?? captchaUi?.provider ?? 'turnstile';
-  const activeSiteKey = state?.captchaSiteKey ?? captchaUi?.siteKey ?? '';
+  const needsCaptcha =
+    Boolean(captchaUi?.required && captchaUi.siteKey) ||
+    Boolean(failure?.captchaRequired && failure.captchaSiteKey);
+  const activeProvider: CaptchaProvider =
+    failure?.captchaProvider ?? captchaUi?.provider ?? 'turnstile';
+  const activeSiteKey = failure?.captchaSiteKey ?? captchaUi?.siteKey ?? '';
   const showCaptcha = needsCaptcha && activeSiteKey.length > 0;
 
   useEffect(() => {
@@ -114,8 +101,39 @@ export default function LoginPage() {
 
   const handleUsernameBlur = useCallback(() => {
     const username = usernameRef.current?.value?.trim() ?? '';
-    if (username.length > 0) void fetchCaptchaState(username);
-  }, [fetchCaptchaState]);
+    if (username.length > 0) void refreshCaptchaState(username);
+  }, [refreshCaptchaState]);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    const formData = new FormData(event.currentTarget);
+    const username = String(formData.get('username') ?? '');
+    const result = await submitLogin({
+      username,
+      password: String(formData.get('password') ?? ''),
+      captchaToken: captchaToken === '' ? undefined : captchaToken,
+      captchaProvider: showCaptcha ? activeProvider : undefined,
+    });
+    setPending(false);
+    if (result.success) {
+      router.push(next === '' ? '/' : next);
+      return;
+    }
+    setFailure(result);
+    if (result.captchaRequired === true) {
+      setCaptchaUi((previous) => ({
+        required: true,
+        enabled: true,
+        provider: result.captchaProvider ?? previous?.provider ?? 'turnstile',
+        siteKey: result.captchaSiteKey ?? previous?.siteKey ?? '',
+        threshold: previous?.threshold ?? 0,
+        banThreshold: previous?.banThreshold ?? 0,
+      }));
+    }
+    void refreshCaptchaState(username === '' ? undefined : username);
+  };
 
   return (
     <AuthBackground>
@@ -128,12 +146,12 @@ export default function LoginPage() {
           </Stack>
         </Stack>
 
-        <form action={loginAction}>
+        <form onSubmit={(event) => void handleSubmit(event)}>
           <Stack gap={6}>
-            {state?.error && (
+            {failure?.error && (
               <Stack direction="row" align="center" gap={3} className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm animate-in fade-in slide-in-from-top-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <p>{state.error}</p>
+                <p>{failure.error}</p>
               </Stack>
             )}
 
@@ -180,11 +198,6 @@ export default function LoginPage() {
                   </Text>
                 )}
                 <CaptchaWidget provider={activeProvider} siteKey={activeSiteKey} onToken={setCaptchaToken} />
-                <input type="hidden" name="captchaToken" value={captchaToken} />
-                <input type="hidden" name="cf-turnstile-response" value={captchaToken} />
-                <input type="hidden" name="h-captcha-response" value={captchaToken} />
-                <input type="hidden" name="g-recaptcha-response" value={captchaToken} />
-                <input type="hidden" name="captchaProvider" value={activeProvider} />
               </>
             )}
 
@@ -195,5 +208,13 @@ export default function LoginPage() {
         </form>
       </Card>
     </AuthBackground>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }

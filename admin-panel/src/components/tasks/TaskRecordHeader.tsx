@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { ExternalLink, Pencil } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { getTaskSettings } from '@/app/actions/tasks';
+import { getTaskSettings } from '@/lib/api/tasks';
 import { Button } from '@/components/core/Button';
 import { useRecordTabRefresh } from '@/hooks/useRecordTabRefresh';
 import { buildRoute } from '@/lib/navigation/routes';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { TaskSettingsRecord } from '@/lib/queries/task-detail';
+import type { TaskSettingsRecord } from '@/lib/api/contracts';
 import { TaskModal } from './TaskModal';
 
 export type TaskRecordHeaderProps = {

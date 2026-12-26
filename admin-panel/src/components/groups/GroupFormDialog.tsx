@@ -9,7 +9,7 @@ import { Dialog } from '@/components/core/Dialog';
 import { Input } from '@/components/core/Input';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import type { PermissionDefinition } from '@/lib/permission-registry';
-import type { GroupWithPermissions } from '@/app/actions/adminPermissions';
+import type { GroupWithPermissions } from '@/lib/api/contracts';
 import type { GroupsDict, GroupFormData } from './groupListTypes';
 
 interface GroupFormDialogProps {

@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expectTypeOf } from 'vitest';
 import en from '@/dictionaries/en.json';
-import { toggleSubmissionOfficial } from '@/app/actions/submissions';
-import type { SubmissionSummary } from '@/lib/evaluation-read-model-types';
+import { toggleSubmissionOfficial } from '@/lib/api/submissions';
+import type { SubmissionSummary } from '@/lib/api/contracts';
 import {
   SubmissionActionBar,
   type SubmissionActionEntry,
@@ -20,7 +20,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
 }));
 
-vi.mock('@/app/actions/submissions', () => ({
+vi.mock('@/lib/api/submissions', () => ({
   recalculateSubmission: vi.fn(async () => ({ success: true })),
   toggleSubmissionOfficial: vi.fn(async () => ({ success: true })),
   updateSubmissionComment: vi.fn(async () => ({ success: true })),

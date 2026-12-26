@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-import { getFileByDigest } from '@/app/actions/statements';
+import { getFileByDigest } from '@/lib/api/files';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { useDictionary } from '@/hooks/useDictionary';
-import type { SubmissionPreviousModel, SubmissionSourceModel } from '@/lib/evaluation-read-model-types';
+import type { SubmissionPreviousModel, SubmissionSourceModel } from '@/lib/api/contracts';
 import { interpolate } from '@/lib/interpolate';
 import { diffLines, type LineDiffKind, type LineDiffRow } from '@/lib/line-diff';
 import { cn } from '@/lib/utils';

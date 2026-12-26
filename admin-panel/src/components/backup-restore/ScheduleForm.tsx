@@ -7,7 +7,7 @@ import { Stack } from '@/components/core/Layout';
 import { Text } from '@/components/core/Typography';
 import { BACKUP_TABLES } from '@/lib/backup-table-catalog';
 import { MAX_INTERVAL_MINS, MAX_NAME_LENGTH, MIN_INTERVAL_MINS } from '@/lib/backup-schedules';
-import type { BackupLocationOption } from '@/app/actions/schedules';
+import type { BackupLocationOption } from '@/lib/api/contracts';
 
 export interface FormValues {
     readonly name: string;

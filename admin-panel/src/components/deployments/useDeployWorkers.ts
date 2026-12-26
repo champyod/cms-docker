@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
-import { getWorkers, updateWorkers } from '@/app/actions/workerConfig';
-import { getWorkersLiveStatus } from '@/app/actions/workers';
+import { getWorkers, getWorkersLiveStatus, updateWorkers } from '@/lib/api/workers';
 import { useLiveStream } from '@/hooks/useLiveStream';
 import { useLiveReadInstants } from '@/lib/live/use-live-reads';
 import type { WorkersFrame } from '@/lib/live/frames';

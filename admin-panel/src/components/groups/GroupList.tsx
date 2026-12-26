@@ -13,7 +13,7 @@ import { usePublishModuleActions } from '@/components/navigation/ModuleActionSlo
 import { useAppRouter } from '@/hooks/useAppRouter';
 import type { ListSortInput } from '@/lib/list-sorting';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { GroupWithPermissions } from '@/app/actions/adminPermissions';
+import type { GroupWithPermissions } from '@/lib/api/contracts';
 import { buildColumns } from './groupColumns';
 import { useGroupList } from './useGroupList';
 import { GroupFormDialog } from './GroupFormDialog';

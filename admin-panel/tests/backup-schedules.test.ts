@@ -11,7 +11,6 @@ import {
 } from '@/lib/backup-schedules';
 import type { ScheduleInput } from '@/lib/backup-schedules';
 import { BACKUP_TABLE_NAMES, validateTableSelection } from '@/lib/backup-table-catalog';
-import { buildBackupArgv } from '@/scheduler/tick';
 
 const SCHEMA_SOURCE = readFileSync(fileURLToPath(new URL('../prisma/schema.prisma', import.meta.url)), 'utf8');
 const MIGRATION_SOURCE = readFileSync(
@@ -219,14 +218,6 @@ describe('a schedule that names no table means every table', () => {
 
   it('stores the selection empty, unresolved, because the scheduler is where it resolves', () => {
     expect(validateScheduleInput(scheduleInput({ tables: [] })).schedule?.tables).toEqual([]);
-  });
-
-  it('stores exactly what the scheduler resolves to the whole catalog', () => {
-    const stored = validateScheduleInput(scheduleInput({ tables: [] })).schedule?.tables;
-    expect(stored).toBeDefined();
-    const fired = buildBackupArgv(stored ?? []);
-    expect(fired.valid).toBe(true);
-    expect(fired.tables).toEqual([...BACKUP_TABLE_NAMES]);
   });
 
   it('warns that the empty selection covers the whole database rather than accepting it silently', () => {

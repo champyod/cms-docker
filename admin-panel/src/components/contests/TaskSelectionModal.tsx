@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 
-import { attachContestTasks } from '@/app/actions/contest-tasks';
+import { attachContestTasks } from '@/lib/api/contests';
 import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
 import { SELECTION_CHECKBOX_CLASS } from '@/components/core/SelectionColumn';

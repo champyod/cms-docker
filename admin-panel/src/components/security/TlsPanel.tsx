@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from 'react';
 
-import { requestCertificateRenewal, type TlsState } from '@/app/actions/securityTls';
+import { requestCertificateRenewal } from '@/lib/api/security';
+import type { TlsState } from '@/lib/api/contracts';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Input } from '@/components/core/Input';

@@ -12,18 +12,18 @@ import { ContestList } from '@/components/contests/ContestList';
 import { LimitsTab as TaskLimitsTab, TokensTab as TaskTokensTab } from '@/components/tasks/task-modal-sections';
 import { TaskList } from '@/components/tasks/TaskList';
 import type { ContestFormData } from '@/components/contests/contest-modal/types';
-import type { TaskData } from '@/app/actions/tasks';
+import type { TaskData } from '@/lib/api/contracts';
 
 const mocks = vi.hoisted(() => ({ listLimitTargets: vi.fn(), push: vi.fn() }));
 
-vi.mock('@/app/actions/limitTargets', () => ({
+vi.mock('@/lib/api/limits', () => ({
   listLimitTargets: mocks.listLimitTargets.mockResolvedValue([{ id: 9, label: 'sum' }]),
 }));
-vi.mock('@/app/actions/deployActions', () => ({
+vi.mock('@/lib/api/deploy', () => ({
   deployContest: vi.fn(async () => ({ success: true, operationId: 'op-1' })),
   fetchActiveDeployOperation: vi.fn(async () => null),
 }));
-vi.mock('@/app/actions/contests', () => ({
+vi.mock('@/lib/api/contests', () => ({
   getContestEditData: vi.fn(async () => null),
   activateContest: vi.fn(async () => ({ success: true })),
   getAvailableContests: vi.fn(async () => ({ success: true, contests: [] })),

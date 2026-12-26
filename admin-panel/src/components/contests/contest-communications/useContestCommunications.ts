@@ -1,8 +1,16 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { getAnnouncements, createAnnouncement, deleteAnnouncement } from '@/app/actions/announcements';
-import { getQuestions, replyToQuestion, ignoreQuestion, unignoreQuestion } from '@/app/actions/questions';
+import {
+  createAnnouncement,
+  deleteAnnouncement,
+  getAnnouncements,
+  getQuestions,
+  ignoreQuestion,
+  replyToQuestion,
+  unignoreQuestion,
+} from '@/lib/api/communications';
+import type { AnnouncementRow, QuestionRow } from '@/lib/api/contracts';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
@@ -19,8 +27,8 @@ export function useContestCommunications(contestId: number) {
   // Mutation actions throw on 403; the feedback path turns that into a visible toast.
   const runAction = useActionFeedback();
   const [activeTab, setActiveTab] = useState<CommTab>('announcements');
-  const [announcements, setAnnouncements] = useState<unknown[]>([]);
-  const [questions, setQuestions] = useState<unknown[]>([]);
+  const [announcements, setAnnouncements] = useState<AnnouncementRow[]>([]);
+  const [questions, setQuestions] = useState<QuestionRow[]>([]);
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
   const [announcementSubject, setAnnouncementSubject] = useState('');
   const [announcementText, setAnnouncementText] = useState('');

@@ -1,4 +1,5 @@
-import { listGroupsWithPermissions } from '@/app/actions/adminPermissions';
+import { ServerApiError } from '@/lib/api/serverApiFetch';
+import { loadGroupsWithPermissions } from '@/lib/api/server/groups';
 import { SurfaceState } from '@/components/core/SurfaceState';
 import { GroupList } from '@/components/groups/GroupList';
 import { getDictionary } from '@/i18n';
@@ -17,21 +18,24 @@ export default async function GroupsPage({
   const dict = await getDictionary(locale);
   const effective = await authorizeRoutePage('administration.groups');
   const sort = readListSort({ sort: query.sort, dir: query.dir });
-  const result = await listGroupsWithPermissions(sort);
-  if (!result.success) {
+  let groups;
+  try {
+    groups = await loadGroupsWithPermissions(sort);
+  } catch (error) {
+    if (!(error instanceof ServerApiError)) throw error;
     return (
       <SurfaceState
         status={{
           kind: 'error',
           title: dict.groups.loadFailed,
-          description: result.error,
+          description: error.message,
         }}
       />
     );
   }
   return (
     <GroupList
-      groups={result.data}
+      groups={groups}
       permissionKeys={[...effective]}
       dict={dict.groups}
       sort={sort}

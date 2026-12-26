@@ -11,8 +11,8 @@ import { recordBreadcrumbs } from '@/lib/navigation/breadcrumbs';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { RouteDescriptor, RouteId, RouteTab } from '@/lib/navigation/types';
-import { getUserSummary } from '@/lib/people-read-models';
-import type { UserSummary } from '@/lib/people-read-model-types';
+import { loadUserSummary } from '@/lib/api/server/users';
+import type { UserSummary } from '@/lib/api/contracts';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
@@ -69,7 +69,7 @@ async function loadUserRecord(userId: number): Promise<{
     if (error instanceof AuthorizationError && error.status === 403) notFound();
     throw error;
   }
-  return { effective, summary: await readRecordOrNotFound(() => getUserSummary(userId)) };
+  return { effective, summary: await readRecordOrNotFound(() => loadUserSummary(userId)) };
 }
 
 export default async function UserRecordLayout({

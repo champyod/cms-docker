@@ -1,4 +1,4 @@
-import { getAuditLog } from '@/app/actions/audit';
+import { loadAuditLog } from '@/lib/api/server/audit';
 import { AuditTable } from '@/components/audit/AuditTable';
 import { SurfaceState } from '@/components/core/SurfaceState';
 import { getDictionary } from '@/i18n';
@@ -33,7 +33,7 @@ export default async function AuditPage({
   const query = await searchParams;
   const page = Number(query.page) || 1;
   const sort = readListSort({ sort: query.sort, dir: query.dir });
-  const result = await getAuditLog({
+  const result = await loadAuditLog({
     page,
     entity: query.entity,
     verb: query.verb,

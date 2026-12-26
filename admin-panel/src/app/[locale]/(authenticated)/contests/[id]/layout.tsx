@@ -8,7 +8,7 @@ import { buildRoute } from '@/lib/navigation/routes';
 import type { RouteDescriptor, RouteId, RouteTab } from '@/lib/navigation/types';
 import type { Dictionary } from '@/lib/dictionary';
 import { DetailSurface, type DetailSurfaceProps } from '@/components/core/DetailSurface';
-import { getContestDetailSummary } from '@/lib/queries/contest-detail';
+import { loadContestSummary } from '@/lib/api/server/contests';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { ContestRecordHeader } from '@/components/contests/contest-detail/ContestRecordHeader';
 import { TimezoneProvider } from '@/components/layout/TimezoneProvider';
@@ -69,7 +69,7 @@ export default async function ContestDetailLayout({
     throw error;
   }
 
-  const summary = await readRecordOrNotFound(() => getContestDetailSummary(contestId));
+  const summary = await readRecordOrNotFound(() => loadContestSummary(contestId));
   const props = {
     breadcrumbs: recordBreadcrumbs(locale, 'direct', 'contests.record', 'contests.list', dictionary),
     title: summary.name,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { addTeamToContest } from '@/app/actions/participations';
+import { addTeamToContest } from '@/lib/api/contests';
 import { Dialog } from '@/components/core/Dialog';
 import { Button } from '@/components/core/Button';
 import { InlineAlert } from '@/components/core/InlineAlert';

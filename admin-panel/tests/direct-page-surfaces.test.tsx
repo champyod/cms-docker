@@ -6,11 +6,11 @@ import th from '@/dictionaries/th.json';
 import DashboardPage from '@/app/[locale]/(authenticated)/page';
 import ContestsPage from '@/app/[locale]/(authenticated)/contests/page';
 import TasksPage from '@/app/[locale]/(authenticated)/tasks/page';
-import { getContests } from '@/app/actions/contests';
-import { getTasks } from '@/app/actions/tasks';
-import { getServiceStatus } from '@/app/actions/services';
-import { prisma } from '@/lib/prisma';
-import { checkPermission } from '@/lib/permissions';
+import { loadContestsPage } from '@/lib/api/server/contests';
+import { loadTasksPage } from '@/lib/api/server/tasks';
+import { loadDashboard } from '@/lib/api/server/dashboard';
+import { loadServiceStatus } from '@/lib/api/server/services';
+import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 
 vi.mock('next/navigation', () => ({
   notFound: vi.fn(() => {
@@ -25,26 +25,18 @@ vi.mock('@/i18n', () => ({
   getDictionary: vi.fn(async (locale: string) => (locale === 'th' ? th : en)),
 }));
 
-vi.mock('@/lib/permissions', () => ({
-  checkPermission: vi.fn(async () => true),
-  getPermissions: vi.fn(async () => new Set(['contest:list', 'task:list', 'user:read'])),
+vi.mock('@/lib/navigation/page-authorization', () => ({
+  authorizeRoutePage: vi.fn(),
+  getRoutePermissions: vi.fn(),
 }));
 
-vi.mock('@/app/actions/contests', () => ({ getContests: vi.fn() }));
-vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
-vi.mock('@/app/actions/services', () => ({ getServiceStatus: vi.fn() }));
+vi.mock('@/lib/api/server/contests', () => ({ loadContestsPage: vi.fn() }));
+vi.mock('@/lib/api/server/tasks', () => ({ loadTasksPage: vi.fn() }));
+vi.mock('@/lib/api/server/dashboard', () => ({ loadDashboard: vi.fn() }));
+vi.mock('@/lib/api/server/services', () => ({ loadServiceStatus: vi.fn() }));
 
 vi.mock('@/components/contests/ContestList', () => ({ ContestList: vi.fn(() => null) }));
 vi.mock('@/components/tasks/TaskList', () => ({ TaskList: vi.fn(() => null) }));
-
-vi.mock('@/lib/prisma', () => ({
-  prisma: {
-    users: { count: vi.fn(async () => 3) },
-    contests: { count: vi.fn(async () => 2) },
-    submissions: { count: vi.fn(async () => 5), findMany: vi.fn(async () => []) },
-    participations: { count: vi.fn(async () => 1) },
-  },
-}));
 
 const LOCALES = ['en', 'th'] as const;
 
@@ -53,7 +45,7 @@ function headerOf(html: string): string {
 }
 
 async function renderContests(locale: string): Promise<string> {
-  vi.mocked(getContests).mockResolvedValue({ contests: [], totalPages: 1 } as never);
+  vi.mocked(loadContestsPage).mockResolvedValue({ contests: [], totalPages: 1 });
   const element = await ContestsPage({
     params: Promise.resolve({ locale }),
     searchParams: Promise.resolve({ page: '1', search: '' }),
@@ -62,7 +54,7 @@ async function renderContests(locale: string): Promise<string> {
 }
 
 async function renderTasks(locale: string): Promise<string> {
-  vi.mocked(getTasks).mockResolvedValue({ tasks: [], totalPages: 1 } as never);
+  vi.mocked(loadTasksPage).mockResolvedValue({ tasks: [], totalPages: 1 });
   const element = await TasksPage({
     params: Promise.resolve({ locale }),
     searchParams: Promise.resolve({ page: '1', search: '' }),
@@ -71,19 +63,25 @@ async function renderTasks(locale: string): Promise<string> {
 }
 
 async function renderDashboard(locale: string): Promise<string> {
-  vi.mocked(getServiceStatus).mockResolvedValue({
-    success: true,
-    status: 'online',
-    running: 3,
-    total: 3,
-  } as never);
+  vi.mocked(loadDashboard).mockResolvedValue({
+    stats: {
+      usersCount: 3,
+      contestsCount: 2,
+      activeContestsCount: 0,
+      submissionsCount: 5,
+      pendingSubmissions: 0,
+      activeContesters: 1,
+    },
+    recentActivity: [],
+  });
+  vi.mocked(loadServiceStatus).mockResolvedValue({ status: 'ok', running: 3, total: 3 });
   const element = await DashboardPage({ params: Promise.resolve({ locale }) });
   return renderToStaticMarkup(element);
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(checkPermission).mockResolvedValue(true);
+  vi.mocked(authorizeRoutePage).mockResolvedValue(new Set(['contest:list']));
 });
 
 describe('direct page surfaces', () => {
@@ -132,7 +130,7 @@ describe('direct page surfaces', () => {
 
 describe('direct page concealment', () => {
   it('conceals the contests list from a reader without contest:list', async () => {
-    vi.mocked(checkPermission).mockResolvedValue(false);
+    vi.mocked(authorizeRoutePage).mockRejectedValueOnce(Object.assign(new Error('NEXT_NOT_FOUND')));
 
     await expect(
       ContestsPage({
@@ -143,7 +141,7 @@ describe('direct page concealment', () => {
   });
 
   it('conceals the tasks list from a reader without task:list', async () => {
-    vi.mocked(checkPermission).mockResolvedValue(false);
+    vi.mocked(authorizeRoutePage).mockRejectedValueOnce(Object.assign(new Error('NEXT_NOT_FOUND')));
 
     await expect(
       TasksPage({
@@ -159,15 +157,13 @@ describe('direct page concealment', () => {
     // it put a 404 on the default destination for every admin without the wildcard grant — the
     // defect the operator reported. Concealment still applies to the entity pages below, where
     // "this record does not exist" is a legitimate denial.
-    vi.mocked(checkPermission).mockResolvedValue(false);
-
     const element = await DashboardPage({ params: Promise.resolve({ locale: 'en' }) });
 
     expect(element).toBeTruthy();
   });
 
   it('reads no contest row for a concealed reader', async () => {
-    vi.mocked(checkPermission).mockResolvedValue(false);
+    vi.mocked(authorizeRoutePage).mockRejectedValueOnce(Object.assign(new Error('NEXT_NOT_FOUND')));
 
     await expect(
       ContestsPage({
@@ -175,8 +171,7 @@ describe('direct page concealment', () => {
         searchParams: Promise.resolve({ page: '1', search: '' }),
       }),
     ).rejects.toThrow('NEXT_NOT_FOUND');
-    expect(getContests).not.toHaveBeenCalled();
-    expect(prisma.users.count).not.toHaveBeenCalled();
+    expect(loadContestsPage).not.toHaveBeenCalled();
   });
 });
 

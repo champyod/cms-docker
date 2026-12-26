@@ -29,25 +29,40 @@ vi.mock('@/lib/apiClient', () => {
   const reject = vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' }));
   return { apiClient: { get: reject, post: reject, put: reject } };
 });
-vi.mock('@/app/actions/participations', () => ({
+vi.mock('@/lib/api/participations', () => ({
   getParticipationDetails: vi.fn(() => Promise.reject(new Error('offline'))),
   updateParticipation: vi.fn(() => Promise.resolve({ success: false, error: 'Participation rejected' })),
-  addTeamToContest: vi.fn(() => Promise.resolve({ success: false, error: 'Team already in contest' })),
   revealParticipationPassword: vi.fn(() => Promise.resolve({ success: true, data: null })),
   sendMessage: vi.fn(() => Promise.resolve({ success: false, error: 'Send rejected' })),
 }));
-vi.mock('@/app/actions/admins', () => ({
-  getAdmins: vi.fn(() => Promise.resolve([])),
+vi.mock('@/lib/api/admins', () => ({
   createAdmin: vi.fn(() => Promise.resolve({ success: true, data: null })),
   updateAdmin: vi.fn(() => Promise.resolve({ success: true, data: null })),
+  deleteAdmin: vi.fn(() => Promise.resolve({ success: true })),
   revealAdminPassword: vi.fn(() => Promise.resolve({ success: true, data: null })),
-}));
-vi.mock('@/app/actions/adminPermissions', () => ({
   getAdminAccess: vi.fn(() => Promise.resolve({ success: true, data: null })),
+  listAdminsAccessSummary: vi.fn(() => Promise.resolve({ success: true, data: [] })),
   setAdminGroups: vi.fn(() => Promise.resolve({ success: true })),
   setAdminOverride: vi.fn(() => Promise.resolve({ success: true })),
   clearAdminOverride: vi.fn(() => Promise.resolve({ success: true })),
+}));
+vi.mock('@/lib/api/groups', () => ({
+  createGroup: vi.fn(() => Promise.resolve({ success: true, data: null })),
+  updateGroup: vi.fn(() => Promise.resolve({ success: true, data: null })),
+  deleteGroup: vi.fn(() => Promise.resolve({ success: true, data: null })),
   listGroupsWithPermissions: vi.fn(() => Promise.resolve({ success: true, data: [] })),
+}));
+vi.mock('@/lib/api/contests', () => ({
+  addTeamToContest: vi.fn(() => Promise.resolve({ success: false, error: 'Team already in contest' })),
+}));
+vi.mock('@/lib/api/tasks', () => ({
+  createTask: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
+  updateTask: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
+}));
+vi.mock('@/lib/api/users', () => ({
+  createUser: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
+  updateUser: vi.fn(() => Promise.resolve({ success: false, error: 'Save failed' })),
+  revealUserPassword: vi.fn(() => Promise.resolve({ success: false, error: 'Not available' })),
 }));
 vi.mock('@/app/actions/users', () => ({ revealUserPassword: vi.fn(() => Promise.resolve({ success: true, data: null })) }));
 vi.mock('@/app/actions/teams', () => ({ getTeams: vi.fn(() => Promise.resolve({ success: true, data: [] })) }));

@@ -2,14 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-import { getRanking } from '@/app/actions/ranking';
+import { getRanking } from '@/lib/api/ranking';
+import type { RankingBoard } from '@/lib/api/contracts';
 import { SurfaceLoadState } from '@/components/core/SurfaceLoadState';
 import { useDictionary } from '@/hooks/useDictionary';
 import { surfaceLoadMessages, useSurfaceLoad } from '@/hooks/useSurfaceLoad';
-import {
-  RankingBoardSurface,
-  type RankingBoardPayload,
-} from '@/components/ranking/RankingBoardSurface';
+import { RankingBoardSurface } from '@/components/ranking/RankingBoardSurface';
 
 export type ContestRankingTabProps = {
   contestId: number;
@@ -25,10 +23,10 @@ export type ContestRankingTabProps = {
  */
 export function ContestRankingTab({ contestId }: ContestRankingTabProps): React.JSX.Element {
   const dict = useDictionary();
-  const [ranking, setRanking] = useState<RankingBoardPayload | null>(null);
+  const [ranking, setRanking] = useState<RankingBoard | null>(null);
 
   const load = async (): Promise<void> => {
-    setRanking((await getRanking(contestId)) as RankingBoardPayload);
+    setRanking(await getRanking(contestId));
   };
 
   const { status, reload } = useSurfaceLoad(load, surfaceLoadMessages(dict));

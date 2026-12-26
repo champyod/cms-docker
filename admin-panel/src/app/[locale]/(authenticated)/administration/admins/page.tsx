@@ -1,4 +1,4 @@
-import { getAdmins } from '@/app/actions/admins';
+import { loadAdmins } from '@/lib/api/server/admins';
 import { AdminList } from '@/components/admins/AdminList';
 import type { AdminCapabilities } from '@/components/admins/adminCapabilities';
 import { getDictionary } from '@/i18n';
@@ -30,7 +30,7 @@ export default async function AdminsPage({
   const dict = await getDictionary(locale);
   const effective = await authorizeRoutePage('administration.admins');
   const sort = readListSort({ sort: query.sort, dir: query.dir });
-  const admins = await getAdmins(sort);
+  const admins = await loadAdmins(sort);
   return (
     <AdminList
       initialAdmins={admins}

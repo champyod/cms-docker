@@ -5,9 +5,9 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useConfirmationCopy } from '@/hooks/useConfirmationCopy';
-import { apiClient } from '@/lib/apiClient';
+import { deleteUser } from '@/lib/api/users';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 export interface UserCapabilities {
   readonly canCreate: boolean;
@@ -136,7 +136,7 @@ export function useUserDelete(canDelete: boolean, onDeleted: () => void): (userI
     if (!(await confirm(destructiveConfirm('user')))) return;
     const result = await runAction(
       { pending: 'Deleting user...', success: 'User deleted', failure: 'Failed to delete user' },
-      () => apiClient.delete(`/api/users/${userId}`)
+      () => deleteUser(userId)
     );
     if (result?.success) onDeleted();
   };

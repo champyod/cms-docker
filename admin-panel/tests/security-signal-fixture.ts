@@ -11,7 +11,7 @@ import {
   type PatchingSignalFacts,
   type StalenessSnapshot,
 } from '@/lib/security/signal';
-import type { WaivedReachable } from '@/lib/security/verdict-flip';
+import type { WaivedReachable } from '@/lib/security/signal';
 
 /** A fixed clock for every signal test, so an age is a number and not a race. */
 export const NOW = new Date('2026-10-25T12:00:00.000Z');

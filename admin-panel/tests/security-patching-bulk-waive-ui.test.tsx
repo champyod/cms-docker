@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import en from '@/dictionaries/en.json';
 import th from '@/dictionaries/th.json';
 import type { PatchingListState } from '@/lib/security/patching';
-import type { BulkWaiveResult } from '@/lib/panel-actions/patching-bulk-waive';
+import type { BulkWaiveResult } from '@/lib/api/contracts';
 
 /**
  * The bulk waiver as the operator meets it: a button, a dry run, and a confirmation that states the
@@ -22,7 +22,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
   usePathname: () => '/en/security/patching',
 }));
-vi.mock('@/app/actions/securityPatching', () => ({
+vi.mock('@/lib/api/security', () => ({
   bulkWaiveUnreachable: mocks.bulkWaiveUnreachable,
   createPatchingWaiver: mocks.createPatchingWaiver,
   endPatchingWaiver: mocks.endPatchingWaiver,

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { useState } from 'react';
 
-import { recalculateSubmission, toggleSubmissionOfficial } from '@/app/actions/submissions';
+import { recalculateSubmission, toggleSubmissionOfficial } from '@/lib/api/submissions';
 import { BulkActionBar } from '@/components/core/BulkActionBar';
 import { EmptyState } from '@/components/core/EmptyState';
 import { ReasonDialog } from '@/components/core/ReasonDialog';
@@ -26,7 +26,7 @@ import { useSyncedState } from '@/hooks/useSyncedState';
 import type { Dictionary } from '@/lib/dictionary';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { ListSortInput } from '@/lib/list-sorting';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 import { buildSubmissionColumns } from './submissionColumns';
 import { BatchRecalcBar, SubmissionBulkActions } from './BatchRecalcBar';

@@ -2,14 +2,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { AuditTable } from '@/components/audit/AuditTable';
-import type { AuditLogRow } from '@/app/actions/audit';
+import type { AuditLogRow } from '@/lib/api/contracts';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => '/en/audit',
 }));
 
-vi.mock('@/app/actions/audit', () => ({
+vi.mock('@/lib/api/audit', () => ({
   getDistinctEntities: () => Promise.resolve({ success: true, data: [] }),
   getAuditEntry: vi.fn(),
 }));

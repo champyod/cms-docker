@@ -1,7 +1,7 @@
 import { Badge } from '@/components/core/Badge';
 import { CellText } from '@/components/core/CellText';
 import type { ResponsiveColumn, ResponsiveRowProps } from '@/components/core/ResponsiveTable';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 import type { BuildUserColumnsArgs, UserRow } from './userTableTypes';
 
 export const CHECKBOX_CLASS = 'size-4 accent-primary cursor-pointer';

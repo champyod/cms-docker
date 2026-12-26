@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { Pencil } from 'lucide-react';
-import { getUserEditData } from '@/app/actions/users';
+import { getUserEditData } from '@/lib/api/users';
 import { Button } from '@/components/core/Button';
 import { useRecordTabRefresh } from '@/hooks/useRecordTabRefresh';
 import type { Dictionary } from '@/lib/dictionary';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { SafeUser } from '@/lib/prisma-selects';
+import type { SafeUser } from '@/lib/api/contracts';
 import { UserModal } from './UserModal';
 
 export type UserRecordHeaderProps = {

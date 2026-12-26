@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { SaveButton } from '@/components/core/SaveButton';
-import type { ContestData } from '@/lib/contests-repo';
+import type { ContestData } from '@/lib/contest-validation';
 import { hasEffectivePermission } from '@/lib/permission-engine';
-import type { ContestSettingsData } from '@/lib/queries/contest-detail';
+import type { ContestSettingsData } from '@/lib/api/contracts';
 import { ContestSettingsSection } from './ContestSettingsSection';
 import {
   toSettingsFormState,

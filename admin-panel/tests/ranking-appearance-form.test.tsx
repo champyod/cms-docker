@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
 }));
 
-vi.mock('@/app/actions/rankingAppearance', () => ({
+vi.mock('@/lib/api/ranking', () => ({
   updateRankingAppearance: mocks.updateRankingAppearance,
 }));
 vi.mock('next/navigation', () => ({
@@ -19,7 +19,7 @@ vi.mock('sonner', () => ({
 
 import { AppearanceForm } from '@/components/ranking/appearance/AppearanceForm';
 import { buildAppearanceSections } from '@/components/ranking/appearance/appearanceSchema';
-import type { RankingAppearance } from '@/app/actions/rankingAppearance';
+import type { RankingAppearance } from '@/lib/api/contracts';
 import { MotionGlobalConfig } from 'motion/react';
 import en from '@/dictionaries/en.json';
 

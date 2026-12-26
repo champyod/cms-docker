@@ -4,7 +4,7 @@ import { cleanup, render } from '@testing-library/react';
 
 import { RankingHidesList } from '@/components/ranking/RankingHidesList';
 import en from '@/dictionaries/en.json';
-import type { RankingHide } from '@/lib/ranking-hides';
+import type { RankingHide } from '@/lib/api/contracts';
 
 const COPY = en.ranking;
 const HIDES = COPY.hides;

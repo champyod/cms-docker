@@ -1,4 +1,4 @@
-import type { UserSummary } from '@/lib/people-read-model-types';
+import type { UserSummary } from '@/lib/api/contracts';
 
 interface UserDetailFrameProps {
   readonly summary: UserSummary;

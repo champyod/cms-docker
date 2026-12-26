@@ -1,4 +1,4 @@
-import type { AuditLogRow } from '@/app/actions/audit';
+import type { AuditLogRow } from '@/lib/api/contracts';
 import type { ListSortInput } from '@/lib/list-sorting';
 import type { AuditDict } from './audit-dict';
 

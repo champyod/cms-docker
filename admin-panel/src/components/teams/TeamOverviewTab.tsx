@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 
-import { deleteTeam, updateTeam } from '@/app/actions/teams';
+import { deleteTeam, updateTeam } from '@/lib/api/teams';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { RestrictedField } from '@/components/core/RestrictedField';
@@ -17,7 +17,7 @@ import type { Dictionary } from '@/lib/dictionary';
 import { getFieldAccess, type FieldAccess } from '@/lib/field-permissions';
 import { buildRoute } from '@/lib/navigation/routes';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
-import type { TeamSummary } from '@/lib/people-read-model-types';
+import type { TeamSummary } from '@/lib/api/contracts';
 
 export interface TeamOverviewTabProps {
   readonly team: TeamSummary;

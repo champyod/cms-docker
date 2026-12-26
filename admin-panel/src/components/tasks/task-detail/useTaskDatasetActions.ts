@@ -5,7 +5,7 @@ import { apiClient } from '@/lib/apiClient';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useConfirm, type Confirm } from '@/hooks/useConfirm';
 import type { ConfirmationCopy } from '@/lib/confirmation-copy';
-import type { TaskDatasetSummary } from '@/lib/queries/task-detail';
+import type { TaskDatasetSummary } from '@/lib/api/contracts';
 import { useTaskConfirmationCopy, useTaskTabRefresh } from './useTaskTabRefresh';
 
 export type TaskDatasetActions = {

@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock('@/app/actions/teams', () => ({ deleteTeam: vi.fn() }));
+vi.mock('@/lib/api/teams', () => ({ deleteTeam: vi.fn() }));
 
 const mockPush = vi.fn();
 

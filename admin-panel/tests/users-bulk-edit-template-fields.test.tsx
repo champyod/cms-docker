@@ -11,7 +11,7 @@ afterEach(() => cleanup());
 
 vi.mock('@/lib/apiClient', () => ({ apiClient: { post: vi.fn(() => new Promise(() => undefined)) } }));
 vi.mock('@/app/actions/users', () => ({ revealUserPassword: vi.fn(() => Promise.resolve({ success: true, data: null })) }));
-vi.mock('@/app/actions/teams', () => ({ getTeams: vi.fn(() => Promise.resolve({ success: true, data: [] })) }));
+vi.mock('@/lib/api/teams', () => ({ getTeams: vi.fn(() => Promise.resolve([])) }));
 
 const SPECIAL_LABEL = 'Special symbols (@ # $ % ...)';
 

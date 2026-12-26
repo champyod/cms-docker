@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ClipboardList, Plus, Trash2, Settings } from 'lucide-react';
 
-import { detachContestTasks } from '@/app/actions/contest-tasks';
+import { detachContestTasks } from '@/lib/api/contests';
 import { BulkActionBar } from '@/components/core/BulkActionBar';
 import { Button } from '@/components/core/Button';
 import { EmptyState } from '@/components/core/EmptyState';

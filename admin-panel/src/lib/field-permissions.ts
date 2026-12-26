@@ -1,5 +1,5 @@
 import { hasEffectivePermission } from '@/lib/permission-engine';
-import type { PermissionKey } from '@/lib/permissions';
+import type { PermissionKey } from '@/lib/permission-engine';
 import { EXTRA_FIELD_PERMISSION_MAP } from '@/lib/field-permission-tables';
 
 export type FieldAccess = { canRead: boolean; canUpdate: boolean };

@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { toggleSubmissionOfficial } from '@/app/actions/submissions';
+import { toggleSubmissionOfficial } from '@/lib/api/submissions';
 import { Button } from '@/components/core/Button';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { useDictionary } from '@/hooks/useDictionary';
-import type { SubmissionSummary } from '@/lib/evaluation-read-model-types';
+import type { SubmissionSummary } from '@/lib/api/contracts';
 import { interpolate } from '@/lib/interpolate';
 import { withBasePath } from '@/lib/base-path';
 import { cn } from '@/lib/utils';

@@ -1,17 +1,5 @@
-import { prisma } from '@/lib/prisma';
+import { loadMonitorTargets } from '@/lib/api/server/monitor';
 import { MonitorConfigSectionClient } from './MonitorConfigSectionClient';
-
-type MonitorTarget = {
-  id: string;
-  url: string;
-  interval: number;
-  timeout: number;
-  expectedStatus: number;
-  alertDiscord: boolean;
-  enabled: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-};
 
 export async function MonitorConfigSection(): Promise<React.ReactElement> {
   const enhanced = process.env.MONITOR_ENHANCED === '1';
@@ -27,15 +15,6 @@ export async function MonitorConfigSection(): Promise<React.ReactElement> {
     );
   }
 
-  const targets = await prisma.monitor_targets.findMany({
-    orderBy: { createdAt: 'desc' },
-  });
-
-  const serialized: MonitorTarget[] = targets.map((t: (typeof targets)[number]) => ({
-    ...t,
-    createdAt: t.createdAt,
-    updatedAt: t.updatedAt,
-  }));
-
-  return <MonitorConfigSectionClient initialTargets={serialized} />;
+  const targets = await loadMonitorTargets();
+  return <MonitorConfigSectionClient initialTargets={targets} />;
 }

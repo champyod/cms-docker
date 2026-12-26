@@ -2,13 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-import { getFileByDigest } from '@/app/actions/statements';
+import { getFileByDigest } from '@/lib/api/files';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { SubmissionSourceViewer } from '@/components/submissions/SubmissionSourceViewer';
 import en from '@/dictionaries/en.json';
 import type { SubmissionPreviousModel, SubmissionSourceModel } from '@/lib/evaluation-read-model-types';
 
-vi.mock('@/app/actions/statements', () => ({ getFileByDigest: vi.fn() }));
+vi.mock('@/lib/api/files', () => ({ getFileByDigest: vi.fn() }));
 
 const mockGetFileByDigest = vi.mocked(getFileByDigest);
 

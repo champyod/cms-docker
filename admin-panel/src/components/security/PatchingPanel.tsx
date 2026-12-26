@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from 'react';
 import { usePathname } from 'next/navigation';
 
-import { createPatchingWaiver, endPatchingWaiver } from '@/app/actions/securityPatching';
+import { createPatchingWaiver, endPatchingWaiver } from '@/lib/api/security';
 import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';

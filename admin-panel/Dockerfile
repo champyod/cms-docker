@@ -8,57 +8,27 @@ WORKDIR /app
 
 # WHY bun + frozen lockfile: the committed bun.lock is the tree `bun audit`
 # verifies — a pnpm --no-frozen-lockfile install could silently drift from it.
-# Prisma picks its engine binaries by probing the platform's OpenSSL, so slim
-# images need openssl at install time; bun's installer needs curl/unzip/certs.
+# Bun's installer needs curl, unzip and certificates.
 #
 # WHY bun is installed at a pinned version: an unpinned `curl https://bun.com/install | bash`
 # installs whatever bun is current at build time, so two builds of the same commit can carry
 # different runtimes and a bun advisory is neither reliably fixed nor reliably absent. The
 # version argument pins the release; the lockfile it installs from is already committed.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends openssl curl ca-certificates unzip \
+ && apt-get install -y --no-install-recommends curl ca-certificates unzip \
  && rm -rf /var/lib/apt/lists/* \
  && curl -fsSL https://bun.com/install | bash -s "bun-v1.4.2"
 ENV BUN_INSTALL="/root/.bun"
 ENV PATH="${BUN_INSTALL}/bin:${PATH}"
 
 COPY package.json bun.lock ./
-# The install runs the root postinstall, which corrects the framework's 405 before any build reads
-# it, so that script has to be present before this step rather than after COPY . .
-COPY scripts/name-405-methods.mjs ./scripts/
 RUN bun install --frozen-lockfile
-
-# WHY: the release stage has no host bind-mount and the standalone output only
-# carries runtime-traced modules, so migrations and the TypeScript permission
-# seed need tooling that travels with the image. Build it as its own tree here,
-# where the store is warm and registry access exists — bun installs flat, so
-# COPY --from resolves without a symlink farm. prisma is pinned to the app's
-# version so the CLI and the generated client cannot skew.
-# WHY the override is repeated here: this tree's node_modules is what the release
-# stage copies into the image, so a transitive dependency it resolves without the
-# app's own overrides ships the version the app deliberately replaced. deepmerge-ts
-# reaches prisma through @prisma/config > c12, where the range resolves to 7.1.5
-# against the 8.0.0 the app pins over it; effect resolves to 3.21.0 and carries
-# CVE-2026-121707.
-RUN mkdir -p /prisma-cli \
- && cd /prisma-cli \
- && echo '{"private":true,"overrides":{"deepmerge-ts":"8.0.0","effect":"3.22.1"}}' > package.json \
-# WHY jose is installed here as well: the tsx-run scripts (the permission seed, the audit-log
-# verifier, the waiver export) resolve their imports with bare node, not through the Next bundler —
-# and the actor chain reaches session-token.ts, which imports `jose`. Without it the seed died at
-# run time with MODULE_NOT_FOUND, after the migrations had already committed.
- && bun add prisma@6.19.3 tsx@4 jose@6.1.3
 
 # Copy source code
 COPY . .
 
-# Generate Prisma client — invoke the bin directly so it runs under node via
-# its shebang, not under the Bun runtime.
-RUN ./node_modules/.bin/prisma generate --schema=./prisma/schema.prisma
-
-# Build the application
-# Provide dummy DATABASE_URL to avoid Prisma constructor error during static page generation
-RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" bun run build
+# Build the thin React shell
+RUN bun run build
 
 # Production image, copy all the files and run next
 FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS release
@@ -133,55 +103,6 @@ ENV NODE_ENV=production
 COPY --from=base /app/public ./public
 COPY --from=base /app/.next/standalone ./
 COPY --from=base /app/.next/static ./.next/static
-
-# WHY: migrations and seeding must run from this image alone — the host repo
-# mount carries no node_modules on a deployment host. Merge the tooling tree
-# into standalone node_modules, reusing its generated Prisma client.
-COPY --from=base /prisma-cli/node_modules ./node_modules
-COPY --from=base /app/prisma ./prisma
-# WHY: standalone tracing does not guarantee the seed's imports or alias config;
-# explicitly include only its source dependencies and config, not all of src.
-# The audit-log entry (scripts/audit-log.ts) is the retention service's only command and the
-# operator verifier; it needs the shared chain module beside the client, and nothing else.
-COPY --from=base /app/src/lib/prisma.ts /app/src/lib/permission-registry.ts /app/src/lib/audit-chain.ts ./src/lib/
-COPY --from=base /app/src/lib/db-actor.ts ./src/lib/
-COPY --from=base /app/src/lib/db-actor-request.ts ./src/lib/
-# The actor-resolution chain is prisma -> db-actor-request -> session-token; a file missing from
-# this list fails the seed at run time, not at build time, so the module that reads the cookie is
-# named explicitly rather than assumed to come along.
-COPY --from=base /app/src/lib/session-token.ts ./src/lib/
-COPY --from=base /app/scripts/audit-log.ts ./scripts/audit-log.ts
-# The exposure reconciler's command and the modules it loads. WHY these and not all of src: it renders
-# through the same writers the panel uses, so it needs those readers and nothing the panel owns.
-COPY --from=base /app/scripts/reconcile-exposures.ts ./scripts/reconcile-exposures.ts
-COPY --from=base \
-     /app/src/lib/reconciler.ts \
-     /app/src/lib/exposure-apply.ts \
-     /app/src/lib/front-nginx.ts \
-     /app/src/lib/front-vhosts.ts \
-     /app/src/lib/repo-root.ts \
-     /app/src/lib/with-timeout.ts \
-     /app/src/lib/service-wiring.ts \
-     /app/src/lib/service-wiring-apply.ts \
-     /app/src/lib/service-wiring-artifacts.ts \
-     /app/src/lib/service-wiring-contract.ts \
-     /app/src/lib/service-wiring-front-vhosts.ts \
-     /app/src/lib/service-wiring-render.ts \
-     /app/src/lib/service-wiring-store.ts \
-     ./src/lib/
-COPY --from=base /app/tsconfig.json ./tsconfig.json
-
-# WHY: missing tooling or seed imports should fail the build, not a deployment;
-# loading the imports constructs the client without connecting or seeding.
-# WHY the second import line: the client resolves its actor through db-actor-request, which reads
-# the session cookie, which reaches next/headers. That chain is exactly what the permission seed
-# loads outside a request, so importing only the client proved the wrong thing — the first
-# production seed died with MODULE_NOT_FOUND after the migrations had already committed.
-RUN CHECKPOINT_DISABLE=1 ./node_modules/.bin/prisma --version \
- && ./node_modules/.bin/tsx --version \
- && ./node_modules/.bin/tsx -e 'require("@/lib/prisma"); require("@/lib/permission-registry"); require("@/lib/audit-chain");' \
- && ./node_modules/.bin/tsx -e 'Promise.all([import("@/lib/db-actor-request"), import("@/lib/session-token"), import("@/lib/db-actor")]).then(() => console.log("ACTOR_IMPORT_OK"))' \
- && ./node_modules/.bin/tsx -e 'require("@/lib/reconciler"); require("@/lib/front-nginx");'
 
 # Unprivileged runtime: compose grants the host docker group (group_add) so the
 # node user can still reach the mounted socket, and the cache dir must be

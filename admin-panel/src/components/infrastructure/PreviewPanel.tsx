@@ -8,7 +8,7 @@ import { InlineAlert } from '@/components/core/InlineAlert';
 import { Loading } from '@/components/core/Loading';
 import { useDictionary } from '@/hooks/useDictionary';
 import { interpolate } from '@/lib/interpolate';
-import { previewRegistryAction, type PreviewResult } from '@/app/actions/serviceWiring';
+import { previewRegistryAction, type PreviewResult } from '@/lib/api/wiring';
 import { PANEL_READ_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout';
 import type { Dictionary } from '@/lib/dictionary';
 import type { RegistryArtifact } from '@/lib/service-wiring-cli';

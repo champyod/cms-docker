@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { PermissionKey } from '@/lib/permissions';
+import type { PermissionKey } from '@/lib/permission-engine';
 
 export type RouteId =
   | 'home'

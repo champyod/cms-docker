@@ -63,18 +63,3 @@ describe('the active database control is a selector of the declared profiles', (
     expect((html.match(/<input/g) ?? []).length).toBe(1);
   });
 });
-
-describe('switching the active database recreates the database consumers', () => {
-  beforeEach(() => vi.resetModules());
-
-  it('registers ACTIVE_DATABASE as an env trigger for the database and the panel', async () => {
-    vi.doMock('@/lib/permissions', () => ({ ensurePermission: vi.fn(async () => {}) }));
-    vi.doMock('@/lib/audit', () => ({ recordAudit: vi.fn(async () => {}) }));
-    const { analyzeRestartRequirements } = await import('@/app/actions/services');
-
-    const { requiredRestarts } = await analyzeRestartRequirements([ACTIVE_DATABASE_KEY]);
-
-    expect(requiredRestarts).toContain('cms-database');
-    expect(requiredRestarts).toContain('cms-admin-panel-next');
-  });
-});

@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getParticipationDetails } from '@/app/actions/participation-reads';
-import { updateParticipation } from '@/app/actions/participations';
+import { getParticipationDetails, updateParticipation } from '@/lib/api/participations';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 
 export interface ParticipationFormData {
   team_id: number | null;

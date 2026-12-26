@@ -4,7 +4,7 @@ import { Card } from '@/components/core/Card';
 import { Stack } from '@/components/core/Layout';
 import { Text } from '@/components/core/Typography';
 import { InlineAlert } from '@/components/core/InlineAlert';
-import type { RankingImpact } from '@/lib/ranking-impact';
+import type { RankingImpact } from '@/lib/api/contracts';
 import type { Dictionary } from '@/lib/dictionary';
 
 export type RankingOverrideCopy = Dictionary['ranking']['overrides'];

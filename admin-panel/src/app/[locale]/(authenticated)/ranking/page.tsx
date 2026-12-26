@@ -1,5 +1,10 @@
-import { getRanking, getRankingBoardContests } from '@/app/actions/ranking';
-import { getRankingAppearance } from '@/app/actions/rankingAppearance';
+import {
+  loadRanking,
+  loadRankingAppearance,
+  loadRankingBoardContests,
+  loadRankingDiagnostics,
+  loadShownContestId,
+} from '@/lib/api/server/ranking';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { DefinitionEntry } from '@/components/core/DefinitionEntry';
@@ -12,8 +17,6 @@ import { RankingDiagnosticsCard } from '@/components/ranking/RankingDiagnosticsC
 import { RankingLogoCard } from '@/components/ranking/RankingLogoCard';
 import { getDictionary } from '@/i18n';
 import { LiveRefresh } from '@/lib/live/live-refresh';
-import { getRankingDiagnostics } from '@/lib/ranking-diagnostics';
-import { readShownContestId } from '@/lib/ranking-shown';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 
 const EMPTY_VALUE = '—';
@@ -34,15 +37,15 @@ export default async function RankingBoardPage({
   // WHY the contest is resolved before the appearance read: a deployment with no
   // contest yet still has to render the identity card, so the board below it must be
   // able to say "nothing to show" rather than fail the whole page.
-  const contests = await getRankingBoardContests();
+  const contests = await loadRankingBoardContests();
   const { contest } = await searchParams;
   const requested = Number.parseInt(contest ?? '', 10);
   const selected = contests.find((entry) => entry.id === requested) ?? contests[0] ?? null;
   const [appearance, board, diagnostics, shownContestId] = await Promise.all([
-    getRankingAppearance(),
-    selected === null ? Promise.resolve(null) : getRanking(selected.id),
-    getRankingDiagnostics(),
-    readShownContestId(),
+    loadRankingAppearance(),
+    selected === null ? Promise.resolve(null) : loadRanking(selected.id),
+    loadRankingDiagnostics(),
+    loadShownContestId(),
   ]);
   // The contest the board serves comes from the config, the one thing that decides it: reading it
   // off the appearance row is how this card came to name a contest the reader ignored.

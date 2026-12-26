@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { SubmissionHistoryTab } from '@/components/submissions/SubmissionHistoryTab';
-import { getSubmissionHistory } from '@/app/actions/audit';
+import { loadSubmissionHistory } from '@/lib/api/server/audit';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
@@ -26,6 +26,6 @@ export default async function SubmissionHistoryPage({ params }: { params: Promis
   const id = parseRecordId(rawId);
   if (id === null) notFound();
   await authorizeSubmissionTab('evaluation.submission-tabs.history');
-  const history = await getSubmissionHistory(id);
+  const history = await loadSubmissionHistory(id);
   return <SubmissionHistoryTab submissionId={id} history={history} />;
 }

@@ -1,7 +1,7 @@
-import { apiClient } from '@/lib/apiClient';
+import { batchUsers } from '@/lib/api/users';
 import { generateRun, renderTemplate, USERNAME_CHARS, type GeneratorConfig } from '@/lib/credential-template';
 import { openServerDownload } from '@/lib/csv-download';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 import type { CredentialTemplates } from './csvPreview';
 
 export interface ContestOption {
@@ -151,7 +151,7 @@ async function postCredentialUpdates(
   const { setLoading, setErrorMessage, setStatusMessage, setFailures } = setters;
 
   try {
-    const result = await apiClient.post('/api/users/batch', { action: 'apply-credentials', updates, passwordKind }) as BatchActionResult;
+    const result = await batchUsers({ action: 'apply-credentials', updates, passwordKind });
 
     if (!result.success) {
       setErrorMessage(result.error || 'Failed to apply credentials');

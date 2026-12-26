@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import en from '@/dictionaries/en.json';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { SubmissionList, type SubmissionFilters } from '@/components/submissions/SubmissionList';
-import type { SubmissionListItem } from '@/types';
+import type { SubmissionListItem } from '@/lib/api/contracts';
 
 const mocks = vi.hoisted(() => ({
   getContests: vi.fn(),
@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   usersGet: vi.fn(),
 }));
 
-vi.mock('@/app/actions/contests', () => ({ getContests: mocks.getContests }));
+vi.mock('@/lib/api/contests', () => ({ getContests: mocks.getContests }));
 vi.mock('@/app/actions/tasks', () => ({ getTasks: mocks.getTasks }));
 vi.mock('@/lib/apiClient', () => ({ apiClient: { get: mocks.usersGet } }));
 
