@@ -204,7 +204,7 @@ EOF
 RUN --mount=type=cache,target=/home/cmsuser/.cache/pip,uid=1001 python3 src/install.py venv
 ENV PATH="/home/cmsuser/cms/bin:$PATH"
 
-RUN pip install --no-cache-dir setuptools==78.1.1
+RUN pip install --no-cache-dir setuptools==81.0.0
 
 # Built in the ranking-build stage; the runtime layer stays toolchain-free.
 COPY --from=ranking-build --chown=cmsuser:cmsuser /build/target/release/cms-ranking /home/cmsuser/cms/bin/cms-ranking
