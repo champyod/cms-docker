@@ -15,6 +15,7 @@
 @import "animate.css/source/attention_seekers/jello.css";
 @import "animate.css/source/attention_seekers/tada.css";
 @import "animate.css/source/attention_seekers/swing.css";
+@import "@xyflow/react/dist/style.css" layer(components);
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant density (&:where(.density-compact, .density-compact *));
