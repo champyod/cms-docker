@@ -1,5 +1,5 @@
-import type { SortDirection } from '@/lib/list-sorting';
-import { isReachability, type Reachability } from '@/lib/security/kernel-reachability';
+import type { SortDirection } from '../list-sorting';
+import { isReachability, type Reachability } from './kernel-reachability';
 
 // The security feed's vocabulary, in one place: the ingest boundary validates against
 // these constants and the page renders their order, so a new source or severity is one

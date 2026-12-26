@@ -2,7 +2,7 @@
 # tests/test_audit_trail_failure.sh — a refused audit write fails the action that needed it.
 #
 # WHY a database: the defect was a swallowed INSERT error, so no static check and no mock can
-# prove the caller now reports failure. admin-panel/scripts/audit-trail-probe.ts drives the
+# prove the caller now reports failure. admin-panel/tooling/scripts/audit-trail-probe.ts drives the
 # panel's own recordAudit under an admin actor and files the row under a different actor,
 # which the audit_log append policy refuses. Both directions run: the refusal must fail the
 # action, and the same action must still succeed when the trail commits (negative control).
@@ -14,7 +14,7 @@ set -u
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "$BASH_SOURCE")" && pwd)"
 ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
-PANEL="$ROOT/admin-panel"
+PANEL="$ROOT/admin-panel/tooling"
 DB_URL="${CMS_AUDIT_TEST_DATABASE_URL:-}"
 
 if [ -z "$DB_URL" ]; then
@@ -26,7 +26,7 @@ if ! command -v bun >/dev/null 2>&1; then
   exit 0
 fi
 if [ ! -d "$PANEL/node_modules/@prisma/client" ]; then
-  echo "SKIP: admin-panel dependencies (and the generated Prisma client) are not installed"
+  echo "SKIP: admin-panel tooling dependencies (and the generated Prisma client) are not installed"
   exit 0
 fi
 
@@ -36,7 +36,7 @@ ok() { pass=$((pass + 1)); printf '  ok   %s\n' "$1"; }
 no() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 
 run_probe() { # <mode> <label>
-  if ( cd "$PANEL" && DATABASE_URL="$DB_URL" bun run scripts/audit-trail-probe.ts "$1" ); then
+  if ( cd "$PANEL" && DATABASE_URL="$DB_URL" bun scripts/audit-trail-probe.ts "$1" ); then
     ok "$2"
   else
     no "$2"

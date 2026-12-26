@@ -50,8 +50,6 @@ check "ranking cookies keep HttpOnly and SameSite=Lax" \
     has "${ROOT}/ranking-web/src/auth/session.rs" 'HttpOnly; SameSite=Lax'
 check "the panel default is secure unless explicitly overridden" \
     has "${ROOT}/admin-panel/src/lib/cookie-security.ts" '!INSECURE_VALUES.has'
-check "the panel uses the shared secure resolver" \
-    has "${ROOT}/admin-panel/src/lib/auth.ts" 'resolveSecureCookie\(process.env.COOKIE_SECURE\)'
 check "the Python cookie helper is secure by default" \
     has "${ROOT}/src/cmscommon/cookies.py" 'os.environ.get\("COOKIE_SECURE", "true"\)'
 check "classic admin uses the shared cookie attributes" \

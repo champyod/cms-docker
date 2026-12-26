@@ -59,7 +59,8 @@ check_binary() {
   tree="$(sandbox_tree "$scenario")"
   (
     cd "$tree" || exit 2
-    env -u BUN_INSTALL HOME="$tree/empty-home" PATH="$tree/bin:$PATH" STUB_LOG="$tree/order" \
+    env -u BUN_INSTALL HOME="$tree/empty-home" \
+      PATH="$tree/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" STUB_LOG="$tree/order" \
       STUB_CODE="${STUB_CODE:-0}" CMS_REPO_ROOT="$tree" "$PANEL_BIN" "$@"
   ) >"$SB/stdout" 2>"$SB/stderr"
   code=$?
@@ -79,7 +80,8 @@ check_shim() {
   ln -s "${REPO_ROOT}/backend/target/debug" "$tree/backend/target/debug"
   (
     cd "$tree" || exit 2
-    env -u BUN_INSTALL HOME="$tree/empty-home" PATH="$tree/bin:$PATH" STUB_LOG="$tree/order" \
+    env -u BUN_INSTALL HOME="$tree/empty-home" \
+      PATH="$tree/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" STUB_LOG="$tree/order" \
       STUB_CODE="${STUB_CODE:-0}" ./cms panel "$@"
   ) >"$SB/stdout" 2>"$SB/stderr"
   code=$?

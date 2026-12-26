@@ -1,0 +1,22 @@
+{
+  "name": "cms-panel-tooling",
+  "private": true,
+  "description": "Backend tooling for the admin panel sidecars and the cms panel CLI: the scheduler, security-signal, audit retention, exposure reconciler and the local panel actions.",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "jose": "^6.1.3",
+    "next": "16.4.6",
+    "react": "19.2.3",
+    "redis": "^6.3.0",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "prisma": "^6.19.3",
+    "typescript": "^5"
+  }
+}

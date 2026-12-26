@@ -67,7 +67,7 @@ interface CommitSelectProps {
 
 export function CommitSelectField({ label, value, onCommit, disabled, options }: CommitSelectProps): React.JSX.Element {
   return (
-    <label className="block space-y-1.5">
+    <label className="flex flex-col gap-2">
       <span className="ml-1 text-sm font-medium text-foreground">{label}</span>
       <select
         className={SELECT_SURFACE}

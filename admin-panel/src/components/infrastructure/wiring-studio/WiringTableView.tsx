@@ -191,7 +191,7 @@ export function WiringTableView({
   }
 
   return (
-    <Card className="space-y-3">
+    <Card className="flex flex-col gap-3">
       <Tabs
         items={SECTIONS.map((id) => ({ id, label: copy.sections[id] }))}
         activeId={section}

@@ -1,1 +1,1 @@
-ssh offsite-node.invalid mkdir -p '/srv/offsite-suite/2026-12-16'
+ssh offsite-node.invalid mkdir -p '/srv/offsite-suite/<date>'

@@ -24,9 +24,9 @@ function ListBlock({
 }): React.JSX.Element | null {
   if (items.length === 0) return null;
   return (
-    <div className="space-y-1">
+    <div className="flex flex-col gap-1">
       <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
-      <ul className="list-disc space-y-0.5 pl-5 text-sm text-foreground">
+      <ul className="list-disc pl-4 text-sm text-foreground">
         {items.map((item, index) => <li key={`${index}:${item}`}>{item}</li>)}
       </ul>
     </div>
@@ -49,7 +49,7 @@ export function DryRunPanel({ result, error, copy }: DryRunPanelProps): React.JS
       animate={{ opacity: 1, y: 0 }}
       transition={reduceMotion === true ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 30 }}
     >
-      <Card className="space-y-3">
+      <Card className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-medium text-foreground">{copy.dryRunTitle}</h2>
           <span
@@ -64,7 +64,7 @@ export function DryRunPanel({ result, error, copy }: DryRunPanelProps): React.JS
         <ListBlock title={copy.collisions} items={result.collisions.map((collision) => `${collision.kind}: ${collision.message}`)} />
         <ListBlock title={copy.changes} items={result.changes.map((change) => `${change.kind} ${change.area} ${change.key}: ${change.summary}`)} />
         {result.nginx.length > 0 && (
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <h3 className="text-xs font-medium text-muted-foreground">{copy.nginx}</h3>
             {result.nginx.map((diff) => (
               <div key={diff.path} className="grid gap-2 md:grid-cols-2">

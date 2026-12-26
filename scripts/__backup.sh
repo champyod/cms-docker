@@ -691,7 +691,7 @@ run_backup() {
   # is the one thing that exists nowhere else, so a backup that omits it cannot answer "what
   # happened" after the database is gone. So it ships as `audit-log-<ts>.dump` — structure and data,
   # so it stands alone even if the schema has moved on — and it is restored only into a scratch
-  # database, where `admin-panel/scripts/audit-log.ts verify` proves the chain.
+  # database, where `admin-panel/tooling/scripts/audit-log.ts verify` proves the chain.
   local audit_tmp audit_file audit_sha_file audit_log_file audit_err_file
   audit_tmp="$(mktemp -u /tmp/cmsdb-audit.XXXXXX)"
   audit_file="${BACKUP_DB_DIR}/audit-log-${ts}.dump"

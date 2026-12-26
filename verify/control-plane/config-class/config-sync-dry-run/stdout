@@ -1,3 +1,4 @@
+[INFO] Would migrate 1 new config keys: [admin] 1 keys
 [INFO] Created config/cms.toml from sample
 Active database profile: db_default
 [INFO] Would publish a front-vhost fragment placeholder for every mapped vhost in config/generated/

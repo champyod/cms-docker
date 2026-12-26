@@ -11,7 +11,7 @@
 # Two things have to hold afterwards, and the second is the one that is easy to get
 # backwards: removing the timer must not make cms-backup.sh unreachable, because the
 # scheduler reaches it by `docker exec cms-monitor bash /usr/local/bin/cms-backup.sh`
-# (admin-panel/src/scheduler/tick.ts). So the suite runs the monitor for real and watches
+# (admin-panel/tooling/src/scheduler/tick.ts). So the suite runs the monitor for real and watches
 # what it launches, and then checks that the path the scheduler uses is still wired.
 #
 # The monitor runs with a stepped clock and a loop-bounding sleep stub, so the condition

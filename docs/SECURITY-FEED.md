@@ -237,15 +237,15 @@ A row needs all four things, and each is refused at its own layer:
 
 ### Suppressions in CI
 
-**How CI learns the waivers.** The panel's read path renders them to a committed file, once, where the
+**How CI learns the waivers.** The backend tooling renders them to a committed file, once, where the
 database is:
 
 ```
-(cd admin-panel && bun run scripts/security-waivers.ts export)   # writes security/waivers.json
+(cd admin-panel/tooling && bun scripts/security-waivers.ts export --out ../../security/waivers.json)
 ```
 
 `security/waivers.json` is machine output — `{version, generatedAt, waivers[]}` from the same
-`readWaiverExport()` query the page reads. It is never hand-edited: the gate refuses a row with no reason,
+`readWaiverExport()` query the admin API reads. It is never hand-edited: the gate refuses a row with no reason,
 no owner, no review date, an unknown `source`, a duplicate id, an ended row, or a version it does not know.
 CI then, on a plain checkout with no credential at all:
 
@@ -547,4 +547,3 @@ It answers `202` when the translated body reached the panel and `502` when it di
    from the environment, so no image rebuild is needed.
 4. Until every host is updated its pushes get `401` and are logged by the producer; no finding is
    deleted by a rejected push.
-

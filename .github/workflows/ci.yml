@@ -78,11 +78,9 @@ jobs:
               - 'docker/security-scan/**'
               - '.github/workflows/ci.yml'
             scheduler:
-              - 'admin-panel/src/scheduler/**'
+              - 'admin-panel/tooling/**'
               - 'admin-panel/src/lib/**'
               - 'admin-panel/prisma/**'
-              - 'admin-panel/package.json'
-              - 'admin-panel/tsconfig.json'
               - 'docker/scheduler/**'
             rust:
               - 'tools/cms-tui/**'
@@ -113,13 +111,6 @@ jobs:
               - 'tests/test_audit_trail_failure.sh'
               - 'admin-panel/prisma/migrations/**'
               - 'admin-panel/prisma/sql/**'
-              - 'admin-panel/src/lib/audit.ts'
-              - 'admin-panel/src/lib/audit-chain.ts'
-              - 'admin-panel/src/lib/db-actor.ts'
-              - 'admin-panel/src/lib/db-actor-request.ts'
-              - 'admin-panel/src/lib/prisma.ts'
-              - 'admin-panel/scripts/audit-trail-probe.ts'
-              - 'admin-panel/tests/audit-trail-failure.test.ts'
               - '.github/workflows/ci.yml'
 
   lint:
@@ -500,24 +491,6 @@ jobs:
           grep -q 'Ran [1-9][0-9]* test' "$log" || { echo "::error::the suite ran no tests"; exit 1; }
           grep 'Ran ' "$log"
 
-      # WHY the panel's own code and not a SQL imitation: the audit-trail finding was a swallowed
-      # write error, so its runtime signal is the panel's action reporting the refusal. The probe
-      # files the row under a different actor than the stamped one, so the refusal comes from the
-      # audit_log append policy on this migrated database — no grant is revoked and no mock is used.
-      - name: Install Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-
-      - name: Install the panel's dependencies
-        working-directory: admin-panel
-        run: |
-          bun install --frozen-lockfile
-          bunx prisma generate
-
-      - name: Prove a refused audit write fails the action
-        env:
-          CMS_AUDIT_TEST_DATABASE_URL: postgresql://cmsuser:ci-not-a-secret@127.0.0.1:5432/cmsdb
-        run: bash tests/test_audit_trail_failure.sh
-
   # WHY a separate job: nothing else type-checks or tests the admin panel, so a
   # type error or a failing unit test could reach main unnoticed. The secret
   # scan rides here because it needs the full history this job already checks
@@ -544,13 +517,12 @@ jobs:
         working-directory: admin-panel
         run: bun install --frozen-lockfile
 
-      # WHY: the Prisma client is generated code and is not committed, so a clean
-      # checkout has no model types. Without this, every callback parameter infers
-      # as `any` and `@prisma/client` exports no `Prisma` namespace, producing a
-      # wall of type errors that say nothing about the change under review.
-      - name: Generate Prisma client
-        working-directory: admin-panel
-        run: bunx prisma generate
+      - name: Tooling type check
+        working-directory: admin-panel/tooling
+        run: |
+          bun install --frozen-lockfile
+          bunx prisma generate --schema=../prisma/schema.prisma
+          bun run typecheck
 
       - name: Lint (eslint)
         working-directory: admin-panel

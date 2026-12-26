@@ -1,4 +1,4 @@
-import { isPatchingSource, MAX_FINDING_KEY_LENGTH, type PatchingSource } from '@/lib/security/patching';
+import { isPatchingSource, MAX_FINDING_KEY_LENGTH, type PatchingSource } from './patching';
 
 /**
  * The waiver gate: the one place that decides whether a stored waiver still licenses a

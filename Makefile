@@ -695,16 +695,14 @@ clean:
 	rm -f .env
 
 # --------------------------------------------------------------------------- Audit-log durability — verify the
-AUDIT_TSX := ./node_modules/.bin/tsx
+AUDIT_TSX := ./node_modules/.bin/tsx --tsconfig tooling/tsconfig.json tooling/scripts/audit-log.ts
 audit-run = { \
 	if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "cms-audit-retention"; then \
-		docker exec "cms-audit-retention" $(AUDIT_TSX) scripts/audit-log.ts $(1); \
-	elif docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "cms-admin-panel-next"; then \
-		docker exec "cms-admin-panel-next" $(AUDIT_TSX) scripts/audit-log.ts $(1); \
+		docker exec "cms-audit-retention" $(AUDIT_TSX) $(1); \
 	elif command -v bun >/dev/null 2>&1; then \
-		cd admin-panel && bun run scripts/audit-log.ts $(1); \
+		cd admin-panel/tooling && bun scripts/audit-log.ts $(1); \
 	else \
-		echo "ERROR: no audit runner — start the panel (make admin) or install bun." >&2; exit 1; \
+		echo "ERROR: no audit runner — start cms-audit-retention or install bun." >&2; exit 1; \
 	fi; }
 
 # Exits 1 when the chain is broken, 2 when it cannot be checked at all.

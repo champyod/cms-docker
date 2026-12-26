@@ -33,8 +33,8 @@ REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 MIGRATION="$REPO_ROOT/admin-panel/prisma/migrations/20261026120100_audit_log_durable/migration.sql"
 RETENTION_TABLE_MIGRATION="$REPO_ROOT/admin-panel/prisma/migrations/20261026115900_audit_log_retention_table/migration.sql"
 CHAIN_MODULE="$REPO_ROOT/admin-panel/src/lib/audit-chain.ts"
-AUDIT_MODULE="$REPO_ROOT/admin-panel/src/lib/audit.ts"
-CLI="$REPO_ROOT/admin-panel/scripts/audit-log.ts"
+AUDIT_MODULE="$REPO_ROOT/admin-panel/tooling/src/lib/audit.ts"
+CLI="$REPO_ROOT/admin-panel/tooling/scripts/audit-log.ts"
 PSQL="${PSQL:-psql}"
 
 pass=0
@@ -150,7 +150,7 @@ else
   # refusal below look like an actor-less query.
   app_actor() { $PSQL_BIN "$DB_URL" -X -q -tA -v ON_ERROR_STOP=0 -c "SET cms.actor = 'system:cli'; $1" 2>&1; }
   su() { $PSQL_BIN "$SU_URL" -X -q -tA -v ON_ERROR_STOP=0 -c "$1" 2>&1; }
-  cli() { ( cd "$REPO_ROOT/admin-panel" && DATABASE_URL="$DB_URL" AUTH_SECRET=test bun run scripts/audit-log.ts "$@" 2>&1 ); }
+  cli() { ( cd "$REPO_ROOT/admin-panel/tooling" && DATABASE_URL="$DB_URL" AUTH_SECRET=test bun scripts/audit-log.ts "$@" 2>&1 ); }
 
   # A valid chain seeded with coreutils: the payload is the exact canonical row the shared module
   # produces, hashed with sha256sum. If the TypeScript recipe ever drifts from this string, the
@@ -272,8 +272,8 @@ else
   fi
 
   # An unreachable database is exit 2 — "could not check" must never read as "checked, fine".
-  ( cd "$REPO_ROOT/admin-panel" && DATABASE_URL='postgresql://cmsuser:wrong@127.0.0.1:59999/nope' AUTH_SECRET=test \
-      bun run scripts/audit-log.ts verify >/dev/null 2>&1 )
+  ( cd "$REPO_ROOT/admin-panel/tooling" && DATABASE_URL='postgresql://cmsuser:wrong@127.0.0.1:59999/nope' AUTH_SECRET=test \
+      bun scripts/audit-log.ts verify >/dev/null 2>&1 )
   check "an unreadable log exits 2, never 0" "2" "$?"
 fi
 

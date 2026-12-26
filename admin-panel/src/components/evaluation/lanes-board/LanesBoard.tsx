@@ -111,7 +111,7 @@ export function LanesBoard({ initialBoard, permissionKeys }: LanesBoardProps): R
   };
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Tabs
           items={[

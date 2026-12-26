@@ -61,7 +61,7 @@ for fn in docs_path_from_toml docs_language; do
   eval "$body"
 done
 for fn in docs_referenced_asset docs_asset_url_path check_docs_served check_docs_on_disk \
-          check_docs_assets; do
+          check_docs_assets contest_port; do
   body="$(extract_fn "$fn" "$PREFLIGHT")"
   if [[ -z "$body" ]]; then
     no "${fn}() extracted from __preflight.sh"

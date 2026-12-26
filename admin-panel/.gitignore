@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+/tooling/node_modules
+/tooling/dist
 /.pnp
 .pnp.*
 .yarn/*

@@ -59,7 +59,8 @@ sandbox_env() {
 normalise() {
   # The stage dir is under `$TMPDIR` (`$ROW_TREE/tmp` in a row) and folds to `<stage>` the way
   # `class.sh`'s normaliser folds `/tmp/cms-offsite.XXXXXX`.
-  sed -e "s#$ROW_TREE#<tree>#g" -e 's#<tree>/tmp/cms-offsite\.[A-Za-z0-9]\{6\}#<stage>#g' -e 's#/tmp/cms-offsite\.[A-Za-z0-9]\{6\}#<stage>#g' "$1"
+  sed -e "s#$ROW_TREE#<tree>#g" -e 's#<tree>/tmp/cms-offsite\.[A-Za-z0-9]\{6\}#<stage>#g' -e 's#/tmp/cms-offsite\.[A-Za-z0-9]\{6\}#<stage>#g' \
+    -e 's#20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]#<date>#g' "$1"
 }
 
 # One row replayed like `class.sh check`: the binary alone, in the sandbox tree, compared with the

@@ -4,8 +4,16 @@
 # stays exactly as docker-compose.yml defines it. The twin's Dockerfile lands with the first
 # service port (R.4.1); until then this file proves the harness shape, not a running port.
 
+# WHY no digest on our own images: the deploy selects the build CI pushed for this commit by IMG_TAG, so a digest would pin an older build.
+x-logging: &cms-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   scoring-service-twin:
+    logging: *cms-logging
     profiles:
       - rust-twin
     build:

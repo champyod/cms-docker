@@ -1,9 +1,9 @@
-ssh offsite-node.invalid mkdir -p '/srv/offsite-suite/2026-12-16'
+ssh offsite-node.invalid mkdir -p '/srv/offsite-suite/<date>'
 gpg --batch --yes --quiet --pinentry-mode loopback --no-symkey-cache --symmetric --cipher-algo AES256 --passphrase-fd 3 --output <stage>/cmsdb-20260101-000000.tar.gz.gpg -- <tree>/backups/cmsdb-20260101-000000.tar.gz
 gpg --batch --yes --quiet --pinentry-mode loopback --no-symkey-cache --list-packets --passphrase-fd 3 -- <stage>/cmsdb-20260101-000000.tar.gz.gpg
 gpg --batch --yes --quiet --pinentry-mode loopback --no-symkey-cache --decrypt --passphrase-fd 3 -- <stage>/cmsdb-20260101-000000.tar.gz.gpg
-rsync -avz -- <stage>/cmsdb-20260101-000000.tar.gz.gpg offsite-node.invalid:/srv/offsite-suite/2026-12-16/
+rsync -avz -- <stage>/cmsdb-20260101-000000.tar.gz.gpg offsite-node.invalid:/srv/offsite-suite/<date>/
 gpg --batch --yes --quiet --pinentry-mode loopback --no-symkey-cache --symmetric --cipher-algo AES256 --passphrase-fd 3 --output <stage>/audit-log-20260101-000000.dump.gpg -- <tree>/backups/db/audit-log-20260101-000000.dump
 gpg --batch --yes --quiet --pinentry-mode loopback --no-symkey-cache --list-packets --passphrase-fd 3 -- <stage>/audit-log-20260101-000000.dump.gpg
 gpg --batch --yes --quiet --pinentry-mode loopback --no-symkey-cache --decrypt --passphrase-fd 3 -- <stage>/audit-log-20260101-000000.dump.gpg
-rsync -avz -- <stage>/audit-log-20260101-000000.dump.gpg offsite-node.invalid:/srv/offsite-suite/2026-12-16/
+rsync -avz -- <stage>/audit-log-20260101-000000.dump.gpg offsite-node.invalid:/srv/offsite-suite/<date>/

@@ -45,7 +45,7 @@ function WiringStudioSurface({
   const chain = !canEdit;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Tabs
           items={[
@@ -142,7 +142,7 @@ function WiringStudioSurface({
 
       {validation.errors.length > 0 && (
         <InlineAlert tone="warning" title={`${copy.blocked}: ${validation.errors.length}`}>
-          <ul className="list-disc space-y-0.5 pl-5">
+          <ul className="list-disc pl-4">
             {validation.errors.slice(0, 6).map((problem, index) => (
               <li key={`${index}:${problem.message}`}>{problem.message}</li>
             ))}

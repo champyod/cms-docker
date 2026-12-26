@@ -76,12 +76,12 @@ export function LaneColumn({
         </p>
       </header>
 
-      <section aria-label={copy.workers} className="space-y-2">
+      <section aria-label={copy.workers} className="flex flex-col gap-2">
         <h3 className="text-xs font-medium text-muted-foreground">{copy.workers} ({workers.length})</h3>
         {workers.length === 0 ? (
           <p className="text-sm text-muted-foreground">{copy.table.none}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="flex flex-col gap-2">
             {workers.map((worker) => {
               const live = liveByServiceId[worker.id];
               const reading = live === undefined
@@ -117,12 +117,12 @@ export function LaneColumn({
         )}
       </section>
 
-      <section aria-label={copy.rules} className="space-y-2">
+      <section aria-label={copy.rules} className="flex flex-col gap-2">
         <h3 className="text-xs font-medium text-muted-foreground">{copy.rules} ({rules.length})</h3>
         {rules.length === 0 ? (
           <p className="text-sm text-muted-foreground">{copy.table.none}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="flex flex-col gap-2">
             {rules.map((rule) => (
               <li key={rule.id} className="lanes-rule" data-scope={rule.scope}>
                 <span className="lanes-rule-scope">{copy.ruleScopes[rule.scope]}</span>
@@ -147,12 +147,12 @@ export function LaneColumn({
         )}
       </section>
 
-      <section aria-label={copy.laneQueue} className="space-y-2">
+      <section aria-label={copy.laneQueue} className="flex flex-col gap-2">
         <h3 className="text-xs font-medium text-muted-foreground">{copy.laneQueue} ({queue.length})</h3>
         {queue.length === 0 ? (
           <p className="text-sm text-muted-foreground">{copy.emptyLaneQueue}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="flex flex-col gap-2">
             {queue.map((item) => (
               <li key={item.submissionId} className="lanes-queue-item">
                 <LaneSubmissionCard item={item} copy={copy} />

@@ -1,4 +1,4 @@
 [INFO] shipping the audit-log archive too: audit-log-20260101-000000.dump
 [INFO] verified: cmsdb-20260101-000000.tar.gz.gpg is gpg AES256 ciphertext and decrypts to cmsdb-20260101-000000.tar.gz
 [INFO] verified: audit-log-20260101-000000.dump.gpg is gpg AES256 ciphertext and decrypts to audit-log-20260101-000000.dump
-[INFO] Offsite sync complete (2 encrypted archive(s)) → offsite-node.invalid:/srv/offsite-suite/2026-12-16/
+[INFO] Offsite sync complete (2 encrypted archive(s)) → offsite-node.invalid:/srv/offsite-suite/<date>/

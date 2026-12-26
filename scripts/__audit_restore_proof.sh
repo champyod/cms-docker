@@ -31,7 +31,7 @@ REPO_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 source "${SCRIPT_DIR}/__lib/common.sh"
 
 DB_CONTAINER="${CMS_DB_CONTAINER:-cms-database}"
-PANEL_CONTAINER="${CMS_PANEL_CONTAINER:-cms-admin-panel-next}"
+PANEL_CONTAINER="${CMS_PANEL_CONTAINER:-cms-audit-retention}"
 BACKUP_DIR="${BACKUP_HOST_DIR:-${REPO_ROOT}/backups}/db"
 
 DUMP=""
@@ -155,12 +155,12 @@ verify_rc=1
 if docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$PANEL_CONTAINER"; then
   log_info "verifying the restored chain in ${PANEL_CONTAINER} …"
   if docker exec -e "DATABASE_URL=$scratch_url" "$PANEL_CONTAINER" \
-      ./node_modules/.bin/tsx scripts/audit-log.ts verify; then
+      ./node_modules/.bin/tsx --tsconfig tooling/tsconfig.json tooling/scripts/audit-log.ts verify; then
     verify_rc=0
   fi
 elif command -v bun >/dev/null 2>&1; then
   log_warn "no ${PANEL_CONTAINER} — verifying with the host bun against ${scratch_url_host}"
-  if ( cd "${REPO_ROOT}/admin-panel" && DATABASE_URL="$scratch_url_host" bun run scripts/audit-log.ts verify ); then
+  if ( cd "${REPO_ROOT}/admin-panel/tooling" && DATABASE_URL="$scratch_url_host" bun scripts/audit-log.ts verify ); then
     verify_rc=0
   fi
 else

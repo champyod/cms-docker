@@ -2,27 +2,33 @@
 # Fires due backup_schedules rows by handing each dump to cms-monitor through
 # the Docker CLI, the same argv the admin panel uses for a manual run.
 #
-# The build stage reuses the admin-panel toolchain (same node base, corepack
-# pnpm, Prisma client generation) and compiles the poller with the project's own
-# TypeScript, so the image and the admin panel cannot drift apart in how they
-# build Prisma types.
+# The backend tooling lives in `admin-panel/tooling`, outside the Next.js shell:
+# it compiles the poller and the security signal and carries the audit and
+# exposure commands the other sidecars run.
 
 FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS build
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@9 --activate
-# WHY this manifest and not admin-panel/package.json: that one carries the panel's install hooks,
-# which would run here against files this image never copies, and pulls the panel's UI tree.
-COPY docker/scheduler/package.json docker/scheduler/pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates=20250419~deb12u2 \
+      curl=7.88.1-10+deb12u15 \
+      unzip=6.0-28+deb12u1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && curl -fsSL https://bun.com/install | bash -s "bun-v1.4.2"
+ENV BUN_INSTALL="/root/.bun"
+ENV PATH="${BUN_INSTALL}/bin:${PATH}"
+
+COPY admin-panel/tooling/package.json admin-panel/tooling/bun.lock ./
+RUN bun install --frozen-lockfile
 
 COPY admin-panel/prisma ./prisma
-RUN pnpm prisma generate --schema=./prisma/schema.prisma
+RUN ./node_modules/.bin/prisma generate --schema=./prisma/schema.prisma
 
-COPY admin-panel/tsconfig.json ./
-COPY admin-panel/src/lib ./src/lib
-COPY admin-panel/src/scheduler ./src/scheduler
-RUN pnpm exec tsc -p src/scheduler/tsconfig.build.json
+COPY admin-panel/tooling/src ./tooling/src
+COPY admin-panel/tooling/scripts ./tooling/scripts
+COPY admin-panel/tooling/tsconfig.json ./tooling/tsconfig.json
+RUN ./node_modules/.bin/tsc -p tooling/src/scheduler/tsconfig.build.json
 
 # The runtime carries the compiled poller, the Prisma client it queries with and
 # the Docker CLI it launches backups through. The socket is mounted at run time,
@@ -64,9 +70,12 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY --from=build /app/dist ./dist
+COPY --from=build /app/tooling/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
-COPY admin-panel/src/scheduler/bootstrap.mjs ./bootstrap.mjs
+COPY --from=build /app/tooling/src ./tooling/src
+COPY --from=build /app/tooling/scripts ./tooling/scripts
+COPY --from=build /app/tooling/tsconfig.json ./tooling/tsconfig.json
+COPY --from=build /app/tooling/src/scheduler/bootstrap.mjs ./bootstrap.mjs
 
 # The Docker socket is owned by the host "docker" group, so docker-compose.yml
 # grants that GID to this container, the same way it does for cms-monitor.

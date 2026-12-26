@@ -52,7 +52,7 @@ function WiringEditor({
   };
   const options = graph.services.map((service) => ({ value: String(service.id), label: service.name }));
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <CommitSelectField
         label={copy.fields.from}
         value={String(wiring.from_service_id)}
@@ -128,7 +128,7 @@ export function EdgeInspector({
     const lane = graph.lanes.find((row) => row.id === firstId);
     const worker = graph.services.find((row) => row.id === secondId);
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
         <p className="text-sm text-foreground">
           {lane?.name ?? `#${firstId}`} {'->'} {worker?.name ?? `#${secondId}`}
         </p>

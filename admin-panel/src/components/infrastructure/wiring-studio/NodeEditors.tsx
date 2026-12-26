@@ -48,7 +48,7 @@ export function ServiceEditor({
     }));
   };
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <CommitTextField label={copy.fields.name} value={service.name} disabled={!canEdit} onCommit={(value): void => update({ name: value })} />
       <CommitSelectField
         label={copy.fields.role}
@@ -124,7 +124,7 @@ export function ExposureEditor({
     (service) => service.role !== 'Worker' || service.id === exposure.service_id,
   );
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <CommitSelectField
         label={copy.fields.service}
         value={String(exposure.service_id)}

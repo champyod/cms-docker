@@ -39,7 +39,7 @@ export function RankingCreditsForm({ copy, initialCredits }: RankingCreditsFormP
   };
 
   return (
-    <form onSubmit={(event) => void save(event)} className="space-y-4">
+    <form onSubmit={(event) => void save(event)} className="flex flex-col gap-4">
       <TextareaField
         id="ranking-credits"
         label={copy.field}

@@ -75,7 +75,7 @@ export function LaneInspector({
   const workers = graph.services.filter((service) => service.role === 'Worker');
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <CommitTextField label={copy.fields.name} value={lane.name} disabled={!canEdit} onCommit={(value): void => updateLane({ name: value })} />
       <CommitSelectField
         label={copy.lane.defaultFor}
@@ -113,7 +113,7 @@ export function LaneInspector({
         onCommit={(checked): void => updateLane({ enabled: checked })}
       />
 
-      <fieldset className="space-y-2">
+      <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium text-foreground">{copy.lane.workers}</legend>
         {workers.length === 0 && <p className="text-sm text-muted-foreground">—</p>}
         {workers.map((worker) => {
@@ -132,7 +132,7 @@ export function LaneInspector({
         })}
       </fieldset>
 
-      <fieldset className="space-y-3">
+      <fieldset className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <legend className="text-sm font-medium text-foreground">{copy.lane.rules}</legend>
           {canEdit && (
@@ -208,7 +208,7 @@ function selectorFields(rule: LaneRule, copy: StudioCopy, canEdit: boolean, onCh
 
 function RuleEditor({ rule, copy, canEdit, onChange, onRemove }: RuleEditorProps): React.JSX.Element {
   return (
-    <div className="space-y-2 rounded-lg border border-border p-3">
+    <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">#{rule.id}</span>
         {canEdit && (

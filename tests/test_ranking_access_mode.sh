@@ -32,10 +32,10 @@ check "an unknown stored value falls back to protected" \
     has "${RANKING}/src/access_mode.rs" 'unwrap_or\(Self::Protected\)'
 check "the gate asks the parser, not a raw string comparison" \
     has "${RANKING}/src/login/gate.rs" 'access_mode\(\)\.is_protected\(\)'
-check "the panel reads only exact public as public" \
-    has "${PANEL}/src/app/actions/rankingAppearance.ts" 'row\.access_mode === ACCESS_MODE_PUBLIC'
-check "the panel rejects an unknown access mode at write time" \
-    has "${PANEL}/src/app/actions/rankingAppearance.ts" 'accessMode must be public or protected'
+check "the panel contract closes the access mode to public and protected" \
+    has "${PANEL}/src/lib/api/contracts/ranking.ts" "rankingAccessModeSchema = z.enum\(\['public', 'protected'\]\)"
+check "the panel appearance contract reads the access mode through the closed parser" \
+    has "${PANEL}/src/lib/api/contracts/ranking.ts" 'accessMode: rankingAccessModeSchema'
 check "the migration normalises before it constrains" \
     has "${MIGRATION}" "SET \"access_mode\" = 'protected'"
 check "the database has the named check constraint" \

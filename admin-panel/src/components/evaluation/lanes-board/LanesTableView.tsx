@@ -73,7 +73,7 @@ export function LanesTableView({
   };
 
   return (
-    <Card className="space-y-3">
+    <Card className="flex flex-col gap-3">
       <Tabs
         items={[
           { id: 'lanes', label: copy.table.lanes },

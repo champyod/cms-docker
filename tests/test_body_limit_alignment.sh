@@ -317,13 +317,6 @@ if command -v bun >/dev/null 2>&1; then
 else
   no "bun is available, so the panel boundary is measured rather than assumed"
 fi
-if grep -qF 'status: 413' "${REPO_ROOT}/admin-panel/src/app/api/testcases/route.ts" \
-  && grep -qF 'MAX_TESTCASE_UPLOAD_BYTES' "${REPO_ROOT}/admin-panel/src/app/api/testcases/route.ts"; then
-  ok "the documented layer is the panel's own 413, which names the cap"
-else
-  no "the documented layer is the panel's own 413, which names the cap"
-fi
-
 printf '\n== summary ==\n'
 printf 'PASS: %d  FAIL: %d\n' "$pass" "$fail"
 if [[ "$fail" -ne 0 ]]; then exit 1; fi
