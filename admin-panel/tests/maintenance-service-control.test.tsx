@@ -11,12 +11,10 @@ const { boundMock, restartMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/api/contests', () => ({ getBoundContestId: boundMock }));
-vi.mock('@/app/actions/services', () => ({
+vi.mock('@/lib/api/services', () => ({
   getDeploymentMode: async () => ({ mode: 'img', resolved: true }),
   restartServices: restartMock,
   updateServer: async () => ({ success: true }),
-}));
-vi.mock('@/app/actions/docker-ops', () => ({
   pullLatestImages: async () => ({ success: true }),
   rebuildImages: async () => ({ success: true }),
 }));

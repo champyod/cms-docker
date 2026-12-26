@@ -3,8 +3,8 @@
 import { toast } from 'sonner';
 
 import { getDiscordNotificationSettings, saveDiscordNotificationSettings, sendTestDiscordAlert } from '@/app/actions/notifications';
-import { readConfigTomlValues, updateConfigTomlValues } from '@/app/actions/configTomlActions';
-import { restartServices } from '@/app/actions/services';
+import { readConfigTomlValues, updateConfigTomlValues } from '@/lib/api/configToml';
+import { restartServices } from '@/lib/api/services';
 import { listBackups, triggerManualBackup } from '@/lib/api/backups';
 import type { Confirm } from '@/hooks/useConfirm';
 import { buildConfigTomlUpdates, type ConfigTomlKey } from '@/lib/config-toml';

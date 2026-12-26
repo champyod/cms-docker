@@ -25,3 +25,4 @@ export * from './securityPatching';
 export * from './schedules';
 export * from './backups';
 export * from './restore';
+export * from './configToml';

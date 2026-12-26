@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { readConfigTomlValues, readDatabaseProfiles } from '@/app/actions/configTomlActions';
+import { readConfigTomlValues, readDatabaseProfiles } from '@/lib/api/configToml';
 import { CONFIG_TOML_FILE } from '@/lib/config-toml';
 import {
   configTomlKeys,
