@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T16:05:11.143Z",
+  "generatedAt": "2026-12-26T17:47:27.494Z",
   "waivers": [
     {
       "id": 2,
@@ -9744,6 +9744,17 @@
       "reason": "Go net/http fixes need Go 1.27.5 and x/net 0.64.0; Docker Compose 5.8.1 (Go 1.27.4, x/net 0.60.0), Trivy 0.77.0 (Go 1.27.4, x/net 0.62.0) and OSV-Scanner 2.8.1 (Go 1.27.3) still carry this CVE and no newer release rebuilds them - bump those image versions and drop this waiver when one does",
       "reviewBy": "2027-01-31T00:00:00.000Z",
       "createdAt": "2026-12-26T16:04:59.346Z",
+      "createdBy": 31,
+      "createdByName": "root",
+      "endedAt": null
+    },
+    {
+      "id": 888,
+      "source": "rootfs",
+      "match": "CVE-2025-47273",
+      "reason": "Trivy reads setuptools 70.3.0 from pip 26.3.1 vendored metadata (pip/_vendor/vendor.txt and bom.cdx.json), but pip does not bundle setuptools; the runtime venv carries setuptools 81.0.0 and pip 26.3.1 is the latest release, so this is a metadata false positive - drop this waiver when pip removes the stale entry",
+      "reviewBy": "2027-01-31T00:00:00.000Z",
+      "createdAt": "2026-12-26T17:47:25.635Z",
       "createdBy": 31,
       "createdByName": "root",
       "endedAt": null
