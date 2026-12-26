@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCheck, Eraser, Layers, Lock } from 'lucide-react';
 
-import { triggerSelectiveBackup } from '@/app/actions/backups';
+import { triggerSelectiveBackup } from '@/lib/api/backups';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { Stack } from '@/components/core/Layout';

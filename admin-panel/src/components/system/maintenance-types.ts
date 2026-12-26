@@ -1,9 +1,11 @@
 import type { SurfaceStatus } from '@/components/core/SurfaceState';
-import type { BackupArchive } from '@/app/actions/backupActions';
+import type { BackupArchiveFile } from '@/lib/api/contracts';
 import type { Dictionary } from '@/lib/dictionary';
 import type { Locale } from '@/lib/locales';
 
 export type MaintenanceToasts = Dictionary['toasts']['maintenance'];
+
+export type BackupArchive = BackupArchiveFile;
 
 export type Patch = (update: (previous: MaintenanceState) => MaintenanceState) => void;
 

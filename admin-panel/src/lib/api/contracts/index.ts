@@ -23,3 +23,4 @@ export * from './securityTls';
 export * from './securityWaf';
 export * from './securityPatching';
 export * from './schedules';
+export * from './backups';

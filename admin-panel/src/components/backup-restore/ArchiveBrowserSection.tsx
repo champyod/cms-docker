@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Archive, Download, RefreshCw, Trash2 } from 'lucide-react';
 
-import { deleteArchive, listArchives } from '@/app/actions/backups';
+import { deleteArchive, listArchives } from '@/lib/api/backups';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
@@ -22,8 +22,7 @@ import {
     formatDate,
     sortNewestFirst,
 } from '@/components/backup-restore/archive-browser-helpers';
-// Type-only: the runtime module pulls in node:fs and must stay out of the client bundle.
-import type { BackupArchive } from '@/lib/backup-archives';
+import type { BackupArchive } from '@/lib/api/contracts';
 
 export interface ArchiveBrowserSectionProps {
     readonly refreshToken: number;
