@@ -18,5 +18,10 @@
     "@types/react": "^19",
     "prisma": "^6.19.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.0",
+    "effect": "3.22.1",
+    "semver": "7.8.6"
   }
 }

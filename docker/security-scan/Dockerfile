@@ -11,7 +11,7 @@
 # (crazymax/diun) and posts to the translator this image serves in `diun-bridge` mode.
 
 FROM ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 AS trivy
-FROM ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde AS osv
+FROM ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612 AS osv
 
 FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
 
@@ -22,15 +22,21 @@ COPY --from=osv /osv-scanner /usr/local/bin/osv-scanner
 # curl). busybox-extras supplies httpd, which serves the Diun translator as a CGI; the base
 # busybox applet set does not include it. ca-certificates is what lets trivy reach ghcr.io
 # for the vulnerability database and osv-scanner reach api.osv.dev.
-# WHY every package names =<version> and nothing upgrades the base in-build: the repository is a live
-# index, so an unpinned add resolves to whatever it serves that day and an upgrade moves the base
-# forward — either way the same commit builds different bytes (F-9001). Each pin is the version
-# Alpine v3.22 serves for x86_64 and aarch64; one the repository no longer serves fails the add.
+# WHY every package names =<version>: the repository is a live index, so an unpinned add resolves to
+# whatever it serves that day and the same commit builds different bytes (F-9001). Base packages
+# whose published fixes the image has not picked up (busybox and openssl here) are named too, at
+# their fixed versions. Each pin is the version Alpine v3.22 serves for x86_64 and aarch64; one the
+# repository no longer serves fails the add.
 RUN apk add --no-cache \
-      busybox-extras=1.37.0-r21 \
+      busybox=1.37.0-r24 \
+      busybox-binsh=1.37.0-r24 \
+      busybox-extras=1.37.0-r24 \
       ca-certificates=20261020-r0 \
       curl=8.14.1-r4 \
       jq=1.8.2-r0 \
+      libcrypto3=3.5.10-r0 \
+      libssl3=3.5.10-r0 \
+      ssl_client=1.37.0-r24 \
       tzdata=2026f-r0
 
 COPY scan.sh /usr/local/bin/security-scan

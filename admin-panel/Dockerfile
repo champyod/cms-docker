@@ -3,7 +3,7 @@
 # fixes for 26.x/24.x/22.x only and EOL lines are affected by every one of them. 24 is the
 # active LTS (fixes to 2028-04). The readable tag stays for humans; the digest is what fixes
 # the bits, because a floating `node:20-bookworm-slim` can change under a build with no PR.
-FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS base
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS base
 WORKDIR /app
 
 # WHY bun + frozen lockfile: the committed bun.lock is the tree `bun audit`
@@ -31,7 +31,7 @@ COPY . .
 RUN bun run build
 
 # Production image, copy all the files and run next
-FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS release
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS release
 
 # Install Docker CLI, make and python3 to allow managing containers, running make
 # commands, and running `make env` (./cms config sync) from inside the container.
@@ -61,8 +61,8 @@ FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054f
 # containerd (43 MB), runc and docker-proxy anyway, plus the buildx/model/rootless
 # plugins the previous version of this file deleted afterwards. Installing the CLI
 # alone leaves nothing to delete and no daemon to scan.
-ARG DOCKER_CLI_VERSION=5:29.10.0-1~debian.12~bookworm
-ARG COMPOSE_VERSION=5.8.0-1~debian.12~bookworm
+ARG DOCKER_CLI_VERSION=5:29.10.2-1~debian.12~bookworm
+ARG COMPOSE_VERSION=5.8.1-1~debian.12~bookworm
 ARG DOCKER_GPG_DIGEST=1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
 RUN apt-get update && \
     apt-get -y dist-upgrade && \

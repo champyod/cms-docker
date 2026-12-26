@@ -6,7 +6,7 @@
 # it compiles the poller and the security signal and carries the audit and
 # exposure commands the other sidecars run.
 
-FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS build
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS build
 WORKDIR /app
 
 RUN apt-get update \
@@ -33,7 +33,7 @@ RUN ./node_modules/.bin/tsc -p tooling/src/scheduler/tsconfig.build.json
 # The runtime carries the compiled poller, the Prisma client it queries with and
 # the Docker CLI it launches backups through. The socket is mounted at run time,
 # never baked in. `make` is not installed: the poller runs no compose targets.
-FROM node:24-bookworm-slim@sha256:55fb5f5a527ea2c5c4a95f963e48ef90aa38c7b346054fdc8ee9957a2b55d205 AS release
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS release
 
 # WHY no in-build upgrade, and why every package names =<version>: it moves the base
 # forward, so the same commit builds different bytes than the build before it (F-9001). The pins
@@ -49,7 +49,7 @@ RUN apt-get update && \
 # tomorrow, and an advisory fix is neither reliably present nor reliably absent. The
 # poller needs the client only — it hands argv to the monitor over a mounted socket —
 # so the engine the script would also install has no caller here.
-ARG DOCKER_CLI_VERSION=5:29.10.1-1~debian.12~bookworm
+ARG DOCKER_CLI_VERSION=5:29.10.2-1~debian.12~bookworm
 ARG DOCKER_GPG_DIGEST=1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
 RUN install -m 0755 -d /etc/apt/keyrings && \
     curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc && \

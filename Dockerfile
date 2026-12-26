@@ -6,7 +6,7 @@
 # digest (Renovate's dockerfile manager) rather than by an in-build upgrade. An operator
 # override via --build-arg BASE_IMAGE=... must carry its own tag AND @sha256 digest; a bare
 # tag here would reintroduce the float this pin removes.
-ARG BASE_IMAGE=ubuntu:noble@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
+ARG BASE_IMAGE=ubuntu:noble@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
 
 # The ranking web server is a Rust binary. It is built in a stage of its own
 # because the runtime image must not carry a compiler: the same image also
@@ -53,7 +53,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         # cppreference-doc-en-html removed: ~500MB of offline C/C++ docs,
         # documentation-only, never used at runtime or during grading;
         # grading languages are unaffected.
-        curl=8.5.0-2ubuntu10.16
+        curl=8.5.0-2ubuntu10.17
         default-jdk-headless=2:1.21-75+exp1
         fp-compiler=3.2.2+dfsg-32
         ghc=9.4.7-3
@@ -72,7 +72,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         python3-venv=3.12.3-0ubuntu2.1
         rustc=1.75.0+dfsg0ubuntu1-0ubuntu7.4
         shared-mime-info=2.4-4
-        sudo=1.9.15p5-3ubuntu5.24.04.4
+        sudo=1.9.15p5-3ubuntu5.24.04.5
         wait-for-it=0.0~git20180723-1
         zip=3.0-13ubuntu0.3
     )
