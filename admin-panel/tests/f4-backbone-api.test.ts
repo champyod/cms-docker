@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { applyBackbone, dryRunBackbone } from '@/lib/api/backbone';
-import { loadBackboneGraph } from '@/lib/api/server/backbone';
+import { loadBackboneGraph, loadWiringStudioGraph } from '@/lib/api/server/backbone';
 import type { BackboneGraph } from '@/lib/api/contracts';
 
 vi.mock('next/headers', () => ({
@@ -129,5 +129,33 @@ describe('the backbone API loader and client calls', () => {
       graph: GRAPH,
     });
     expect(await applyBackbone(GRAPH)).toEqual({ success: false, error: 'graph changed, reload' });
+  });
+
+  it('falls back to the registry endpoints when the backbone route is not served yet', async () => {
+    fetchStub
+      .mockResolvedValueOnce(reply({ success: false, error: 'Not found' }, 404))
+      .mockResolvedValueOnce(
+        reply({
+          success: true,
+          registry: { services: GRAPH.services, wirings: [], exposures: GRAPH.exposures },
+          frontVhosts: [],
+        }),
+      );
+
+    expect(await loadWiringStudioGraph()).toEqual({
+      services: GRAPH.services,
+      wirings: [],
+      exposures: GRAPH.exposures,
+      lanes: [],
+      laneWorkers: [],
+      laneRules: [],
+      positions: {},
+    });
+    expect(fetchStub.mock.calls[1][0]).toBe('http://cms-admin-api:8889/api/services/wiring');
+  });
+
+  it('rethrows a backbone read failure that is not a missing route', async () => {
+    fetchStub.mockResolvedValue(reply({ success: false, error: 'Database down' }, 500));
+    await expect(loadWiringStudioGraph()).rejects.toThrow(/Database down|500/);
   });
 });

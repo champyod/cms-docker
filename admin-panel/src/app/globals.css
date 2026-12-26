@@ -855,3 +855,167 @@
 .source-code .hljs-strong {
   font-weight: 700;
 }
+
+@layer components {
+  .studio-canvas {
+    height: 620px;
+    min-height: 420px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+  }
+
+  .studio-canvas .react-flow {
+    --xy-background-color: var(--card);
+    --xy-minimap-background-color: var(--card);
+    --xy-controls-button-background-color: var(--card);
+    --xy-controls-button-background-color-hover: var(--muted);
+    --xy-controls-button-color: var(--foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-edge-label-background-color: var(--card);
+  }
+
+  .studio-node {
+    width: 184px;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: var(--card);
+    color: var(--card-foreground);
+    padding: 0.55rem 0.7rem;
+    box-shadow: none;
+    transition:
+      transform 160ms cubic-bezier(0.2, 0, 0.38, 0.9),
+      box-shadow 160ms cubic-bezier(0.2, 0, 0.38, 0.9);
+  }
+
+  .studio-node[data-tier="exposure"] {
+    border-left: 3px solid var(--primary);
+  }
+
+  .studio-node[data-tier="service"] {
+    border-left: 3px solid var(--foreground);
+  }
+
+  .studio-node[data-tier="lane"] {
+    border-left: 3px solid var(--success);
+  }
+
+  .studio-node[data-tier="worker"] {
+    border-left: 3px solid var(--warning);
+  }
+
+  .studio-node[data-selected="true"] {
+    transform: translate(-2px, -2px);
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+    box-shadow: 4px 4px 0 0 color-mix(in oklab, var(--foreground) 16%, transparent);
+  }
+
+  .studio-node[data-enabled="false"] {
+    opacity: 0.65;
+  }
+
+  .studio-node-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .studio-node-off {
+    color: var(--destructive);
+  }
+
+  .studio-node-label {
+    margin-top: 0.15rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .studio-node-sub,
+  .studio-node-live,
+  .studio-node-meta {
+    font-size: 0.7rem;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .studio-node-live[data-online="true"] {
+    color: var(--success);
+  }
+
+  .studio-handle {
+    width: 8px !important;
+    height: 8px !important;
+    background: var(--muted-foreground);
+    border: 1px solid var(--card);
+  }
+
+  .studio-edge-base {
+    stroke: var(--muted-foreground);
+    stroke-width: 1.5;
+  }
+
+  .studio-edge[data-kind="wiring"] .studio-edge-base {
+    stroke: var(--primary);
+  }
+
+  .studio-edge[data-kind="lane_worker"] .studio-edge-base {
+    stroke: var(--success);
+  }
+
+  .studio-edge[data-kind="exposure"] .studio-edge-base {
+    stroke: var(--foreground);
+  }
+
+  .studio-edge[data-kind="spillover"] .studio-edge-base {
+    stroke-dasharray: 6 4;
+  }
+
+  .studio-edge[data-selected="true"] .studio-edge-base {
+    stroke-width: 2.5;
+  }
+
+  .studio-edge-flow {
+    stroke: var(--primary);
+    stroke-width: 2;
+    animation: wiring-studio-flow 1.2s linear infinite;
+  }
+
+  .wiring-inspector {
+    position: fixed;
+    top: 5rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: min(22rem, calc(100vw - 2rem));
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+    color: var(--card-foreground);
+    padding: 1rem;
+    box-shadow: 4px 4px 0 0 color-mix(in oklab, var(--foreground) 14%, transparent);
+    z-index: 40;
+  }
+}
+
+@keyframes wiring-studio-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-node {
+    transition: none;
+  }
+
+  .studio-edge-flow {
+    animation: none;
+  }
+}
