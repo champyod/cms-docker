@@ -27,3 +27,5 @@ export * from './backups';
 export * from './restore';
 export * from './configToml';
 export * from './containers';
+export * from './monitor';
+export * from './notifications';
