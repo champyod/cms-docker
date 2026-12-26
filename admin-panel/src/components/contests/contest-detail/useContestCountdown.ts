@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
 import { getContestCountdown } from '@/lib/api/contests';
-import type { ContestCountdownData } from '@/lib/queries/contest-detail';
+import type { ContestCountdownData } from '@/lib/api/contracts';
 import {
   COUNTDOWN_THRESHOLD_UNITS,
   DEFAULT_COUNTDOWN_THRESHOLD,

@@ -15,18 +15,10 @@ beforeAll(() => {
 });
 
 afterEach(() => {
-  vi.doUnmock('@/lib/auth');
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.stubEnv('AUTH_SECRET', 'base-path-suite-secret');
 });
-
-/** A session cookie the proxy accepts, for the cases whose subject is routing rather than auth. */
-async function mintSessionCookie(): Promise<string> {
-  vi.resetModules();
-  const { encrypt, SESSION_COOKIE_NAME } = await import('@/lib/session-token');
-  const token = await encrypt({ userId: '2', username: 'CCYod', iat: Math.floor(Date.now() / 1000) });
-  return `${SESSION_COOKIE_NAME}=${token}`;
-}
 
 async function loadBasePath(basePath: string): Promise<typeof import('@/lib/base-path')> {
   vi.stubEnv('NEXT_PUBLIC_BASE_PATH', basePath);
@@ -62,14 +54,16 @@ async function buildRequest(
 async function loadProxy(basePath: string): Promise<typeof import('@/proxy')> {
   vi.stubEnv('NEXT_PUBLIC_BASE_PATH', basePath);
   vi.resetModules();
-  vi.doMock('@/lib/auth', () => ({ slideSessionCookie: async (): Promise<void> => undefined }));
   return await import('@/proxy');
 }
 
 async function loadSignoutRoute(basePath: string): Promise<typeof import('@/app/[locale]/auth/signout/route')> {
   vi.stubEnv('NEXT_PUBLIC_BASE_PATH', basePath);
   vi.resetModules();
-  vi.doMock('@/lib/auth', () => ({ deleteSession: async (): Promise<void> => undefined }));
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ success: true }), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  })));
   return await import('@/app/[locale]/auth/signout/route');
 }
 
@@ -83,24 +77,15 @@ function locationPathname(response: Response): string {
   return pathnameOf(location);
 }
 
-/** Runs the signout POST and translates the thrown redirect the way the framework does, so the
- * path under test is the one the browser would be sent to. The sign-out only answers a same-origin
- * POST, so the request carries the Origin and Host a browser would send with it. */
+/** Runs the signout POST and reads the Location it emits. */
 async function signoutLocation(locale: string, basePath: string): Promise<string> {
   const route = await loadSignoutRoute(basePath);
-  const { isRedirectError } = await import('next/dist/client/components/redirect-error');
-  const { getURLFromRedirectError } = await import('next/dist/client/components/redirect');
   const request = await buildRequest(`/${locale}/auth/signout`, basePath, {
     method: 'POST',
     headers: { origin: ORIGIN, host: 'localhost:3000' },
   });
-  try {
-    await route.POST(request, { params: Promise.resolve({ locale }) });
-  } catch (error) {
-    if (!isRedirectError(error)) throw error;
-    return pathnameOf(getURLFromRedirectError(error));
-  }
-  throw new Error('signout route did not redirect');
+  const response = await route.POST(request, { params: Promise.resolve({ locale }) });
+  return locationPathname(response);
 }
 
 describe('withBasePath', () => {
@@ -162,8 +147,11 @@ describe('proxy locale redirect', () => {
 
     // A session, because this asserts the locale logic does not re-prefix — not that an
     // unauthenticated request is served; the proxy gate now sends that to the login.
-    const cookie = await mintSessionCookie();
-    const response = await proxy(await buildRequest('/beta/en/dashboard', BETA_BASE_PATH, { cookie }));
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"success":true}', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })));
+    const response = await proxy(await buildRequest('/beta/en/dashboard', BETA_BASE_PATH, { cookie: 'session=live' }));
 
     expect(response.status).toBe(200);
     expect(response.headers.get('location')).toBeNull();

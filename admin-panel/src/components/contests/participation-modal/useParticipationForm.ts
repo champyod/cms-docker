@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { getParticipationDetails, updateParticipation } from '@/lib/api/participations';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 
 export interface ParticipationFormData {
   team_id: number | null;

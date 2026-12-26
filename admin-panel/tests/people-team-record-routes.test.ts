@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { buildTeamTabs, teamDescription, teamHeading } from '@/app/[locale]/(authenticated)/people/teams/[id]/layout';
 import LegacyTeamsPage from '@/app/[locale]/(authenticated)/teams/page';
 import LegacyTeamDetailPage from '@/app/[locale]/(authenticated)/teams/[id]/page';
-import type { TeamSummary } from '@/lib/people-read-model-types';
+import type { TeamSummary } from '@/lib/api/contracts';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import { AuthorizationError, requirePermission } from '@/lib/server/authorization';
 
@@ -22,10 +22,6 @@ vi.mock('@/lib/server/authorization', () => ({
       this.status = status;
     }
   },
-}));
-
-vi.mock('@/lib/people-read-models', () => ({
-  getTeamSummary: vi.fn(),
 }));
 
 vi.mock('@/i18n', () => ({ getDictionary: vi.fn() }));

@@ -1,5 +1,6 @@
 import type { RouteId } from '@/lib/navigation/types';
-import type { AuditResult } from './audit';
+
+export type AuditResult = 'success' | 'failure';
 
 // Why explicit verbs, not keyword matching: lib/audit.ts already flags
 // destructive verbs for display; push alerts are reserved for actions that

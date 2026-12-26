@@ -1,8 +1,8 @@
 'use client';
 
 import { SaveButton } from '@/components/core/SaveButton';
-import type { ContestData } from '@/lib/contests-repo';
-import type { ContestOverviewData } from '@/lib/queries/contest-detail';
+import type { ContestData } from '@/lib/contest-validation';
+import type { ContestOverviewData } from '@/lib/api/contracts';
 import { ContestStatusCard } from './ContestStatusCard';
 import {
   toOverviewFormState,

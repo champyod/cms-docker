@@ -52,11 +52,15 @@ export const contestDetailSummaryResponseSchema = contestDetailSummarySchema.ext
   success: z.literal(true),
 });
 
+export type ContestDetailSummary = z.infer<typeof contestDetailSummarySchema>;
+
 export const contestOverviewResponseSchema = z.object({
   success: z.literal(true),
   contest: contestDetailSummarySchema,
   permissionKeys,
 });
+
+export type ContestOverviewData = Omit<z.infer<typeof contestOverviewResponseSchema>, 'success'>;
 
 export const contestTaskRowSchema = z.object({
   id: z.number().int(),
@@ -75,6 +79,8 @@ export const contestTasksDataSchema = z.object({
 export const contestTasksResponseSchema = contestTasksDataSchema.extend({
   success: z.literal(true),
 });
+
+export type ContestTasksData = Omit<z.infer<typeof contestTasksResponseSchema>, 'success'>;
 
 export const contestParticipantRowSchema = z.object({
   id: z.number().int(),
@@ -115,6 +121,8 @@ export const contestParticipantsDataSchema = z.object({
 export const contestParticipantsResponseSchema = contestParticipantsDataSchema.extend({
   success: z.literal(true),
 });
+
+export type ContestParticipantsData = Omit<z.infer<typeof contestParticipantsResponseSchema>, 'success'>;
 
 export const contestRosterStateSchema = z.enum(['inherited', 'registerable', 'blocked']);
 
@@ -161,6 +169,9 @@ export const contestSettingsDataSchema = z.object({
   permissionKeys,
 });
 
+export type ContestSettingsFields = z.infer<typeof contestSettingsFieldsSchema>;
+export type ContestSettingsData = Omit<z.infer<typeof contestSettingsDataSchema>, 'success'>;
+
 export const contestSettingsResponseSchema = contestSettingsDataSchema.extend({
   success: z.literal(true),
 });
@@ -178,6 +189,8 @@ export const contestCountdownDataSchema = z.object({
 export const contestCountdownResponseSchema = contestCountdownDataSchema.extend({
   success: z.literal(true),
 });
+
+export type ContestCountdownData = Omit<z.infer<typeof contestCountdownResponseSchema>, 'success'>;
 
 export const contestEditFieldsSchema = z.object({
   id: z.number().int(),

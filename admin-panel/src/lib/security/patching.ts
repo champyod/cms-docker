@@ -1,5 +1,3 @@
-import type { security_findings, security_waivers } from '@prisma/client';
-
 import type { SortDirection } from '@/lib/list-sorting';
 import { isReachability, type Reachability } from '@/lib/security/kernel-reachability';
 
@@ -18,8 +16,8 @@ export type PatchingSeverity = (typeof PATCHING_SEVERITIES)[number];
  * be.
  *
  * WHY it lives here and not in the ingest module: the waiver gate validates the committed export
- * against the same ceiling, and it must stay free of `@prisma/client` (it runs in a CI job that
- * generates no client), so the one number cannot live in a module that imports Prisma.
+ * against the same ceiling, and it must stay free of the database client (it runs in a CI job
+ * that generates no client), so the one number cannot live in a module that imports Prisma.
  */
 export const MAX_FINDING_KEY_LENGTH = 200;
 
@@ -314,8 +312,8 @@ export interface PatchingListState extends PatchingState {
  * demanding the operator reproduce the producer's whole key.
  */
 export function waiverCovers(
-  waiver: Pick<security_waivers, 'source' | 'match' | 'ended_at'>,
-  finding: Pick<security_findings, 'source' | 'key' | 'title'>,
+  waiver: { readonly source: string; readonly match: string; readonly ended_at: string | Date | null },
+  finding: { readonly source: string; readonly key: string; readonly title: string | null },
 ): boolean {
   if (waiver.ended_at !== null) return false;
   if (waiver.source !== finding.source) return false;
@@ -329,8 +327,13 @@ export function waiverCovers(
  * itself still counts on the overview.
  */
 export function waiverStateFor(
-  finding: Pick<security_findings, 'source' | 'key' | 'title'>,
-  waivers: readonly Pick<security_waivers, 'source' | 'match' | 'ended_at' | 'review_by'>[],
+  finding: { readonly source: string; readonly key: string; readonly title: string | null },
+  waivers: readonly {
+    readonly source: string;
+    readonly match: string;
+    readonly ended_at: string | Date | null;
+    readonly review_by: Date;
+  }[],
   now: Date,
 ): WaiverState {
   let expired: string | null = null;
@@ -350,7 +353,7 @@ export function waiverStateFor(
 }
 
 export function isWaiverExpired(
-  waiver: Pick<security_waivers, 'ended_at' | 'review_by'>,
+  waiver: { readonly ended_at: string | Date | null; readonly review_by: Date },
   now: Date,
 ): boolean {
   return waiver.ended_at === null && waiver.review_by.getTime() < now.getTime();
@@ -371,7 +374,7 @@ export function isWaiverExpired(
  */
 export function buildPatchingCards(
   counts: PatchingFindingCounts,
-  waivers: readonly Pick<security_waivers, 'ended_at' | 'review_by'>[],
+  waivers: readonly { readonly ended_at: string | Date | null; readonly review_by: Date }[],
   now: Date,
 ): PatchingCards {
   // Reachability is information, not a waiver: unresolvedCves counts every CVE row, reachable or not.

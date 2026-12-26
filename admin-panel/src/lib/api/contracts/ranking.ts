@@ -230,6 +230,8 @@ export const rankingHideSourceSchema = z.union([
   z.object({ source: z.literal('participation') }),
 ]);
 
+export type RankingHideSource = z.infer<typeof rankingHideSourceSchema>;
+
 export const rankingHideSchema = z.object({
   id: z.string(),
   targetKind: z.string(),

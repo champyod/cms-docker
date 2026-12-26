@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const captchaProviderSchema = z.enum(['turnstile', 'hcaptcha', 'recaptcha']);
 
+export type CaptchaProvider = z.infer<typeof captchaProviderSchema>;
+
 export const captchaStateSchema = z.object({
   success: z.literal(true),
   required: z.boolean(),

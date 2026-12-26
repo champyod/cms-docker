@@ -12,7 +12,7 @@ import { ContestList } from '@/components/contests/ContestList';
 import { LimitsTab as TaskLimitsTab, TokensTab as TaskTokensTab } from '@/components/tasks/task-modal-sections';
 import { TaskList } from '@/components/tasks/TaskList';
 import type { ContestFormData } from '@/components/contests/contest-modal/types';
-import type { TaskData } from '@/app/actions/tasks';
+import type { TaskData } from '@/lib/api/contracts';
 
 const mocks = vi.hoisted(() => ({ listLimitTargets: vi.fn(), push: vi.fn() }));
 

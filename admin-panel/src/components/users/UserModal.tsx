@@ -13,7 +13,7 @@ import { toast } from 'sonner';
 import { getFieldAccess, stripDisallowedFields } from '@/lib/field-permissions';
 import type { Dictionary } from '@/lib/dictionary';
 import { normalizeLanguageCode } from '@/lib/constants/languages';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 import type { SafeUser } from '@/lib/api/contracts';
 
 import { EMPTY_USER_FORM, formFromUser, type UserFormState } from './userFormState';

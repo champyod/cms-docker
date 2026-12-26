@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getTeams } from '@/lib/api/teams';
 import { PASSWORD_CONFIG, USERNAME_CONFIG, type GeneratorConfig } from '@/lib/credential-template';
 import { downloadCsvFile } from '@/lib/csv-download';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 import { collectCredentialUpdates, regenerateCredentials, submitCredentialUpdates } from './bulkEditActions';
 import type { BatchFailure, ContestOption, RegenerateMode, SelectedUser } from './bulkEditActions';
 import { useBulkReveal } from './useBulkReveal';

@@ -1,5 +1,5 @@
 import { hasEffectivePermission } from '@/lib/permission-engine';
-import type { PermissionKey } from '@/lib/permissions';
+import type { PermissionKey } from '@/lib/permission-engine';
 import type { RouteDescriptor } from '@/lib/navigation/types';
 
 function permitsAll(

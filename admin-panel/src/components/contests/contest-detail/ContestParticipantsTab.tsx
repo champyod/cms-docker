@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { ContestParticipantsData } from '@/lib/queries/contest-detail';
+import type { ContestParticipantsData } from '@/lib/api/contracts';
 import { ParticipantModal } from '../ParticipantModal';
 import { ParticipationModal } from '../ParticipationModal';
 import { TeamBulkAddModal } from '../TeamBulkAddModal';

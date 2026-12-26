@@ -9,11 +9,10 @@ import { Button } from '@/components/core/Button';
 import { CaptchaWidget } from '@/components/core/CaptchaWidget';
 import { Lock, User, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { fetchCaptchaState as loadCaptchaState, submitLogin } from '@/lib/api/auth';
-import type { LoginFailure } from '@/lib/api/contracts';
+import type { CaptchaProvider, LoginFailure } from '@/lib/api/contracts';
 import { AuthBackground } from '@/components/core/PageBackground';
 import { Stack } from '@/components/core/Layout';
 import { Text } from '@/components/core/Typography';
-import type { CaptchaProvider } from '@/lib/captcha';
 import { sanitizeNextPath } from '@/lib/auth/authCoordinator';
 
 const CAPTCHA_SCRIPTS: Record<CaptchaProvider, string> = {

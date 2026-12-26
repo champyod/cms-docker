@@ -5,7 +5,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { Button } from './Button';
 import { PasswordFieldWithGenerator } from './PasswordFieldWithGenerator';
 import { cn } from '@/lib/utils';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 
 export interface PasswordRevealState {
   state: 'none' | 'plaintext' | 'bcrypt';

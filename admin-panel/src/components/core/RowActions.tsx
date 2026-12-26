@@ -7,7 +7,7 @@ import { Button, type ButtonVariantInput } from '@/components/core/Button';
 import { cn } from '@/lib/utils';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 import type { Dictionary } from '@/lib/dictionary';
-import type { PermissionKey } from '@/lib/permissions';
+import type { PermissionKey } from '@/lib/permission-engine';
 
 export interface RowAction {
   readonly key: string;

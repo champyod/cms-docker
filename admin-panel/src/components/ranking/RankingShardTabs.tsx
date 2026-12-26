@@ -1,6 +1,6 @@
 import { Tabs } from '@/components/core/Tabs';
 import type { Dictionary } from '@/lib/dictionary';
-import type { RankingShard } from '@/lib/ranking-shards';
+import type { RankingShard } from '@/lib/api/contracts';
 
 export interface RankingShardTabsProps {
   readonly shards: readonly RankingShard[];

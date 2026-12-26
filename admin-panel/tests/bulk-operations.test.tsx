@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, sep } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 
@@ -49,7 +48,7 @@ import type { UserListRows } from '@/components/users/useUserListRows';
 import en from '@/dictionaries/en.json';
 import { interpolate } from '@/lib/interpolate';
 import type { RankingOverride } from '@/lib/api/contracts';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 const OVERRIDE_COPY = en.ranking.overrides;
 const TASK_COPY = en.tasks.contestTasks;
@@ -361,45 +360,6 @@ describe('team membership day-two action', () => {
 });
 
 describe('one write implementation per surface', () => {
-  function filesUnder(directory: string): string[] {
-    return readdirSync(directory).flatMap((entry) => {
-      const path = join(directory, entry);
-      return statSync(path).isDirectory() ? filesUnder(path) : [path];
-    });
-  }
-
-  function sourceFilesUnder(directory: string): string[] {
-    return filesUnder(directory).filter((file) => /\.(ts|tsx)$/.test(file));
-  }
-
-  function isInside(file: string, directory: string): boolean {
-    const normalized = file.split(sep).join('/');
-    return normalized.startsWith(`${directory}/`);
-  }
-
-  const WRITE_CALL = /ranking_overrides\.(create|createMany|update|updateMany|upsert|delete|deleteMany)\b/;
-
-  it('keeps the only ranking-override write inside the shared panel-action module', () => {
-    const offenders = sourceFilesUnder('src').filter(
-      (file) => !isInside(file, 'src/lib/panel-actions') && WRITE_CALL.test(readFileSync(file, 'utf8')),
-    );
-    expect(offenders).toEqual([]);
-  });
-
-  it('routes every bulk-capable panel surface through the shared module', () => {
-    const consumers = [
-      'src/app/actions/rankingOverrides.ts',
-      'src/app/actions/contest-accounts.ts',
-      'src/app/actions/contest-tasks.ts',
-      'src/app/actions/team-members.ts',
-      'src/lib/services/contests.ts',
-      'src/app/api/contest-usernames/route.ts',
-    ];
-    for (const file of consumers) {
-      expect(readFileSync(file, 'utf8'), file).toContain('@/lib/panel-actions');
-    }
-  });
-
   it('names every string the bulk surfaces render in both dictionaries', () => {
     const th = JSON.parse(readFileSync('src/dictionaries/th.json', 'utf8')) as Record<string, unknown>;
     const keys = [

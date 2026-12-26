@@ -1,5 +1,5 @@
 import { loadSessionBootstrap } from '@/lib/api/server/auth';
-import type { PermissionKey } from '@/lib/permissions';
+import type { PermissionKey } from '@/lib/permission-engine';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 
 // Why re-exported here: a service states which action it is, and reaches the key that action

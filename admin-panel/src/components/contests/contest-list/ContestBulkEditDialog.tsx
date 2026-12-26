@@ -6,7 +6,7 @@ import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { apiClient } from '@/lib/apiClient';
-import type { ContestData } from '@/lib/contests-repo';
+import type { ContestData } from '@/lib/contest-validation';
 import { toZoneInstants } from '../contest-modal/contestFormMappers';
 
 type SwitchState = 'unchanged' | 'on' | 'off';

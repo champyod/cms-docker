@@ -4,7 +4,7 @@ import { Button } from '@/components/core/Button';
 import { Dialog } from '@/components/core/Dialog';
 import { Input } from '@/components/core/Input';
 import type { Dictionary } from '@/lib/dictionary';
-import type { BulkWaiveResult } from '@/lib/panel-actions/patching-bulk-waive';
+import type { BulkWaiveResult } from '@/lib/api/contracts';
 import { useBulkWaive, type BulkWaiveController, type BulkWaiveCopy } from './useBulkWaive';
 
 type PatchingCopy = Dictionary['security']['patching'];

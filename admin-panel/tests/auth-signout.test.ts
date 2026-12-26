@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '@/lib/locales';
@@ -6,8 +6,6 @@ import { ROUTE_REGISTRY, visibleRoutes } from '@/lib/navigation/registry';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { NavigationSurface } from '@/lib/navigation/types';
 
-type CookieDeleteOptions = { readonly name?: string; readonly path?: string };
-type CookieStore = { readonly delete: (options: CookieDeleteOptions) => void };
 type SignoutRoute = typeof import('@/app/[locale]/auth/signout/route');
 
 const ORIGIN = 'http://localhost:3000';
@@ -15,137 +13,85 @@ const PALETTE_SOURCE = readFileSync(
   join(__dirname, '..', 'src', 'components', 'palette', 'CommandPalette.tsx'),
   'utf8',
 );
-/** A session cookie signed with the suite's pinned secret, for cases whose subject is not auth. */
-async function mintSessionCookie(): Promise<string> {
-  vi.resetModules();
-  const { encrypt, SESSION_COOKIE_NAME } = await import('@/lib/session-token');
-  const token = await encrypt({ userId: '2', username: 'CCYod', iat: Math.floor(Date.now() / 1000) });
-  return `${SESSION_COOKIE_NAME}=${token}`;
-}
 
 const NAVIGATION_SURFACES: readonly NavigationSurface[] = [
   'sidebar', 'mobile-primary', 'mobile-more', 'palette',
   'search', 'shortcuts', 'tabs', 'breadcrumbs',
 ];
 
-beforeAll(() => {
-  // Pinned so the auth module takes the configured-secret branch and the suite emits no warning
-  vi.stubEnv('AUTH_SECRET', 'auth-signout-suite-fixture-secret');
-});
-
-afterAll(() => {
-  vi.unstubAllEnvs();
-});
-
-function createCookieRecorder(): { deletes: CookieDeleteOptions[]; store: CookieStore } {
-  const deletes: CookieDeleteOptions[] = [];
-  const store: CookieStore = {
-    delete: (options) => {
-      deletes.push(options);
-    },
-  };
-  return { deletes, store };
+interface SignoutCall {
+  readonly response: Response;
+  readonly fetchMock: ReturnType<typeof vi.fn>;
 }
 
-function mockPrisma(): void {
-  vi.doMock('@/lib/prisma', () => ({
-    prisma: {
-      admins: { findUnique: vi.fn(async () => ({ username: 'ada', enabled: false })) },
-    },
+async function callSignout(
+  locale: string,
+  headers: Record<string, string> = {
+    origin: ORIGIN,
+    host: 'localhost:3000',
+    cookie: 'session=next-token; cms_refresh=refresh-token',
+  },
+): Promise<SignoutCall> {
+  const setCookies = [
+    'cms_refresh=; Path=/; Max-Age=0',
+    'session=; Path=/; Max-Age=0',
+  ];
+  const responseHeaders = new Headers({ 'content-type': 'application/json' });
+  for (const cookie of setCookies) responseHeaders.append('set-cookie', cookie);
+  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ success: true }), {
+    status: 200,
+    headers: responseHeaders,
   }));
-}
-
-async function loadSignoutRoute(store: CookieStore): Promise<SignoutRoute> {
+  vi.stubGlobal('fetch', fetchMock);
   vi.resetModules();
-  vi.doUnmock('@/lib/auth');
-  mockPrisma();
-  vi.doMock('next/headers', () => ({ cookies: async () => store }));
-  return await import('@/app/[locale]/auth/signout/route');
-}
-
-async function loadSignoutRouteOverSpyingAuth(): Promise<{ route: SignoutRoute; deleteSession: () => Promise<void> }> {
-  vi.resetModules();
-  const deleteSession = vi.fn(async () => undefined);
-  vi.doMock('@/lib/auth', () => ({ deleteSession }));
-  vi.doMock('next/headers', () => ({
-    cookies: async () => {
-      throw new Error('the signout route must clear the cookie through deleteSession');
-    },
-  }));
-  return { route: await import('@/app/[locale]/auth/signout/route'), deleteSession };
-}
-
-async function callSignout(route: SignoutRoute, locale: string) {
+  const route: SignoutRoute = await import('@/app/[locale]/auth/signout/route');
   const { NextRequest } = await import('next/server');
-  const { isRedirectError } = await import('next/dist/client/components/redirect-error');
-  const { getURLFromRedirectError, getRedirectStatusCodeFromError } = await import(
-    'next/dist/client/components/redirect'
-  );
-  // The sign-out answers only a same-origin POST, so the request carries what a browser sends with
-  // the confirmation form: the Origin and the Host the panel was reached on.
   const request = new NextRequest(new URL(`/${locale}/auth/signout`, ORIGIN), {
     method: 'POST',
-    headers: { origin: ORIGIN, host: 'localhost:3000' },
+    headers,
   });
-  try {
-    return await route.POST(request, { params: Promise.resolve({ locale }) });
-  } catch (error) {
-    // The route delegates to Next's `redirect()`, which signals the target by throwing rather
-    // than by returning a Response. The framework catches that throw and turns it into a
-    // Location header, so the harness reproduces that translation to stay framework-faithful.
-    if (!isRedirectError(error)) throw error;
-    return new Response(null, {
-      status: getRedirectStatusCodeFromError(error),
-      headers: { location: getURLFromRedirectError(error) },
-    });
-  }
+  const response = await route.POST(request, { params: Promise.resolve({ locale }) });
+  return { response, fetchMock };
 }
 
-function redirectPathname(headers: Headers): string {
-  const location = headers.get('location');
+function redirectPathname(response: Response): string {
+  const location = response.headers.get('location');
   if (location === null) throw new Error('signout response carried no Location header');
-  // The Location is host-relative, so resolve it against the origin to inspect its pathname.
   return new URL(location, ORIGIN).pathname;
 }
 
+function clearedCookies(response: Response): string[] {
+  return response.headers.getSetCookie();
+}
+
+beforeEach(() => {
+  vi.unstubAllGlobals();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('signout locale resolution', () => {
   it.each([...SUPPORTED_LOCALES])('keeps the supported locale %s', async (locale: Locale) => {
-    const { deletes, store } = createCookieRecorder();
-    const route = await loadSignoutRoute(store);
-
-    const response = await callSignout(route, locale);
-
-    expect(redirectPathname(response.headers)).toBe(`/${locale}/auth/login`);
-    expect(deletes).toHaveLength(1);
+    const { response } = await callSignout(locale);
+    expect(redirectPathname(response)).toBe(`/${locale}/auth/login`);
+    expect(clearedCookies(response).some((cookie) => cookie.startsWith('session=;'))).toBe(true);
   });
 
   it.each(['fr', 'EN', 'e', 'en-GB', ''])(
     'falls back to DEFAULT_LOCALE for the unresolved segment %j',
-    async (candidate: string) => {
-      const { deletes, store } = createCookieRecorder();
-      const route = await loadSignoutRoute(store);
-
-      const response = await callSignout(route, candidate);
-
-      expect(redirectPathname(response.headers)).toBe(`/${DEFAULT_LOCALE}/auth/login`);
-      expect(deletes).toHaveLength(1);
+    async (candidate) => {
+      const { response } = await callSignout(candidate);
+      expect(redirectPathname(response)).toBe(`/${DEFAULT_LOCALE}/auth/login`);
+      expect(clearedCookies(response).some((cookie) => cookie.startsWith('session=;'))).toBe(true);
     },
   );
 
-  it('redirects rather than renders, with a relative Location that leaks no host', async () => {
-    const { store } = createCookieRecorder();
-    const route = await loadSignoutRoute(store);
-
-    const response = await callSignout(route, 'th');
-
+  it('redirects rather than renders, with a same-origin Location', async () => {
+    const { response } = await callSignout('th');
     expect(response.status).toBe(307);
-    const location = response.headers.get('location');
-    if (location === null) throw new Error('signout response carried no Location header');
-    // A host-relative Location is what keeps the server's bind hostname (which Next derives
-    // independently of the Host header) out of the browser URL bar.
-    expect(new URL(location, ORIGIN).origin).toBe(ORIGIN);
-    expect(location.startsWith('/')).toBe(true);
-    expect(location).not.toMatch(/^https?:\/\//);
+    expect(new URL(response.headers.get('location') ?? '', ORIGIN).origin).toBe(ORIGIN);
   });
 
   it('pins the default locale as a member of the supported set', () => {
@@ -153,32 +99,63 @@ describe('signout locale resolution', () => {
   });
 });
 
-describe('signout cookie clear', () => {
-  it('deletes the session cookie with the path it was written with', async () => {
-    const { deletes, store } = createCookieRecorder();
-    const route = await loadSignoutRoute(store);
+describe('signout clears both the panel and the admin API session', () => {
+  it('posts to the admin API logout with the request cookie and relays its cleared cookies', async () => {
+    const { response, fetchMock } = await callSignout('en');
 
-    await callSignout(route, 'en');
-
-    expect(deletes).toEqual([{ name: 'session', path: '/' }]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url.endsWith('/api/auth/logout')).toBe(true);
+    expect(init.method).toBe('POST');
+    expect((init.headers as Record<string, string>).Cookie).toBe(
+      'session=next-token; cms_refresh=refresh-token',
+    );
+    const cookies = clearedCookies(response);
+    expect(cookies.some((cookie) => cookie.startsWith('cms_refresh=;'))).toBe(true);
+    expect(cookies.some((cookie) => cookie.startsWith('session=;') && cookie.includes('Path=/'))).toBe(true);
   });
 
-  it('clears the cookie for an unresolved locale too', async () => {
-    const { deletes, store } = createCookieRecorder();
-    const route = await loadSignoutRoute(store);
-
-    await callSignout(route, 'xx');
-
-    expect(deletes).toEqual([{ name: 'session', path: '/' }]);
+  it('clears the local session cookie with the path it was written with', async () => {
+    const { response } = await callSignout('en');
+    const localCookie = clearedCookies(response).find((cookie) => cookie.startsWith('session=;'));
+    expect(localCookie).toBeDefined();
+    expect(localCookie).toContain('Path=/');
+    expect(localCookie).toContain('Expires=Thu, 01 Jan 1970');
   });
 
-  it('routes the clear through deleteSession instead of its own cookie literal', async () => {
-    const { route, deleteSession } = await loadSignoutRouteOverSpyingAuth();
+  it('still clears the local cookie when the admin API logout cannot be reached', async () => {
+    vi.resetModules();
+    const fetchMock = vi.fn(async () => {
+      throw new Error('connect ECONNREFUSED');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const route: SignoutRoute = await import('@/app/[locale]/auth/signout/route');
+    const { NextRequest } = await import('next/server');
+    const response = await route.POST(
+      new NextRequest(new URL('/en/auth/signout', ORIGIN), {
+        method: 'POST',
+        headers: { origin: ORIGIN, host: 'localhost:3000', cookie: 'session=next-token' },
+      }),
+      { params: Promise.resolve({ locale: 'en' }) },
+    );
+    expect(redirectPathname(response)).toBe('/en/auth/login');
+    expect(clearedCookies(response).some((cookie) => cookie.startsWith('session=;'))).toBe(true);
+  });
 
-    const response = await callSignout(route, 'th');
-
-    expect(deleteSession).toHaveBeenCalledTimes(1);
-    expect(redirectPathname(response.headers)).toBe('/th/auth/login');
+  it('refuses a foreign-origin POST before contacting the admin API', async () => {
+    vi.resetModules();
+    vi.stubGlobal('fetch', vi.fn());
+    const route: SignoutRoute = await import('@/app/[locale]/auth/signout/route');
+    const { NextRequest } = await import('next/server');
+    const response = await route.POST(
+      new NextRequest(new URL('/en/auth/signout', ORIGIN), {
+        method: 'POST',
+        headers: { origin: 'https://evil.example', host: 'localhost:3000' },
+      }),
+      { params: Promise.resolve({ locale: 'en' }) },
+    );
+    expect(response.status).toBe(403);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 });
 
@@ -190,8 +167,6 @@ describe('palette sign-out handoff', () => {
 
   it('resolves the destination from the frozen registry instead of a palette literal', () => {
     expect(PALETTE_SOURCE).toContain("buildRoute(locale, 'auth.signout')");
-    // Why these three absences: a literal path, a hand-rolled locale prefixer, and a
-    // module-level constant are each a second source the registry cannot check.
     expect(PALETTE_SOURCE).not.toContain('SIGNOUT_PATH');
     expect(PALETTE_SOURCE).not.toContain('buildLocaleHref');
     expect(PALETTE_SOURCE).not.toContain('/auth/signout');
@@ -209,76 +184,9 @@ describe('palette sign-out handoff', () => {
     expect(declared[0]?.enabled).toBe(false);
     expect(declared[0]?.surfaces).toEqual([]);
     expect(declared[0]?.permission).toEqual({});
-    // Why every surface and not one: "not navigable" has to hold across the whole
-    // registry, or the descriptor re-enters a rail on the surface left unchecked.
     for (const surface of NAVIGATION_SURFACES) {
       const visible = visibleRoutes(new Set(['all:all']), surface).map((route) => route.id);
       expect(visible, surface).not.toContain('auth.signout');
     }
-  });
-});
-
-describe('proxy session sliding', () => {
-  async function loadProxy(slide: () => Promise<void>) {
-    vi.resetModules();
-    vi.doMock('@/lib/auth', () => ({ slideSessionCookie: slide }));
-    return await import('@/proxy');
-  }
-
-  it.each(['/en/auth/signout', '/th/auth/login', '/en/auth/'])(
-    'leaves the session cookie to the /auth/ route on %s',
-    async (pathname: string) => {
-      const slide = vi.fn(async () => undefined);
-      const { proxy } = await loadProxy(slide);
-      const { NextRequest } = await import('next/server');
-
-      const response = await proxy(new NextRequest(new URL(pathname, ORIGIN)));
-
-      expect(slide).not.toHaveBeenCalled();
-      expect(response.status).toBe(200);
-    },
-  );
-
-  it('slides the session cookie outside /auth/', async () => {
-    const slide = vi.fn(async () => undefined);
-    const { proxy } = await loadProxy(slide);
-    const { NextRequest } = await import('next/server');
-
-    // Sliding only means something for a request that carries a session — and the proxy now sends
-    // a session-less page request to the login before this code is reached.
-    const cookie = await mintSessionCookie();
-    const response = await proxy(
-      new NextRequest(new URL('/en/dashboard', ORIGIN), { headers: { cookie } }),
-    );
-
-    expect(slide).toHaveBeenCalledTimes(1);
-    expect(response.status).toBe(200);
-  });
-});
-
-describe('slideSessionCookie path-aware clear', () => {
-  async function loadAuth() {
-    vi.resetModules();
-    vi.doUnmock('@/lib/auth');
-    mockPrisma();
-    return await import('@/lib/auth');
-  }
-
-  it('expires the cookie with path / when the presented token no longer verifies', async () => {
-    const { slideSessionCookie } = await loadAuth();
-    const { NextRequest, NextResponse } = await import('next/server');
-    // The cookie must arrive in the header: a request's own cookie jar rejects writes
-    const request = new NextRequest(new URL('/en/dashboard', ORIGIN), {
-      headers: { cookie: 'session=not-a-verifiable-jwt' },
-    });
-    const response = NextResponse.next();
-
-    await slideSessionCookie(request, response);
-
-    const cleared = response.cookies.get('session');
-    expect(cleared).toBeDefined();
-    expect(cleared?.value).toBe('');
-    expect(cleared?.path).toBe('/');
-    expect(cleared?.expires).toEqual(new Date(0));
   });
 });

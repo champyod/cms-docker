@@ -6,7 +6,19 @@ import {
   type PatchingSource,
   type PatchingWaiver,
 } from '@/lib/security/patching';
-import type { WaivedReachable } from '@/lib/security/verdict-flip';
+export interface SignalFlipLead {
+  readonly key: string;
+  readonly title: string | null;
+  readonly subject: string;
+  readonly severity: PatchingSeverity | null;
+  readonly host: string | null;
+  readonly flippedAt: string;
+}
+
+export interface WaivedReachable {
+  readonly count: number;
+  readonly worst: SignalFlipLead | null;
+}
 
 /**
  * What deserves to reach a human, and how loudly.

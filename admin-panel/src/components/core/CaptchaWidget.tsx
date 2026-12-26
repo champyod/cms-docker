@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import type { CaptchaProvider } from '@/lib/captcha';
+import type { CaptchaProvider } from '@/lib/api/contracts';
 
 declare global {
   interface Window {

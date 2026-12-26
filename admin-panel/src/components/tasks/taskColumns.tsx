@@ -6,7 +6,7 @@ import { buildSelectionColumn } from '@/components/core/SelectionColumn';
 import type { ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import type { ListSelection } from '@/hooks/useListSelection';
 import { cn } from '@/lib/utils';
-import type { TaskDiagnostic } from '@/lib/task-diagnostics';
+import type { TaskDiagnostic } from '@/lib/api/contracts';
 
 export interface TaskRow {
   id: number;

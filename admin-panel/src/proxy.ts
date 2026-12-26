@@ -1,22 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { SERVER_API_TIMEOUT_MS, serverApiUrl } from "@/lib/api/serverApiFetch";
 import { withBasePath } from "@/lib/base-path";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@/lib/locales";
 import { REQUEST_PATH_HEADER } from "@/lib/request-path";
-import { slideSessionCookie } from "@/lib/auth";
-import { isSameOriginPost } from "@/lib/origin";
-import { readSessionClaims, SESSION_COOKIE_NAME } from "@/lib/session-token";
 
 const BYPASSED_PATH_FRAGMENTS = ["_next", "api", "static", "."];
-
-/** Next's own header on a server-action POST; present means the request runs an action, not a page. */
-const ACTION_HEADER = "next-action";
-
-/** The refusal an anonymous action gets: the API's body, because the caller is a fetch, not a page. */
-const ANONYMOUS_ACTION_BODY = { success: false, error: "Unauthorized" } as const;
-
-/** The refusal an action gets when it did not come from this panel's own pages. */
-const FOREIGN_ACTION_BODY = { success: false, error: "Forbidden" } as const;
 
 /** The build output Next serves from disk; it answers an unsupported method with a 500. */
 const ASSET_PREFIX = "/_next/static";
@@ -27,8 +16,8 @@ const ASSET_ALLOW = READ_METHODS.join(", ");
 
 const IMAGE_OPTIMIZER_PATH = "/_next/image";
 
-// Why: these routes own the session cookie themselves, so sliding here would race their
-// own Set-Cookie and could hand a disabled admin a fresh token on the signout response
+// Why: these routes own the session cookies themselves, so they must be reachable without a
+// session and must not be redirected by the page gate.
 const SESSION_OWNED_PATH_FRAGMENT = "/auth/";
 
 // Why: `/login` is the URL a person types, and it has no route — the page lives at
@@ -60,18 +49,6 @@ function isBuildAsset(pathname: string): boolean {
 }
 
 /**
- * Whether this request executes a server action.
- *
- * WHY the check lives before the render: an action runs ahead of any page, so the layout's redirect
- * cannot stand in for a gate — an anonymous invocation reached the action decoder and answered 500
- * with a digest (F-105). The login action itself must stay reachable without a session, which is why
- * the auth paths are exempt below.
- */
-function isServerAction(request: NextRequest): boolean {
-  return request.method === "POST" && request.headers.get(ACTION_HEADER) !== null;
-}
-
-/**
  * Whether the request is Next's image optimizer.
  *
  * WHY it needs its own check: the optimizer is not a static chunk. It fetches any same-origin path
@@ -83,14 +60,7 @@ function isImageOptimizer(pathname: string): boolean {
   return pathname === IMAGE_OPTIMIZER_PATH || pathname.startsWith(`${IMAGE_OPTIMIZER_PATH}/`);
 }
 
-/**
- * Continue with the request's own path stamped on it.
- *
- * WHY every path is stamped, /api included: a server action and a route handler are handed no URL,
- * and the actorless surface has to tell an /api call (answer 401) from a page or an action (send to
- * the login). This is the last place that knows the path, and the value it writes wins over one the
- * caller sent.
- */
+/** Continue with the request's own path stamped on it. */
 function forward(request: NextRequest): NextResponse {
   const headers = new Headers(request.headers);
   headers.set(REQUEST_PATH_HEADER, request.nextUrl.pathname);
@@ -105,17 +75,28 @@ function localeOf(pathname: string): string | undefined {
 }
 
 /**
- * Whether the request carries a session the server can verify.
+ * Whether the request carries a session the admin API accepts.
  *
- * WHY the gate lives here and not in the layout: Next renders the layout and the page in
- * parallel, so a layout redirect cannot stop the page's own query from running. Every table is
- * row-level secured on `cms.actor`, so that query throws (`MissingDbActorError`) instead of
- * returning nothing — which surfaces as a 500 error page where a login redirect belongs. Gating
- * before the render removes the whole class, for every route, present and future.
+ * Why the gate asks the admin API instead of reading the cookie: the rotating session cookies are
+ * issued and validated by the Rust service, so the local shell has no key or table to verify them.
  */
 async function hasLiveSession(request: NextRequest): Promise<boolean> {
-  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  return token === undefined ? false : (await readSessionClaims(token)) !== null;
+  const cookie = request.headers.get("cookie");
+  if (cookie === null || cookie.trim() === "") return false;
+  const headers: Record<string, string> = { Accept: "application/json", Cookie: cookie };
+  const requestId = request.headers.get("x-request-id");
+  if (requestId !== null && requestId !== "") headers["X-Request-Id"] = requestId;
+  try {
+    const response = await fetch(serverApiUrl("/api/auth/session"), {
+      method: "GET",
+      headers,
+      cache: "no-store",
+      signal: AbortSignal.timeout(SERVER_API_TIMEOUT_MS),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 function resolveLocaleRedirect(request: NextRequest): NextResponse | undefined {
@@ -140,9 +121,6 @@ async function preRoutingRefusal(request: NextRequest, pathname: string): Promis
   if (isBuildAsset(pathname) && !READ_METHODS.includes(request.method)) {
     return new NextResponse(null, { status: 405, headers: { Allow: ASSET_ALLOW } });
   }
-  if (isServerAction(request) && !isSameOriginPost(request)) {
-    return NextResponse.json(FOREIGN_ACTION_BODY, { status: 403 });
-  }
   if (isImageOptimizer(pathname) && !(await hasLiveSession(request))) {
     return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   }
@@ -159,14 +137,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     return forward(request);
   }
 
-  if (
-    isServerAction(request) &&
-    !pathname.includes(SESSION_OWNED_PATH_FRAGMENT) &&
-    !(await hasLiveSession(request))
-  ) {
-    return NextResponse.json(ANONYMOUS_ACTION_BODY, { status: 401 });
-  }
-
   const localeRedirect = resolveLocaleRedirect(request);
   if (localeRedirect) {
     return localeRedirect;
@@ -181,11 +151,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     }
   }
 
-  const response = forward(request);
-  if (!pathname.includes(SESSION_OWNED_PATH_FRAGMENT)) {
-    await slideSessionCookie(request, response);
-  }
-  return response;
+  return forward(request);
 }
 
 export const config = {

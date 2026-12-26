@@ -11,7 +11,7 @@ import { PasswordKindSelector } from '@/components/core/PasswordFieldWithKind';
 import { bulkCreateUsers } from '@/lib/api/users';
 import { downloadCsvFile, openServerDownload } from '@/lib/csv-download';
 import type { Dictionary } from '@/lib/dictionary';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 import {
   BulkCreateInputSection,
   HeaderWarnings,

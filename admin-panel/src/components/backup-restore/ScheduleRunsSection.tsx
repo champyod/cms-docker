@@ -15,7 +15,7 @@ import { Text } from '@/components/core/Typography';
 import { useFormatTimestamp, type TimestampFormatter } from '@/components/layout/TimezoneProvider';
 import { useDictionary } from '@/hooks/useDictionary';
 import { surfaceLoadMessages, useSurfaceLoad } from '@/hooks/useSurfaceLoad';
-import { RUN_STATUS_FAILED, RUN_STATUS_SETTLED, RUN_STATUS_STARTED } from '@/scheduler/tick';
+import { RUN_STATUS_FAILED, RUN_STATUS_SETTLED, RUN_STATUS_STARTED } from '@/lib/backup-run-status';
 import { summarizeTables } from '@/components/backup-restore/ScheduleSection';
 import { useSettleRun } from '@/components/backup-restore/useSchedules';
 import type { Notice } from '@/components/backup-restore/useSchedules';

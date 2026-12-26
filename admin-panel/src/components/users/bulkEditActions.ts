@@ -1,7 +1,7 @@
 import { batchUsers } from '@/lib/api/users';
 import { generateRun, renderTemplate, USERNAME_CHARS, type GeneratorConfig } from '@/lib/credential-template';
 import { openServerDownload } from '@/lib/csv-download';
-import type { PasswordKind } from '@/lib/password-format';
+import type { PasswordKind } from '@/lib/password-kind';
 import type { CredentialTemplates } from './csvPreview';
 
 export interface ContestOption {

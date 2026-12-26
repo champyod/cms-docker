@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildSecurityDigest, planNotification, SIGNAL_RULES, waiverFlipKey } from '@/lib/security/signal';
-import type { WaivedReachable } from '@/lib/security/verdict-flip';
+import type { WaivedReachable } from '@/lib/security/signal';
 import {
   currentStaleness,
   makeFinding,

@@ -10,8 +10,6 @@ import { loadContestsPage } from '@/lib/api/server/contests';
 import { loadTasksPage } from '@/lib/api/server/tasks';
 import { loadDashboard } from '@/lib/api/server/dashboard';
 import { loadServiceStatus } from '@/lib/api/server/services';
-import { prisma } from '@/lib/prisma';
-import { checkPermission } from '@/lib/permissions';
 import { authorizeRoutePage } from '@/lib/navigation/page-authorization';
 
 vi.mock('next/navigation', () => ({
@@ -27,10 +25,6 @@ vi.mock('@/i18n', () => ({
   getDictionary: vi.fn(async (locale: string) => (locale === 'th' ? th : en)),
 }));
 
-vi.mock('@/lib/permissions', () => ({
-  checkPermission: vi.fn(async () => true),
-  getPermissions: vi.fn(async () => new Set(['contest:list', 'task:list', 'user:read'])),
-}));
 vi.mock('@/lib/navigation/page-authorization', () => ({
   authorizeRoutePage: vi.fn(),
   getRoutePermissions: vi.fn(),
@@ -43,15 +37,6 @@ vi.mock('@/lib/api/server/services', () => ({ loadServiceStatus: vi.fn() }));
 
 vi.mock('@/components/contests/ContestList', () => ({ ContestList: vi.fn(() => null) }));
 vi.mock('@/components/tasks/TaskList', () => ({ TaskList: vi.fn(() => null) }));
-
-vi.mock('@/lib/prisma', () => ({
-  prisma: {
-    users: { count: vi.fn(async () => 3) },
-    contests: { count: vi.fn(async () => 2) },
-    submissions: { count: vi.fn(async () => 5), findMany: vi.fn(async () => []) },
-    participations: { count: vi.fn(async () => 1) },
-  },
-}));
 
 const LOCALES = ['en', 'th'] as const;
 
@@ -96,7 +81,6 @@ async function renderDashboard(locale: string): Promise<string> {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(checkPermission).mockResolvedValue(true);
   vi.mocked(authorizeRoutePage).mockResolvedValue(new Set(['contest:list']));
 });
 
@@ -173,8 +157,6 @@ describe('direct page concealment', () => {
     // it put a 404 on the default destination for every admin without the wildcard grant — the
     // defect the operator reported. Concealment still applies to the entity pages below, where
     // "this record does not exist" is a legitimate denial.
-    vi.mocked(checkPermission).mockResolvedValue(false);
-
     const element = await DashboardPage({ params: Promise.resolve({ locale: 'en' }) });
 
     expect(element).toBeTruthy();
@@ -190,7 +172,6 @@ describe('direct page concealment', () => {
       }),
     ).rejects.toThrow('NEXT_NOT_FOUND');
     expect(loadContestsPage).not.toHaveBeenCalled();
-    expect(prisma.users.count).not.toHaveBeenCalled();
   });
 });
 

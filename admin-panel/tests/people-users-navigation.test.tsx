@@ -9,7 +9,7 @@ import { UserList } from '@/components/users/UserList';
 import { UserTable } from '@/components/users/UserTable';
 import { activateSelectedRow } from '@/hooks/shortcut-rows';
 import { apiClient } from '@/lib/apiClient';
-import type { UsersPageRow } from '@/lib/prisma-selects';
+import type { UsersPageRow } from '@/lib/api/contracts';
 
 /** Why: the cluster only counts as migrated while every action keeps the 44px target. */
 function expectTouchTarget(button: Element): void {
@@ -51,8 +51,6 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/lib/api/contests', () => ({ getContests: vi.fn() }));
 vi.mock('@/lib/api/users', () => ({ listUserIds: vi.fn(async () => []) }));
-vi.mock('@/app/actions/tasks', () => ({ getTasks: vi.fn() }));
-vi.mock('@/app/actions/teams', () => ({ getTeams: vi.fn() }));
 vi.mock('@/lib/apiClient', () => ({ apiClient: { get: vi.fn() } }));
 
 const mockPush = vi.fn();

@@ -2,7 +2,7 @@
 
 import { useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import type { ContestCountdownData } from '@/lib/queries/contest-detail';
+import type { ContestCountdownData } from '@/lib/api/contracts';
 import {
   DEFAULT_COUNTDOWN_THRESHOLD,
   STAGE_LABELS,

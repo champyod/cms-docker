@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { redirect } from 'next/navigation';
+import { logoutRemoteSession } from '@/lib/api/server/auth';
 import { withBasePath } from '@/lib/base-path';
-import { deleteSession } from '@/lib/auth';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '@/lib/locales';
 import { isSameOriginPost } from '@/lib/origin';
+import { SESSION_COOKIE_NAME, SESSION_COOKIE_PATH } from '@/lib/session-token';
 
 const REFUSAL = 'A sign-out must be posted from this panel.';
 
@@ -71,9 +71,14 @@ export async function POST(
     });
   }
 
-  await deleteSession();
-
-  // Why the prefix is explicit: a Route Handler's redirect is emitted as a bare Location
-  // header, while only a redirect thrown while rendering a page gets basePath added.
-  redirect(withBasePath(`/${locale}/auth/login`));
+  const remoteCookies = await logoutRemoteSession(
+    request.headers.get('cookie'),
+    request.headers.get('x-request-id'),
+  );
+  const response = NextResponse.redirect(
+    new URL(withBasePath(`/${locale}/auth/login`), request.url),
+  );
+  response.cookies.delete({ name: SESSION_COOKIE_NAME, path: SESSION_COOKIE_PATH });
+  for (const cookie of remoteCookies) response.headers.append('set-cookie', cookie);
+  return response;
 }
