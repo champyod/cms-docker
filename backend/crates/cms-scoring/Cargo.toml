@@ -9,6 +9,6 @@ name = "cms-scoring"
 path = "src/main.rs"
 
 [dependencies]
-cms-rpc = { path = "../cms-rpc" }
-cms-svc = { path = "../cms-svc" }
+cms-rpc = { version = "0.1.0", path = "../cms-rpc" }
+cms-svc = { version = "0.1.0", path = "../cms-svc" }
 serde_json = "1"

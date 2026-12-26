@@ -62,9 +62,11 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         libffi-dev=3.4.6-1build1
         libpq-dev=16.16-0ubuntu0.24.04.1
         libyaml-dev=0.2.5-1build1
+        login=1:4.13+dfsg1-4ubuntu3.4
         cgroup-tools=2.0.2-2build1
         mono-mcs=6.8.0.105+dfsg-3.6ubuntu2
         php-cli=2:8.3+93ubuntu2
+        passwd=1:4.13+dfsg1-4ubuntu3.4
         postgresql-client=16+257build1.1
         python3=3.12.3-0ubuntu2.1
         python3-dev=3.12.3-0ubuntu2.1
@@ -201,6 +203,8 @@ EOF
 # Use the install script from src/
 RUN --mount=type=cache,target=/home/cmsuser/.cache/pip,uid=1001 python3 src/install.py venv
 ENV PATH="/home/cmsuser/cms/bin:$PATH"
+
+RUN pip install --no-cache-dir setuptools==78.1.1
 
 # Built in the ranking-build stage; the runtime layer stays toolchain-free.
 COPY --from=ranking-build --chown=cmsuser:cmsuser /build/target/release/cms-ranking /home/cmsuser/cms/bin/cms-ranking
