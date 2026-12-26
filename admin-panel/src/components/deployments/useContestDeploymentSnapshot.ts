@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 
 import { readActiveContestId, readConfigTomlValues, updateConfigTomlValues } from '@/lib/api/configToml';
 import { getAvailableContests, getBoundContestId, getShardContestBindings } from '@/lib/api/contests';
-import { settleDeployOperations, getActiveDeployOperation } from '@/app/actions/deployActions';
+import { getActiveDeployOperation, settleDeployOperations } from '@/lib/api/deploy';
 import { getContainerContestId } from '@/lib/api/containers';
 import { buildConfigTomlUpdates } from '@/lib/config-toml';
 import { readFailures, settleRead, type ReadFailure, type ReadOutcome } from '@/lib/settled-read';

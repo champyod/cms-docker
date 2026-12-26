@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({ listLimitTargets: vi.fn(), push: vi.fn() }));
 vi.mock('@/lib/api/limits', () => ({
   listLimitTargets: mocks.listLimitTargets.mockResolvedValue([{ id: 9, label: 'sum' }]),
 }));
-vi.mock('@/app/actions/deployActions', () => ({
+vi.mock('@/lib/api/deploy', () => ({
   deployContest: vi.fn(async () => ({ success: true, operationId: 'op-1' })),
   fetchActiveDeployOperation: vi.fn(async () => null),
 }));

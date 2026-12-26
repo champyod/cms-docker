@@ -29,3 +29,5 @@ export * from './configToml';
 export * from './containers';
 export * from './monitor';
 export * from './notifications';
+export * from './deploy';
+export * from './workers';

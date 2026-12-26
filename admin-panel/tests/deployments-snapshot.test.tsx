@@ -15,7 +15,7 @@ const actions = vi.hoisted(() => ({
   getContainerContestId: vi.fn(),
 }));
 
-vi.mock('@/app/actions/deployActions', () => ({
+vi.mock('@/lib/api/deploy', () => ({
   settleDeployOperations: actions.settleDeployOperations,
   getActiveDeployOperation: actions.getActiveDeployOperation,
 }));
