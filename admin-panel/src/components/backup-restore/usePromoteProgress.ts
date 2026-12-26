@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { getPromoteStatus } from '@/app/actions/restore-apply';
+import { getPromoteStatus } from '@/lib/api/restore';
 import type { PromoteProgressView } from '@/lib/restore-apply-progress';
 
 const PROMOTE_PROGRESS_POLL_MS = 2_000;
