@@ -54,7 +54,8 @@ function fingerprint(graph: BackboneGraph): string {
   return JSON.stringify(graph);
 }
 
-function isInterrupted(error: string): boolean {
+function isInterrupted(error: string, code?: string): boolean {
+  if (code === 'session_expired') return true;
   return /session|unauthori[sz]ed|sign.?in|login|401/i.test(error);
 }
 
@@ -212,7 +213,7 @@ export function useWiringStudio(initialGraph: BackboneGraph, route: string, allo
         setFeedback({ tone: 'info', message: '' });
         router.refresh();
       } else {
-        if (!isInterrupted(outcome.error)) clearPendingApply();
+        if (!isInterrupted(outcome.error, outcome.code)) clearPendingApply();
         setFeedback({ tone: 'error', message: outcome.error });
       }
     } finally {

@@ -15,8 +15,18 @@ import {
 } from '@/lib/api/contracts';
 import { callApi, firstIssueMessage } from '@/lib/api/endpoint';
 
-function refusal(outcome: { error?: string }): Error {
-  return new Error(outcome.error ?? 'The request was refused');
+class LanesRequestError extends Error {
+  readonly code: string | undefined;
+
+  constructor(message: string, code: string | undefined) {
+    super(message);
+    this.name = 'LanesRequestError';
+    this.code = code;
+  }
+}
+
+function refusal(outcome: { error?: string; code?: string }): Error {
+  return new LanesRequestError(outcome.error ?? 'The request was refused', outcome.code);
 }
 
 export async function getLanesBoard(): Promise<LanesBoardData> {

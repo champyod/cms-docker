@@ -23,7 +23,11 @@ interface LanesPendingMove {
   readonly label: string;
 }
 
-function isInterrupted(message: string): boolean {
+function isInterrupted(error: unknown): boolean {
+  if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'session_expired') {
+    return true;
+  }
+  const message = error instanceof Error ? error.message : '';
   return /session|unauthori[sz]ed|sign.?in|login|401/i.test(message);
 }
 
@@ -156,7 +160,7 @@ export function useLanesActions(board: LanesBoardData, bridge: BoardCacheBridge)
         },
       });
     } catch (error) {
-      if (!isInterrupted(error instanceof Error ? error.message : '')) clearPendingMove();
+      if (!isInterrupted(error)) clearPendingMove();
       setUndo(null);
     }
   }, [submissionMutation, clearPendingMove, setFeedback, setUndo]);
@@ -181,7 +185,7 @@ export function useLanesActions(board: LanesBoardData, bridge: BoardCacheBridge)
         },
       });
     } catch (error) {
-      if (!isInterrupted(error instanceof Error ? error.message : '')) clearPendingMove();
+      if (!isInterrupted(error)) clearPendingMove();
       setUndo(null);
     }
   }, [submissionMutation, clearPendingMove, setFeedback, setUndo]);

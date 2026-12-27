@@ -60,11 +60,20 @@ function isImageOptimizer(pathname: string): boolean {
   return pathname === IMAGE_OPTIMIZER_PATH || pathname.startsWith(`${IMAGE_OPTIMIZER_PATH}/`);
 }
 
-/** Continue with the request's own path stamped on it. */
-function forward(request: NextRequest): NextResponse {
+interface SessionGate {
+  readonly ok: boolean;
+  readonly cookie?: string;
+  readonly setCookies?: readonly string[];
+}
+
+/** Continue with the request's own path stamped on it, and the refreshed cookie when there is one. */
+function forward(request: NextRequest, gate?: SessionGate): NextResponse {
   const headers = new Headers(request.headers);
   headers.set(REQUEST_PATH_HEADER, request.nextUrl.pathname);
-  return NextResponse.next({ request: { headers } });
+  if (gate?.cookie !== undefined) headers.set("cookie", gate.cookie);
+  const response = NextResponse.next({ request: { headers } });
+  for (const cookie of gate?.setCookies ?? []) response.headers.append("set-cookie", cookie);
+  return response;
 }
 
 /** The locale a path is already served under, so the gate sends a Thai user to the Thai login. */
@@ -83,19 +92,82 @@ function localeOf(pathname: string): string | undefined {
 async function hasLiveSession(request: NextRequest): Promise<boolean> {
   const cookie = request.headers.get("cookie");
   if (cookie === null || cookie.trim() === "") return false;
+  const response = await fetchSession(request, cookie);
+  return response !== null && response.ok;
+}
+
+function requestHeaders(request: NextRequest, cookie: string): Record<string, string> {
   const headers: Record<string, string> = { Accept: "application/json", Cookie: cookie };
   const requestId = request.headers.get("x-request-id");
   if (requestId !== null && requestId !== "") headers["X-Request-Id"] = requestId;
+  return headers;
+}
+
+async function fetchSession(request: NextRequest, cookie: string): Promise<Response | null> {
   try {
-    const response = await fetch(serverApiUrl("/api/auth/session"), {
+    return await fetch(serverApiUrl("/api/auth/session"), {
       method: "GET",
-      headers,
+      headers: requestHeaders(request, cookie),
       cache: "no-store",
       signal: AbortSignal.timeout(SERVER_API_TIMEOUT_MS),
     });
-    return response.ok;
   } catch {
-    return false;
+    return null;
+  }
+}
+
+function setCookiesOf(headers: Headers): string[] {
+  if (typeof headers.getSetCookie === "function") return headers.getSetCookie();
+  const single = headers.get("set-cookie");
+  return single === null ? [] : [single];
+}
+
+function mergeCookies(cookie: string, setCookies: readonly string[]): string {
+  const values = new Map<string, string>();
+  for (const part of cookie.split(";")) {
+    const index = part.indexOf("=");
+    if (index <= 0) continue;
+    values.set(part.slice(0, index).trim(), part.slice(index + 1).trim());
+  }
+  for (const header of setCookies) {
+    const pair = header.split(";")[0] ?? "";
+    const index = pair.indexOf("=");
+    if (index <= 0) continue;
+    const name = pair.slice(0, index).trim();
+    const value = pair.slice(index + 1).trim();
+    if (value === "" || /;\s*max-age=0\b/i.test(header)) values.delete(name);
+    else values.set(name, value);
+  }
+  return [...values].map(([name, value]) => `${name}=${value}`).join("; ");
+}
+
+/**
+ * A live session, or one refreshed once when only the short access cookie has expired.
+ *
+ * Why a refresh instead of a login redirect: the browser's 5-hour refresh cookie can still be
+ * valid when the 15-minute access cookie dies, and a full-page navigation never reaches the
+ * client-side refresh path. The rotated Set-Cookie headers ride the response and the merged Cookie
+ * header is forwarded to SSR, so the page renders with the same session the browser just renewed.
+ */
+async function sessionGate(request: NextRequest): Promise<SessionGate> {
+  const cookie = request.headers.get("cookie");
+  if (cookie === null || cookie.trim() === "") return { ok: false };
+  const session = await fetchSession(request, cookie);
+  if (session === null) return { ok: false };
+  if (session.ok) return { ok: true };
+  if (session.status !== 401) return { ok: false };
+  try {
+    const refreshed = await fetch(serverApiUrl("/api/auth/refresh"), {
+      method: "POST",
+      headers: requestHeaders(request, cookie),
+      cache: "no-store",
+      signal: AbortSignal.timeout(SERVER_API_TIMEOUT_MS),
+    });
+    if (!refreshed.ok) return { ok: false };
+    const setCookies = setCookiesOf(refreshed.headers);
+    return { ok: true, cookie: mergeCookies(cookie, setCookies), setCookies };
+  } catch {
+    return { ok: false };
   }
 }
 
@@ -146,9 +218,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   // localised URL and the gate only ever judges a path that already names its locale.
   const locale = localeOf(pathname);
   if (locale !== undefined && !pathname.includes(SESSION_OWNED_PATH_FRAGMENT)) {
-    if (!(await hasLiveSession(request))) {
+    const gate = await sessionGate(request);
+    if (!gate.ok) {
       return NextResponse.redirect(new URL(withBasePath(`/${locale}/auth/login`), request.url));
     }
+    return forward(request, gate);
   }
 
   return forward(request);

@@ -125,4 +125,4 @@ export type BackboneDryRunOutcome =
 
 export type BackboneApplyOutcome =
   | { success: true; graph: BackboneGraph }
-  | { success: false; error: string };
+  | { success: false; error: string; code?: string };

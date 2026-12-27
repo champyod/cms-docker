@@ -225,7 +225,7 @@ describe('the Wiring Studio shell', () => {
         nginx: [],
       },
     });
-    mocks.apply.mockResolvedValue({ success: false, error: 'session expired' });
+    mocks.apply.mockResolvedValue({ success: false, error: 'Request refused', code: 'session_expired' });
     const tree = (
       <PrincipalProvider value="admin-1">
         <DictionaryProvider dict={en}>

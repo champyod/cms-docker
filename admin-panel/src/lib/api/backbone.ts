@@ -29,7 +29,8 @@ export async function applyBackbone(graph: BackboneGraph): Promise<BackboneApply
     body: parsed.data,
     schema: backboneApplyResponseSchema,
   });
-  return outcome.ok
-    ? { success: true, graph: outcome.value.graph }
-    : { success: false, error: outcome.error };
+  if (outcome.ok) return { success: true, graph: outcome.value.graph };
+  return outcome.code === undefined
+    ? { success: false, error: outcome.error }
+    : { success: false, error: outcome.error, code: outcome.code };
 }

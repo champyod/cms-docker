@@ -262,18 +262,6 @@
           ]
         },
         {
-          "name": "@prisma/client",
-          "holder": "Tim Suchanek",
-          "version": "6.19.1",
-          "license_id": "Apache-2.0",
-          "license_urls": [
-            "https://www.apache.org/licenses/LICENSE-2.0"
-          ],
-          "paths": [
-            "admin-panel/node_modules/@prisma/client"
-          ]
-        },
-        {
           "name": "@tanstack/react-form",
           "holder": "Tanner Linsley",
           "version": "1.33.6",
@@ -440,18 +428,6 @@
           ],
           "paths": [
             "admin-panel/node_modules/pg"
-          ]
-        },
-        {
-          "name": "prisma",
-          "holder": "Tim Suchanek",
-          "version": "6.19.1",
-          "license_id": "Apache-2.0",
-          "license_urls": [
-            "https://www.apache.org/licenses/LICENSE-2.0"
-          ],
-          "paths": [
-            "admin-panel/node_modules/prisma"
           ]
         },
         {
