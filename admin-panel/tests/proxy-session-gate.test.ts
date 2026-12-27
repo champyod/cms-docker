@@ -56,7 +56,7 @@ describe('proxy session gate', () => {
     const response = await proxy(await buildRequest('/en/contests', ROOT_BASE_PATH));
 
     expect(response.status).toBe(307);
-    expect(locationOf(response)).toBe('/en/auth/login');
+    expect(locationOf(response)).toBe('/en/auth/login?next=%2Fen%2Fcontests');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -65,7 +65,7 @@ describe('proxy session gate', () => {
 
     const response = await proxy(await buildRequest('/th/contests', ROOT_BASE_PATH));
 
-    expect(locationOf(response)).toBe('/th/auth/login');
+    expect(locationOf(response)).toBe('/th/auth/login?next=%2Fth%2Fcontests');
   });
 
   it('treats a cookie the admin API rejects as no session', async () => {
@@ -76,7 +76,7 @@ describe('proxy session gate', () => {
     );
 
     expect(response.status).toBe(307);
-    expect(locationOf(response)).toBe('/en/auth/login');
+    expect(locationOf(response)).toBe('/en/auth/login?next=%2Fen%2Fcontests');
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url.endsWith('/api/auth/session')).toBe(true);
@@ -146,11 +146,11 @@ describe('proxy session gate', () => {
     const { proxy } = await import('@/proxy');
 
     const response = await proxy(
-      await buildRequest('/th/contests', ROOT_BASE_PATH, 'session=stale-access; session_refresh=kept-refresh'),
+      await buildRequest('/th/contests?page=2', ROOT_BASE_PATH, 'session=stale-access; session_refresh=kept-refresh'),
     );
 
     expect(response.status).toBe(307);
-    expect(locationOf(response)).toBe('/th/auth/login');
+    expect(locationOf(response)).toBe('/th/auth/login?next=%2Fth%2Fcontests%3Fpage%3D2');
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const [refreshUrl, refreshInit] = fetchMock.mock.calls[1] as [string, RequestInit];
     expect(refreshUrl.endsWith('/api/auth/refresh')).toBe(true);
@@ -181,7 +181,7 @@ describe('proxy session gate', () => {
     );
 
     expect(response.status).toBe(307);
-    expect(locationOf(response)).toBe('/en/auth/login');
+    expect(locationOf(response)).toBe('/en/auth/login?next=%2Fen%2Fcontests');
   });
 
   it('never gates the auth routes themselves', async () => {
@@ -207,6 +207,6 @@ describe('proxy session gate', () => {
 
     const response = await proxy(await buildRequest('/en/contests', BETA_BASE_PATH));
 
-    expect(locationOf(response)).toBe('/beta/en/auth/login');
+    expect(locationOf(response)).toBe('/beta/en/auth/login?next=%2Fen%2Fcontests');
   });
 });

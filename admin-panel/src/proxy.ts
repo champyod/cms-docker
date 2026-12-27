@@ -83,6 +83,12 @@ function localeOf(pathname: string): string | undefined {
   );
 }
 
+function loginRedirect(request: NextRequest, locale: string): NextResponse {
+  const next = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+  const target = `/${locale}/auth/login?next=${encodeURIComponent(next)}`;
+  return NextResponse.redirect(new URL(withBasePath(target), request.url));
+}
+
 /**
  * Whether the request carries a session the admin API accepts.
  *
@@ -220,7 +226,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (locale !== undefined && !pathname.includes(SESSION_OWNED_PATH_FRAGMENT)) {
     const gate = await sessionGate(request);
     if (!gate.ok) {
-      return NextResponse.redirect(new URL(withBasePath(`/${locale}/auth/login`), request.url));
+      return loginRedirect(request, locale);
     }
     return forward(request, gate);
   }
