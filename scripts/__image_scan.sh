@@ -211,41 +211,14 @@ case "$mode" in
     # runs, so an image that is built cannot be missing from the scan.
     [ -f "$WORKFLOW_FILE" ] || log_die "reason=no-workflow — no workflow at ${WORKFLOW_FILE}, so the scan set cannot be derived from the build set" 2
     awk '
-      function add(   image) {
-        if (job == "" || images == "") return
-        image = images
-        sub(/.*\}\}/, "", image)
-        gsub(/^[[:space:]]+|[[:space:]]+$/, "", image)
-        if (image !~ /^-[A-Za-z0-9._-]+$/) return
-        image = substr(image, 2)
+      /"job":"build-and-push-[^"]+"/ {
+        line = $0
+        sub(/^[[:space:]]+/, "", line)
+        sub(/,[[:space:]]*$/, "", line)
         n++
-        entries[n] = "{\"job\":\"" job "\",\"image\":\"" image "\",\"context\":\"" context "\",\"dockerfile\":\"" dockerfile "\"}"
-      }
-      /^  build-and-push-[A-Za-z0-9._-]+:$/ {
-        add()
-        job = $1; sub(/:$/, "", job); sub(/^  /, "", job)
-        context = "."; dockerfile = ""; images = ""
-        next
-      }
-      /^  [A-Za-z0-9._-]+:$/ {
-        add()
-        job = ""; context = "."; dockerfile = ""; images = ""
-        next
-      }
-      job != "" && /^[[:space:]]+context:[[:space:]]/ {
-        context = $0; sub(/^[[:space:]]+context:[[:space:]]*/, "", context)
-        gsub(/[[:space:]]+$/, "", context); gsub(/"/, "", context); next
-      }
-      job != "" && /^[[:space:]]+file:[[:space:]]/ {
-        dockerfile = $0; sub(/^[[:space:]]+file:[[:space:]]*/, "", dockerfile)
-        gsub(/[[:space:]]+$/, "", dockerfile); gsub(/"/, "", dockerfile); next
-      }
-      job != "" && /^[[:space:]]+images:[[:space:]]/ {
-        images = $0; sub(/^[[:space:]]+images:[[:space:]]*/, "", images)
-        gsub(/[[:space:]]+$/, "", images); next
+        entries[n] = line
       }
       END {
-        add()
         printf "{\"include\":["
         for (i = 1; i <= n; i++) { if (i > 1) printf ","; printf "%s", entries[i] }
         printf "]}\n"

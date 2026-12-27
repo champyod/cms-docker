@@ -483,12 +483,12 @@ printf '\n== the scan set is the build set, derived not listed ==\n'
 # unscanned. The fix derives the matrix from the build jobs; a hardcoded list cannot pass this, and
 # neither can a list that stopped growing with the jobs.
 jobs_file="$tmp/build-jobs.txt"
-grep -oE '^  build-and-push-[A-Za-z0-9._-]+:' "$CI" 2>/dev/null | sed -e 's/^  //' -e 's/:$//' | sort > "$jobs_file"
+grep -oE '"job":"build-and-push-[A-Za-z0-9._-]+"' "$CI" 2>/dev/null | sed -e 's/"job":"//' -e 's/"$//' | sort > "$jobs_file"
 build_count="$(grep -c . "$jobs_file" 2>/dev/null || true)"
 if [ "$build_count" -gt 0 ]; then
-  ok "ci.yml declares ${build_count} build-and-push jobs"
+  ok "ci.yml declares ${build_count} build-and-push targets"
 else
-  no "ci.yml declares no build-and-push jobs — this section would prove nothing"
+  no "ci.yml declares no build-and-push targets — this section would prove nothing"
 fi
 
 if grep -qF 'scripts/__image_scan.sh build-targets' "$CI" 2>/dev/null; then
@@ -496,7 +496,7 @@ if grep -qF 'scripts/__image_scan.sh build-targets' "$CI" 2>/dev/null; then
 else
   no "ci.yml does not derive the scan set from the build jobs"
 fi
-if grep -qF 'fromJSON(needs.scan-targets.outputs.matrix)' "$CI" 2>/dev/null; then
+if grep -qF 'fromJSON(needs.changes.outputs.scan_matrix)' "$CI" 2>/dev/null; then
   ok "container-scan runs the derived matrix, not a hand-written target"
 else
   no "container-scan does not run a derived matrix"
@@ -542,11 +542,7 @@ fi
 # Derivation, not a list: delete one build job from a throwaway copy and the matrix must lose exactly
 # that arm. A hardcoded set would ignore the edit and still pass; this is the proof the fix asked for.
 mutated="$tmp/ci-without-one-build.yml"
-awk '
-  /^  build-and-push-security-scan:/ { skip = 1; next }
-  skip && /^  [A-Za-z0-9._-]+:/ { skip = 0 }
-  !skip { print }
-' "$CI" > "$mutated"
+grep -vF '"job":"build-and-push-security-scan"' "$CI" > "$mutated"
 mutated_matrix="$(bash "$SCAN" build-targets --workflow "$mutated" 2>/dev/null)"
 if printf '%s' "$mutated_matrix" | grep -qF '"job":"build-and-push-security-scan"'; then
   no "a removed build job still gets a scan arm — the set is not derived from the jobs"

@@ -33,9 +33,10 @@ fi
 # the two values sit at fixed indentation under their job key.
 report="$(
   awk '
-    /^  [a-zA-Z0-9_-]+:[[:space:]]*$/ { job = $1; sub(":", "", job) }
-    /images: .*env.REGISTRY/          { if (job ~ /^build-and-push-/) push[job] = $0 }
-    /IMAGE: .*env.REGISTRY/           { if (job ~ /^build-and-push-/) sign[job] = $0 }
+    /^  build-and-push(-[a-zA-Z0-9_-]+)?:[[:space:]]*$/ { job = $1; sub(":", "", job); next }
+    /^  [a-zA-Z0-9_-]+:[[:space:]]*$/ { job = "" }
+    job != "" && /images: .*env.REGISTRY/ { push[job] = $0 }
+    job != "" && /IMAGE: .*env.REGISTRY/  { sign[job] = $0 }
     END {
       for (j in push) {
         p = push[j]; s = (j in sign) ? sign[j] : ""
@@ -67,7 +68,7 @@ fi
 
 # The deploy gate refuses an image without a signature, so "signed" has to be part of
 # every build job rather than a thing one job happens to do.
-builds="$(grep -cE '^  build-and-push-.*:$' "$CI")"
+builds="$(grep -cE '^  build-and-push(-[a-zA-Z0-9_-]+)?:$' "$CI")"
 signs="$(grep -cE '^ +cosign sign --yes' "$CI")"
 if [[ "$builds" -gt 0 && "$signs" -ge "$builds" ]]; then
   ok "${signs} cosign sign step(s) for ${builds} build job(s)"
