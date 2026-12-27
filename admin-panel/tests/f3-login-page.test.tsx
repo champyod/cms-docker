@@ -2,7 +2,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import LoginPage from '@/app/[locale]/auth/login/page';
+import { LoginClient } from '@/app/[locale]/auth/login/LoginClient';
+import en from '@/dictionaries/en.json';
 import { createFakeCmsAdminApi, type FakeCmsApi } from './fakes/cmsAdminApi';
 
 const navigation = vi.hoisted(() => ({ push: vi.fn(), search: '' }));
@@ -40,7 +41,7 @@ async function submit(): Promise<void> {
 describe('the login page over the auth API', () => {
   it('posts the credentials and returns to the validated next path', async () => {
     navigation.search = 'next=%2Fen%2Fadministration%2Fadmins';
-    render(<LoginPage />);
+    render(<LoginClient copy={en.login} />);
     await screen.findByLabelText(/Username/);
 
     fillCredentials('root', 'secret');
@@ -53,7 +54,7 @@ describe('the login page over the auth API', () => {
   });
 
   it('shows the server refusal and never calls refresh for a wrong password', async () => {
-    render(<LoginPage />);
+    render(<LoginClient copy={en.login} />);
     await screen.findByLabelText(/Username/);
 
     fillCredentials('root', 'wrong');
@@ -76,7 +77,7 @@ describe('the login page over the auth API', () => {
       },
     });
     vi.stubGlobal('fetch', api.fetch);
-    render(<LoginPage />);
+    render(<LoginClient copy={en.login} />);
 
     expect(await screen.findByText(/A challenge is required after 3 failed attempts/)).toBeTruthy();
     await act(async () => {

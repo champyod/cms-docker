@@ -1,4 +1,16 @@
 {
+  "login": {
+    "title": "ยินดีต้อนรับกลับมา",
+    "subtitle": "ลงชื่อเข้าใช้เพื่อเข้าถึงแผงผู้ดูแลระบบ",
+    "username": "ชื่อผู้ใช้",
+    "usernamePlaceholder": "admin",
+    "password": "รหัสผ่าน",
+    "showPassword": "แสดงรหัสผ่าน",
+    "hidePassword": "ซ่อนรหัสผ่าน",
+    "signIn": "ลงชื่อเข้าใช้",
+    "signingIn": "กำลังลงชื่อเข้าใช้...",
+    "captchaThreshold": "ต้องผ่านการยืนยันหลังจากพยายามผิดพลาด {threshold} ครั้ง บัญชีและที่อยู่จะถูกล็อกเมื่อถึง {ban} ครั้ง"
+  },
   "infrastructure": {
     "services": {
       "tabs": {

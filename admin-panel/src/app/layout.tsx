@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { headers } from 'next/headers';
 import { Toaster } from '@/components/core/Toaster';
 import { NO_FLASH_THEME_SCRIPT } from '@/lib/theme';
 import { NO_FLASH_DISPLAY_SCRIPT } from '@/lib/display-density';
 import { NO_FLASH_HIGH_CONTRAST_SCRIPT } from '@/lib/high-contrast';
+import { DEFAULT_LOCALE, localeFromPath } from '@/lib/locales';
+import { REQUEST_PATH_HEADER } from '@/lib/request-path';
 import '@fontsource/chakra-petch/400.css';
 import '@fontsource/chakra-petch/500.css';
 import '@fontsource/chakra-petch/600.css';
@@ -34,15 +37,17 @@ export const metadata: Metadata = {
   description: 'Contest Management System Administration',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const requestHeaders = await headers();
+  const locale = localeFromPath(requestHeaders.get(REQUEST_PATH_HEADER) ?? '') ?? DEFAULT_LOCALE;
   const rootClassName = [geistSans.variable, geistMono.variable].join(' ');
 
   return (
-    <html lang="en" className={rootClassName} suppressHydrationWarning>
+    <html lang={locale} className={rootClassName} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: NO_FLASH_DISPLAY_SCRIPT }} />

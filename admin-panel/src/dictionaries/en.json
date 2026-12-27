@@ -1,4 +1,16 @@
 {
+  "login": {
+    "title": "Welcome Back",
+    "subtitle": "Sign in to access the admin panel",
+    "username": "Username",
+    "usernamePlaceholder": "admin",
+    "password": "Password",
+    "showPassword": "Reveal",
+    "hidePassword": "Hide",
+    "signIn": "Sign In",
+    "signingIn": "Signing In...",
+    "captchaThreshold": "A challenge is required after {threshold} failed attempts; the account and address lock out at {ban}."
+  },
   "infrastructure": {
     "services": {
       "tabs": {
