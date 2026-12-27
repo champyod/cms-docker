@@ -24,11 +24,11 @@ export default function AuthenticatedError({
   }
   return (
     <DeniedPage label={words}>
-      <div className="space-y-3 p-4">
+      <div className="flex flex-col gap-3 p-4">
         <p className="text-2xl font-semibold text-foreground">{dict.states.error.generic}</p>
         <div className="h-8 border-b border-border" />
         <div className="h-10 border-y border-border bg-secondary" />
-        <div className="space-y-2 border border-border bg-card p-3">
+        <div className="flex flex-col gap-2 border border-border bg-card p-3">
           {[0, 1, 2, 3].map((row) => (
             <div key={row} className="flex items-center gap-4">
               <div className="skeleton-shimmer h-4 w-40" />

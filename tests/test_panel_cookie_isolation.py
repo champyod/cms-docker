@@ -86,15 +86,24 @@ class PanelNeverReadsTheClassicCookieTest(unittest.TestCase):
                          "the panel now references the classic cookie")
 
 
-class VerifierStaysFormatBoundTest(unittest.TestCase):
-    """A verifier that accepts any token would accept a Tornado signed value."""
+class PanelShellCarriesNoJwtCodeTest(unittest.TestCase):
+    """The panel shell clears the cookie only; the backend API issues and verifies sessions.
 
-    def test_the_verifier_restricts_the_algorithm(self):
+    The old HS256 verifier was dead code after the thin-shell cutover, so removing it is what
+    keeps a second token format from becoming accepted here by drift.
+    """
+
+    def test_the_session_module_keeps_only_the_cookie_constants(self):
         source = _read(SESSION_TOKEN)
-        self.assertRegex(source, r"jwtVerify\(",
-                         "the panel no longer verifies with jwtVerify")
-        self.assertRegex(source, r"algorithms\s*:\s*\[\s*['\"]HS256['\"]\s*\]",
-                         "the verifier accepts algorithms beyond HS256")
+        for symbol in ("jwtVerify", "SignJWT", "jose", "crypto"):
+            self.assertNotIn(symbol, source,
+                             f"the panel shell grew {symbol} back into session-token.ts")
+        self.assertRegex(source, r"SESSION_COOKIE_NAME\S*\s*=\s*"
+                         r"process\.env\.SESSION_COOKIE_NAME\?\.trim\(\)\s*"
+                         r"\|\|\s*['\"]([^'\"]+)['\"]",
+                         "the panel cookie default is gone")
+        self.assertRegex(source, r"SESSION_COOKIE_PATH\s*=\s*['\"]/['\"]",
+                         "the panel cookie path is gone")
 
     def test_the_two_formats_cannot_be_confused(self):
         # The classic value is pipe-delimited; a JWT is dot-delimited. Stated as a fact
