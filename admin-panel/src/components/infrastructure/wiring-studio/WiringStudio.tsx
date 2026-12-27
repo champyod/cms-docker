@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { Button } from '@/components/core/Button';
 import { InlineAlert } from '@/components/core/InlineAlert';
+import { ResumeConfirmBar } from '@/components/core/ResumeConfirmBar';
 import { Tabs } from '@/components/core/Tabs';
 import { useDictionary } from '@/hooks/useDictionary';
 import { useHydrated } from '@/hooks/useHydrated';
@@ -46,6 +47,17 @@ function WiringStudioSurface({
 
   return (
     <div className="flex flex-col gap-4">
+      {studio.pendingApply !== null && (
+        <ResumeConfirmBar
+          title={copy.resumeTitle}
+          description={copy.resumeDescription}
+          confirmLabel={copy.resumeConfirm}
+          discardLabel={copy.resumeDiscard}
+          onConfirm={(): void => { void studio.resumeApply(); }}
+          onDiscard={studio.discardPending}
+          busy={studio.busy !== null}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <Tabs
           items={[

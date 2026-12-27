@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { applyBackbone, dryRunBackbone } from '@/lib/api/backbone';
 import type { BackboneGraph, DryRunResult } from '@/lib/api/contracts';
+import { authCoordinator } from '@/lib/auth/authCoordinator';
+import { usePendingAction } from '@/lib/auth/usePendingAction';
 import { useDraftSnapshot } from '@/lib/auth/useDraftSnapshot';
 import {
   backboneDraftReducer,
@@ -24,6 +26,7 @@ import { useStudioShortcuts } from './useStudioShortcuts';
 import { useWorkerLive } from './useWorkerLive';
 
 export const WIRING_STUDIO_SNAPSHOT_KEY = 'wiring-studio-draft';
+export const WIRING_STUDIO_APPLY_KEY = 'wiring-studio-apply';
 
 export interface StudioDraftSnapshot {
   readonly baseFingerprint: string;
@@ -51,6 +54,10 @@ function fingerprint(graph: BackboneGraph): string {
   return JSON.stringify(graph);
 }
 
+function isInterrupted(error: string): boolean {
+  return /session|unauthori[sz]ed|sign.?in|login|401/i.test(error);
+}
+
 export function useWiringStudio(initialGraph: BackboneGraph, route: string, allowRestore: boolean) {
   const baseFingerprint = useMemo(() => fingerprint(initialGraph), [initialGraph]);
   const { draft: savedDraft, save: saveSnapshot, clear: clearSnapshot } =
@@ -74,6 +81,9 @@ export function useWiringStudio(initialGraph: BackboneGraph, route: string, allo
   const [feedback, setFeedback] = useState<StudioFeedback | null>(null);
   const router = useAppRouter();
   const liveWorkers = useWorkerLive();
+  const { pending: pendingApply, clear: clearPendingApply } = usePendingAction<{ graph: BackboneGraph }>(
+    WIRING_STUDIO_APPLY_KEY,
+  );
 
   const dirty = isDraftDirty(state);
   useEffect(() => {
@@ -182,13 +192,18 @@ export function useWiringStudio(initialGraph: BackboneGraph, route: string, allo
     }
   }, [state.draft]);
 
-  const apply = useCallback(async (): Promise<void> => {
-    if (dryRun === null || !dryRun.ok) return;
+  const applyGraph = useCallback(async (graph: BackboneGraph): Promise<void> => {
     setBusy('apply');
     setFeedback(null);
+    authCoordinator.savePendingAction(
+      WIRING_STUDIO_APPLY_KEY,
+      { label: 'Wiring Studio apply', description: 'Apply the edited wiring topology', data: { graph } },
+      route,
+    );
     try {
-      const outcome = await applyBackbone(state.draft);
+      const outcome = await applyBackbone(graph);
       if (outcome.success) {
+        clearPendingApply();
         dispatch({ type: 'reset', graph: outcome.graph });
         clearDryRun();
         setSelectedNodeId(null);
@@ -197,12 +212,28 @@ export function useWiringStudio(initialGraph: BackboneGraph, route: string, allo
         setFeedback({ tone: 'info', message: '' });
         router.refresh();
       } else {
+        if (!isInterrupted(outcome.error)) clearPendingApply();
         setFeedback({ tone: 'error', message: outcome.error });
       }
     } finally {
       setBusy(null);
     }
-  }, [dryRun, state.draft, clearDryRun, router]);
+  }, [clearDryRun, clearPendingApply, route, router]);
+
+  const apply = useCallback(async (): Promise<void> => {
+    if (dryRun === null || !dryRun.ok) return;
+    await applyGraph(state.draft);
+  }, [dryRun, state.draft, applyGraph]);
+
+  const resumeApply = useCallback(async (): Promise<void> => {
+    if (pendingApply === null) return;
+    await applyGraph(pendingApply.data.data.graph);
+  }, [pendingApply, applyGraph]);
+
+  const discardPending = useCallback((): void => {
+    clearPendingApply();
+    setFeedback(null);
+  }, [clearPendingApply]);
 
   return {
     state,
@@ -233,5 +264,8 @@ export function useWiringStudio(initialGraph: BackboneGraph, route: string, allo
     discard,
     runDryRun,
     apply,
+    pendingApply,
+    resumeApply,
+    discardPending,
   };
 }

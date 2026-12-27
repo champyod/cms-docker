@@ -6,6 +6,8 @@ import { MotionGlobalConfig } from 'motion/react';
 
 import en from '@/dictionaries/en.json';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
+import { PrincipalProvider } from '@/lib/auth/principalContext';
+import { authCoordinator } from '@/lib/auth/authCoordinator';
 import type { BackboneGraph, ServiceRecord } from '@/lib/api/contracts';
 import { WiringStudio } from '@/components/infrastructure/wiring-studio/WiringStudio';
 
@@ -125,7 +127,11 @@ beforeEach(() => {
   mocks.snapshot = null;
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  authCoordinator.setPrincipal(null);
+  window.sessionStorage.clear();
+});
 
 describe('the Wiring Studio shell', () => {
   it('renders the canvas view and switches to the synced table view', () => {
@@ -203,6 +209,56 @@ describe('the Wiring Studio shell', () => {
     expect(mocks.apply.mock.calls[0][0].services[0].name).toBe('web-renamed');
     await waitFor(() => expect(screen.getByText('Topology applied.')).toBeTruthy());
     expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it('keeps an interrupted apply behind the resume bar and replays it only after confirm', async () => {
+    authCoordinator.setPrincipal('admin-1');
+    window.sessionStorage.clear();
+    mocks.dryRun.mockResolvedValue({
+      success: true,
+      result: {
+        ok: true,
+        errors: [],
+        warnings: [],
+        collisions: [],
+        changes: [{ area: 'service', kind: 'update', key: 'service:1', summary: 'renamed web-1' }],
+        nginx: [],
+      },
+    });
+    mocks.apply.mockResolvedValue({ success: false, error: 'session expired' });
+    const tree = (
+      <PrincipalProvider value="admin-1">
+        <DictionaryProvider dict={en}>
+          <WiringStudio
+            initialGraph={GRAPH}
+            contests={CONTESTS}
+            permissionKeys={['container:control']}
+            route="/infrastructure/services"
+          />
+        </DictionaryProvider>
+      </PrincipalProvider>
+    );
+    const first = render(tree);
+    fireEvent.click(screen.getByRole('button', { name: 'Table' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Inspector' })[0]);
+    await setInput('Name', 'web-renamed');
+    fireEvent.click(screen.getByRole('button', { name: 'Dry-run' }));
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Apply' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(mocks.apply).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(authCoordinator.readPendingAction('wiring-studio-apply', 'admin-1')).not.toBeNull());
+    first.unmount();
+
+    mocks.apply.mockClear();
+    mocks.apply.mockResolvedValue({ success: true, graph: GRAPH });
+    render(tree);
+    expect(screen.getByRole('button', { name: 'Resume and confirm' })).toBeTruthy();
+    expect(mocks.apply).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Resume and confirm' }));
+    await waitFor(() => expect(mocks.apply).toHaveBeenCalledTimes(1));
+    expect((mocks.apply.mock.calls[0] as [BackboneGraph])[0].services[0].name).toBe('web-renamed');
+    await waitFor(() => expect(authCoordinator.readPendingAction('wiring-studio-apply', 'admin-1')).toBeNull());
   });
 
   it('keeps apply disabled when the dry-run reports errors', async () => {

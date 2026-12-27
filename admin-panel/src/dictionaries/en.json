@@ -140,6 +140,10 @@
         "addWiring": "Add wiring",
         "inspector": "Inspector",
         "selectHint": "Select a node or edge to edit it.",
+        "resumeTitle": "Apply was interrupted",
+        "resumeDescription": "The draft topology is kept. Confirm to apply it now.",
+        "resumeConfirm": "Resume and confirm",
+        "resumeDiscard": "Discard",
         "remove": "Remove",
         "close": "Close",
         "tiers": {
