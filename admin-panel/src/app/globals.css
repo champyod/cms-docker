@@ -1051,11 +1051,12 @@
   }
 
   .wiring-inspector {
-    position: fixed;
-    top: 80px;
-    right: var(--space-4);
-    bottom: var(--space-4);
-    width: min(320px, calc(100vw - var(--space-8)));
+    position: sticky;
+    top: var(--space-4);
+    flex: 0 0 auto;
+    width: 320px;
+    max-width: 100%;
+    max-height: calc(100vh - var(--space-8));
     overflow-y: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -1063,7 +1064,15 @@
     color: var(--card-foreground);
     padding: var(--space-4);
     box-shadow: var(--shadow-hard);
-    z-index: 40;
+    z-index: 20;
+  }
+
+  @media (max-width: 767px) {
+    .wiring-inspector {
+      position: static;
+      width: 100%;
+      max-height: none;
+    }
   }
 
   .lanes-layout {
@@ -1375,6 +1384,27 @@ html:lang(th) textarea {
 }
 
 html:lang(th) :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl) {
+  line-height: 1.6;
+}
+
+/* The panel's own text classes carry their own compact leading for Latin copy; Thai needs 1.60 on
+   them too so stacked vowels and tone marks never collide. */
+html:lang(th) :is(
+  .studio-node-head,
+  .studio-node-label,
+  .studio-node-meta,
+  .lanes-column-meta,
+  .lanes-card-title,
+  .lanes-card-sub,
+  .lanes-worker-name,
+  .lanes-worker-live,
+  .lanes-rule-selectors,
+  .stale-strip-age,
+  .stale-strip-note,
+  .denied-surface-title,
+  .denied-surface-aside,
+  .denied-cell
+) {
   line-height: 1.6;
 }
 

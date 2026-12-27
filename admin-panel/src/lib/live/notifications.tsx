@@ -1,12 +1,11 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 
 import { useLiveStream } from '@/hooks/useLiveStream';
 import { useDictionary } from '@/hooks/useDictionary';
 import { interpolate } from '@/lib/interpolate';
 import { deliverSystemEvent } from '@/lib/live/alert-delivery';
-import { requestDeviceNotifications } from '@/lib/live/device-notifications';
 import { cursorFromFrameId, isNewFrame, type QueuedNotification } from '@/lib/notification-queue';
 import { auditCueCopy } from '@/lib/system-alert-copy';
 import { hasEffectivePermission } from '@/lib/permission-engine';
@@ -56,10 +55,6 @@ export function LiveNotificationProvider({
   const [alertCursor, setAlertCursor] = useState(0);
   const seenAlertIds = useRef<Set<string>>(new Set());
   const lastAlertedQuestionId = useRef(0);
-
-  useEffect(() => {
-    requestDeviceNotifications();
-  }, []);
 
   const onAlert = useCallback((frame: QueuedNotification): void => {
     if (typeof frame.id !== 'string') return;

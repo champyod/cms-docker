@@ -257,9 +257,9 @@ describe('live notification service', () => {
     expect(screen.getByText('unread:0 questions:1')).toBeTruthy();
   });
 
-  it('asks for the device-notification grant on mount, not on every alert', () => {
+  it('never asks for the device-notification grant without a user gesture', () => {
     renderService(['audit:read']);
     deliver(channel('/api/notifications/stream'), ALERT);
-    expect(device.requestDeviceNotifications).toHaveBeenCalledTimes(1);
+    expect(device.requestDeviceNotifications).not.toHaveBeenCalled();
   });
 });

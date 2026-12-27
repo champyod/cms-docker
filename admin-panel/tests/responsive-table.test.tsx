@@ -36,7 +36,7 @@ describe('ResponsiveTable', () => {
 
   it('renders mobile cards with labels and honours hideOnMobile', () => {
     const { container } = render(<ResponsiveTable {...baseProps()} />);
-    const mobile = container.querySelector('.space-y-3.md\\:hidden');
+    const mobile = container.querySelector('[data-mobile-cards]');
     expect(mobile?.textContent).toContain('Name');
     expect(mobile?.textContent).toContain('Ada Lovelace');
     expect(mobile?.textContent).not.toContain('ada@example.com');
@@ -47,7 +47,7 @@ describe('ResponsiveTable', () => {
       <ResponsiveTable {...baseProps()} renderRowActions={(row) => <button>Edit {row.id}</button>} />
     );
     expect(getAllByRole('button', { name: 'Edit 1' })).toHaveLength(2);
-    expect(container.querySelector('.space-y-3.md\\:hidden')?.textContent).toContain('Edit 1');
+    expect(container.querySelector('[data-mobile-cards]')?.textContent).toContain('Edit 1');
   });
 
   it('spaces the action cluster identically in both layouts', () => {
@@ -100,7 +100,7 @@ describe('ResponsiveTable', () => {
     );
     const desktopRow = container.querySelector('tbody tr');
     expect(desktopRow?.getAttribute('data-shortcut-row')).toBe('1');
-    const mobileCard = container.querySelector('.space-y-3.md\\:hidden > div');
+    const mobileCard = container.querySelector('[data-mobile-cards] > div');
     // Why: the mobile card sits in a `md:hidden` container that stays in the
     // DOM, so a second marker makes j/k walk 2N elements and lets Enter fire an
     // action nobody can see. The marker belongs to the desktop row alone.
@@ -123,7 +123,7 @@ describe('ResponsiveTable', () => {
     const { container } = render(
       <ResponsiveTable columns={columns} rows={[{ id: 1, name: 'Plain' }]} getRowKey={(row) => row.id} />
     );
-    const mobile = container.querySelector('.space-y-3.md\\:hidden');
+    const mobile = container.querySelector('[data-mobile-cards]');
     expect(mobile?.textContent).toContain('Plain');
     expect(mobile?.textContent).not.toContain('Badge');
     // Why: container-scoped — earlier renders in this file stay mounted
@@ -141,6 +141,6 @@ describe('ResponsiveTable', () => {
     );
     const desktopRow = container.querySelector('tbody tr');
     expect(desktopRow?.getAttribute('data-row-id')).toBe('7');
-    expect(container.querySelector('.space-y-3.md\\:hidden > div')?.hasAttribute('data-row-id')).toBe(false);
+    expect(container.querySelector('[data-mobile-cards] > div')?.hasAttribute('data-row-id')).toBe(false);
   });
 });

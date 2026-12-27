@@ -99,7 +99,7 @@ describe('submission list canonical navigation', () => {
 
     expect(viewActionButtons(container)).toHaveLength(2);
     expect(
-      container.querySelector('.space-y-3.md\\:hidden button[aria-label="Submission 19"]'),
+      container.querySelector('[data-mobile-cards] button[aria-label="Submission 19"]'),
     ).not.toBeNull();
   });
 

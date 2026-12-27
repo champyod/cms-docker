@@ -162,47 +162,51 @@ function WiringStudioSurface({
         </InlineAlert>
       )}
 
-      {studio.view === 'canvas' ? (
-        <WiringCanvas
-          graph={studio.state.draft}
-          positions={studio.positions}
-          liveByServiceId={studio.liveByServiceId}
-          selectedNodeId={studio.selectedNodeId}
-          selectedEdgeId={studio.selectedEdgeId}
-          canEdit={canEdit}
-          onSelectNode={studio.selectNode}
-          onSelectEdge={studio.selectEdge}
-          onClearSelection={studio.clearSelection}
-          onMoveNode={studio.moveNode}
-          onConnectNodes={studio.connect}
-        />
-      ) : (
-        <WiringTableView
-          graph={studio.state.draft}
-          copy={copy}
-          liveByServiceId={studio.liveByServiceId}
-          canEdit={canEdit}
-          onSelectNode={studio.selectNode}
-          onSelectEdge={studio.selectEdge}
-          onEdit={studio.edit}
-        />
-      )}
+      <div className="flex flex-col gap-4 md:flex-row md:items-start">
+        <div className="min-w-0 flex-1">
+          {studio.view === 'canvas' ? (
+            <WiringCanvas
+              graph={studio.state.draft}
+              positions={studio.positions}
+              liveByServiceId={studio.liveByServiceId}
+              selectedNodeId={studio.selectedNodeId}
+              selectedEdgeId={studio.selectedEdgeId}
+              canEdit={canEdit}
+              onSelectNode={studio.selectNode}
+              onSelectEdge={studio.selectEdge}
+              onClearSelection={studio.clearSelection}
+              onMoveNode={studio.moveNode}
+              onConnectNodes={studio.connect}
+            />
+          ) : (
+            <WiringTableView
+              graph={studio.state.draft}
+              copy={copy}
+              liveByServiceId={studio.liveByServiceId}
+              canEdit={canEdit}
+              onSelectNode={studio.selectNode}
+              onSelectEdge={studio.selectEdge}
+              onEdit={studio.edit}
+            />
+          )}
+        </div>
 
-      {(studio.selectedNodeId !== null || studio.selectedEdgeId !== null) && (
-        <WiringInspector
-          graph={studio.state.draft}
-          copy={copy}
-          contests={contests}
-          selectedNodeId={studio.selectedNodeId}
-          selectedEdgeId={studio.selectedEdgeId}
-          canEdit={canEdit}
-          onEdit={studio.edit}
-          onSelectNode={studio.selectNode}
-          onRemoveNode={studio.removeSelectedNode}
-          onRemoveEdge={studio.removeSelectedEdge}
-          onClose={studio.clearSelection}
-        />
-      )}
+        {(studio.selectedNodeId !== null || studio.selectedEdgeId !== null) && (
+          <WiringInspector
+            graph={studio.state.draft}
+            copy={copy}
+            contests={contests}
+            selectedNodeId={studio.selectedNodeId}
+            selectedEdgeId={studio.selectedEdgeId}
+            canEdit={canEdit}
+            onEdit={studio.edit}
+            onSelectNode={studio.selectNode}
+            onRemoveNode={studio.removeSelectedNode}
+            onRemoveEdge={studio.removeSelectedEdge}
+            onClose={studio.clearSelection}
+          />
+        )}
+      </div>
     </div>
   );
 }

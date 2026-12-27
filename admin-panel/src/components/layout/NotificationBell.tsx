@@ -5,6 +5,7 @@ import { BellRing } from 'lucide-react';
 import { Button } from '@/components/core/Button';
 import { useDictionary } from '@/hooks/useDictionary';
 import { NotificationPopup } from './NotificationPopup';
+import { requestDeviceNotifications } from '@/lib/live/device-notifications';
 import type { QueuedNotification } from '@/lib/notification-queue';
 
 interface NotificationBellProps {
@@ -32,7 +33,11 @@ export function NotificationBell({ events, unread, onClear, onSeen }: Notificati
 
   const handleOpenChange = useCallback((next: boolean): void => {
     setOpen(next);
-    if (next) onSeen();
+    if (next) {
+      // A browser only grants notification permission from a user gesture; opening the bell is that gesture.
+      requestDeviceNotifications();
+      onSeen();
+    }
   }, [onSeen]);
 
   return (

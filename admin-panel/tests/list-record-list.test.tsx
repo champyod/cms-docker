@@ -127,7 +127,7 @@ describe('RecordList', () => {
     // Why changed: the mobile card used to carry the marker too, which doubled
     // every list in the traversal order. One record, one traversable row.
     expect(
-      container.querySelector('.space-y-3.md\\:hidden > div')?.hasAttribute('data-shortcut-row'),
+      container.querySelector('[data-mobile-cards] > div')?.hasAttribute('data-shortcut-row'),
     ).toBe(false);
   });
 
@@ -173,7 +173,7 @@ describe('RecordList', () => {
   it('renders the row action in both layouts from one definition', () => {
     const container = renderList();
 
-    const mobile = container.querySelector('.space-y-3.md\\:hidden a[href]');
+    const mobile = container.querySelector('[data-mobile-cards] a[href]');
     const desktop = container.querySelector('tbody tr a[href]');
     expect(mobile?.getAttribute('href')).toBe(RECORD_HREF);
     expect(desktop?.getAttribute('href')).toBe(RECORD_HREF);

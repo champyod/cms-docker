@@ -12,7 +12,14 @@ function deviceNotificationsAvailable(): boolean {
  */
 export function requestDeviceNotifications(): void {
   if (!deviceNotificationsAvailable() || Notification.permission !== 'default') return;
-  void Notification.requestPermission();
+  try {
+    const pending = Notification.requestPermission();
+    // Why caught: browsers that require a user gesture reject this call on mount; the grant is a
+    // convenience, so its refusal must not surface as an uncaught page error.
+    if (pending !== undefined) void pending.catch(() => undefined);
+  } catch {
+    return;
+  }
 }
 
 /**

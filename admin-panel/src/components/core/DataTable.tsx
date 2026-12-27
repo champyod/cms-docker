@@ -62,6 +62,8 @@ export interface DataTableProps<TData extends RowData> {
   readonly emptyMessage?: string;
   /** Accessible name of the table, read before its rows. */
   readonly ariaLabel: string;
+  /** Row 17: every list table carries a caption naming what it holds. */
+  readonly caption?: string;
   readonly getRowId?: (row: TData) => string;
   /** Interaction props for one desktop row: click to open, shortcuts, and the like. */
   readonly getRowProps?: (row: TData) => React.HTMLAttributes<HTMLTableRowElement>;
@@ -105,6 +107,7 @@ export function DataTable<TData extends RowData>({
   loading = false,
   emptyMessage = 'No rows found',
   ariaLabel,
+  caption,
   getRowId,
   getRowProps,
   renderNarrowCard,
@@ -152,13 +155,22 @@ export function DataTable<TData extends RowData>({
     <div data-slot="data-table" className="w-full overflow-hidden border border-border bg-card shadow-[var(--shadow-hard)]">
       {renderNarrowCard !== undefined && (
         <div className="flex flex-col gap-2 p-2 md:hidden">
-          {pageRows.map((row) => (
-            <div key={row.id}>{renderNarrowCard(row.original)}</div>
-          ))}
+          {pageRows.length === 0 ? (
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
+              {loading ? 'Loading...' : emptyMessage}
+            </p>
+          ) : (
+            pageRows.map((row) => (
+              <div key={row.id}>{renderNarrowCard(row.original)}</div>
+            ))
+          )}
         </div>
       )}
       <div className={renderNarrowCard === undefined ? 'w-full overflow-x-auto' : 'hidden w-full overflow-x-auto md:block'}>
         <TableElement aria-label={ariaLabel} aria-busy={loading || undefined}>
+          {caption !== undefined && (
+            <caption className="caption-top px-3 py-2 text-left text-xs text-muted-foreground">{caption}</caption>
+          )}
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

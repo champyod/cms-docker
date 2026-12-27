@@ -32,7 +32,7 @@ export function ReconnectingBanner(): React.JSX.Element | null {
       aria-atomic="true"
       className="flex min-h-8 shrink-0 items-center gap-2 border-b border-border bg-card px-4 py-1"
     >
-      <span className="inline-flex items-center gap-2 border border-warning px-2 py-1 text-xs font-semibold text-warning">
+      <span className="inline-flex items-center gap-2 border border-warning px-2 text-xs font-semibold text-warning">
         <span aria-hidden="true" className="size-2 bg-warning" />
         {dict.live.reconnecting}
       </span>

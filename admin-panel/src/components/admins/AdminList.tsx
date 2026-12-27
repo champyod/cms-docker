@@ -153,22 +153,21 @@ export function AdminList({
 
   const columns = useMemo<DataTableColumn<AdminRow>[]>(() => [
     {
-      id: 'id',
-      accessorKey: 'id',
-      header: 'ID',
-      cell: ({ row }) => <span className="font-mono text-muted-foreground text-xs">#{row.original.id}</span>,
+      id: 'name',
+      accessorKey: 'name',
+      header: 'Name',
+      cell: ({ row }) => (
+        <div className="flex flex-col">
+          <span className="text-sm font-medium text-foreground">{row.original.name}</span>
+          <span className="font-mono text-xs text-muted-foreground">#{row.original.id}</span>
+        </div>
+      ),
     },
     {
       id: 'username',
       accessorKey: 'username',
       header: 'Username',
       cell: ({ row }) => <span className="font-mono text-primary text-sm">{row.original.username}</span>,
-    },
-    {
-      id: 'name',
-      accessorKey: 'name',
-      header: 'Name',
-      cell: ({ row }) => <span className="font-medium text-foreground">{row.original.name}</span>,
     },
     {
       id: 'last_login_at',
@@ -242,6 +241,7 @@ export function AdminList({
         query={query}
         onQueryChange={applyQuery}
         ariaLabel="Administrators"
+        caption="Administrators"
         getRowId={(admin) => String(admin.id)}
         emptyMessage="No administrators found."
         getRowProps={(admin) => ({
@@ -265,10 +265,10 @@ export function AdminList({
               }}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-foreground">{admin.name}</span>
+                <span data-mobile-identity="" className="text-sm font-medium text-foreground">{admin.name}</span>
                 {rowActions(admin)}
               </div>
-              <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <div data-mobile-facts="" className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
                 <span className="font-mono">@{admin.username}</span>
                 <span className="font-mono">#{admin.id}</span>
                 <span>{admin.enabled ? 'Enabled' : 'Disabled'}</span>

@@ -13,8 +13,8 @@ interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
 // Why this container is here and not the adapter: the bordered card wrapper and
 // the mobile-cards switch are list policy; the table elements come from the
 // adapter, which owns their surfaces.
-const TABLE_FRAME = "w-full overflow-auto rounded-xl border border-border bg-card shadow-sm";
-const MOBILE_CARD_STACK = "space-y-3 md:hidden";
+const TABLE_FRAME = "w-full overflow-auto rounded-none border border-border bg-card shadow-[var(--shadow-hard)]";
+const MOBILE_CARD_STACK = "flex flex-col gap-3 md:hidden";
 const DESKTOP_HIDDEN_UNTIL_MD = "hidden md:block";
 
 export const Table = React.forwardRef<HTMLTableElement, TableProps>(
@@ -31,7 +31,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
     if (mobileCards) {
       return (
         <>
-          <div className={MOBILE_CARD_STACK}>{mobileCards}</div>
+          <div data-mobile-cards="" className={MOBILE_CARD_STACK}>{mobileCards}</div>
           <div className={cn(TABLE_FRAME, DESKTOP_HIDDEN_UNTIL_MD, outerClassName)}>{table}</div>
         </>
       );

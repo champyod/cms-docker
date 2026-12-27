@@ -77,7 +77,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.ComponentProps<'tr'
       ref={ref}
       data-slot="table-row"
       className={cn(
-        "border-b border-border transition-colors hover:bg-muted/50 data-[state=selected]:bg-primary/10",
+        "border-b border-border transition-colors hover:bg-muted data-[state=selected]:bg-primary/10",
         className
       )}
       {...props}
@@ -92,7 +92,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ComponentProps<'t
       ref={ref}
       data-slot="table-head"
       className={cn(
-        "h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "h-8 px-3 text-left align-middle text-xs font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -106,7 +106,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.ComponentProps<'t
     <td
       ref={ref}
       data-slot="table-cell"
-      className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0 text-foreground", className)}
+      className={cn("h-8 px-3 py-1 align-middle [&:has([role=checkbox])]:pr-0 text-foreground", className)}
       {...props}
     />
   )
