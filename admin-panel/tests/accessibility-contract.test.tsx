@@ -79,20 +79,20 @@ describe('MobileBottomBar touch targets', () => {
   });
 });
 
-describe('Button reduced motion', () => {
+describe('Button motion', () => {
   const source = readFileSync('src/components/core/Button.tsx', 'utf8');
+  const primitive = readFileSync('src/components/ui/button.tsx', 'utf8');
 
-  it('reads the reader motion preference through the motion library', () => {
-    // Why a source read: `whileHover` and `whileTap` only reach the DOM while a
-    // pointer is down, so a rendered assertion would prove nothing about which
-    // variant of them was passed.
-    expect(source).toContain('useReducedMotion');
+  it('never scales or brightens a button on hover or press (row 8)', () => {
+    expect(source).not.toContain('whileHover');
+    expect(source).not.toContain('whileTap');
+    expect(primitive).not.toContain('brightness(');
   });
 
-  it('omits the hover and tap scale when the reader asked for less motion', () => {
-    const motionGate = source.slice(source.indexOf('useReducedMotion'));
-    expect(motionGate).toMatch(/whileHover=\{[^}]*shouldReduceMotion\s*\?\s*undefined\s*:/);
-    expect(motionGate).toMatch(/whileTap=\{[^}]*shouldReduceMotion\s*\?\s*undefined\s*:/);
+  it('uses the shared focus ring, 45% disabled opacity and coarse-pointer control height', () => {
+    expect(primitive).toContain('focus-ring');
+    expect(primitive).toContain('disabled:opacity-45');
+    expect(primitive).toContain('coarse:h-11');
   });
 });
 

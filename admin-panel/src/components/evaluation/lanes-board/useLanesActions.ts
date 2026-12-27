@@ -8,12 +8,28 @@ import type {
   LaneUpdateRequest,
   LanesBoardData,
 } from '@/lib/api/contracts';
+import { authCoordinator } from '@/lib/auth/authCoordinator';
+import { usePendingAction } from '@/lib/auth/usePendingAction';
 import { nextTempRuleId, ruleToInput } from './board-cache';
 import type { BoardCacheBridge } from './lanes-types';
 import { useLanesMutations } from './useLanesMutations';
 
+export const LANES_PENDING_MOVE_KEY = 'lanes-board-move';
+
+interface LanesPendingMove {
+  readonly submissionId: number;
+  readonly laneId: number | null;
+  readonly fromLaneId: number | null;
+  readonly label: string;
+}
+
+function isInterrupted(message: string): boolean {
+  return /session|unauthori[sz]ed|sign.?in|login|401/i.test(message);
+}
+
 export function useLanesActions(board: LanesBoardData, bridge: BoardCacheBridge) {
   const { setFeedback, setUndo } = bridge;
+  const { pending: pendingMove, clear: clearPendingMove } = usePendingAction<LanesPendingMove>(LANES_PENDING_MOVE_KEY);
   const {
     workerMutation,
     ruleCreateMutation,
@@ -125,8 +141,13 @@ export function useLanesActions(board: LanesBoardData, bridge: BoardCacheBridge)
     fromLaneId: number | null,
     label: string,
   ): Promise<void> => {
+    authCoordinator.savePendingAction(
+      LANES_PENDING_MOVE_KEY,
+      { label, data: { submissionId, laneId, fromLaneId, label } as LanesPendingMove },
+    );
     try {
       await submissionMutation.mutateAsync({ submissionId, laneId });
+      clearPendingMove();
       setFeedback(null);
       setUndo({
         label,
@@ -134,18 +155,24 @@ export function useLanesActions(board: LanesBoardData, bridge: BoardCacheBridge)
           await submissionMutation.mutateAsync({ submissionId, laneId: fromLaneId });
         },
       });
-    } catch {
+    } catch (error) {
+      if (!isInterrupted(error instanceof Error ? error.message : '')) clearPendingMove();
       setUndo(null);
     }
-  }, [submissionMutation, setFeedback, setUndo]);
+  }, [submissionMutation, clearPendingMove, setFeedback, setUndo]);
 
   const unassignSubmission = useCallback(async (
     submissionId: number,
     fromLaneId: number,
     label: string,
   ): Promise<void> => {
+    authCoordinator.savePendingAction(
+      LANES_PENDING_MOVE_KEY,
+      { label, data: { submissionId, laneId: null, fromLaneId, label } as LanesPendingMove },
+    );
     try {
       await submissionMutation.mutateAsync({ submissionId, laneId: null });
+      clearPendingMove();
       setFeedback(null);
       setUndo({
         label,
@@ -153,10 +180,34 @@ export function useLanesActions(board: LanesBoardData, bridge: BoardCacheBridge)
           await submissionMutation.mutateAsync({ submissionId, laneId: fromLaneId });
         },
       });
-    } catch {
+    } catch (error) {
+      if (!isInterrupted(error instanceof Error ? error.message : '')) clearPendingMove();
       setUndo(null);
     }
-  }, [submissionMutation, setFeedback, setUndo]);
+  }, [submissionMutation, clearPendingMove, setFeedback, setUndo]);
+
+  const resumeMove = useCallback(async (): Promise<void> => {
+    if (pendingMove === null) return;
+    const move = pendingMove.data.data;
+    try {
+      await submissionMutation.mutateAsync({ submissionId: move.submissionId, laneId: move.laneId });
+      clearPendingMove();
+      setFeedback(null);
+      setUndo({
+        label: move.label,
+        run: async () => {
+          await submissionMutation.mutateAsync({ submissionId: move.submissionId, laneId: move.fromLaneId });
+        },
+      });
+    } catch {
+      // The bar stays until the admin confirms again or discards it.
+    }
+  }, [pendingMove, submissionMutation, clearPendingMove, setFeedback, setUndo]);
+
+  const discardMove = useCallback((): void => {
+    clearPendingMove();
+    setFeedback(null);
+  }, [clearPendingMove, setFeedback]);
 
   return {
     busy,
@@ -167,5 +218,8 @@ export function useLanesActions(board: LanesBoardData, bridge: BoardCacheBridge)
     updateLaneFields,
     assignSubmission,
     unassignSubmission,
+    pendingMove,
+    resumeMove,
+    discardMove,
   };
 }

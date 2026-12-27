@@ -427,7 +427,7 @@
       "filterPlaceholder": "Filter members…",
       "selectAll": "Select every filtered member",
       "selectRow": "Select this member",
-      "selectionCount": "{count} selected",
+      "selectionNoun": "selected",
       "selectionClear": "Clear selection"
     },
     "contests": {
@@ -513,6 +513,10 @@
       "load": "load {load}",
       "undo": "Undo",
       "dismiss": "Dismiss",
+      "resumeTitle": "Move was interrupted",
+      "resumeDescription": "The submission move is kept. Confirm to apply it now.",
+      "resumeConfirm": "Resume and confirm",
+      "resumeDiscard": "Discard",
       "actionFailed": "Action failed",
       "ruleCreated": "Rule added to {lane}.",
       "ruleRemoved": "Rule removed from {lane}.",
@@ -1013,7 +1017,7 @@
       "addMany": "Add {count} overrides",
       "addedMany": "Filed {count} overrides",
       "bulkAddFailed": "The batch was refused",
-      "selectionCount": "{count} selected",
+      "selectionNoun": "selected",
       "selectionClear": "Clear selection",
       "bulkAddNeedReason": "A reason is required",
       "batchRemove": "Remove",
@@ -1434,7 +1438,7 @@
       "generic": "This page could not be loaded"
     },
     "selection": {
-      "count": "{count} selected",
+      "noun": "selected",
       "clear": "Clear selection"
     },
     "behindTheRope": "Behind the rope",

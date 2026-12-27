@@ -33,9 +33,10 @@ describe('ModalFooter variant and slot contracts', () => {
     const { container } = render(<ModalFooter cancelLabel="Cancel" confirmLabel="Save" onCancel={() => undefined} onConfirm={() => undefined} />);
     const cancel = screen.getByRole('button', { name: 'Cancel' });
     const confirm = screen.getByRole('button', { name: 'Save' });
-    expect(cancel.className).toContain('hover:bg-accent');
+    expect(cancel.className).toContain('hover:bg-background');
     expect(cancel.className).not.toContain('border-destructive');
     expect(confirm.className).toContain('bg-primary');
+    expect(confirm.className).toContain('shadow-[var(--shadow-hard)]');
     expect(container.querySelectorAll('button')).toHaveLength(2);
   });
 

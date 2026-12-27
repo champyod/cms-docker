@@ -241,7 +241,7 @@ describe('the people dialogs keep their destructive-outline cancel', () => {
     expect(confirm.getAttribute('type')).toBe('submit');
     expect(confirm.getAttribute('form')).toBe('team-form');
     const cancel = buttonNamed('Cancel');
-    expect(cancel.className).toContain('border-destructive/50');
+    expect(cancel.className).toContain('border-destructive');
     expect(cancel.className).not.toContain('hover:bg-accent');
   });
 
@@ -270,7 +270,7 @@ describe('the people dialogs keep their destructive-outline cancel', () => {
       />,
     );
     expect(buttonNamed('Create User').getAttribute('form')).toBe('user-form');
-    expect(buttonNamed('Cancel').className).toContain('border-destructive/50');
+    expect(buttonNamed('Cancel').className).toContain('border-destructive');
   });
 });
 
@@ -322,8 +322,8 @@ describe('the bulk user dialogs lead with their hint and outline cancel', () => 
 
   it('outlines both controls in the bulk edit row', () => {
     openBulkEdit(() => undefined);
-    expect(buttonNamed('Done').className).toContain('border-primary/50');
-    expect(buttonNamed('Cancel').className).toContain('border-destructive/50');
+    expect(buttonNamed('Done').className).toContain('border-primary');
+    expect(buttonNamed('Cancel').className).toContain('border-destructive');
   });
 
   it('leads the bulk create row with the credential-template hint', () => {

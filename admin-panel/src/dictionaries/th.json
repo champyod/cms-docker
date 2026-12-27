@@ -427,7 +427,7 @@
       "filterPlaceholder": "กรองสมาชิก…",
       "selectAll": "เลือกสมาชิกทุกคนที่ตรงกับตัวกรอง",
       "selectRow": "เลือกสมาชิกคนนี้",
-      "selectionCount": "เลือก {count} รายการ",
+      "selectionNoun": "รายการ",
       "selectionClear": "ล้างการเลือก"
     },
     "contests": {
@@ -513,6 +513,10 @@
       "load": "โหลด {load}",
       "undo": "ย้อนกลับ",
       "dismiss": "ปิด",
+      "resumeTitle": "การย้ายถูกขัดจังหวะ",
+      "resumeDescription": "การย้ายการส่งถูกเก็บไว้ ยืนยันเพื่อใช้งานตอนนี้",
+      "resumeConfirm": "ทำต่อและยืนยัน",
+      "resumeDiscard": "ทิ้ง",
       "actionFailed": "การกระทำล้มเหลว",
       "ruleCreated": "เพิ่มกฎใน {lane} แล้ว",
       "ruleRemoved": "ลบกฎออกจาก {lane} แล้ว",
@@ -1013,7 +1017,7 @@
       "addMany": "เพิ่ม {count} รายการ",
       "addedMany": "เพิ่มแล้ว {count} รายการ",
       "bulkAddFailed": "ระบบปฏิเสธการเพิ่มทั้งชุด",
-      "selectionCount": "เลือก {count} รายการ",
+      "selectionNoun": "รายการ",
       "selectionClear": "ล้างการเลือก",
       "bulkAddNeedReason": "ต้องระบุเหตุผล",
       "batchRemove": "ลบออก",
@@ -1434,7 +1438,7 @@
       "generic": "ไม่สามารถโหลดหน้านี้ได้"
     },
     "selection": {
-      "count": "เลือก {count} รายการ",
+      "noun": "รายการ",
       "clear": "ล้างการเลือก"
     },
     "behindTheRope": "อยู่หลังเชือก",

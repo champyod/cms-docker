@@ -19,6 +19,7 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant high-contrast (&:where(.high-contrast, .high-contrast *));
+@custom-variant coarse (@media (pointer: coarse));
 
 /* Design tokens from DESIGN.md rows 1-9, 30, 37 and 42. Sand ground, near-black ink,
    maroon accent, square corners, 240ms productive motion and one 12.8px small-text step. */
@@ -1379,6 +1380,13 @@ html:lang(th) :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl)
 
 html:lang(th) * {
   text-transform: none;
+}
+
+/* Row 8: the one visible focus indicator, 3px accent at 2px offset. Unlayered so it wins over
+   the `outline-none` reset a component carries. */
+.focus-ring:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 @layer components {

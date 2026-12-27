@@ -141,7 +141,8 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(11));
     fireEvent.click(checkbox(13));
 
-    expect(screen.getByText('2 selected')).toBeTruthy();
+    expect(document.querySelector('[data-bulk-count]')?.textContent).toBe('2');
+    expect(screen.getByText('selected')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Rescore' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Clear selection' })).toBeTruthy();
   });
@@ -152,7 +153,7 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(11));
     fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
 
-    expect(screen.queryByText('1 selected')).toBeNull();
+    expect(document.querySelector('[data-bulk-count]')).toBeNull();
     expect(checkbox(11).checked).toBe(false);
   });
 
@@ -164,7 +165,7 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(14), { shiftKey: true });
 
     expect(checkedIds()).toEqual([true, true, true, true]);
-    expect(screen.getByText('4 selected')).toBeTruthy();
+    expect(document.querySelector('[data-bulk-count]')?.textContent).toBe('4');
   });
 
   it('toggles a shift-range to the deselected anchor state', () => {
@@ -176,7 +177,7 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(13), { shiftKey: true });
 
     expect(checkedIds()).toEqual([false, false, false, false]);
-    expect(screen.queryByText(/selected/)).toBeNull();
+    expect(document.querySelector('[data-bulk-count]')).toBeNull();
   });
 
   it('falls back to a plain toggle when no anchor exists yet', () => {
@@ -186,7 +187,7 @@ describe('submission list selection', () => {
     fireEvent.click(checkbox(13), { shiftKey: true });
 
     expect(checkedIds()).toEqual([false, false, true, false]);
-    expect(screen.getByText('1 selected')).toBeTruthy();
+    expect(document.querySelector('[data-bulk-count]')?.textContent).toBe('1');
   });
 
   it('keeps select-all additive for the header box', () => {

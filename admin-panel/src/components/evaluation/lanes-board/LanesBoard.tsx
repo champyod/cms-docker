@@ -5,6 +5,7 @@ import { DragDropProvider, KeyboardSensor, PointerSensor, type DragEndEvent } fr
 
 import { Button } from '@/components/core/Button';
 import { InlineAlert } from '@/components/core/InlineAlert';
+import { ResumeConfirmBar } from '@/components/core/ResumeConfirmBar';
 import { Tabs } from '@/components/core/Tabs';
 import { useDictionary } from '@/hooks/useDictionary';
 import type { LaneRule, LanesBoardData, QueuedSubmission } from '@/lib/api/contracts';
@@ -112,6 +113,17 @@ export function LanesBoard({ initialBoard, permissionKeys }: LanesBoardProps): R
 
   return (
     <div className="flex flex-col gap-4">
+      {controller.pendingMove !== null && (
+        <ResumeConfirmBar
+          title={copy.resumeTitle}
+          description={copy.resumeDescription}
+          confirmLabel={copy.resumeConfirm}
+          discardLabel={copy.resumeDiscard}
+          onConfirm={(): void => { void controller.resumeMove(); }}
+          onDiscard={controller.discardMove}
+          busy={controller.busy}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <Tabs
           items={[

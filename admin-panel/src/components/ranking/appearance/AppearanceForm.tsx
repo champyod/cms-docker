@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { useStore } from '@tanstack/react-form';
 
 import { updateRankingAppearance } from '@/lib/api/ranking';
 import type { AppearanceFields, RankingAppearance } from '@/lib/api/contracts';
+import { appearanceFieldsSchema } from '@/lib/api/contracts';
 import { Card } from '@/components/core/Card';
 import { InlineAlert } from '@/components/core/InlineAlert';
 import { Grid } from '@/components/core/Layout';
@@ -13,12 +15,15 @@ import { useActionFeedback } from '@/hooks/useActionFeedback';
 import { useAppRouter } from '@/hooks/useAppRouter';
 import { useJustSavedFlag } from '@/hooks/useJustSavedFlag';
 import type { Dictionary } from '@/lib/dictionary';
+import { useDraftForm } from '@/lib/form/useDraftForm';
 import { cn } from '@/lib/utils';
 
 import { AppearanceFieldControl, type AppearanceValue } from './AppearanceFieldControl';
 import type { AppearanceSection } from './appearanceSchema';
 
 export type AppearanceCopy = Dictionary['ranking']['appearance'];
+
+const DRAFT_KEY = 'ranking-appearance';
 
 interface AppearanceFormProps {
   readonly copy: AppearanceCopy;
@@ -50,52 +55,55 @@ function sectionClassName(section: AppearanceSection): string {
 }
 
 /**
- * The appearance the operator edits, held as form state rather than as the inputs' own
- * values.
+ * The appearance the operator edits.
  *
- * WHY the state starts from the server row and is re-seeded only on a successful write:
- * a re-render must not put the previously stored value back under the operator's hands.
- * An input carrying `defaultValue` does exactly that — the DOM keeps the old text, the
- * re-render re-applies it, and a read-back of a failed save looks like the write landed.
+ * The editor rides the shared draft-form foundation: its values are a TanStack Form store, a dirty
+ * edit is saved as a sanitized per-admin draft until the write succeeds, and a failed write keeps
+ * the typed values while stating its error on the page.
  */
 export function AppearanceForm({
   copy,
   appearance,
   sections,
 }: AppearanceFormProps): React.JSX.Element {
-  const [form, setForm] = useState<AppearanceFields>(() => toAppearanceFields(appearance));
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const { justSaved, flashSaved } = useJustSavedFlag();
   const runAction = useActionFeedback();
   const router = useAppRouter();
 
-  const changeField = (name: keyof AppearanceFields, value: AppearanceValue): void => {
-    setForm((previous) => ({ ...previous, [name]: value }));
-  };
-
-  const save = async (): Promise<void> => {
-    setSaving(true);
-    setError(null);
-    try {
-      const result = await runAction(
-        { pending: copy.savePending, success: copy.saveSuccess, failure: copy.saveFailed },
-        () => updateRankingAppearance(form),
-      );
-      // A failure keeps its message on the page: a toast the operator missed must not be
-      // the only sign that nothing was written.
-      if (result === null || !result.success) {
-        setError(result?.error ?? copy.saveFailed);
-        return;
+  const { form, isDirty, serverMessage } = useDraftForm<AppearanceFields, AppearanceFields>({
+    draftKey: DRAFT_KEY,
+    schema: appearanceFieldsSchema,
+    defaultValues: toAppearanceFields(appearance),
+    onSubmit: async (values) => {
+      setSaving(true);
+      try {
+        const result = await runAction(
+          { pending: copy.savePending, success: copy.saveSuccess, failure: copy.saveFailed },
+          () => updateRankingAppearance(values),
+        );
+        if (result === null || !result.success) {
+          return { success: false, error: result?.error ?? copy.saveFailed };
+        }
+        const seeded = toAppearanceFields(result.appearance);
+        // Re-seed the server row, then re-set each field so the controlled inputs observe the new
+        // object reference instead of keeping the pre-reset text.
+        form.reset(seeded);
+        for (const name of Object.keys(seeded) as (keyof AppearanceFields)[]) {
+          form.setFieldValue(name, seeded[name]);
+        }
+        flashSaved();
+        router.refresh();
+        return { success: true };
+      } finally {
+        setSaving(false);
       }
-      // Re-seeded from what the server stored only now, so the operator edits their own
-      // text rather than a value the last render put back.
-      setForm(toAppearanceFields(result.appearance));
-      flashSaved();
-      router.refresh();
-    } finally {
-      setSaving(false);
-    }
+    },
+  });
+
+  const values = useStore(form.store, (state) => state.values);
+  const changeField = (name: keyof AppearanceFields, value: AppearanceValue): void => {
+    form.setFieldValue(name, value as AppearanceFields[typeof name]);
   };
 
   return (
@@ -116,7 +124,7 @@ export function AppearanceForm({
                 >
                   <AppearanceFieldControl
                     field={field}
-                    value={form[field.name]}
+                    value={values[field.name]}
                     disabled={saving}
                     onChange={changeField}
                   />
@@ -126,7 +134,7 @@ export function AppearanceForm({
           </Card>
         ))}
       </Grid>
-      {error !== null && <InlineAlert tone="destructive">{error}</InlineAlert>}
+      {serverMessage !== null && <InlineAlert tone="destructive">{serverMessage}</InlineAlert>}
       <div className="flex items-center justify-end gap-3 border-t border-border/80 pt-4">
         <SaveButton
           saving={saving}
@@ -134,9 +142,9 @@ export function AppearanceForm({
           idleLabel={copy.save}
           savingLabel={copy.saveSaving}
           savedLabel={copy.saveDone}
-          disabled={saving}
+          disabled={saving || !isDirty}
           onClick={() => {
-            void save();
+            void form.handleSubmit();
           }}
         />
       </div>

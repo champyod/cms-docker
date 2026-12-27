@@ -9,6 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DictionaryProvider } from '@/components/providers/DictionaryProvider';
 import { LanesBoard } from '@/components/evaluation/lanes-board/LanesBoard';
 import type { LanesBoardData, ServiceRecord } from '@/lib/api/contracts';
+import { PrincipalProvider } from '@/lib/auth/principalContext';
+import { authCoordinator } from '@/lib/auth/authCoordinator';
 import en from '@/dictionaries/en.json';
 
 MotionGlobalConfig.skipAnimations = true;
@@ -80,7 +82,11 @@ beforeEach(() => {
   Object.values(mocks).forEach((mock) => mock.mockReset());
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  authCoordinator.setPrincipal(null);
+  window.sessionStorage.clear();
+});
 
 describe('the Lanes Board Layout A', () => {
   it('renders the source dock, lane columns, routing precedence and sorted rules', () => {
@@ -168,6 +174,44 @@ describe('the Lanes Board Layout A', () => {
     fireEvent.click(within(undoBar).getByRole('button', { name: 'Undo' }));
     await waitFor(() =>
       expect(mocks.assignSubmissionToLane).toHaveBeenCalledWith(102, 1),
+    );
+  });
+
+  it('keeps an interrupted move behind the resume bar and applies it only after confirm', async () => {
+    authCoordinator.setPrincipal('admin-1');
+    window.sessionStorage.clear();
+    mocks.assignSubmissionToLane.mockRejectedValue(new Error('session expired'));
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    const tree = (
+      <QueryClientProvider client={client}>
+        <PrincipalProvider value="admin-1">
+          <DictionaryProvider dict={en}>
+            <LanesBoard initialBoard={boardFixture()} permissionKeys={['container:control']} />
+          </DictionaryProvider>
+        </PrincipalProvider>
+      </QueryClientProvider>
+    );
+    const first = render(tree);
+    const lane = screen.getByRole('region', { name: 'contest-3 default' });
+    fireEvent.click(within(lane).getByRole('button', { name: 'Unassign 102' }));
+    await waitFor(() => expect(mocks.assignSubmissionToLane).toHaveBeenCalledWith(102, null));
+    await waitFor(() =>
+      expect(authCoordinator.readPendingAction('lanes-board-move', 'admin-1')).not.toBeNull(),
+    );
+    first.unmount();
+
+    mocks.assignSubmissionToLane.mockClear();
+    mocks.assignSubmissionToLane.mockResolvedValue(undefined);
+    render(tree);
+    expect(screen.getByRole('button', { name: 'Resume and confirm' })).toBeTruthy();
+    expect(mocks.assignSubmissionToLane).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Resume and confirm' }));
+    await waitFor(() => expect(mocks.assignSubmissionToLane).toHaveBeenCalledWith(102, null));
+    await waitFor(() =>
+      expect(authCoordinator.readPendingAction('lanes-board-move', 'admin-1')).toBeNull(),
     );
   });
 

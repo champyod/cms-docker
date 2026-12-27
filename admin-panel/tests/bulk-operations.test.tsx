@@ -363,7 +363,7 @@ describe('one write implementation per surface', () => {
   it('names every string the bulk surfaces render in both dictionaries', () => {
     const th = JSON.parse(readFileSync('src/dictionaries/th.json', 'utf8')) as Record<string, unknown>;
     const keys = [
-      ['ranking', 'overrides', 'selectionCount'],
+      ['ranking', 'overrides', 'selectionNoun'],
       ['ranking', 'overrides', 'endSelectedCount'],
       ['ranking', 'overrides', 'endedPartial'],
       ['ranking', 'overrides', 'addMany'],

@@ -203,7 +203,7 @@ function EndSelectedBar({ copy, selection, onEnd }: EndSelectedBarProps): React.
   return (
     <BulkActionBar
       selectedCount={selection.selectedCount}
-      countLabel={copy.selectionCount}
+      countNoun={copy.selectionNoun}
       clearLabel={copy.selectionClear}
       onClear={selection.clear}
     >
