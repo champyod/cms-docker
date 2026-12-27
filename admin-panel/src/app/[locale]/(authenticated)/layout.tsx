@@ -12,6 +12,7 @@ import { DeployContestProvider } from "@/components/providers/DeployContestProvi
 import { DictionaryProvider } from "@/components/providers/DictionaryProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 import { PanelProviders } from "@/components/providers/PanelProviders";
+import { ReconnectingBanner } from "@/components/core/ReconnectingBanner";
 import { LiveNotificationProvider } from "@/lib/live/notifications";
 import { getDictionary } from "@/i18n";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "@/lib/locales";
@@ -63,6 +64,7 @@ export default async function AuthenticatedLayout({
               {/* The provider wraps the header too, so the command palette shares the one deploy context. */}
               <DeployContestProvider>
                 <Header className="z-10" username={session.admin.username} permissionKeys={permissionKeys} />
+                <ReconnectingBanner />
 
                 <div id={MAIN_SCROLL_CONTAINER_ID} className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8 z-10 scrollbar-thin scrollbar-thumb-white/10 hover:scrollbar-thumb-white/20">
                   {children}

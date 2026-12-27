@@ -1,6 +1,6 @@
 'use client';
 
-import { useDroppable } from '@dnd-kit/core';
+import { useDroppable } from '@dnd-kit/react';
 import { Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SUBTASK_POOL_ZONE_ID, type SubtaskGroup } from './subtask-board';
@@ -19,9 +19,9 @@ interface SubtaskGroupCardProps {
 const FIELD_CLASSES = 'w-full px-2.5 py-1.5 bg-muted/40 border border-border rounded-lg text-foreground text-sm focus:outline-none focus:border-ring focus-visible:ring-2 focus-visible:ring-ring/50';
 
 export function SubtaskGroupCard({ group, scoreType, canRemove, otherGroups, onUpdate, onRemove, onMoveTestcase }: SubtaskGroupCardProps): React.JSX.Element {
-  const { setNodeRef, isOver } = useDroppable({ id: group.id });
+  const { ref, isDropTarget } = useDroppable({ id: group.id, data: { targetGroupId: group.id } });
   return (
-    <div ref={setNodeRef} className={cn('flex flex-col gap-2 rounded-xl border p-3 transition-colors', isOver ? 'border-ring bg-ring/10' : 'border-border bg-muted/20')}>
+    <div ref={ref} className={cn('flex flex-col gap-2 border p-3 transition-colors', isDropTarget ? 'border-primary outline-2 outline-primary outline-offset-2' : 'border-border bg-muted/20')}>
       <GroupHeader group={group} canRemove={canRemove} onRemove={onRemove} />
       <GroupFields group={group} scoreType={scoreType} onUpdate={onUpdate} />
       <GroupTestcases group={group} otherGroups={otherGroups} onMoveTestcase={onMoveTestcase} />

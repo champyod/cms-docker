@@ -1,6 +1,6 @@
 'use client';
 
-import { DndContext, PointerSensor, useDroppable, useSensor, type DragEndEvent } from '@dnd-kit/core';
+import { DragDropProvider, PointerSensor, useDroppable, type DragEndEvent } from '@dnd-kit/react';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
@@ -46,10 +46,12 @@ function useSubtaskBoardActions(
   };
 
   const handleDragEnd = (event: DragEndEvent): void => {
-    const { active, over } = event;
-    if (!over) return;
-    const codename = String(active.id);
-    const targetGroupId = String(over.id) === SUBTASK_POOL_ZONE_ID ? null : String(over.id);
+    if (event.canceled) return;
+    const source = (event.operation.source?.data ?? null) as { codename?: string } | null;
+    const target = (event.operation.target?.data ?? null) as { targetGroupId?: string | null } | null;
+    if (source?.codename === undefined || target === null || target.targetGroupId === undefined) return;
+    const codename = source.codename;
+    const targetGroupId = target.targetGroupId;
     const sourceGroup = groups.find((group) => group.testcases.includes(codename));
     if ((sourceGroup ? sourceGroup.id : null) === targetGroupId) return;
     moveTestcase(codename, targetGroupId);
@@ -79,7 +81,6 @@ function useSubtaskBoardActions(
 }
 
 export function SubtaskBoard({ scoreType, rows, testcases, onRowsChange }: SubtaskBoardProps): React.JSX.Element {
-  const sensor = useSensor(PointerSensor, { activationConstraint: { distance: 4 } });
   const groups = useMemo(() => groupsFromRows(rows, testcases), [rows, testcases]);
   const pool = useMemo(() => poolFromGroups(groups, testcases), [groups, testcases]);
   const derivedRows = useMemo(() => rowsFromGroups(groups, testcases), [groups, testcases]);
@@ -94,7 +95,7 @@ export function SubtaskBoard({ scoreType, rows, testcases, onRowsChange }: Subta
   }
 
   return (
-    <DndContext sensors={[sensor]} onDragEnd={actions.handleDragEnd}>
+    <DragDropProvider sensors={[PointerSensor]} onDragEnd={actions.handleDragEnd}>
       <div className="space-y-3">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((group) => (
@@ -118,7 +119,7 @@ export function SubtaskBoard({ scoreType, rows, testcases, onRowsChange }: Subta
           onAddGroup={actions.addGroup}
         />
       </div>
-    </DndContext>
+    </DragDropProvider>
   );
 }
 
@@ -162,9 +163,9 @@ function BoardFooter({ groups, pool, derivedRows, onAddGroup }: BoardFooterProps
 }
 
 function SubtaskPoolCard({ pool }: { pool: readonly string[] }): React.JSX.Element {
-  const { setNodeRef, isOver } = useDroppable({ id: SUBTASK_POOL_ZONE_ID });
+  const { ref, isDropTarget } = useDroppable({ id: SUBTASK_POOL_ZONE_ID, data: { targetGroupId: null } });
   return (
-    <div ref={setNodeRef} className={cn('flex flex-col gap-2 rounded-xl border border-dashed p-3 transition-colors', isOver ? 'border-ring bg-ring/10' : 'border-border bg-muted/10')}>
+    <div ref={ref} className={cn('flex flex-col gap-2 border border-dashed p-3 transition-colors', isDropTarget ? 'border-primary bg-primary/10' : 'border-border bg-muted/10')}>
       <span className="text-sm font-semibold text-muted-foreground">Unassigned ({pool.length})</span>
       <div className="flex flex-wrap gap-1.5">
         {pool.length === 0 && <span className="text-xs text-muted-foreground">Every testcase belongs to a subtask</span>}
