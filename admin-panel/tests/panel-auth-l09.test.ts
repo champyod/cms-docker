@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DRAFT_PREFIX, PENDING_PREFIX } from '@/lib/auth/authCoordinator';
 
 /**
  * Signing out is a state change, so it must not happen on a GET (F-205).
@@ -70,6 +71,16 @@ describe('sign-out is a POST, not a link target', () => {
     expect(body).toContain('method="post"');
     expect(body).toContain('action="/th/auth/signout"');
     expect(body).toContain('type="submit"');
+  });
+
+  it('clears the client draft and pending-action registry when the form submits', async () => {
+    const { response } = await signOut('GET', 'en', SAME_ORIGIN_POST);
+    const body = await response?.text();
+
+    expect(body).toContain(DRAFT_PREFIX);
+    expect(body).toContain(PENDING_PREFIX);
+    expect(body).toContain("form.addEventListener('submit'");
+    expect(body).toContain('sessionStorage.removeItem');
   });
 
   it('falls back to the default locale for an unserved segment', async () => {

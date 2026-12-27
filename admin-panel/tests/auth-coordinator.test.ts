@@ -203,6 +203,26 @@ describe('the rotating-session coordinator', () => {
     expect(reader.readDraft('note')).toBeNull();
   });
 
+  it('keeps the same admin draft across a 401 redirect to login and a fresh login coordinator', async () => {
+    const storage = new MemoryStorage();
+    const writer = tab({ storage }).coordinator;
+    writer.setPrincipal('admin-1');
+    writer.saveDraft('profile', { name: 'Ada' });
+
+    const fetchFake: AuthCoordinatorDeps['fetch'] = async () => new Response('{"code":"session_expired"}', { status: 401 });
+    const expired = tab({ storage, fetch: fetchFake, pathname: () => '/en/users' });
+    await expired.coordinator.handleUnauthorized();
+
+    expect(expired.navigations).toEqual(['/en/auth/login?next=%2Fen%2Fusers']);
+    const reLogin = tab({ storage });
+    reLogin.coordinator.setPrincipal('admin-1');
+    expect(reLogin.coordinator.readDraft('profile')?.data).toEqual({ name: 'Ada' });
+
+    const otherAdmin = tab({ storage });
+    otherAdmin.coordinator.setPrincipal('admin-2');
+    expect(otherAdmin.coordinator.readDraft('profile')).toBeNull();
+  });
+
   it('stores a pending action apart from drafts, scrubs its secrets and never replays it', () => {
     const storage = new MemoryStorage();
     const { coordinator } = tab({ storage });

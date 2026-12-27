@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { DRAFT_PREFIX, PENDING_PREFIX } from '@/lib/auth/authCoordinator';
 import { logoutRemoteSession } from '@/lib/api/server/auth';
 import { withBasePath } from '@/lib/base-path';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '@/lib/locales';
@@ -24,6 +25,7 @@ function escapeAttribute(value: string): string {
 }
 
 function confirmationPage(action: string): string {
+  const prefixes = JSON.stringify([DRAFT_PREFIX, PENDING_PREFIX]);
   return `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign out</title></head>
@@ -34,6 +36,21 @@ function confirmationPage(action: string): string {
 <button type="submit">Sign out</button>
 </form>
 </main>
+<script>
+(() => {
+  const prefixes = ${prefixes};
+  const form = document.querySelector('form');
+  if (form === null) return;
+  form.addEventListener('submit', () => {
+    try {
+      for (let index = sessionStorage.length - 1; index >= 0; index -= 1) {
+        const key = sessionStorage.key(index);
+        if (key !== null && prefixes.some((prefix) => key.startsWith(prefix))) sessionStorage.removeItem(key);
+      }
+    } catch {}
+  });
+})();
+</script>
 </body>
 </html>`;
 }

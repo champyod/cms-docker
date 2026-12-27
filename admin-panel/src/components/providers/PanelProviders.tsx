@@ -17,7 +17,6 @@ export function PanelProviders({ adminId, children }: { adminId: string; childre
   const [queryClient] = useState(createPanelQueryClient);
   useEffect(() => {
     authCoordinator.setPrincipal(adminId);
-    return () => authCoordinator.setPrincipal(null);
   }, [adminId]);
   return (
     <PrincipalProvider value={adminId}>
