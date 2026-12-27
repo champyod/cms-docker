@@ -7,9 +7,9 @@
     { "id": "services", "label": "Services", "detail": "Status and Logs", "color": "text-purple-400", "icon": "Server" }
   ],
   "sections": {
-    "contests": { "title": "Contests", "docsUrl": "https://cms-dev.github.io/cms/Contest%20Definition.html" },
-    "users": { "title": "Users and Teams", "docsUrl": "https://cms-dev.github.io/cms/Users.html" },
-    "tasks": { "title": "Tasks and Datasets", "docsUrl": "https://cms-dev.github.io/cms/Task%20Types.html" },
-    "services": { "title": "Services", "docsUrl": "https://cms-dev.github.io/cms/Internals.html" }
+    "contests": { "title": "Contests", "docsUrl": "https://cms.readthedocs.io/en/latest/Configuring%20a%20contest.html" },
+    "users": { "title": "Users and Teams", "docsUrl": "https://cms.readthedocs.io/en/latest/Data%20model.html#users" },
+    "tasks": { "title": "Tasks and Datasets", "docsUrl": "https://cms.readthedocs.io/en/latest/Task%20types.html" },
+    "services": { "title": "Services", "docsUrl": "https://cms.readthedocs.io/en/latest/Internals.html" }
   }
 }

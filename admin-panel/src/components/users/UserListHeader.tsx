@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { Button } from '@/components/core/Button';
 import type { Dictionary } from '@/lib/dictionary';
+import { buildRoute } from '@/lib/navigation/routes';
 
 import { UserBulkCreateCsv } from './UserBulkCreateCsv';
 import { UserModal } from './UserModal';
@@ -40,7 +41,7 @@ export function UserListHeader({
     <>
       <div className="flex flex-wrap items-center gap-2">
         <Link
-          href={`/${locale}/docs#users`}
+          href={`${buildRoute(locale, 'system.docs')}#users`}
           className="inline-flex size-11 shrink-0 items-center justify-center hover:bg-accent rounded-full transition-colors text-muted-foreground hover:text-foreground"
           title={docsLabel}
         >

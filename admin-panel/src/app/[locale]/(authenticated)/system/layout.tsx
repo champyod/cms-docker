@@ -36,7 +36,7 @@ export default async function SystemLayout({
   const actionsMap: ModuleActions = {
     [DOCS_FIELD_ID]: (
       <a
-        href="https://cms-dev.github.io/cms/"
+        href="https://cms.readthedocs.io/en/latest/"
         target="_blank"
         rel="noopener noreferrer"
         className="flex min-h-11 items-center gap-2 rounded-lg bg-secondary px-4 py-2 text-foreground transition-colors hover:bg-secondary/80"

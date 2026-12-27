@@ -15,7 +15,7 @@ export function TasksSection(): React.JSX.Element {
         <a href={docs.sections.tasks.docsUrl} target="_blank" className="inline-flex min-h-11 items-center text-xs text-primary hover:underline">Official Docs →</a>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="p-6">
+        <Card id="task-types" className="scroll-mt-24 p-6">
           <h3 className="font-bold text-foreground mb-2 underline decoration-primary/30">Task Types</h3>
           <ul className="text-sm text-muted-foreground space-y-2 list-disc list-inside">
             <li><strong className="text-foreground">Batch:</strong> Reads input, produces output.</li>
@@ -28,7 +28,7 @@ export function TasksSection(): React.JSX.Element {
             <div className="space-y-2 text-xs"><code className="bg-muted px-1 py-0.5 rounded text-warning">checker</code> — validates output. <code className="bg-muted px-1 py-0.5 rounded text-warning">grader</code> — driver for communication.</div>
           </div>
         </Card>
-        <Card className="p-6">
+        <Card id="datasets" className="scroll-mt-24 p-6">
           <h3 className="font-bold text-foreground mb-2 underline decoration-primary/30">Datasets</h3>
           <p className="text-sm text-muted-foreground">A task can have multiple datasets, only one Active. Testcases: input/output pairs.</p>
           <div className="mt-4 pt-4 border-t border-border space-y-2">

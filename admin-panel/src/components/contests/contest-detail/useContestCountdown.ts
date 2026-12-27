@@ -20,16 +20,23 @@ const TIMEZONE_STORAGE_KEY = 'contest-countdown-timezone';
 const TIMEZONE_EVENT = 'contest-countdown-timezone-change';
 
 /** Live timing: a per-second clock plus a slow repoll so edited times hot-reload. */
-export function useCountdownTiming(initial: ContestCountdownData): {
+export function useCountdownTiming(initial: ContestCountdownData, initialNowMs: number): {
   timing: ContestCountdownData;
   now: Date;
 } {
   const [timing, setTiming] = useState(initial);
-  const [now, setNow] = useState(() => new Date());
+  // Why the server's reading seeds the clock: SSR and the first client render must produce the
+  // same digits, or hydration straddles a second boundary and React reports a text mismatch.
+  const [now, setNow] = useState<Date>(() => new Date(initialNowMs));
 
   useEffect(() => {
-    const interval = window.setInterval(() => setNow(new Date()), TICK_MS);
-    return () => window.clearInterval(interval);
+    const tick = (): void => setNow(new Date());
+    const start = window.setTimeout(tick, 0);
+    const interval = window.setInterval(tick, TICK_MS);
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {

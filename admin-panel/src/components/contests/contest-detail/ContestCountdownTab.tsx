@@ -53,14 +53,17 @@ function describeMoment(timing: ContestTimingWindow, phase: ContestPhase, timeZo
 export function ContestCountdownTab({
   data,
   ambientConfig,
+  initialNowMs,
 }: {
   data: ContestCountdownData;
   /** Resolved on the server; the defaults keep the component usable without it. */
   ambientConfig?: AmbientConfig;
+  /** The server's clock reading in epoch ms; pins SSR and the first client render to one instant. */
+  initialNowMs: number;
 }): React.JSX.Element {
   const router = useRouter();
   const surfaceRef = useRef<HTMLDivElement>(null);
-  const { timing, now } = useCountdownTiming(data);
+  const { timing, now } = useCountdownTiming(data, initialNowMs);
   const { threshold, setThreshold } = useCountdownThreshold();
   const { isFullscreen, toggle: toggleFullscreen } = useElementFullscreen(surfaceRef);
   // The polled zone, not the initial data: an edited contest zone must re-default the countdown.
