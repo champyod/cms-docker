@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -62,6 +63,10 @@ export interface DataTableProps<TData extends RowData> {
   /** Accessible name of the table, read before its rows. */
   readonly ariaLabel: string;
   readonly getRowId?: (row: TData) => string;
+  /** Interaction props for one desktop row: click to open, shortcuts, and the like. */
+  readonly getRowProps?: (row: TData) => React.HTMLAttributes<HTMLTableRowElement>;
+  /** Row 23g: the narrow-screen card for one row, identity first and facts after without labels. */
+  readonly renderNarrowCard?: (row: TData) => ReactNode;
 }
 
 function perPageOptions(current: number): number[] {
@@ -101,6 +106,8 @@ export function DataTable<TData extends RowData>({
   emptyMessage = 'No rows found',
   ariaLabel,
   getRowId,
+  getRowProps,
+  renderNarrowCard,
 }: DataTableProps<TData>): React.JSX.Element {
   const rows = useMemo(() => [...data], [data]);
   const columnList = useMemo(() => [...columns], [columns]);
@@ -142,8 +149,15 @@ export function DataTable<TData extends RowData>({
   const totalRows = manual ? (rowCount ?? rows.length) : table.getRowCount();
 
   return (
-    <div data-slot="data-table" className="w-full overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-      <div className="w-full overflow-x-auto">
+    <div data-slot="data-table" className="w-full overflow-hidden border border-border bg-card shadow-[var(--shadow-hard)]">
+      {renderNarrowCard !== undefined && (
+        <div className="flex flex-col gap-2 p-2 md:hidden">
+          {pageRows.map((row) => (
+            <div key={row.id}>{renderNarrowCard(row.original)}</div>
+          ))}
+        </div>
+      )}
+      <div className={renderNarrowCard === undefined ? 'w-full overflow-x-auto' : 'hidden w-full overflow-x-auto md:block'}>
         <TableElement aria-label={ariaLabel} aria-busy={loading || undefined}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -157,7 +171,7 @@ export function DataTable<TData extends RowData>({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          className="inline-flex items-center gap-2 rounded-sm text-left font-medium outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                          className="focus-ring inline-flex items-center gap-2 rounded-none text-left font-medium outline-none hover:text-foreground"
                         >
                           <table.FlexRender header={header} />
                           <SortIcon sorted={sorted} />
@@ -180,7 +194,7 @@ export function DataTable<TData extends RowData>({
               </TableRow>
             ) : (
               pageRows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow key={row.id} {...getRowProps?.(row.original)}>
                   {row.getAllCells().map((cell) => (
                     <TableCell key={cell.id}>
                       <table.FlexRender cell={cell} />
@@ -202,7 +216,7 @@ export function DataTable<TData extends RowData>({
             <select
               value={query.perPage}
               onChange={(event) => onQueryChange({ ...query, perPage: Number(event.target.value), page: 1 })}
-              className="min-h-11 rounded-md border border-input bg-card px-2 py-1 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+              className="focus-ring min-h-8 rounded-none border border-input bg-card px-2 py-1 text-sm text-foreground outline-none coarse:min-h-11"
             >
               {perPageOptions(query.perPage).map((option) => (
                 <option key={option} value={option}>

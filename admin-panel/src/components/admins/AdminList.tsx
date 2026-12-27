@@ -4,10 +4,9 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useSyncedState } from '@/hooks/useSyncedState';
 import { useActionFeedback } from '@/hooks/useActionFeedback';
-import { ResponsiveTable, type ResponsiveColumn } from '@/components/core/ResponsiveTable';
 import { Button } from '@/components/core/Button';
-import { EmptyState } from '@/components/core/EmptyState';
-import { ShieldAlert, Plus, ShieldCheck } from 'lucide-react';
+import { DataTable, type DataTableColumn } from '@/components/core/DataTable';
+import { ShieldAlert, Plus } from 'lucide-react';
 import { deleteAdmin, listAdminsAccessSummary, updateAdmin } from '@/lib/api/admins';
 import type { AdminAccessSummary, AdminRow } from '@/lib/api/contracts';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -17,6 +16,7 @@ import { usePublishModuleActions } from '@/components/navigation/ModuleActionSlo
 import { useFormatTimestamp } from '@/components/layout/TimezoneProvider';
 import { ACTION_PERMISSIONS, hasEffectivePermission } from '@/lib/permission-engine';
 import { type ListSortInput } from '@/lib/list-sorting';
+import { EMPTY_TABLE_QUERY, type TableQuery } from '@/lib/table/tableQuery';
 import { cn } from '@/lib/utils';
 import { AdminModal } from './AdminModal';
 import { AdminRowActions } from './AdminRowActions';
@@ -30,6 +30,14 @@ interface AdminListProps {
   actionLabels: { edit: string; delete: string };
 }
 
+function queryFromSort(sort?: ListSortInput): TableQuery {
+  return {
+    ...EMPTY_TABLE_QUERY,
+    sort: sort?.key ?? null,
+    order: sort?.direction === 'desc' ? 'desc' : 'asc',
+  };
+}
+
 export function AdminList({
   initialAdmins,
   initialSort,
@@ -41,6 +49,7 @@ export function AdminList({
   const [accessSummary, setAccessSummary] = useState<Record<number, AdminAccessSummary>>({});
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAdmin, setEditingAdmin] = useState<AdminRow | null>(null);
+  const [query, setQuery] = useState<TableQuery>(() => queryFromSort(initialSort));
   const dict = useDictionary();
   const router = useRouter();
   // Why the hook and not window.location.pathname: it hands back the path with the base path stripped.
@@ -76,14 +85,14 @@ export function AdminList({
 
   const runAction = useActionFeedback();
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = useCallback(async (id: number) => {
     if (!(await confirm(destructiveConfirm('admin')))) return;
     const result = await runAction(
       { pending: 'Deleting admin...', success: 'Admin deleted', failure: 'Delete failed' },
       () => deleteAdmin(id)
     );
     if (result?.success) router.refresh();
-  };
+  }, [confirm, destructiveConfirm, router, runAction]);
 
   const handleToggleEnabled = useCallback(async (admin: { id: number; enabled: boolean }): Promise<void> => {
     await runAction(
@@ -97,10 +106,10 @@ export function AdminList({
     router.refresh();
   }, [runAction, router]);
 
-  const startEdit = (admin: AdminRow) => {
+  const startEdit = useCallback((admin: AdminRow) => {
     setEditingAdmin(admin);
     setIsModalOpen(true);
-  };
+  }, []);
 
   const handleClose = () => {
     setIsModalOpen(false);
@@ -118,60 +127,71 @@ export function AdminList({
     ) : null,
   );
 
-  const applySort = (next: ListSortInput): void => {
+  const applyQuery = (next: TableQuery): void => {
+    setQuery(next);
     const params = new URLSearchParams(window.location.search);
-    if (next !== null && next !== undefined) {
-      params.set('sort', next.key);
-      params.set('dir', next.direction);
+    if (next.sort !== null) {
+      params.set('sort', next.sort);
+      params.set('dir', next.order);
     } else {
       params.delete('sort');
       params.delete('dir');
     }
-    const query = params.toString();
-    router.replace(query.length > 0 ? `?${query}` : pathname);
+    const search = params.toString();
+    router.replace(search.length > 0 ? `?${search}` : pathname);
   };
 
-  const columns = useMemo<ResponsiveColumn<AdminRow>[]>(() => [
+  const rowActions = useCallback((admin: AdminRow) => (
+    <AdminRowActions
+      permissionKeys={callerPermissions}
+      editLabel={actionLabels.edit}
+      deleteLabel={actionLabels.delete}
+      onEdit={() => startEdit(admin)}
+      onDelete={() => { void handleDelete(admin.id); }}
+    />
+  ), [actionLabels.delete, actionLabels.edit, callerPermissions, handleDelete, startEdit]);
+
+  const columns = useMemo<DataTableColumn<AdminRow>[]>(() => [
     {
-      key: 'id',
+      id: 'id',
+      accessorKey: 'id',
       header: 'ID',
-      sortKey: 'id',
-      hideOnMobile: true,
-      render: (admin) => <span className="font-mono text-muted-foreground text-xs">#{admin.id}</span>,
+      cell: ({ row }) => <span className="font-mono text-muted-foreground text-xs">#{row.original.id}</span>,
     },
     {
-      key: 'username',
+      id: 'username',
+      accessorKey: 'username',
       header: 'Username',
-      sortKey: 'username',
-      render: (admin) => <span className="font-mono text-primary text-sm">{admin.username}</span>,
+      cell: ({ row }) => <span className="font-mono text-primary text-sm">{row.original.username}</span>,
     },
     {
-      key: 'name',
+      id: 'name',
+      accessorKey: 'name',
       header: 'Name',
-      sortKey: 'name',
-      render: (admin) => <span className="font-medium text-foreground">{admin.name}</span>,
+      cell: ({ row }) => <span className="font-medium text-foreground">{row.original.name}</span>,
     },
     {
-      key: 'lastLogin',
+      id: 'last_login_at',
+      accessorKey: 'last_login_at',
       header: 'Last Login',
-      sortKey: 'last_login_at',
-      hideOnMobile: true,
-      render: (admin) => (
+      cell: ({ row }) => (
         <span className="text-xs text-muted-foreground">
-          {admin.last_login_at ? formatTimestamp(admin.last_login_at) : '—'}
+          {row.original.last_login_at ? formatTimestamp(row.original.last_login_at) : '—'}
         </span>
       ),
     },
     {
-      key: 'groups',
+      id: 'groups',
       header: 'Groups',
-      render: (admin) => {
+      enableSorting: false,
+      cell: ({ row }) => {
+        const admin = row.original;
         const groupNames = accessSummary[admin.id]?.groupNames ?? [];
         const overrideCount = accessSummary[admin.id]?.overrideCount ?? 0;
         return (
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             {groupNames.map((groupName) => (
-              <span key={groupName} className="px-2 py-0.5 text-xs rounded-full bg-info/10 text-info">
+              <span key={groupName} className="px-2 py-1 text-xs bg-info/10 text-info">
                 {groupName}
               </span>
             ))}
@@ -180,7 +200,7 @@ export function AdminList({
             )}
             {overrideCount > 0 && (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-warning/20 text-warning high-contrast:bg-warning high-contrast:text-warning-foreground"
+                className="inline-flex items-center gap-2 px-2 py-1 text-xs bg-warning/20 text-warning high-contrast:bg-warning high-contrast:text-warning-foreground"
                 title={`${overrideCount} per-person override${overrideCount === 1 ? '' : 's'}`}
               >
                 <ShieldAlert className="w-3 h-3" />
@@ -192,53 +212,73 @@ export function AdminList({
       },
     },
     {
-      key: 'status',
+      id: 'enabled',
+      accessorKey: 'enabled',
       header: 'Status',
-      sortKey: 'enabled',
-      render: (admin) => {
-        const badge = <span className={cn('px-2 py-0.5 text-xs rounded-full', admin.enabled ? 'bg-success/20 text-success high-contrast:bg-success high-contrast:text-success-foreground' : 'bg-destructive/20 text-destructive high-contrast:bg-destructive high-contrast:text-destructive-foreground')}>{admin.enabled ? 'Enabled' : 'Disabled'}</span>;
+      cell: ({ row }) => {
+        const admin = row.original;
+        const badge = <span className={cn('px-2 py-1 text-xs', admin.enabled ? 'bg-success/20 text-success high-contrast:bg-success high-contrast:text-success-foreground' : 'bg-destructive/20 text-destructive high-contrast:bg-destructive high-contrast:text-destructive-foreground')}>{admin.enabled ? 'Enabled' : 'Disabled'}</span>;
         if (!canUpdate) return badge;
         return (
-          <Button variant="ghost" size="sm" onClick={() => handleToggleEnabled(admin)} className="h-auto p-1">
+          <Button variant="ghost" size="sm" onClick={() => handleToggleEnabled(admin)}>
             {badge}
           </Button>
         );
       },
     },
-  ], [accessSummary, canUpdate, formatTimestamp, handleToggleEnabled]);
-
-  const table = (
-    <ResponsiveTable
-      columns={columns}
-      rows={admins}
-      getRowKey={(admin) => admin.id}
-      getRowProps={(admin) => ({
-        'data-shortcut-row': admin.id,
-        className: cn('cursor-pointer transition-colors hover:bg-muted/50'),
-        tabIndex: 0,
-        onClick: () => { if (canEditRow) startEdit(admin); },
-        onKeyDown: (event) => {
-          if (event.key === 'Enter' && event.target === event.currentTarget && canEditRow) startEdit(admin);
-        },
-      })}
-      renderRowActions={(admin) => (
-        <AdminRowActions
-          permissionKeys={callerPermissions}
-          editLabel={actionLabels.edit}
-          deleteLabel={actionLabels.delete}
-          onEdit={() => startEdit(admin)}
-          onDelete={() => { void handleDelete(admin.id); }}
-        />
-      )}
-      sort={initialSort}
-      onSortChange={applySort}
-      emptyState={<EmptyState icon={ShieldCheck} title="No administrators found." />}
-    />
-  );
+    {
+      id: 'actions',
+      header: '',
+      enableSorting: false,
+      cell: ({ row }) => rowActions(row.original),
+    },
+  ], [accessSummary, canUpdate, formatTimestamp, handleToggleEnabled, rowActions]);
 
   return (
     <div className="space-y-6">
-      {table}
+      <DataTable
+        data={admins}
+        columns={columns}
+        query={query}
+        onQueryChange={applyQuery}
+        ariaLabel="Administrators"
+        getRowId={(admin) => String(admin.id)}
+        emptyMessage="No administrators found."
+        getRowProps={(admin) => ({
+          'data-shortcut-row': admin.id,
+          className: cn('cursor-pointer transition-colors hover:bg-muted/50'),
+          tabIndex: 0,
+          onClick: () => { if (canEditRow) startEdit(admin); },
+          onKeyDown: (event) => {
+            if (event.key === 'Enter' && event.target === event.currentTarget && canEditRow) startEdit(admin);
+          },
+        })}
+        renderNarrowCard={(admin) => {
+          const groups = accessSummary[admin.id]?.groupNames ?? [];
+          return (
+            <div
+              className="flex cursor-pointer flex-col gap-1 border border-border bg-card p-3"
+              tabIndex={0}
+              onClick={() => { if (canEditRow) startEdit(admin); }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && event.target === event.currentTarget && canEditRow) startEdit(admin);
+              }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-foreground">{admin.name}</span>
+                {rowActions(admin)}
+              </div>
+              <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <span className="font-mono">@{admin.username}</span>
+                <span className="font-mono">#{admin.id}</span>
+                <span>{admin.enabled ? 'Enabled' : 'Disabled'}</span>
+                <span>{admin.last_login_at ? formatTimestamp(admin.last_login_at) : '—'}</span>
+                {groups.map((group) => <span key={group}>{group}</span>)}
+              </div>
+            </div>
+          );
+        }}
+      />
 
       <AdminModal
         isOpen={isModalOpen}
