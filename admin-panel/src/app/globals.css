@@ -1653,3 +1653,16 @@ html:lang(th) * {
     background-image: none;
   }
 }
+
+@media (pointer: coarse) {
+  .lanes-chip-input,
+  .lanes-chip-remove,
+  .lanes-remove {
+    min-height: 44px;
+  }
+
+  .studio-canvas .react-flow__controls-button {
+    width: 44px;
+    height: 44px;
+  }
+}
