@@ -15,7 +15,7 @@ export function Text({ as, variant = 'body', className, children, color, ...prop
     const Component = as || (variant.startsWith('h') ? variant : 'p');
 
     const variants = {
-        h1: "text-3xl font-bold tracking-tight",
+        h1: "text-2xl font-bold tracking-tight",
         h2: "text-xl font-semibold",
         h3: "text-lg font-medium",
         h4: "text-base font-medium",

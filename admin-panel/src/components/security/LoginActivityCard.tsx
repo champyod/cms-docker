@@ -72,9 +72,9 @@ export function LoginActivityCard({ activity, labels, onClear }: LoginActivityCa
         came from, when it last failed, and when that account last signed in. A counter clears whole
         when its window lapses; clearing lifts it now. Expand a row for the attempts behind it.
       </p>
-      {detailError !== null && <p className="mb-3 text-sm text-amber-300">{detailError}</p>}
+      {detailError !== null && <p className="mb-3 text-sm text-warning">{detailError}</p>}
       {!activity.ok ? (
-        <p className="text-sm text-amber-300">{activity.error}</p>
+        <p className="text-sm text-warning">{activity.error}</p>
       ) : activity.rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">No failed sign-in is being counted.</p>
       ) : (

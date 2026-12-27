@@ -44,8 +44,8 @@ export function ScheduleSection() {
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-violet-500/10 rounded-lg">
-                        <CalendarClock className="w-5 h-5 text-violet-400" />
+                    <div className="p-2 bg-info/10">
+                        <CalendarClock className="w-5 h-5 text-info" />
                     </div>
                     <Text variant="h2" className="mr-auto">
                         Backup Schedules

@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Contest Management System administration panel',
     start_url: '/',
     display: 'standalone',
-    background_color: '#09090b',
-    theme_color: '#6366f1',
+    background_color: '#ecebe6',
+    theme_color: '#7a2439',
     icons: [
       { src: '/brand/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/brand/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

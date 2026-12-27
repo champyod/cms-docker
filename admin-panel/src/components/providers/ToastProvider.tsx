@@ -43,10 +43,10 @@ const TOAST_ICONS: Record<ToastType, LucideIcon> = {
 };
 
 const TOAST_ICON_CLASSES: Record<ToastType, string> = {
-  success: 'text-emerald-400',
-  error: 'text-red-400',
-  warning: 'text-amber-400',
-  info: 'text-cyan-400',
+  success: 'text-success',
+  error: 'text-destructive',
+  warning: 'text-warning',
+  info: 'text-info',
 };
 
 const DEFAULT_TOAST_DURATION_MS = 5000;

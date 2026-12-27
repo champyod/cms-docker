@@ -155,7 +155,7 @@ function LanguagesGrid({ formData, onLanguageToggle }: Pick<GeneralTabProps, 'fo
 export function GeneralTab({ formData, setFormData, validationErrors, onLanguageToggle }: GeneralTabProps) {
   const fields = { formData, setFormData, validationErrors };
   return (
-    <div className="animate-in fade-in slide-in-from-right-4 space-y-6 duration-300">
+    <div className="space-y-6">
       <NameField {...fields} />
       <DescriptionField {...fields} />
       <TimeFields {...fields} />

@@ -4,13 +4,8 @@ import { Card } from '@/components/core/Card';
 import { Tabs } from '@/components/core/Tabs';
 import { useDisplayDensity } from '@/hooks/useDisplayDensity';
 import { useHighContrast } from '@/hooks/useHighContrast';
-import type { DensityPreference, TextSizePreference } from '@/lib/display-density';
+import type { TextSizePreference } from '@/lib/display-density';
 import type { ContrastPreference } from '@/lib/high-contrast';
-
-const DENSITY_OPTIONS: { key: DensityPreference; label: string }[] = [
-  { key: 'comfortable', label: 'Comfortable' },
-  { key: 'compact', label: 'Compact' },
-];
 
 const TEXT_SIZE_OPTIONS: { key: TextSizePreference; label: string }[] = [
   { key: 'small', label: 'Small' },
@@ -26,22 +21,10 @@ const CONTRAST_OPTIONS: { key: ContrastPreference; label: string }[] = [
 export function DisplayTab(): React.JSX.Element {
   const { display, setDisplay } = useDisplayDensity();
   const { highContrast, setHighContrast } = useHighContrast();
-  const current = display ?? { density: 'comfortable' as const, textSize: 'medium' as const };
+  const current = display ?? { textSize: 'medium' as const };
   const contrast: ContrastPreference = highContrast === true ? 'high' : 'standard';
   return (
     <div className="space-y-6">
-      <Card className="space-y-4">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Density</h2>
-          <p className="text-xs text-muted-foreground mt-1">Compact shrinks padding and gaps panel-wide. Applies instantly. (Stored on this device)</p>
-        </div>
-        <Tabs
-          items={DENSITY_OPTIONS.map((option) => ({ id: option.key, label: option.label }))}
-          activeId={current.density}
-          ariaLabel="Density"
-          onSelect={(id) => setDisplay({ ...current, density: id as DensityPreference })}
-        />
-      </Card>
       <Card className="space-y-4">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Text size</h2>

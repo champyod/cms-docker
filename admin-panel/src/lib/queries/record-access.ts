@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { AuthorizationError } from '@/lib/server/authorization';
+import { RouteDeniedError } from '@/lib/navigation/route-denied';
 
 // Why: route params arrive as strings, and parseInt would accept prefixes
 // like "12abc" — the regex admits only canonical positive integer ids.
@@ -18,7 +19,7 @@ export async function readRecordOrNotFound<T>(read: () => Promise<T | null>): Pr
     if (!result) notFound();
     return result;
   } catch (error: unknown) {
-    if (error instanceof AuthorizationError && error.status === 403) notFound();
+    if (error instanceof AuthorizationError && error.status === 403) throw new RouteDeniedError();
     throw error;
   }
 }

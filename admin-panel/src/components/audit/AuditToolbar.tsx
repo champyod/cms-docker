@@ -75,7 +75,7 @@ export function AuditToolbar({
       <span>{dict.pageInfo.replace('{total}', String(total))}</span>
       <div className="flex items-center gap-2">
         {exportError && <span className="text-xs text-destructive">{exportError}</span>}
-        {isPending && <span className="animate-pulse">Loading…</span>}
+        {isPending && <span>Loading…</span>}
         <Button variant="ghost" size="sm" onClick={onToggleAutoRefresh} icon={RefreshCw}>
           {dict.autoRefresh}{autoRefresh ? ' •' : ''}
         </Button>

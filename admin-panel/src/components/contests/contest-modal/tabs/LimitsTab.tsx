@@ -142,7 +142,7 @@ export function LimitsTab({ formData, setFormData, validationErrors }: LimitsTab
   const hints: Partial<Record<ContestLimitField, string>> = limits.hints;
 
   return (
-    <div className="animate-in fade-in slide-in-from-right-4 space-y-6 duration-300">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {LIMIT_ROWS.map((row) => (
           <LimitField

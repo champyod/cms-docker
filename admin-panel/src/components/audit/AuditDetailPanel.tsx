@@ -51,7 +51,7 @@ export function AuditDetailPanel({
       }}
       title={entry === undefined ? dict.expandedDetails : `${entry.verb} · ${entry.entity_name ?? entry.entity}`}
     >
-      {loading && <div className="text-sm text-muted-foreground animate-pulse">Loading details…</div>}
+      {loading && <div className="text-sm text-muted-foreground">Loading details…</div>}
       {error !== null && (
         <div className="text-sm text-destructive">
           {dict.detailLoadFailed}: {error}

@@ -10,7 +10,7 @@ import {
   validateScheduleInput,
 } from '@/lib/backup-schedules';
 import type { ScheduleInput } from '@/lib/backup-schedules';
-import { BACKUP_TABLE_NAMES, validateTableSelection } from '@/lib/backup-table-catalog';
+import { validateTableSelection } from '@/lib/backup-table-catalog';
 
 const SCHEMA_SOURCE = readFileSync(fileURLToPath(new URL('../prisma/schema.prisma', import.meta.url)), 'utf8');
 const MIGRATION_SOURCE = readFileSync(

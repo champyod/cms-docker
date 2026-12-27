@@ -50,7 +50,7 @@ export function buildAuditColumns(
       header: dict.columns.actor,
       sortKey: 'actor_id',
       render: (entry) => (
-        <span className="font-mono text-xs text-indigo-400">
+        <span className="font-mono text-xs text-primary">
           {entry.actor_name ?? (entry.actor_id !== null ? `#${entry.actor_id}` : '—')}
         </span>
       ),

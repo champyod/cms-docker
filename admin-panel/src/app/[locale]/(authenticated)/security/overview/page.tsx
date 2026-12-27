@@ -52,7 +52,6 @@ export default async function SecurityOverviewPage({
   const values = dict.security.overview.values;
   const patchingCards = dict.security.patching.cards;
   const family = dict.navigation.security;
-  const concealed = dict.security.concealed.body;
   const sections: readonly Section[] = [
     {
       key: 'waf:read',
@@ -105,14 +104,14 @@ export default async function SecurityOverviewPage({
       {/* The digest leads the surface: it is the one card that answers "does anything need me now",
           and it needs no query of its own — `patching.signal` came with the read above. */}
       {patching === null ? (
-        <LockedSection title={family.patching.label} body={concealed} missing={['patching:read']} />
+        <LockedSection title={family.patching.label} headers={['Finding', 'Severity', 'Status']} />
       ) : (
         <SecuritySignalCard digest={patching.signal} locale={locale} copy={dict.security.signal} />
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {sections.flatMap((section) =>
           section.tiles === null
-            ? [<LockedSection key={section.key} title={section.title} body={concealed} missing={[section.key]} />]
+            ? [<LockedSection key={section.key} title={section.title} headers={['Metric', 'Value']} />]
             : section.tiles.map((tile) => (
                 <Card key={tile.label}>
                   <p className="text-sm text-muted-foreground">{tile.label}</p>

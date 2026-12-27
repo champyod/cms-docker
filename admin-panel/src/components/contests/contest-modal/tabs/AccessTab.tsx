@@ -38,7 +38,7 @@ interface AccessTabProps {
 
 export function AccessTab({ formData, setFormData }: AccessTabProps) {
   return (
-    <div className="animate-in fade-in slide-in-from-right-4 space-y-6 duration-300">
+    <div className="space-y-6">
       {ACCESS_TOGGLES.map(item => (
         <div key={item.key} className="flex items-center justify-between rounded-xl border border-border bg-muted/20 p-4">
           <span className="text-sm font-medium text-foreground">{item.label}</span>

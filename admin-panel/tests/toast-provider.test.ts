@@ -101,10 +101,10 @@ describe('buildToastOptions payload passthrough', () => {
 
 describe('buildToastOptions semantic icons', () => {
   it('uses design-language icon colors per type without emoji', () => {
-    expect(iconClassName('success')).toContain('text-emerald-400');
-    expect(iconClassName('error')).toContain('text-red-400');
-    expect(iconClassName('warning')).toContain('text-amber-400');
-    expect(iconClassName('info')).toContain('text-cyan-400');
+    expect(iconClassName('success')).toContain('text-success');
+    expect(iconClassName('error')).toContain('text-destructive');
+    expect(iconClassName('warning')).toContain('text-warning');
+    expect(iconClassName('info')).toContain('text-info');
   });
 });
 

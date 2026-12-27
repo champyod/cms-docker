@@ -3,13 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { GaugeCard } from '@/components/resources/GaugeCard';
 
 describe('GaugeCard', () => {
-  it('renders label, figure, and density classes', () => {
+  it('renders label, figure, and ladder spacing', () => {
     const html = renderToStaticMarkup(
       <GaugeCard icon={<span />} label="CPU Usage" source="(Host)" percent={42} tone="auto" />,
     );
     expect(html).toContain('CPU Usage');
     expect(html).toContain('42%');
-    expect(html).toContain('density:p-4');
+    expect(html).toContain('p-6');
+    expect(html).not.toContain('density:');
   });
   it('turns red past the threshold', () => {
     const html = renderToStaticMarkup(
@@ -28,7 +29,8 @@ describe('GaugeCard', () => {
     // `h-full` as well, so only the card can say whether the caller's class landed on it.
     const card = /class="([^"]*)"/.exec(html)?.[1] ?? '';
     expect(card).toContain('h-full');
-    expect(card).toContain('density:p-4');
+    expect(card).toContain('p-6');
+    expect(card).not.toContain('density:');
     expect(card).toContain('justify-center');
   });
 });

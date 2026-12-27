@@ -6,6 +6,7 @@ import { loadSessionBootstrap } from '@/lib/api/server/auth';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteDescriptor, RouteId } from '@/lib/navigation/types';
+import { RouteDeniedError } from '@/lib/navigation/route-denied';
 import { AuthorizationError } from '@/lib/server/authorization';
 
 /**
@@ -28,10 +29,8 @@ function findEnabledDescriptor(routeId: RouteId): RouteDescriptor | undefined {
 /**
  * Gates a canonical module page on its registry descriptor.
  *
- * Why conceal with a 404: a missing or disabled descriptor and a route the
- * caller may not read must be indistinguishable, so a denied module cannot be
- * told apart from one that does not exist. Only the descriptor state and the
- * route predicate conceal — authentication failures keep their typed status.
+ * A missing or disabled descriptor is a 404. A route the caller may not read is a denial: the
+ * authenticated error boundary draws the veiled page with the stamp (row 23d-where).
  */
 export async function authorizeRoutePage(
   routeId: RouteId,
@@ -39,6 +38,6 @@ export async function authorizeRoutePage(
   const descriptor = findEnabledDescriptor(routeId);
   if (!descriptor) notFound();
   const effective = await getRoutePermissions();
-  if (!isRoutePermitted(descriptor, effective)) notFound();
+  if (!isRoutePermitted(descriptor, effective)) throw new RouteDeniedError();
   return effective;
 }

@@ -23,9 +23,9 @@ export function submissionStatus(submission: SubmissionListItem): React.JSX.Elem
   const result = firstResult(submission);
   const score = result?.score;
   if (result?.compilation_outcome === 'fail') return <Badge variant="destructive">Compilation Failed</Badge>;
-  if (result?.compilation_outcome === null) return <Badge variant="info" className="animate-pulse">Compiling</Badge>;
+  if (result?.compilation_outcome === null) return <Badge variant="info">Compiling</Badge>;
   if (result?.compilation_outcome !== undefined && result.evaluation_outcome === null) {
-    return <Badge variant="indigo" className="animate-pulse">Evaluating</Badge>;
+    return <Badge variant="indigo">Evaluating</Badge>;
   }
   if (score === null || score === undefined) return <Badge variant="neutral">Pending</Badge>;
   return (

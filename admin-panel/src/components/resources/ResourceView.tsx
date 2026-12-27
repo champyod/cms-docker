@@ -150,7 +150,7 @@ export function ResourceView(): React.JSX.Element {
   }
 
   return (
-    <div className="space-y-4 density:space-y-4">
+    <div className="space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Why "not here yet" is not "nothing to read": the summary section arrives later. */}
           <CoreServicesStatus services={services ?? []} loading={services === null} freshness={freshness('services')} />
@@ -222,7 +222,7 @@ export function MetricsCard({ serverStats }: { serverStats: ServerStats | null }
   const networkSource = networkSourceLabel(serverStats, dict);
   return (
     <div className="grid grid-cols-1 gap-6">
-      <Card className="p-4 density:p-3">
+      <Card className="p-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-center">
           <div>
             <div className="text-xs text-muted-foreground uppercase tracking-wider mb-1">{dict.resources.uptime}</div>

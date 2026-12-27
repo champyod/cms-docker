@@ -7,7 +7,7 @@ export function UnsavedRestartBanner({ services }: { services: string[] }) {
     <InlineAlert
       tone="warning"
       title="Unsaved Changes Require Restart"
-      className="sticky top-4 z-50 animate-in fade-in slide-in-from-top-2"
+      className="sticky top-4 z-50"
     >
       Applying these changes will automatically restart the following services:
       <div className="mt-2 flex flex-wrap gap-2">

@@ -1432,6 +1432,12 @@
     "selection": {
       "count": "{count} selected",
       "clear": "Clear selection"
+    },
+    "behindTheRope": "Behind the rope",
+    "stale": {
+      "age": "Read {time}",
+      "note": "Nothing failed since",
+      "refresh": "Read again"
     }
   },
   "rowActions": {
@@ -1444,9 +1450,6 @@
     "users": "User actions"
   },
   "security": {
-    "concealed": {
-      "body": "You need {permission} permission to read this section."
-    },
     "blocks": {
       "captchaTitle": "CAPTCHA status",
       "captchaEnabled": "Enabled",

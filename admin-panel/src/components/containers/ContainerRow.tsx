@@ -41,7 +41,7 @@ function getStatusColor(state: string): string {
 function ContainerIdentity({ container }: { container: ContainerInfo }): React.JSX.Element {
   return (
     <div className="flex items-center gap-3 min-w-0">
-      <div className={cn('w-2 h-2 shrink-0 rounded-full', container.state === 'running' ? 'bg-success animate-pulse' : 'bg-destructive')} />
+      <div className={cn('w-2 h-2 shrink-0 rounded-full', container.state === 'running' ? 'bg-success' : 'bg-destructive')} />
       <div className="min-w-0">
         <div className="font-bold text-foreground text-sm group-hover:text-primary transition-colors flex flex-wrap items-center gap-2">
           <span className="truncate">{container.name}</span>

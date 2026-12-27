@@ -50,7 +50,7 @@ function TableRow({ table, selected, disabled, locked, onToggle }: TableRowProps
             {locked && (
                 <span
                     title="Pulled in because a selected table stores a digest that resolves into it; removing it would make those rows unrestorable."
-                    className="ml-auto inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-sky-300 shrink-0"
+                    className="ml-auto inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-info shrink-0"
                 >
                     <Lock className="size-3" />
                     Required
@@ -59,7 +59,7 @@ function TableRow({ table, selected, disabled, locked, onToggle }: TableRowProps
             {!locked && table.needsLargeObjects === true && (
                 <span
                     title="Rows reference large objects, so fsobjects must be in the same dump."
-                    className="ml-auto text-[10px] font-bold uppercase tracking-widest text-amber-400 shrink-0"
+                    className="ml-auto text-xs font-bold uppercase tracking-widest text-warning shrink-0"
                 >
                     LO
                 </span>
@@ -118,8 +118,8 @@ export function BackupSelectionSection({ onBackupComplete, locationId }: BackupS
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-amber-500/10 rounded-lg">
-                        <Layers className="w-5 h-5 text-amber-400" />
+                    <div className="p-2 bg-warning/10">
+                        <Layers className="w-5 h-5 text-warning" />
                     </div>
                     <Text variant="h2">Selective Backup</Text>
                 </Stack>
@@ -166,14 +166,14 @@ export function BackupSelectionSection({ onBackupComplete, locationId }: BackupS
                 </div>
 
                 {validation.warnings.length > 0 && (
-                    <Stack gap={2} className="p-4 bg-amber-500/10 rounded-xl border border-amber-500/30">
+                    <Stack gap={2} className="p-4 bg-warning/10 border border-warning/30">
                         <Stack direction="row" align="center" gap={2}>
-                            <AlertTriangle className="w-4 h-4 text-amber-400" />
-                            <Text variant="label" className="text-amber-400">
+                            <AlertTriangle className="w-4 h-4 text-warning" />
+                            <Text variant="label" className="text-warning">
                                 Restore warnings
                             </Text>
                         </Stack>
-                        <ul className="text-xs text-amber-200/90 space-y-1 list-disc list-inside">
+                        <ul className="text-xs text-warning space-y-1 list-disc list-inside">
                             {validation.warnings.map((warning) => (
                                 <li key={warning}>{warning}</li>
                             ))}
@@ -183,21 +183,21 @@ export function BackupSelectionSection({ onBackupComplete, locationId }: BackupS
 
                 {isRunning && (
                     <Stack gap={3} role="status" aria-live="polite"
-                        className="p-4 bg-sky-500/10 rounded-xl border border-sky-500/30">
+                        className="p-4 bg-info/10 border border-info/30">
                         <Stack direction="row" align="center" gap={2}>
-                            <Text variant="label" className="text-sky-300">
+                            <Text variant="label" className="text-info">
                                 Backup running
                             </Text>
                         </Stack>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-sky-500/20">
-                            <div className="h-full w-1/3 animate-pulse rounded-full bg-sky-400" />
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-info/20">
+                            <div className="h-full w-1/3 rounded-full bg-info" />
                         </div>
-                        <Text variant="small" className="text-sky-200/90">
+                        <Text variant="small" className="text-foreground">
                             Dumping {orderedSelection.length} table(s) inside the monitor container: {orderedSelection.join(', ')}.
                             A large database takes a while and this bar does not track a percentage, because the dump
                             runs detached and reports none.
                         </Text>
-                        <Text variant="small" className="text-sky-200/90">
+                        <Text variant="small" className="text-foreground">
                             The run continues server-side, so closing this page does not stop it. Watch for the new dump
                             in the archive list, or the verdict in the Discord channel.
                         </Text>
@@ -209,7 +209,7 @@ export function BackupSelectionSection({ onBackupComplete, locationId }: BackupS
                         variant="small"
                         role="status"
                         aria-live="polite"
-                        className={status.tone === 'started' ? 'text-amber-400' : 'text-destructive'}
+                        className={status.tone === 'started' ? 'text-warning' : 'text-destructive'}
                     >
                         {status.message}
                     </Text>

@@ -1,32 +1,21 @@
-import { Lock } from 'lucide-react';
+'use client';
 
-import { Card } from '@/components/core/Card';
-import { interpolate } from '@/lib/interpolate';
-
-interface LockedSectionProps {
-  readonly title: string;
-  readonly body: string;
-  readonly missing: readonly string[];
-}
+import { DeniedSurface } from '@/components/core/DeniedSurface';
+import { useDeniedWords } from '@/components/core/useDeniedWords';
 
 /**
- * A section the reader may not read: the heading stays in place, no data mounts,
- * and the missing key is named.
+ * A section the reader may not read (DESIGN.md rows 23d and 31).
  *
- * WHY not hide it: a silently absent section leaves the reader unable to tell a
- * permission gap from an empty page, and one locked card is one rule for every
- * surface instead of a per-page conditional.
+ * The section keeps its frame, title and table header, draws three redacted rows under the keyhole
+ * mark, and states the stamp word once. It never names a permission or the missing key.
  */
-export function LockedSection({ title, body, missing }: LockedSectionProps): React.JSX.Element {
-  return (
-    <Card>
-      <div className="flex items-center gap-2">
-        <Lock aria-hidden className="h-4 w-4 text-muted-foreground" />
-        <h2 className="text-lg font-semibold">{title}</h2>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {interpolate(body, { permission: missing.join(', ') })}
-      </p>
-    </Card>
-  );
+interface LockedSectionProps {
+  readonly title: string;
+  readonly headers?: readonly string[];
+  readonly aside?: string;
+}
+
+export function LockedSection({ title, headers = [], aside }: LockedSectionProps): React.JSX.Element {
+  const label = useDeniedWords();
+  return <DeniedSurface title={title} headers={headers} label={label} aside={aside} />;
 }

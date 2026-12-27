@@ -25,7 +25,7 @@ export function GaugeCard({ icon, label, source, percent, tone, className }: Gau
   return (
     <Card
       className={cn(
-        'p-6 density:p-4 flex flex-col justify-center items-center text-center space-y-4 density:gap-2',
+        'p-6 flex flex-col justify-center items-center text-center space-y-4',
         className,
       )}
     >
@@ -35,9 +35,9 @@ export function GaugeCard({ icon, label, source, percent, tone, className }: Gau
           {label} {source === null ? '' : source}
         </span>
       </div>
-      <div className="text-4xl density:text-3xl font-bold text-foreground font-mono">{percent}%</div>
+      <div className="text-2xl font-bold text-foreground font-mono">{percent}%</div>
       <div className="w-full h-1.5 bg-muted/50 rounded-full overflow-hidden">
-        <div className={`h-full transition-all duration-1000 ${bar}`} style={{ width: `${percent}%` }} />
+        <div className={`h-full transition-[width] duration-[var(--motion-moderate)] ease-[var(--ease-standard)] ${bar}`} style={{ width: `${percent}%` }} />
       </div>
     </Card>
   );

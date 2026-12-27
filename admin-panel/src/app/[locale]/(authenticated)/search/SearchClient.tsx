@@ -43,7 +43,7 @@ export default function SearchClient() {
         <div className="space-y-8">
             {results.users.length > 0 && (
                 <section>
-                    <SectionHeader title="Users" count={results.users.length} icon={Users} iconColor="text-blue-400" />
+                    <SectionHeader title="Users" count={results.users.length} icon={Users} iconColor="text-info" />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {results.users.map((u: SearchResults['users'][number]) => (
                             <Link href={buildRoute(locale, 'people.user-tabs.profile', { id: u.id })} key={u.id}>
@@ -55,7 +55,7 @@ export default function SearchClient() {
             )}
             {results.tasks.length > 0 && (
                 <section>
-                    <SectionHeader title="Tasks" count={results.tasks.length} icon={ClipboardList} iconColor="text-emerald-400" />
+                    <SectionHeader title="Tasks" count={results.tasks.length} icon={ClipboardList} iconColor="text-success" />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {results.tasks.map((t: SearchResults['tasks'][number]) => (
                             <Link href={buildRoute(locale, 'tasks.record', { id: t.id })} key={t.id}>
@@ -67,7 +67,7 @@ export default function SearchClient() {
             )}
             {results.contests.length > 0 && (
                 <section>
-                     <SectionHeader title="Contests" count={results.contests.length} icon={Trophy} iconColor="text-amber-400" />
+                     <SectionHeader title="Contests" count={results.contests.length} icon={Trophy} iconColor="text-warning" />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {results.contests.map((c: SearchResults['contests'][number]) => (
                             <Link href={buildRoute(locale, 'contests.record', { id: c.id })} key={c.id}>
@@ -79,7 +79,7 @@ export default function SearchClient() {
             )}
             {results.admins.length > 0 && (
                 <section>
-                    <SectionHeader title="Admins" count={results.admins.length} icon={Shield} iconColor="text-purple-400" />
+                    <SectionHeader title="Admins" count={results.admins.length} icon={Shield} iconColor="text-primary" />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {results.admins.map((a: SearchResults['admins'][number]) => (
                             <div key={a.id} className="cursor-default">

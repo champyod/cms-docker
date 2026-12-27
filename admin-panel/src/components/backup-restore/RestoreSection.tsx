@@ -54,7 +54,7 @@ export function RestoreSection() {
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-violet-500/10 rounded-lg"><DatabaseZap className="w-5 h-5 text-violet-400" /></div>
+                    <div className="p-2 bg-info/10"><DatabaseZap className="w-5 h-5 text-info" /></div>
                     <Text variant="h2" className="mr-auto">Restore From Archive</Text>
                     {archive !== null && (
                         <Button size="sm" variant="negativeOutline" icon={Trash2} loading={phase === 'deleting'} onClick={() => void handleDeletePreview()}>

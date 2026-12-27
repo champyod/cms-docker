@@ -159,7 +159,7 @@ export function TestcaseUploadModal({ isOpen, onClose, datasetId, currentScoreTy
               }}
             />
           ) : (
-            <div className="flex min-h-0 flex-1 animate-in slide-in-from-right flex-col overflow-hidden duration-300">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
               <TestcasePatternInputs
                 inputPattern={upload.inputPattern}
                 outputPattern={upload.outputPattern}

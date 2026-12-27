@@ -19,14 +19,14 @@ const TRAFFIC_COLUMNS: ResponsiveColumn<TrafficLog>[] = [
   {
     key: 'container',
     header: 'Container',
-    cellClassName: 'py-2 density:py-1 px-3',
+    cellClassName: 'py-2 px-3',
     render: (log) => <span className="font-mono text-xs">{log.container}</span>,
   },
   {
     key: 'rx',
     header: <span className="block text-right">RX (Download)</span>,
     mobileLabel: 'RX',
-    cellClassName: 'py-2 density:py-1 px-3',
+    cellClassName: 'py-2 px-3',
     render: (log) => (
       <span className="block text-right font-mono text-xs text-success">{log.rx}</span>
     ),
@@ -35,7 +35,7 @@ const TRAFFIC_COLUMNS: ResponsiveColumn<TrafficLog>[] = [
     key: 'tx',
     header: <span className="block text-right">TX (Upload)</span>,
     mobileLabel: 'TX',
-    cellClassName: 'py-2 density:py-1 px-3',
+    cellClassName: 'py-2 px-3',
     render: (log) => (
       <span className="block text-right font-mono text-xs text-primary">{log.tx}</span>
     ),

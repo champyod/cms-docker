@@ -9,10 +9,10 @@ export function UsersSection(): React.JSX.Element {
     <section id="users" className="scroll-mt-24 space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-foreground flex items-center gap-3">
-          <Users className="h-6 w-6 text-cyan-400" />
+          <Users className="h-6 w-6 text-info" />
           {docs.sections.users.title}
         </h2>
-        <a href={docs.sections.users.docsUrl} target="_blank" className="inline-flex min-h-11 items-center text-xs text-indigo-400 hover:text-indigo-300">Official Docs →</a>
+        <a href={docs.sections.users.docsUrl} target="_blank" className="inline-flex min-h-11 items-center text-xs text-primary hover:underline">Official Docs →</a>
       </div>
       <Card className="p-6 space-y-4">
         <div>

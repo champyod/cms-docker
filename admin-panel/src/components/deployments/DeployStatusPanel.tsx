@@ -61,13 +61,13 @@ function ProgressBar({ percent, barClass }: { percent: number | null; barClass: 
     const width = Math.min(100, Math.max(0, percent));
     return (
       <div className="h-2 w-full rounded-full bg-muted" aria-hidden>
-        <div className={cn('h-2 rounded-full transition-all duration-500', barClass)} style={{ width: `${width}%` }} />
+        <div className={cn('h-2 rounded-full transition-all duration-[var(--motion-moderate)] ease-[var(--ease-standard)]', barClass)} style={{ width: `${width}%` }} />
       </div>
     );
   }
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-      <div className={cn('h-2 w-1/3 animate-pulse rounded-full', barClass)} />
+      <div className={cn('h-2 w-1/3 rounded-full', barClass)} />
     </div>
   );
 }

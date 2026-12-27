@@ -71,7 +71,7 @@ export function WorkersPanel(props: WorkersPanelProps): ReactElement {
         <Badge variant="info">{rows.length} Nodes</Badge>
       </Stack>
 
-      <Card className="p-4 density:p-3">
+      <Card className="p-4">
         {props.forbidden ? (
           <Text variant="muted">Worker status requires operator permission.</Text>
         ) : props.error ? (

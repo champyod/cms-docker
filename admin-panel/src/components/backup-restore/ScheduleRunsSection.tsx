@@ -9,6 +9,7 @@ import { Badge } from '@/components/core/Badge';
 import { Button } from '@/components/core/Button';
 import { Card } from '@/components/core/Card';
 import { EmptyState } from '@/components/core/EmptyState';
+import { StaleStrip } from '@/components/core/StaleStrip';
 import { Stack } from '@/components/core/Layout';
 import { SurfaceLoadState } from '@/components/core/SurfaceLoadState';
 import { Text } from '@/components/core/Typography';
@@ -16,6 +17,7 @@ import { useFormatTimestamp, type TimestampFormatter } from '@/components/layout
 import { useDictionary } from '@/hooks/useDictionary';
 import { surfaceLoadMessages, useSurfaceLoad } from '@/hooks/useSurfaceLoad';
 import { RUN_STATUS_FAILED, RUN_STATUS_SETTLED, RUN_STATUS_STARTED } from '@/lib/backup-run-status';
+import { interpolate } from '@/lib/interpolate';
 import { summarizeTables } from '@/components/backup-restore/ScheduleSection';
 import { useSettleRun } from '@/components/backup-restore/useSchedules';
 import type { Notice } from '@/components/backup-restore/useSchedules';
@@ -59,6 +61,7 @@ function useRunHistory() {
     const dict = useDictionary();
     const [runs, setRuns] = useState<readonly BackupRun[]>([]);
     const [scheduleNames, setScheduleNames] = useState<ReadonlyMap<string, string>>(new Map());
+    const [readAt, setReadAt] = useState<string | null>(null);
 
     const load = useCallback(
         (): Promise<void> => Promise.all([listRuns(RUN_HISTORY_LIMIT), listSchedules()]).then(
@@ -67,6 +70,7 @@ function useRunHistory() {
                 if (!runsResult.success) throw new Error(runsResult.error ?? RUNS_ERROR);
                 setScheduleNames(new Map((schedulesResult.schedules ?? []).map((entry) => [entry.id, entry.name])));
                 setRuns(runsResult.runs ?? []);
+                setReadAt(new Date().toISOString());
             },
         ),
         [],
@@ -74,7 +78,7 @@ function useRunHistory() {
 
     const { status, reload } = useSurfaceLoad(load, surfaceLoadMessages(dict));
 
-    return { runs, scheduleNames, status, reload };
+    return { runs, scheduleNames, status, reload, readAt };
 }
 
 interface RunRowProps {
@@ -136,15 +140,16 @@ function RunRow({ run, scheduleNames, isSettling, onSettle, feedback }: RunRowPr
 
 export function ScheduleRunsSection() {
     const dict = useDictionary();
-    const { runs, scheduleNames, status, reload } = useRunHistory();
+    const formatTimestamp = useFormatTimestamp();
+    const { runs, scheduleNames, status, reload, readAt } = useRunHistory();
     const { busyRunId, feedback, settle } = useSettleRun(reload);
 
     return (
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-teal-500/10 rounded-lg">
-                        <History className="w-5 h-5 text-teal-400" />
+                    <div className="p-2 bg-success/10">
+                        <History className="w-5 h-5 text-success" />
                     </div>
                     <Text variant="h2" className="mr-auto">
                         Backup Run History
@@ -175,18 +180,28 @@ export function ScheduleRunsSection() {
                         description="Runs appear here once a schedule fires or a backup is triggered."
                     />
                 ) : (
-                    <ul className="divide-y divide-border rounded-lg border border-border">
-                        {runs.map((run) => (
-                            <RunRow
-                                key={run.id}
-                                run={run}
-                                scheduleNames={scheduleNames}
-                                isSettling={busyRunId === run.id}
-                                onSettle={(runId) => void settle(runId)}
-                                feedback={feedback.get(run.id)}
+                    <>
+                        {readAt !== null && (
+                            <StaleStrip
+                                age={interpolate(dict.states.stale.age, { time: formatTimestamp(readAt) })}
+                                note={dict.states.stale.note}
+                                refreshLabel={dict.states.stale.refresh}
+                                onRefresh={() => void reload()}
                             />
-                        ))}
-                    </ul>
+                        )}
+                        <ul className="divide-y divide-border border border-border">
+                            {runs.map((run) => (
+                                <RunRow
+                                    key={run.id}
+                                    run={run}
+                                    scheduleNames={scheduleNames}
+                                    isSettling={busyRunId === run.id}
+                                    onSettle={(runId) => void settle(runId)}
+                                    feedback={feedback.get(run.id)}
+                                />
+                            ))}
+                        </ul>
+                    </>
                 )}
             </Stack>
         </Card>

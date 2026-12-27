@@ -149,7 +149,7 @@ function LoginForm() {
         <form onSubmit={(event) => void handleSubmit(event)}>
           <Stack gap={6}>
             {failure?.error && (
-              <Stack direction="row" align="center" gap={3} className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm animate-in fade-in slide-in-from-top-2">
+              <Stack direction="row" align="center" gap={3} className="p-3 bg-destructive/10 border border-destructive/20 text-destructive text-sm">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <p>{failure.error}</p>
               </Stack>

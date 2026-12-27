@@ -67,13 +67,13 @@ describe('readRecordOrNotFound concealment contract', () => {
     expect(mocks.notFound).toHaveBeenCalledOnce();
   });
 
-  it('conceals a typed 403 as not-found', async () => {
+  it('denies a typed 403 with the route-denied error', async () => {
     await expect(
       readRecordOrNotFound(async () => {
         throw PERMISSIONS_DENIED;
       }),
-    ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
-    expect(mocks.notFound).toHaveBeenCalledOnce();
+    ).rejects.toMatchObject({ name: 'RouteDeniedError', digest: 'ROUTE_DENIED' });
+    expect(mocks.notFound).not.toHaveBeenCalled();
   });
 
   it('propagates a typed 401 for the session-expiration path', async () => {
@@ -115,12 +115,13 @@ describe('nested tab page error branches are uniform', () => {
 });
 
 describe('a live tab page distinguishes the three error paths', () => {
-  it('conceals a typed 403 from the read model as not-found', async () => {
+  it('denies a typed 403 from the read model with the route-denied error', async () => {
     mocks.requirePermission.mockResolvedValue(new Set(TAB_KEYS));
     mocks.getUserTeams.mockRejectedValue(PERMISSIONS_DENIED);
-    await expect(UserTeamsPage(PAGE_PARAMS)).rejects.toThrow(
-      'NEXT_HTTP_ERROR_FALLBACK;404',
-    );
+    await expect(UserTeamsPage(PAGE_PARAMS)).rejects.toMatchObject({
+      name: 'RouteDeniedError',
+      digest: 'ROUTE_DENIED',
+    });
   });
 
   it('propagates a typed 401 from the tab gate for session expiration', async () => {

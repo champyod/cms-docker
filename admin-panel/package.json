@@ -7,6 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:tokens": "bun run scripts/check-tokens.mts",
+    "check:contrast": "bun run scripts/check-contrast.mts",
+    "check:i18n": "bun run scripts/check-i18n.mts",
     "icons": "bun run scripts/generate-icons.mts",
     "icons:check": "bun run scripts/generate-icons.mts --check",
     "test": "vitest run"

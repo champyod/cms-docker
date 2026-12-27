@@ -31,7 +31,6 @@ interface BlocksPanelProps {
   readonly activity: LoginActivityResult | null;
   readonly captcha: CaptchaStatus | null;
   readonly captchaCopy: Dictionary['security']['blocks'];
-  readonly concealedBody: string;
   readonly labels: Readonly<Record<string, string>>;
 }
 
@@ -44,15 +43,15 @@ function unbanDescription(ip: string, jail: string): string {
   return `Queue an unban for ${ip} in the ${jail} jail. The host agent applies it on its next tick.`;
 }
 
-export function BlocksPanel({ banned, lockouts, exemptions, activity, captcha, captchaCopy, concealedBody, labels }: BlocksPanelProps): React.JSX.Element {
+export function BlocksPanel({ banned, lockouts, exemptions, activity, captcha, captchaCopy, labels }: BlocksPanelProps): React.JSX.Element {
   const prompt = useReasonPrompt();
   const [manualJail, setManualJail] = useState('');
   const [manualIp, setManualIp] = useState('');
   const activeJail = manualJail === '' ? (banned?.jailNames[0] ?? '') : manualJail;
   const activeIp = manualIp.trim();
   const canQueueManual = activeJail !== '' && activeIp.length > 0;
-  const locked = (title: string, missing: string): React.JSX.Element => (
-    <LockedSection title={title} body={concealedBody} missing={[missing]} />
+  const locked = (title: string, headers: readonly string[]): React.JSX.Element => (
+    <LockedSection title={title} headers={headers} />
   );
 
   return (
@@ -60,7 +59,7 @@ export function BlocksPanel({ banned, lockouts, exemptions, activity, captcha, c
       {prompt.feedback !== null && <p className="text-sm text-muted-foreground">{prompt.feedback}</p>}
 
       {banned === null ? (
-        locked('Banned addresses', 'ban:read')
+        locked('Banned addresses', ['Address', 'Jail', 'Banned'])
       ) : (
         <Card>
           <h2 className="mb-1 text-lg font-semibold">Banned addresses</h2>
@@ -69,7 +68,7 @@ export function BlocksPanel({ banned, lockouts, exemptions, activity, captcha, c
             from the login lockouts below, which the web servers count per account and address.
           </p>
           {!banned.agentReported && (
-            <p className="mb-3 text-sm text-amber-300">
+            <p className="mb-3 text-sm text-warning">
               The host security agent has not reported state yet, so no live ban is listed. An
               unban queued below is applied when the agent next runs.
             </p>
@@ -142,10 +141,10 @@ export function BlocksPanel({ banned, lockouts, exemptions, activity, captcha, c
         </Card>
       )}
 
-      {exemptions === null ? locked('Login exemptions', 'lockout:read') : <ExemptionsPanel exemptions={exemptions} />}
+      {exemptions === null ? locked('Login exemptions', ['Type', 'Value', 'Until']) : <ExemptionsPanel exemptions={exemptions} />}
 
       {activity === null ? (
-        locked('Login activity', 'lockout:read')
+        locked('Login activity', ['Time', 'Account', 'Address', 'Result'])
       ) : (
         <LoginActivityCard
           activity={activity}
@@ -161,10 +160,10 @@ export function BlocksPanel({ banned, lockouts, exemptions, activity, captcha, c
         />
       )}
 
-      {captcha === null ? locked('CAPTCHA status', 'lockout:read') : <CaptchaStatusCard status={captcha} copy={captchaCopy} />}
+      {captcha === null ? locked('CAPTCHA status', ['Block', 'Status']) : <CaptchaStatusCard status={captcha} copy={captchaCopy} />}
 
       {lockouts === null ? (
-        locked('Login lockouts', 'lockout:read')
+        locked('Login lockouts', ['Account', 'Address', 'Until'])
       ) : (
         <Card>
           <h2 className="mb-1 text-lg font-semibold">Login lockouts</h2>

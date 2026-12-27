@@ -15,7 +15,7 @@ import type { CreditsAsset } from '@/lib/credits';
 
 type AboutCopy = Dictionary['about'];
 
-const EXTERNAL_LINK = 'text-indigo-400 hover:text-indigo-300';
+const EXTERNAL_LINK = 'text-primary hover:underline';
 
 function ExternalLink({ href, children }: { readonly href: string; readonly children: string }) {
   return (

@@ -68,7 +68,7 @@ function TabButton({
         {tab.label}
       </div>
       {hasError && (
-        <span className="h-2 w-2 animate-pulse rounded-full bg-destructive" />
+        <span className="h-2 w-2 rounded-full bg-destructive" />
       )}
     </button>
   );

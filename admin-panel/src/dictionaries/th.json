@@ -1432,6 +1432,12 @@
     "selection": {
       "count": "เลือก {count} รายการ",
       "clear": "ล้างการเลือก"
+    },
+    "behindTheRope": "อยู่หลังเชือก",
+    "stale": {
+      "age": "อ่านเมื่อ {time}",
+      "note": "ไม่มีรายการล้มเหลวตั้งแต่นั้น",
+      "refresh": "อ่านอีกครั้ง"
     }
   },
   "rowActions": {
@@ -1444,9 +1450,6 @@
     "users": "การดำเนินการผู้ใช้"
   },
   "security": {
-    "concealed": {
-      "body": "คุณต้องการสิทธิ์ {permission} เพื่ออ่านส่วนนี้"
-    },
     "blocks": {
       "captchaTitle": "สถานะ CAPTCHA",
       "captchaEnabled": "เปิดใช้งาน",

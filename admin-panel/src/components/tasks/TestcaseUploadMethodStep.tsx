@@ -8,7 +8,7 @@ interface TestcaseUploadMethodStepProps {
 
 export function TestcaseUploadMethodStep({ onSelect }: TestcaseUploadMethodStepProps): React.JSX.Element {
   return (
-    <div className="flex flex-1 animate-in fade-in zoom-in flex-col items-center justify-center gap-6 p-8 duration-300">
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 p-8">
       <h3 className="text-xl font-medium text-foreground">Select Upload Method</h3>
       <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
         <button onClick={() => onSelect('files')} className="group flex flex-col items-center gap-4 rounded-xl border border-border bg-muted/50 p-8 transition-all hover:border-ring/50 hover:bg-accent">

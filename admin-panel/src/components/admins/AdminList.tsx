@@ -143,7 +143,7 @@ export function AdminList({
       key: 'username',
       header: 'Username',
       sortKey: 'username',
-      render: (admin) => <span className="font-mono text-indigo-400 text-sm">{admin.username}</span>,
+      render: (admin) => <span className="font-mono text-primary text-sm">{admin.username}</span>,
     },
     {
       key: 'name',
@@ -171,7 +171,7 @@ export function AdminList({
         return (
           <div className="flex items-center gap-1.5 flex-wrap">
             {groupNames.map((groupName) => (
-              <span key={groupName} className="px-2 py-0.5 text-xs rounded-full bg-purple-500/20 text-purple-400">
+              <span key={groupName} className="px-2 py-0.5 text-xs rounded-full bg-info/10 text-info">
                 {groupName}
               </span>
             ))}

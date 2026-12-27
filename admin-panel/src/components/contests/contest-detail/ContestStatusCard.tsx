@@ -54,7 +54,7 @@ function getStatus(contest: ContestTiming): { label: string; variant: StatusVari
 function StatusBadge({ contest }: { contest: ContestTiming }) {
   const status = getStatus(contest);
   return (
-    <Badge variant={status.variant} className={status.pulsing ? 'animate-pulse' : undefined}>
+    <Badge variant={status.variant}>
       {status.label}
     </Badge>
   );

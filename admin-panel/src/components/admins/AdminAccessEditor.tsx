@@ -88,13 +88,13 @@ export function AdminAccessEditor({
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-foreground font-medium truncate">{group.name}</span>
                   {group.is_seeded && (
-                    <span className="px-1.5 py-0.5 text-[0.625rem] rounded-full bg-muted text-muted-foreground">Seeded</span>
+                    <span className="px-1.5 py-0.5 text-xs rounded-full bg-muted text-muted-foreground">Seeded</span>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground truncate">{group.description ?? 'No description'}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="px-2 py-0.5 text-xs rounded-full bg-indigo-500/20 text-indigo-400">
+                <span className="px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary">
                   {group.permissionKeys.length}
                 </span>
                 <input
@@ -172,7 +172,7 @@ export function AdminAccessEditor({
       <Card className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-muted-foreground uppercase">Effective access</span>
-          <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-indigo-500/20 text-indigo-400">
+          <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary">
             <ShieldCheck className="w-3 h-3" />
             {effectivePermissions.size} permissions
           </span>

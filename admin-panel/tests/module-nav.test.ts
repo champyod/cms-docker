@@ -141,10 +141,13 @@ describe('concealedPermissions', () => {
     await expect(concealedPermissions()).resolves.toBe(effective);
   });
 
-  it('converts only typed 403 to concealed not-found', async () => {
+  it('converts only typed 403 to the route-denied error', async () => {
     mocks.getRoutePermissions.mockRejectedValue(new AuthorizationError(403));
-    await expect(concealedPermissions()).rejects.toThrow('NEXT_NOT_FOUND');
-    expect(mocks.notFound).toHaveBeenCalledOnce();
+    await expect(concealedPermissions()).rejects.toMatchObject({
+      name: 'RouteDeniedError',
+      digest: 'ROUTE_DENIED',
+    });
+    expect(mocks.notFound).not.toHaveBeenCalled();
   });
 
   it('rethrows typed 401 without concealment', async () => {

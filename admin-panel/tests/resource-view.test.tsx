@@ -10,9 +10,9 @@ function metrics(source: ServerStats['source'], networkSource: ServerStats['sour
   return { cpu: 1, memory: 2, uptime: '3d', network: { rx: 1, tx: 2, source: networkSource }, loadAvg: ['0.10'], source };
 }
 
-// Why this marker: `density:p-3` sits on the metrics card, so its presence can only differ
-// between the two renders because of the loading state, never because of the shell around it.
-const CHILD_MARKER = 'density:p-3';
+// Why this marker: the metrics grid sits only in the loaded card, so its presence can differ
+// between the two renders only because of the loading state, never because of the shell around it.
+const CHILD_MARKER = 'grid-cols-1 gap-6';
 
 function render(node: React.ReactNode, dict: typeof en): string {
   return renderToStaticMarkup(
@@ -42,8 +42,10 @@ describe('ResourceView', () => {
     expect(thai).toContain(th.resources.networkTotal);
     expect(thai).not.toContain(en.resources.uptime);
   });
-  it('compacts the metrics card under density', () => {
-    expect(render(<MetricsCard serverStats={null} />, en)).toContain('density:p-3');
+  it('keeps the metrics card on the ladder without a density variant', () => {
+    const html = render(<MetricsCard serverStats={null} />, en);
+    expect(html).toContain('p-4');
+    expect(html).not.toContain('density:');
   });
   it('names the network figure with its own source, apart from the host figures', () => {
     const container = render(<MetricsCard serverStats={metrics('host', 'container')} />, en);

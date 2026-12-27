@@ -45,7 +45,7 @@ function HeaderNotifications({ permissionKeys }: { permissionKeys: readonly stri
           <span className="relative flex">
             <Bell className="size-4" />
             {unansweredCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-destructive animate-pulse" />
+              <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-destructive" />
             )}
           </span>
         </Button>

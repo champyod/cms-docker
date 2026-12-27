@@ -158,8 +158,8 @@ export function ArchiveBrowserSection({ refreshToken, locationId, canDownload }:
         <Card className="p-6">
             <Stack gap={6}>
                 <Stack direction="row" align="center" gap={3}>
-                    <div className="p-2 bg-sky-500/10 rounded-lg">
-                        <Archive className="w-5 h-5 text-sky-400" />
+                    <div className="p-2 bg-info/10">
+                        <Archive className="w-5 h-5 text-info" />
                     </div>
                     <Text variant="h2" className="mr-auto">
                         Backup Archives
@@ -176,7 +176,7 @@ export function ArchiveBrowserSection({ refreshToken, locationId, canDownload }:
                 </Stack>
 
                 {backupWatch !== 'idle' && (
-                    <Text variant="small" role="status" aria-live="polite" className="text-amber-400">
+                    <Text variant="small" role="status" aria-live="polite" className="text-warning">
                         {BACKUP_WATCH_MESSAGE[backupWatch]}
                     </Text>
                 )}

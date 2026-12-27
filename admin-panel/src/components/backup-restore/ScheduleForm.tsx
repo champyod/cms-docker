@@ -119,7 +119,7 @@ export function ScheduleForm(props: ScheduleFormProps) {
             </Text>
 
             {warnings.length > 0 && (
-                <ul className="text-xs text-amber-200/90 space-y-1 list-disc list-inside">
+                <ul className="text-xs text-warning space-y-1 list-disc list-inside">
                     {warnings.map((warning) => (
                         <li key={warning}>{warning}</li>
                     ))}

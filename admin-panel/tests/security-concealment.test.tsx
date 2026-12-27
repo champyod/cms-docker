@@ -22,7 +22,6 @@ import type { BannedAddressView } from '@/lib/api/contracts';
 
 afterEach(cleanup);
 
-const CONCEALED = en.security.concealed.body;
 const CAPTCHA_COPY = en.security.blocks;
 
 function panel(overrides: Partial<React.ComponentProps<typeof BlocksPanel>> = {}): ReturnType<typeof render> {
@@ -35,7 +34,6 @@ function panel(overrides: Partial<React.ComponentProps<typeof BlocksPanel>> = {}
       activity={null}
       captcha={null}
       captchaCopy={CAPTCHA_COPY}
-      concealedBody={CONCEALED}
       labels={{}}
         {...overrides}
       />
@@ -44,16 +42,18 @@ function panel(overrides: Partial<React.ComponentProps<typeof BlocksPanel>> = {}
 }
 
 describe('a security section the reader may not read', () => {
-  it('names the missing permission instead of vanishing', () => {
+  it('keeps the frame, header and one stamp word without naming a permission', () => {
     const { container } = panel();
     const headings = [...container.querySelectorAll('h2')].map((heading) => heading.textContent);
     expect(headings).toEqual(
       expect.arrayContaining(['Banned addresses', 'Login exemptions', 'Login activity', 'CAPTCHA status', 'Login lockouts']),
     );
-    expect(container.textContent).toContain('You need ban:read permission to read this section.');
-    expect((container.textContent ?? '').match(/You need lockout:read permission/g)?.length).toBe(4);
-    // The lock is decorative: the heading and the paragraph already carry the meaning.
-    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    const surfaces = container.querySelectorAll('[data-denied-surface]');
+    expect(surfaces).toHaveLength(5);
+    for (const surface of surfaces) {
+      expect((surface.textContent ?? '').match(/Behind the rope/g)?.length).toBe(1);
+    }
+    expect(container.textContent).not.toMatch(/ban:read|lockout:read/);
   });
 
   it('does not mount the controls of a section the reader cannot read', () => {
@@ -68,19 +68,32 @@ describe('a security section the reader may not read', () => {
       agentStateUpdatedAt: null,
       agentReported: true,
     };
-    panel({ banned });
+    const { container } = panel({ banned });
     expect(document.body.textContent).toContain('10.0.0.5');
-    expect(document.body.textContent).not.toContain('You need ban:read');
+    expect(document.body.textContent).not.toMatch(/ban:read/);
+    expect(container.querySelectorAll('[data-denied-surface]')).toHaveLength(4);
   });
 });
 
 describe('LockedSection', () => {
-  it('interpolates every missing key', () => {
+  it('keeps the header and three redacted rows under the keyhole mark, with one stamp word', () => {
     const { container } = render(
       <DictionaryProvider dict={en}>
-        <LockedSection title="WAF" body={CONCEALED} missing={['waf:read', 'waf:write']} />
+        <LockedSection title="WAF" headers={['Rule', 'Action', 'Status']} />
       </DictionaryProvider>,
     );
-    expect(container.textContent).toContain('waf:read, waf:write');
+    expect(container.textContent).toContain('Rule');
+    expect(container.textContent).not.toMatch(/waf:read|waf:write/);
+    expect((container.textContent ?? '').match(/Behind the rope/g)?.length).toBe(1);
+    expect(container.querySelectorAll('.denied-row')).toHaveLength(4);
+  });
+
+  it('shows a single stamp word for every denied block', () => {
+    const { container } = render(
+      <DictionaryProvider dict={en}>
+        <LockedSection title="WAF" headers={['Rule', 'Action']} />
+      </DictionaryProvider>,
+    );
+    expect(container.querySelector('[data-denied-surface]')?.textContent).toContain('Behind the rope');
   });
 });

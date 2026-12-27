@@ -98,6 +98,6 @@ describe('Infrastructure ownership and wiring', () => {
       .toContain("url: '/api/containers/stream'");
     const resources = readSource('src/components/resources/ResourceView.tsx');
     expect(resources).toContain('url: `/api/resources/stream?trafficLimit=${trafficLimit}`');
-    expect(resources).toContain('density:space-y-4');
+    expect(resources).not.toContain('density:');
   });
 });

@@ -1,5 +1,3 @@
-import { getBackupRoot } from '@/lib/backup-archives';
-
 /**
  * The archive tree the Backup & Restore page offers. There is exactly one — the
  * tree BACKUP_DIR mounts — so it is a constant, not a table row. `path` stays
@@ -10,10 +8,6 @@ export interface BackupLocation {
   readonly label: string;
   readonly path: string;
 }
-
-export type ReadRootResolution =
-  | { readonly ok: true; readonly root: string }
-  | { readonly ok: false; readonly error: string };
 
 /**
  * A resolved write root. `root: null` means "write with the monitor's own
@@ -44,14 +38,6 @@ export async function findDefaultLocation(): Promise<BackupLocation | null> {
 
 function isKnownLocation(locationId?: string | null): boolean {
   return locationId === undefined || locationId === null || locationId === SYSTEM_LOCATION_ID;
-}
-
-/** Resolves a read root. An absent or system id reads the one tree. */
-export async function resolveReadRoot(locationId?: string | null): Promise<ReadRootResolution> {
-  if (!isKnownLocation(locationId)) {
-    return { ok: false, error: `Unknown backup location: ${locationId}` };
-  }
-  return { ok: true, root: getBackupRoot() };
 }
 
 /**

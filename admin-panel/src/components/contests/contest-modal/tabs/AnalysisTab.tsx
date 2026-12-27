@@ -78,7 +78,7 @@ function AnalysisStopField({
 export function AnalysisTab({ formData, setFormData, validationErrors, analysisEditedRef }: AnalysisTabProps) {
   const fields = { formData, setFormData, validationErrors, analysisEditedRef };
   return (
-    <div className="animate-in fade-in slide-in-from-right-4 space-y-6 duration-300">
+    <div className="space-y-6">
       <AnalysisToggleRow formData={formData} setFormData={setFormData} />
       {formData.analysis_enabled && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

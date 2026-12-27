@@ -91,13 +91,14 @@ describe('authorizeRoutePage route-state and auth contract', () => {
     expect(mocks.loadSessionBootstrap).toHaveBeenCalledOnce();
   });
 
-  it('conceals an enabled route when its permission predicate fails', async () => {
+  it('denies an enabled route when its permission predicate fails', async () => {
     mocks.routes.push(descriptor(true));
     mocks.loadSessionBootstrap.mockResolvedValue(bootstrap(['audit:list']));
-    await expect(authorizeRoutePage('administration.audit')).rejects.toThrow(
-      'NEXT_HTTP_ERROR_FALLBACK;404',
-    );
-    expect(mocks.notFound).toHaveBeenCalledOnce();
+    await expect(authorizeRoutePage('administration.audit')).rejects.toMatchObject({
+      name: 'RouteDeniedError',
+      digest: 'ROUTE_DENIED',
+    });
+    expect(mocks.notFound).not.toHaveBeenCalled();
   });
 
   it('rethrows an unexpected session failure unchanged', async () => {

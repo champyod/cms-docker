@@ -86,7 +86,7 @@ export function GroupFormDialog({
             <span className="text-xs font-bold text-muted-foreground uppercase">
               {dict.permissions}
             </span>
-            <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-indigo-500/20 text-indigo-400">
+            <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary">
               <ShieldCheck className="w-3 h-3" />
               {formData.permissionKeys.length} selected
             </span>
@@ -150,7 +150,7 @@ export function GroupFormDialog({
             <span className="text-xs font-bold text-muted-foreground uppercase">
               Effective permissions
             </span>
-            <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-indigo-500/20 text-indigo-400">
+            <span className="flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary">
               <ShieldCheck className="w-3 h-3" />
               {effectivePreview.size}
             </span>

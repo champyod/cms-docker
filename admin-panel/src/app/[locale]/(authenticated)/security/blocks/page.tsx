@@ -19,7 +19,6 @@ export default async function SecurityBlocksPage({
       activity={payload.activity}
       captcha={payload.captcha}
       captchaCopy={dict.security.blocks}
-      concealedBody={dict.security.concealed.body}
       labels={payload.labels}
     />
   );

@@ -105,9 +105,10 @@ function ApplyTargetsBody({
   const kindsKey = kinds.join('|');
   useEffect(() => {
     let active = true;
+    const effectKinds = kindsKey === '' ? [] : (kindsKey.split('|') as TargetKind[]);
     void (async () => {
       const loaded: Partial<Record<TargetKind, TargetOption[]>> = {};
-      for (const kind of kinds) {
+      for (const kind of effectKinds) {
         try {
           loaded[kind] = [...(await loadTargets(kind))];
         } catch {
@@ -119,7 +120,6 @@ function ApplyTargetsBody({
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- kindsKey stands in for kinds: same content, stable identity.
   }, [kindsKey, loadTargets]);
 
   const toggle = (kind: TargetKind, id: number, checked: boolean): void => {

@@ -18,112 +18,150 @@
 @import "@xyflow/react/dist/style.css" layer(components);
 
 @custom-variant dark (&:is(.dark *));
-@custom-variant density (&:where(.density-compact, .density-compact *));
 @custom-variant high-contrast (&:where(.high-contrast, .high-contrast *));
 
-/* Design tokens: neutral SaaS zinc + single indigo accent, soft-medium radius.
-   :root carries the light tokens so first paint has values before .dark applies. */
+/* Design tokens from DESIGN.md rows 1-9, 30, 37 and 42. Sand ground, near-black ink,
+   maroon accent, square corners, 240ms productive motion and one 12.8px small-text step. */
 :root,
 .light {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.511 0.262 276.966);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.596 0.145 163.225);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.666 0.179 58.318);
-  --warning-foreground: oklch(0.205 0.01 285);
-  --info: oklch(0.609 0.126 221.723);
-  --info-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.585 0.233 277.117);
-  --radius: 0.75rem;
+  --background: #ecebe6;
+  --foreground: #111111;
+  --muted-foreground: #5a5a5a;
+  --card: #ecebe6;
+  --card-foreground: #111111;
+  --popover: #ecebe6;
+  --popover-foreground: #111111;
+  --secondary: #e3e2dc;
+  --secondary-foreground: #111111;
+  --muted: #e3e2dc;
+  --primary: #7a2439;
+  --primary-foreground: #ffffff;
+  --primary-surface: #eeb5c3;
+  --primary-surface-foreground: #111111;
+  --accent: #7a2439;
+  --accent-foreground: #ffffff;
+  --destructive: #a83218;
+  --destructive-foreground: #ffffff;
+  --destructive-surface: #eebfb5;
+  --destructive-surface-foreground: #111111;
+  --success: #2c6350;
+  --success-foreground: #ffffff;
+  --success-surface: #b5eeda;
+  --success-surface-foreground: #111111;
+  --warning: #7d5a1e;
+  --warning-foreground: #ffffff;
+  --warning-surface: #eed9b5;
+  --warning-surface-foreground: #111111;
+  --info: #2d4f6e;
+  --info-foreground: #ffffff;
+  --info-surface: #b5d2ee;
+  --info-surface-foreground: #111111;
+  --border: #111111;
+  --input: #111111;
+  --ring: #7a2439;
+  --offset: #111111;
+  --motion-fast: 240ms;
+  --motion-moderate: 240ms;
+  --motion-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --radius: 0px;
+  --ink: #111111;
+  --stroke: 1px;
+  --shadow-hard: 4px 4px 0 var(--offset);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --row-height: 32px;
+  --control-height: 32px;
+  --row-pad-y: 4px;
+  --row-pad-x: 12px;
+  --row-gap: 8px;
+  --press: 3px;
+  --focus-ring-width: 3px;
   color-scheme: light;
 }
 
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.585 0.233 277.117);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.637 0.237 25.331);
-  --destructive-foreground: oklch(0.205 0.01 285);
-  --success: oklch(0.765 0.177 163.223);
-  --success-foreground: oklch(0.205 0.01 285);
-  --warning: oklch(0.828 0.189 84.429);
-  --warning-foreground: oklch(0.205 0.01 285);
-  --info: oklch(0.789 0.154 211.53);
-  --info-foreground: oklch(0.205 0.01 285);
-  --border: oklch(0.274 0.006 286.033);
-  --input: oklch(0.274 0.006 286.033);
-  --ring: oklch(0.585 0.233 277.117);
-  --radius: 0.75rem;
+  --background: #1a1917;
+  --foreground: #f5f5f5;
+  --muted-foreground: #a0a0a0;
+  --card: #1a1917;
+  --card-foreground: #f5f5f5;
+  --popover: #1a1917;
+  --popover-foreground: #f5f5f5;
+  --secondary: #232322;
+  --secondary-foreground: #f5f5f5;
+  --muted: #232322;
+  --primary: #f8acb7;
+  --primary-foreground: #111111;
+  --primary-surface: #842a40;
+  --primary-surface-foreground: #ffffff;
+  --accent: #f8acb7;
+  --accent-foreground: #111111;
+  --destructive: #f5b9a4;
+  --destructive-foreground: #111111;
+  --destructive-surface: #843a2a;
+  --destructive-surface-foreground: #ffffff;
+  --success: #a8d8bd;
+  --success-foreground: #111111;
+  --success-surface: #2a8465;
+  --success-surface-foreground: #ffffff;
+  --warning: #e8c47a;
+  --warning-foreground: #111111;
+  --warning-surface: #84632a;
+  --warning-surface-foreground: #ffffff;
+  --info: #a8c8e8;
+  --info-foreground: #111111;
+  --info-surface: #2a5984;
+  --info-surface-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.45);
+  --input: rgba(255, 255, 255, 0.45);
+  --ring: #f8acb7;
+  --offset: #8a8a88;
+  --motion-fast: 240ms;
+  --motion-moderate: 240ms;
+  --motion-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --radius: 0px;
+  --ink: #f5f5f5;
+  --stroke: 1px;
+  --shadow-hard: 4px 4px 0 var(--offset);
+  --control-height: 32px;
   color-scheme: dark;
 }
 
-/* High contrast: the reader asked for separators and semantic colour that carry
-   without relying on a tint. Placed after .dark so it wins on <html>, which can
-   carry both classes; the more specific .dark.high-contrast pair below re-derives
-   every value that has to flip with the background. */
+/* High contrast keeps the decided hues and drives the inks to the extremes, which is the only
+   lever it has: the hues themselves are the accent and status decisions. Placed after .dark so it
+   wins on <html>, which can carry both classes. */
 .high-contrast {
-  --secondary: oklch(0.9 0.004 286.375);
-  --muted: oklch(0.9 0.004 286.375);
-  --accent: oklch(0.9 0.004 286.375);
-  --muted-foreground: oklch(0.32 0.014 285.938);
-  --primary: oklch(0.45 0.24 277);
-  --ring: oklch(0.45 0.24 277);
-  --border: oklch(0.42 0.012 286.32);
-  --input: oklch(0.42 0.012 286.32);
-  --success: oklch(0.47 0.16 163.225);
-  --warning: oklch(0.55 0.16 58.318);
-  --info: oklch(0.45 0.14 221.723);
-  --destructive: oklch(0.47 0.24 27.325);
-  --success-foreground: oklch(1 0 0);
-  --warning-foreground: oklch(0 0 0);
-  --info-foreground: oklch(1 0 0);
-  --destructive-foreground: oklch(1 0 0);
+  --foreground: #000000;
+  --muted-foreground: #000000;
+  --primary: #5c1830;
+  --ring: #5c1830;
+  --destructive: #7a2010;
+  --success: #1f4a39;
+  --warning: #5c4416;
+  --info: #213b52;
+  --border: #000000;
+  --input: #000000;
+  --offset: #000000;
 }
 
 .dark.high-contrast {
-  --secondary: oklch(0.32 0.006 286.033);
-  --muted: oklch(0.32 0.006 286.033);
-  --accent: oklch(0.32 0.006 286.033);
-  --muted-foreground: oklch(0.86 0.012 286.067);
-  --primary: oklch(0.72 0.2 277);
-  --ring: oklch(0.72 0.2 277);
-  --border: oklch(0.72 0.012 286.32);
-  --input: oklch(0.72 0.012 286.32);
-  --success: oklch(0.7 0.18 163.225);
-  --warning: oklch(0.82 0.18 84.429);
-  --info: oklch(0.72 0.15 211.53);
-  --destructive: oklch(0.68 0.24 25.331);
-  --success-foreground: oklch(0 0 0);
-  --warning-foreground: oklch(0 0 0);
-  --info-foreground: oklch(0 0 0);
-  --destructive-foreground: oklch(0 0 0);
+  --foreground: #ffffff;
+  --muted-foreground: #ffffff;
+  --primary: #ffd7de;
+  --ring: #ffd7de;
+  --destructive: #ffd9cc;
+  --success: #d4f0de;
+  --warning: #fbebc0;
+  --info: #d6e6f5;
+  --border: #ffffff;
+  --input: #ffffff;
+  --offset: #b0b0ae;
 }
 
 @theme inline {
@@ -143,19 +181,44 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-destructive-surface-foreground: var(--destructive-surface-foreground);
+  --color-primary-surface: var(--primary-surface);
+  --color-primary-surface-foreground: var(--primary-surface-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-surface: var(--success-surface);
+  --color-success-surface-foreground: var(--success-surface-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-surface: var(--warning-surface);
+  --color-warning-surface-foreground: var(--warning-surface-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-info-surface: var(--info-surface);
+  --color-info-surface-foreground: var(--info-surface-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  /* Five steps: 12.8 caption/label/meta, 16 body, 20 lead, 25 section, 39.1 page. The 10.2 step
+     is retired; text-xs stays as an alias of the 12.8 step so existing caption callers resolve to
+     the same value as text-sm. */
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.333;
+  --text-sm: 0.8rem;
+  --text-sm--line-height: 1.333;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.5625rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 2.44375rem;
+  --text-2xl--line-height: 1.25;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Chakra Petch', 'Geist Sans', sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -165,24 +228,6 @@
   body {
     @apply bg-background text-foreground antialiased;
     min-height: 100vh;
-  }
-
-  /* Display density.
-   *
-   * WHY this is a token override and no longer a per-component variant: Tailwind v4 derives every
-   * spacing utility from one `--spacing` value, and the production build keeps that indirection —
-   * verified in the emitted CSS, which contains `padding:calc(var(--spacing)*1)` rather than a
-   * literal. So one override retunes spacing across the whole panel. The older note here said an
-   * author-CSS override "does not survive the production minifier"; measured on this Tailwind
-   * version, spacing does. `density:` variants remain for the few places that need a change of
-   * *shape* rather than of scale (e.g. a table row's padding against its font size).
-   *
-   * WHY `html.density-compact` and not `.density-compact`: Tailwind emits the theme variable on
-   * `:root`, which has the same specificity as a bare class; naming the element wins regardless of
-   * which layer the framework's output lands in.
-   */
-  html.density-compact {
-    --spacing: 0.2rem; /* 20% tighter than the 0.25rem default */
   }
 
   .text-size-small {
@@ -223,7 +268,7 @@
    measured at 0.652em and rounded up, so the row cannot resize as the seconds change. */
 .countdown-digit {
   display: inline-block;
-  animation: countdown-digit-in 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: countdown-digit-in var(--motion-moderate) cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .countdown-digit.is-slot {
@@ -392,8 +437,8 @@
   height: 100%;
   opacity: var(--countdown-ambient-opacity, 1);
   transition:
-    opacity var(--countdown-ambient-fade, 900ms) ease,
-    transform var(--countdown-ambient-fade, 900ms) ease;
+    opacity var(--motion-moderate) var(--ease-standard),
+    transform var(--motion-moderate) var(--ease-standard);
 }
 
 /* The fade in, on first paint. @starting-style follows the base rule, as it must. */
@@ -437,7 +482,7 @@
   color: hsl(var(--countdown-hue) 70% 74%);
   font-size: clamp(1rem, 2.4vmin, 1.75rem);
   font-weight: 700;
-  letter-spacing: 0.32em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -471,7 +516,7 @@
   gap: 0.35em;
   padding: 0 0.6em;
   border: 1px solid var(--input);
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 
 .countdown-threshold-input {
@@ -582,7 +627,7 @@
   /* Pill card */
   background: hsl(var(--countdown-hue, 226) 18% 12% / 0.65);
   border: 1px solid hsl(var(--countdown-hue, 226) 50% 36% / 0.4);
-  border-radius: 0.22em;
+  border-radius: var(--radius);
   padding: 0.1em 0.3em;
   box-shadow:
     0 4px 24px hsl(var(--countdown-hue, 226) 60% 6% / 0.55),
@@ -606,7 +651,7 @@
   width: 1ch;
   text-align: center;
   /* Entry animation on mount (keyframe defined earlier in this file). */
-  animation: countdown-digit-in 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: countdown-digit-in var(--motion-moderate) cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 /* Keep the panic-move wrapper a block so it does not affect the digit's own width. */
@@ -616,9 +661,9 @@
 
 /* Unit label below the card: fluid, with a floor that keeps it legible at the smallest digit clamp. */
 .yt-unit-label {
-  font-size: clamp(0.7rem, min(3.2vw, 5vh), 2rem);
+  font-size: clamp(0.8rem, min(3.2vw, 5vh), 2rem);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: hsl(var(--countdown-hue, 226) 55% 62%);
   white-space: nowrap;
@@ -862,8 +907,10 @@
     min-height: 420px;
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background: var(--card);
+    border-radius: var(--radius);
+    background-color: var(--card);
+    background-image: radial-gradient(circle, var(--muted-foreground) 1px, transparent 1px);
+    background-size: var(--space-6) var(--space-6);
   }
 
   .studio-canvas .react-flow {
@@ -877,61 +924,52 @@
   }
 
   .studio-node {
-    width: 184px;
+    width: 192px;
     border: 1px solid var(--border);
-    border-radius: 0.65rem;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--card-foreground);
-    padding: 0.55rem 0.7rem;
+    padding: var(--space-2) var(--space-3);
     box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     transition:
-      transform 160ms cubic-bezier(0.2, 0, 0.38, 0.9),
-      box-shadow 160ms cubic-bezier(0.2, 0, 0.38, 0.9);
-  }
-
-  .studio-node[data-tier="exposure"] {
-    border-left: 3px solid var(--primary);
-  }
-
-  .studio-node[data-tier="service"] {
-    border-left: 3px solid var(--foreground);
-  }
-
-  .studio-node[data-tier="lane"] {
-    border-left: 3px solid var(--success);
-  }
-
-  .studio-node[data-tier="worker"] {
-    border-left: 3px solid var(--warning);
+      transform var(--motion-moderate) var(--ease-standard),
+      box-shadow var(--motion-moderate) var(--ease-standard),
+      outline-color var(--motion-moderate) var(--ease-standard);
   }
 
   .studio-node[data-selected="true"] {
-    transform: translate(-2px, -2px);
+    transform: translate(calc(var(--space-1) * -1), calc(var(--space-1) * -1));
     outline: 2px solid var(--primary);
-    outline-offset: 1px;
-    box-shadow: 4px 4px 0 0 color-mix(in oklab, var(--foreground) 16%, transparent);
+    outline-offset: 2px;
+    box-shadow: var(--shadow-hard);
   }
 
   .studio-node[data-enabled="false"] {
-    opacity: 0.65;
+    opacity: 0.45;
   }
 
   .studio-canvas .react-flow__node:focus-visible .studio-node {
-    outline: 2px solid var(--ring);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
 
   .studio-canvas .react-flow__edge:focus-visible .studio-edge-base {
-    stroke: var(--ring);
+    stroke: var(--primary);
     stroke-width: 3;
   }
 
   .studio-node-head {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 10px;
-    letter-spacing: 0.08em;
+    gap: var(--space-2);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.333;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
@@ -941,16 +979,17 @@
   }
 
   .studio-node-label {
-    margin-top: 0.15rem;
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 600;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
   .studio-node-sub,
   .studio-node-live,
   .studio-node-meta {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
+    line-height: 1.333;
     color: var(--muted-foreground);
     overflow-wrap: anywhere;
   }
@@ -960,69 +999,82 @@
   }
 
   .studio-handle {
-    width: 8px !important;
-    height: 8px !important;
-    background: var(--muted-foreground);
+    width: 24px !important;
+    height: 24px !important;
+    background: transparent;
+    border: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .studio-handle::after {
+    content: "";
+    width: 8px;
+    height: 8px;
     border: 1px solid var(--card);
+    background: var(--foreground);
   }
 
   .studio-edge-base {
-    stroke: var(--muted-foreground);
-    stroke-width: 1.5;
+    stroke: var(--foreground);
+    stroke-width: 2;
   }
 
   .studio-edge[data-kind="wiring"] .studio-edge-base {
-    stroke: var(--primary);
+    stroke: var(--foreground);
   }
 
   .studio-edge[data-kind="lane_worker"] .studio-edge-base {
-    stroke: var(--success);
+    stroke: var(--muted-foreground);
   }
 
   .studio-edge[data-kind="exposure"] .studio-edge-base {
     stroke: var(--foreground);
+    stroke-width: 3;
   }
 
   .studio-edge[data-kind="spillover"] .studio-edge-base {
-    stroke-dasharray: 6 4;
+    stroke: var(--muted-foreground);
+    stroke-dasharray: 8 6;
   }
 
   .studio-edge[data-selected="true"] .studio-edge-base {
-    stroke-width: 2.5;
+    stroke: var(--primary);
+    stroke-width: 3;
   }
 
   .studio-edge-flow {
-    stroke: var(--primary);
+    stroke: var(--foreground);
     stroke-width: 2;
     animation: wiring-studio-flow 1.2s linear infinite;
   }
 
   .wiring-inspector {
     position: fixed;
-    top: 5rem;
-    right: 1rem;
-    bottom: 1rem;
-    width: min(22rem, calc(100vw - 2rem));
+    top: 80px;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    width: min(320px, calc(100vw - var(--space-8)));
     overflow-y: auto;
     border: 1px solid var(--border);
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--card-foreground);
-    padding: 1rem;
-    box-shadow: 4px 4px 0 0 color-mix(in oklab, var(--foreground) 14%, transparent);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-hard);
     z-index: 40;
   }
 
   .lanes-layout {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
   }
 
   .lanes-columns {
     display: flex;
-    gap: 1rem;
+    gap: var(--space-4);
     overflow-x: auto;
-    padding-bottom: 0.5rem;
+    padding-bottom: var(--space-2);
     scroll-snap-type: x proximity;
   }
 
@@ -1031,24 +1083,24 @@
   }
 
   .lanes-column {
-    min-width: 260px;
+    min-width: 280px;
     flex: 1 1 280px;
     scroll-snap-align: start;
     border: 1px solid var(--border);
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--card-foreground);
-    padding: 0.75rem;
+    padding: var(--space-3);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--space-3);
+    box-shadow: var(--shadow-hard);
   }
 
   .lanes-column[data-over="true"],
   .lanes-dock-incoming[data-over="true"] {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
-    background: color-mix(in oklab, var(--primary) 6%, var(--card));
   }
 
   .lanes-column[data-spillover="true"] .lanes-column-meta {
@@ -1058,57 +1110,69 @@
   .lanes-column-head {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--space-1);
     border-bottom: 1px solid var(--border);
-    padding-bottom: 0.5rem;
+    padding-bottom: var(--space-2);
   }
 
   .lanes-column-meta {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+    line-height: 1.333;
     color: var(--muted-foreground);
   }
 
   .lanes-gauge {
     font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+    line-height: 1.2;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.1rem 0.55rem;
+    border-radius: var(--radius);
+    padding: var(--space-1) var(--space-2);
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
     color: var(--foreground);
   }
 
   .lanes-card,
   .lanes-chip {
     border: 1px solid var(--border);
-    border-radius: 0.6rem;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--card-foreground);
-    padding: 0.45rem 0.6rem;
+    padding: var(--space-2) var(--space-3);
     box-shadow: none;
-    transition: box-shadow 160ms cubic-bezier(0.2, 0, 0.38, 0.9);
+    transition:
+      box-shadow var(--motion-moderate) var(--ease-standard),
+      outline-color var(--motion-moderate) var(--ease-standard);
   }
 
   .lanes-card {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: var(--space-1);
+    min-height: 40px;
     cursor: grab;
   }
 
   .lanes-card[data-dragging="true"],
   .lanes-chip[data-dragging="true"] {
-    box-shadow: 4px 4px 0 0 color-mix(in oklab, var(--foreground) 18%, transparent);
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow: var(--shadow-hard);
     cursor: grabbing;
   }
 
   .lanes-card-title {
     font-size: 0.8rem;
     font-weight: 600;
+    line-height: 1.333;
     overflow-wrap: anywhere;
   }
 
   .lanes-card-sub {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
+    line-height: 1.333;
     color: var(--muted-foreground);
     overflow-wrap: anywhere;
   }
@@ -1116,38 +1180,45 @@
   .lanes-chip {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-2);
   }
 
   .lanes-drag-handle {
     cursor: grab;
     color: var(--muted-foreground);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+    min-width: 32px;
+    min-height: 32px;
+    display: inline-grid;
+    place-items: center;
     user-select: none;
   }
 
   .lanes-chip-fields {
     display: flex;
     flex: 1;
-    gap: 0.3rem;
+    gap: var(--space-2);
   }
 
   .lanes-chip-input {
-    width: 3.5rem;
+    width: 56px;
     border: 1px solid var(--border);
-    border-radius: 0.35rem;
+    border-radius: var(--radius);
     background: transparent;
-    padding: 0.15rem 0.3rem;
-    font-size: 0.75rem;
+    padding: var(--space-1) var(--space-2);
+    min-height: 32px;
+    font-size: 0.8rem;
     color: var(--foreground);
   }
 
   .lanes-chip-remove,
   .lanes-remove {
     color: var(--muted-foreground);
-    font-size: 0.75rem;
-    padding: 0.1rem 0.35rem;
-    border-radius: 0.35rem;
+    font-size: 0.8rem;
+    padding: var(--space-1) var(--space-2);
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: var(--radius);
   }
 
   .lanes-chip-remove:hover,
@@ -1160,7 +1231,7 @@
   .lanes-chip-input:focus-visible,
   .lanes-chip-remove:focus-visible,
   .lanes-remove:focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
 
@@ -1170,23 +1241,26 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.4rem;
+    gap: var(--space-2);
     border: 1px solid var(--border);
-    border-radius: 0.55rem;
-    padding: 0.35rem 0.5rem;
+    border-radius: var(--radius);
+    padding: var(--space-1) var(--space-2);
+    min-height: 40px;
     background: var(--card);
   }
 
   .lanes-worker-name {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
+    line-height: 1.333;
     overflow-wrap: anywhere;
   }
 
   .lanes-worker-live {
     display: block;
-    font-size: 0.68rem;
+    font-size: 0.8rem;
+    line-height: 1.333;
     color: var(--muted-foreground);
   }
 
@@ -1200,7 +1274,7 @@
   }
 
   .lanes-rule[data-scope="submission"] .lanes-rule-scope {
-    color: var(--destructive);
+    color: var(--foreground);
   }
 
   .lanes-rule[data-scope="default"] .lanes-rule-scope {
@@ -1208,14 +1282,15 @@
   }
 
   .lanes-rule-scope {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: var(--primary);
+    color: var(--foreground);
   }
 
   .lanes-rule-selectors {
     flex: 1;
-    font-size: 0.68rem;
+    font-size: 0.8rem;
+    line-height: 1.333;
     color: var(--muted-foreground);
     overflow-wrap: anywhere;
   }
@@ -1232,29 +1307,29 @@
   .lanes-table-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: var(--space-1);
     border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.05rem 0.45rem;
-    font-size: 0.72rem;
+    border-radius: var(--radius);
+    padding: var(--space-1) var(--space-2);
+    font-size: 0.8rem;
   }
 
   .lanes-undo {
     position: fixed;
     left: 50%;
-    bottom: 1.25rem;
+    bottom: var(--space-6);
     transform: translateX(-50%);
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    max-width: calc(100vw - 2rem);
+    gap: var(--space-2);
+    max-width: calc(100vw - var(--space-8));
     border: 1px solid var(--border);
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     background: var(--card);
     color: var(--card-foreground);
-    padding: 0.5rem 0.75rem;
-    box-shadow: 4px 4px 0 0 color-mix(in oklab, var(--foreground) 16%, transparent);
+    padding: var(--space-2) var(--space-3);
+    box-shadow: var(--shadow-hard);
     z-index: 40;
   }
 
@@ -1285,5 +1360,288 @@
 
   .studio-edge-flow {
     animation: none;
+  }
+}
+
+/* Thai: the 12.8px small step is the floor, line-height 1.60 carries stacked vowels and tone
+   marks, and hierarchy uses weight, ink and spacing instead of uppercase-only labels. */
+html:lang(th) body,
+html:lang(th) button,
+html:lang(th) input,
+html:lang(th) select,
+html:lang(th) textarea {
+  line-height: 1.6;
+}
+
+html:lang(th) :is(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl) {
+  line-height: 1.6;
+}
+
+html:lang(th) * {
+  text-transform: none;
+}
+
+@layer components {
+  /* Row 23b-t: one shimmer sweep for every loading placeholder. */
+  .skeleton-shimmer {
+    background-color: var(--muted);
+    background-image: linear-gradient(90deg, var(--muted) 25%, var(--secondary) 50%, var(--muted) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.6s linear infinite;
+  }
+
+  /* Row 23e-strip: the stale-age ticket stub, one row tall and square. */
+  .stale-strip {
+    display: flex;
+    align-items: stretch;
+    min-height: 32px;
+    margin-bottom: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--secondary);
+  }
+
+  .stale-strip-age {
+    display: flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-3);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.333;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .stale-strip-perforation {
+    margin: var(--space-1) 0;
+    border-left: 1px dashed var(--border);
+  }
+
+  .stale-strip-note {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    padding: var(--space-1) var(--space-3);
+    font-size: 0.8rem;
+    line-height: 1.333;
+    color: var(--muted-foreground);
+  }
+
+  .stale-strip-refresh {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-left: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  .stale-strip-refresh:hover {
+    background: var(--muted);
+  }
+
+  .stale-strip-refresh:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  /* Rows 23d and 31: the denied block keeps its frame and header, three redacted rows, and the
+     keyhole mark with one stamp word. No permission is ever named. */
+  .denied-surface {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    padding: var(--space-4);
+  }
+
+  .denied-surface-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .denied-surface-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--foreground);
+  }
+
+  .denied-surface-aside {
+    font-size: 0.8rem;
+    line-height: 1.333;
+    color: var(--muted-foreground);
+  }
+
+  .denied-rows-wrap {
+    position: relative;
+  }
+
+  .denied-table {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-collapse: collapse;
+  }
+
+  .denied-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 40px;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .denied-row:last-child {
+    border-bottom: 0;
+  }
+
+  .denied-row-head {
+    min-height: 32px;
+    padding: var(--space-1) var(--space-3);
+  }
+
+  .denied-cell {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.333;
+    color: var(--muted-foreground);
+  }
+
+  .denied-bar {
+    display: block;
+    height: 12px;
+    background: var(--foreground);
+  }
+
+  .denied-bar-1 {
+    width: 62%;
+  }
+
+  .denied-bar-2 {
+    width: 48%;
+  }
+
+  .denied-bar-3 {
+    width: 55%;
+  }
+
+  .denied-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    pointer-events: none;
+  }
+
+  .denied-keyhole {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border: 2px solid var(--primary);
+    background: var(--card);
+  }
+
+  .denied-keyhole-ring {
+    position: absolute;
+    top: var(--space-2);
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateX(-50%);
+    border: 2px solid var(--primary);
+    border-radius: 999px;
+  }
+
+  .denied-keyhole-slot {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    width: 8px;
+    height: 24px;
+    transform: translateX(-50%);
+    background: var(--primary);
+  }
+
+  .denied-stamp {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-2);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius);
+    background: var(--card);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.333;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  /* Row 23d-page: a whole denied page, veiled at 72 per cent with a rubber stamp at -6 degrees. */
+  .denied-page {
+    position: relative;
+  }
+
+  .denied-page-veil {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in oklab, var(--background) 72%, transparent);
+    pointer-events: none;
+  }
+
+  .denied-page-stamp {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-3) var(--space-6);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: 4px 4px 0 var(--primary);
+    transform: rotate(-6deg);
+  }
+
+  .denied-page-stamp-inner {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-4);
+    border: 1px solid var(--primary);
+    font-size: 1.5625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background-image: none;
   }
 }

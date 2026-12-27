@@ -1,9 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { Input } from '@/components/core/Input';
 import { Button } from '@/components/core/Button';
-import { type AdminFormState } from './adminFormConfig';
 
 export interface RoleSelectorProps {
   isSuperadmin: boolean;
@@ -21,7 +19,7 @@ export function AdminRoleSelector({ isSuperadmin, onSelectRole }: RoleSelectorPr
           className={cn(
             "flex-1 py-1.5 px-3 rounded text-xs font-medium transition-all",
             isSuperadmin
-              ? "bg-indigo-500 text-foreground shadow-lg shadow-indigo-500/20"
+              ? "bg-primary text-primary-foreground shadow-[var(--shadow-hard)]"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -33,7 +31,7 @@ export function AdminRoleSelector({ isSuperadmin, onSelectRole }: RoleSelectorPr
           className={cn(
             "flex-1 py-1.5 px-3 rounded text-xs font-medium transition-all",
             (!isSuperadmin)
-              ? "bg-purple-600 text-foreground shadow-lg shadow-purple-500/20"
+              ? "bg-primary text-primary-foreground shadow-[var(--shadow-hard)]"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -62,4 +60,3 @@ export function AdminModalFooter({ loading, isEdit, onClose }: ModalFooterProps)
     </div>
   );
 }
-

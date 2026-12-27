@@ -21,7 +21,7 @@ export function LogFollowButton({ following, onClick, className }: LogFollowButt
         'flex size-11 items-center justify-center rounded-full border shadow-lg transition-all',
         following
           ? 'border-primary/40 bg-primary/15 text-primary'
-          : 'animate-bounce border-border bg-background/90 text-foreground hover:border-primary/60',
+          : 'border-border bg-background/90 text-foreground hover:border-primary/60',
         className,
       )}
     >

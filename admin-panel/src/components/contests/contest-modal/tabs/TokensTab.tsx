@@ -146,7 +146,7 @@ function FiniteOnlyFields(props: TokensTabProps) {
 function TokenConfigFields(props: TokensTabProps) {
   const { formData } = props;
   return (
-    <div className="grid animate-in fade-in grid-cols-1 gap-6 duration-300 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       <MaxTotalTokensField {...props} />
 
       <MinIntervalField {...props} field="token_min_interval" label="Min Interval (sec)" />
@@ -160,7 +160,7 @@ function TokenConfigFields(props: TokensTabProps) {
 export function TokensTab({ formData, setFormData, validationErrors }: TokensTabProps) {
   const limits = useDictionary().limits;
   return (
-    <div className="animate-in fade-in slide-in-from-right-4 space-y-6 duration-300">
+    <div className="space-y-6">
       <TokenModeField formData={formData} setFormData={setFormData} />
 
       {formData.token_mode !== 'disabled' && (

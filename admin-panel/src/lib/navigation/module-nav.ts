@@ -1,5 +1,3 @@
-import { notFound } from 'next/navigation';
-
 import type { Dictionary } from '@/lib/dictionary';
 import { getRoutePermissions } from '@/lib/navigation/page-authorization';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
@@ -7,6 +5,7 @@ import { NAVIGATION_GROUPS, ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { NavigationGroupDescriptor, RouteDescriptor, RouteId } from '@/lib/navigation/types';
 import { AuthorizationError } from '@/lib/server/authorization';
+import { RouteDeniedError } from '@/lib/navigation/route-denied';
 
 type ModuleGroupId = NavigationGroupDescriptor['id'];
 
@@ -51,12 +50,12 @@ export function buildModuleFields(
   });
 }
 
-/** Effective keys for a module shell; a caller who fails closed is concealed as 404. */
+/** Effective keys for a module shell; a refused read renders the veiled denial page (row 23d-where). */
 export async function concealedPermissions(): Promise<ReadonlySet<string>> {
   try {
     return await getRoutePermissions();
   } catch (error: unknown) {
-    if (error instanceof AuthorizationError && error.status === 403) notFound();
+    if (error instanceof AuthorizationError && error.status === 403) throw new RouteDeniedError();
     throw error;
   }
 }

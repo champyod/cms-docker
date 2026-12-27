@@ -50,7 +50,7 @@ export function TlsPanel({ state }: TlsPanelProps): React.JSX.Element {
               <li key={lineage.lineage} className="rounded-xl border border-border p-3">
                 <p className="font-mono text-sm">{lineage.lineage}</p>
                 <p className="text-xs text-muted-foreground">{lineage.subject}</p>
-                <p className={lineage.expiresSoon ? 'mt-1 text-sm text-amber-300' : 'mt-1 text-sm text-muted-foreground'}>
+                <p className={lineage.expiresSoon ? 'mt-1 text-sm text-warning' : 'mt-1 text-sm text-muted-foreground'}>
                   expires {lineage.validTo} ({lineage.daysRemaining} days)
                 </p>
               </li>
@@ -58,7 +58,7 @@ export function TlsPanel({ state }: TlsPanelProps): React.JSX.Element {
           </ul>
         )}
         {state.unreadableLineages.length > 0 && (
-          <p className="mt-3 text-sm text-amber-300">Unreadable: {state.unreadableLineages.join(', ')}</p>
+          <p className="mt-3 text-sm text-warning">Unreadable: {state.unreadableLineages.join(', ')}</p>
         )}
       </Card>
 
