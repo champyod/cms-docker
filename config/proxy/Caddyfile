@@ -1,0 +1,71 @@
+# Main Caddyfile for the default CMS edge proxy.
+# Global options, shared snippets, then imported CMS routes and operator drop-ins.
+{
+	http_port 8080
+	https_port 8443
+	auto_https off
+	admin 127.0.0.1:2019
+
+	order crowdsec first
+	order appsec after crowdsec
+	order rate_limit before crowdsec
+
+	crowdsec {
+		api_url http://crowdsec:8080
+		api_key {$CROWDSEC_API_KEY}
+		ticker_interval 10s
+		lapi_timeout 10s
+		appsec_url http://crowdsec:7422
+		appsec_timeout 5s
+		enable_hard_fails
+	}
+
+	import /etc/caddy/generated/global.caddy
+}
+
+(cms_tls) {
+	tls /etc/letsencrypt/live/{$CERT_LINEAGE_DOMAIN}/fullchain.pem /etc/letsencrypt/live/{$CERT_LINEAGE_DOMAIN}/privkey.pem {
+		protocols tls1.3
+	}
+}
+
+(cms_headers) {
+	header {
+		Strict-Transport-Security "max-age={$HSTS_MAX_AGE}; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+		-X-Powered-By
+	}
+}
+
+(cms_forward_headers) {
+	header_up Host {host}
+	header_up X-Real-IP {remote_host}
+	header_up X-Forwarded-Proto {scheme}
+	header_up X-CMS-Trusted-Proxy "{$FORWARDED_TRUST_MARKER}"
+	flush_interval -1
+}
+
+(cms_proxy_direct) {
+	header_up X-Forwarded-For {remote_host}
+}
+
+(cms_proxy_trusted) {
+	header_up X-Forwarded-For {client_ip}
+}
+
+(cms_log) {
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
+
+import /etc/caddy/generated/sites.caddy
+import /etc/caddy/sites.d/*.caddy

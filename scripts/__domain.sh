@@ -1462,9 +1462,21 @@ _validate_nginx_config() {
 _reload_running_nginx() {
   local container
   container="$(_running_domain_proxy)"
-  [[ -n "$container" ]] || return 0
-  docker exec "$container" nginx -s reload 2>/dev/null || log_warn "nginx reload failed"
-  log_info "nginx reloaded in $container"
+  if [[ -n "$container" ]]; then
+    docker exec "$container" nginx -s reload 2>/dev/null || log_warn "nginx reload failed"
+    log_info "nginx reloaded in $container"
+  fi
+  _reload_running_caddy
+}
+
+# The default Caddy edge reads the same certificate store, so a renewal reloads it too
+# when it is the running front.
+_reload_running_caddy() {
+  local container="cms-caddy"
+  docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$container" || return 0
+  docker exec "$container" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile 2>/dev/null \
+    || log_warn "Caddy reload failed"
+  log_info "Caddy reloaded in $container"
 }
 
 # ---------------------------------------------------------------------------

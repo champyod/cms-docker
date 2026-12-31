@@ -818,6 +818,7 @@ The admin panel mounts `/var/run/docker.sock`. All Docker operations (`getContai
 docker-compose.yml                     # the single project: every stack, each gated by a
                                        # profile — core, admin, contest, worker, monitor, proxy
 docker-compose.domain.yml              # optional domain front: grader-nginx-proxy + certbot
+docker-compose.edge.yml                # default edge: Caddy + CrowdSec + AppSec
 docker-compose.waf.yml                 # optional ModSecurity front over the domain stack
 docker-compose.tailscale.yml           # optional funnel, merged on top of docker-compose.yml
 docker-compose.vault.yml / .monitoring.yml / .socket-proxy.yml   # optional extras
@@ -838,6 +839,7 @@ make contest        # Deploy contest interfaces (serves the DB active contest)
 make worker         # Deploy workers
 make infra          # Deploy monitor/backup stack (alias: infra → monitor)
 make proxy          # Optional contest nginx front (publishes 80/443 only with NGINX_BIND_IP)
+make edge           # Default edge: Caddy + CrowdSec + AppSec (80/443; PROXY_MODE=external prints the header contract)
 make pull           # Pull images for ALL profiles (offline-tolerant, warns on failure)
 make core-stop      # stop one stack (admin-stop, contest-stop, proxy-stop, worker-stop, infra-stop)
 make contest-clean  # down -v one stack (same suffix for every stack above)

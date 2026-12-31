@@ -51,7 +51,7 @@ fi
 
 printf '\n== the rendered compose resolves the ref it is given ==\n'
 render_images() { # <env assignments...>
-  ( cd "${REPO_ROOT}" && env -u IMG_TAG "$@" docker compose -f docker-compose.yml ${COMPOSE_PROFILES} config --images 2>/dev/null )
+  ( cd "${REPO_ROOT}" && env -u IMG_TAG "$@" docker compose --env-file /dev/null -f docker-compose.yml ${COMPOSE_PROFILES} config --images 2>/dev/null )
 }
 OUT="$(render_images)"
 if [[ -z "${OUT}" ]]; then

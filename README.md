@@ -205,6 +205,8 @@ below map 1:1 onto the Makefile and helper scripts.
 | `./cms contest create <yaml...>` | Batch-create contests from YAML/JSON |
 | `./cms funnel setup\|passwd\|remove\|status` | Public ts.net access behind basic auth — no tailnet needed |
 | `./cms domain setup\|status\|renew\|preflight` | HTTPS domain lifecycle for `DOMAIN_NAME` (TLS certs + Nginx) |
+| `make edge` | Default edge: Caddy + CrowdSec + AppSec on host 80/443; `PROXY_MODE=external` prints the reverse-proxy header contract |
+| `make edge-stop` / `make edge-clean` | Stop / remove the Caddy edge stack |
 | `./cms config sync [--dry-run]` / `edit` / `show` | Generate `.env` (+ `admin-panel/.env`) + `cms.toml` from `config.toml` / open it in `$EDITOR` / print it |
 | `./cms update-server` | Safe server update: preflight → backup → rolling recreate → verify |
 
@@ -342,6 +344,7 @@ One [`docker-compose.yml`](docker-compose.yml), six profiles:
 | `admin` | AdminPanelNext (:8891) · AdminWebServer (:8889) · RankingWebServer (:8890) |
 | `contest` | ContestWebServer (:8888+) · EvaluationService · ProxyService · redis-rate-limit |
 | `proxy` | Optional contest nginx front — publishes no host port until `NGINX_BIND_IP` is set |
+| `edge` (compose file) | Default Caddy + CrowdSec + AppSec edge — see [docs/EDGE-PROXY.md](docs/EDGE-PROXY.md) |
 | `worker` | Sandboxed isolate workers (`WORKER_SHARD` unique per instance) |
 | `monitor` | Health/backups/Discord alerting (non-root, docker.sock via `DOCKER_GID`) · scheduler |
 
@@ -399,6 +402,7 @@ preflight hard-fails on placeholder/default secrets with fix instructions.
 | [docs/waf-tuning.md](docs/waf-tuning.md) | WAF (ModSecurity CRS) enablement and tuning |
 | [docs/csp-implementation.md](docs/csp-implementation.md) | Content-Security-Policy details |
 | [docs/dnssec-caa-guide.md](docs/dnssec-caa-guide.md) | DNSSEC + CAA record setup |
+| [docs/EDGE-PROXY.md](docs/EDGE-PROXY.md) | Default Caddy + CrowdSec + AppSec edge, drop-ins, trusted proxies and external-proxy mode |
 | [docs/WORKER-SETUP.md](docs/WORKER-SETUP.md) | Remote worker host preparation, step by step |
 | [docs/SERVICE_GUIDE.md](docs/SERVICE_GUIDE.md) | Service dependencies and restart ordering |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Extended troubleshooting beyond the table above |

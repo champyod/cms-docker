@@ -827,6 +827,61 @@ check_proxy_body_size() {
   fi
 }
 
+# Edge proxy mode and its declared inputs: the default is the Caddy + CrowdSec +
+# AppSec stack, while external mode leaves 80/443 to an operator-owned proxy and
+# keeps the CMS upstreams on loopback.
+check_proxy_mode() {
+  local mode="${PROXY_MODE:-caddy}" caddyfile="${REPO_ROOT}/config/proxy/Caddyfile"
+  local proxy key addr bad=0
+  case "$mode" in
+    caddy | external) ;;
+    *)
+      record_result "proxy mode" "FAIL" "PROXY_MODE='${mode}' is not caddy or external"
+      return 0
+      ;;
+  esac
+  proxy="${UPSTREAM_TRUSTED_PROXIES:-}"
+  if [[ -n "$proxy" ]]; then
+    for key in $(printf '%s' "$proxy" | tr ',' ' '); do
+      if ! [[ "$key" =~ ^[0-9a-fA-F:.]+(/[0-9]{1,3})?$ ]]; then
+        record_result "proxy trusted proxies" "FAIL" "UPSTREAM_TRUSTED_PROXIES entry '${key}' is not an IP or CIDR"
+        bad=1
+        break
+      fi
+    done
+  fi
+  if [[ "$mode" == "external" ]]; then
+    local widened=""
+    for key in CONTEST_BIND_IP ADMIN_BIND_IP ADMIN_NEXT_BIND_IP RANKING_BIND_IP; do
+      addr="${!key:-}"
+      if [[ -n "$addr" && "$addr" != "127.0.0.1" ]]; then
+        widened="${widened:+${widened}, }${key}=${addr}"
+      fi
+    done
+    if [[ $bad -eq 0 && -z "$widened" ]]; then
+      record_result "proxy mode" "PASS" "external mode: 80/443 left to operator proxy; upstreams loopback"
+    elif [[ $bad -eq 0 ]]; then
+      record_result "proxy mode" "WARN" "external mode but upstream bind widened: ${widened}"
+    fi
+    return 0
+  fi
+  [[ $bad -eq 1 ]] && return 0
+  if [[ ! -f "$caddyfile" ]]; then
+    record_result "proxy mode" "FAIL" "caddy mode: ${caddyfile#${REPO_ROOT}/} is missing"
+    return 0
+  fi
+  if ! grep -qF 'enable_hard_fails' "$caddyfile" || ! grep -qF 'protocols tls1.3' "$caddyfile" \
+    || ! grep -qF 'X-CMS-Trusted-Proxy' "$caddyfile"; then
+    record_result "proxy mode" "FAIL" "caddy mode: Caddyfile lost hard-fails, TLS 1.3 or marker header"
+    return 0
+  fi
+  if [[ -z "${CROWDSEC_BOUNCER_KEY:-}" ]]; then
+    record_result "proxy mode" "WARN" "caddy mode: CROWDSEC_BOUNCER_KEY empty — run ./cms config sync"
+    return 0
+  fi
+  record_result "proxy mode" "PASS" "caddy mode: Caddy + CrowdSec + AppSec inputs present"
+}
+
 # ===========================================================================
 # 13) Contest documentation assets
 # ===========================================================================
@@ -1031,6 +1086,7 @@ check_worker_cgroup
 check_monitor_backup_access
 check_config_stale
 check_proxy_body_size
+check_proxy_mode
 check_certbot_issuance
 check_isolate_sandbox
 check_docs_assets

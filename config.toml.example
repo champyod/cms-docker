@@ -231,6 +231,17 @@ MAX_FILE_SIZE = 1048576         # num; KiB; reserved — compose exports it to t
 # nginx 413 before the panel could explain it. Set this above the largest upload the panel
 # accepts — it also raises the lever MAX_SUBMISSION_LENGTH (in [contest]) tells you to use.
 PROXY_MAX_BODY_SIZE = "100M"     # str; nginx size (K/M/G suffix or bare bytes); default 100M keeps every vhost at least as large as it was
+# Front proxy mode: caddy runs the hardened Caddy + CrowdSec + AppSec edge on 80/443;
+# external skips those host ports and leaves the CMS upstreams on their loopback ports
+# for an operator-owned reverse proxy (the standard header contract is printed by `make edge`).
+PROXY_MODE = "caddy"              # enum:caddy,external
+# Optional upstream trusted proxies: comma/space-separated IP or CIDR entries whose
+# X-Forwarded-For may be believed; empty is direct-edge mode and overwrites the header
+# with {remote_host} without trusting any RFC 1918 range.
+UPSTREAM_TRUSTED_PROXIES = ""     # str; e.g. 198.51.100.0/24,203.0.113.7
+# Shared between CrowdSec LAPI (BOUNCER_KEY_CADDY) and the Caddy CrowdSec + AppSec
+# module; auto-generated hex32 if empty.
+CROWDSEC_BOUNCER_KEY = ""         # secret; auto-generated hex32 if empty
 # Response hardening for every domain vhost — tuned here, never in the template.
 # CSP_*_SRC are space-separated source lists; an empty list drops that directive.
 # CSP is off by default: enable it, watch the report-only stream, then switch

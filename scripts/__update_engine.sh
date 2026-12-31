@@ -848,6 +848,9 @@ VAR_SPECS=(
   "Infra & Monitoring|[infra]|WAF_BIND_IP|str||127.0.0.1"
   "Infra & Monitoring|[infra]|WAF_BACKEND|str||http://grader-nginx-proxy:80"
   "Infra & Monitoring|[infra]|PROXY_MAX_BODY_SIZE|str||100M"
+  "Infra & Monitoring|[infra]|PROXY_MODE|enum:caddy,external||caddy"
+  "Infra & Monitoring|[infra]|UPSTREAM_TRUSTED_PROXIES|str||"
+  "Infra & Monitoring|[infra]|CROWDSEC_BOUNCER_KEY|secret||hex32"
   "Infra & Monitoring|[infra]|SERVER_TOKENS_OFF|enum:0,1||1"
   "Infra & Monitoring|[infra]|OCSP_STAPLING|enum:0,1||1"
   "Infra & Monitoring|[infra]|CSP_ENABLED|enum:0,1||0"
@@ -1012,3 +1015,8 @@ else
 fi
 
 print_summary
+
+if [ "$(get_var "[infra]" PROXY_MODE)" = "external" ] && [ -x "scripts/__edge.sh" ]; then
+    echo ""
+    bash scripts/__edge.sh contract
+fi

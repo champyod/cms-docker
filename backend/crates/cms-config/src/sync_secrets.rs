@@ -12,7 +12,7 @@ pub const SECTIONS: [&str; 7] = [
 ];
 
 const PASSWORD_KEYS: [&str; 2] = ["POSTGRES_PASSWORD", "POSTGRES_BACKUP_PASSWORD"];
-const HEX_KEYS: [&str; 13] = [
+const HEX_KEYS: [&str; 14] = [
     "AUTH_SECRET",
     "SECRET_KEY",
     "CMS_SECRET_KEY",
@@ -26,6 +26,7 @@ const HEX_KEYS: [&str; 13] = [
     "GRAFANA_PASSWORD",
     "VAULT_TOKEN",
     "HSM_PIN",
+    "CROWDSEC_BOUNCER_KEY",
 ];
 
 /// Generates the empty secrets, updates `doc` and `text` in place, and returns how many keys were

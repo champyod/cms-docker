@@ -155,6 +155,12 @@ paths at once. That is why the exposure chooser greys out `public` and `ts-http`
 every UI — but keyed on whether the proxy is *running*, not on whether a vhost is
 *configured*, since a box can set names without having brought the stack up.
 
+`PROXY_MODE = "external"` in `config.toml` `[infra]` is the external-proxy toggle: the
+default Caddy edge binds no host 80/443, the CMS upstreams stay on their `127.0.0.1`
+ports, and `./cms config sync` / `make edge` print the standard `Host`,
+`X-Forwarded-For`, `X-Forwarded-Proto` and `X-CMS-Trusted-Proxy` header contract. See
+[`EDGE-PROXY.md`](EDGE-PROXY.md).
+
 ## Two ways over the tailnet
 
 Reaching a UI through the tailnet has two distinct mechanisms, and they are not

@@ -52,7 +52,29 @@ pub fn after_validate(
             log::warn("Preflight reported issues");
         }
     }
+    report_external_proxy(&doc);
     0
+}
+
+fn report_external_proxy(doc: &Doc) {
+    if doc.get("infra", "PROXY_MODE") != Some("external") {
+        return;
+    }
+    log::info("PROXY_MODE=external — external proxy header contract:");
+    log::info("  Host: <original host>");
+    log::info("  X-Forwarded-For: <client IP>");
+    log::info("  X-Forwarded-Proto: <http|https>");
+    log::info("  X-CMS-Trusted-Proxy: <FORWARDED_TRUST_MARKER>");
+    let ports = [
+        ("contest", "contest", "CONTEST_PORT_EXTERNAL", "8888"),
+        ("admin", "admin", "ADMIN_NEXT_PORT_EXTERNAL", "8891"),
+        ("classic", "admin", "ADMIN_PORT_EXTERNAL", "8889"),
+        ("ranking", "admin", "RANKING_PORT_EXTERNAL", "8890"),
+    ];
+    for (name, section, key, default) in ports {
+        let port = doc.get(section, key).unwrap_or(default);
+        log::info(&format!("  {name}: http://127.0.0.1:{port}"));
+    }
 }
 
 fn limits(root: &Path) -> String {

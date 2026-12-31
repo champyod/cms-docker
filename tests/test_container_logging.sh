@@ -43,7 +43,7 @@ render_project() { # <file> [<extra -f files>...]; prints the YAML, nothing else
 }
 
 printf '\n== every service carries a log cap ==\n'
-for compose_file in docker-compose.yml docker-compose.domain.yml docker-compose.monitoring.yml \
+for compose_file in docker-compose.yml docker-compose.domain.yml docker-compose.edge.yml docker-compose.monitoring.yml \
                     docker-compose.security.yml docker-compose.socket-proxy.yml \
                     docker-compose.tailscale.yml docker-compose.vault.yml docker-compose.waf.yml; do
   rendered="$(render_project "${compose_file}")"

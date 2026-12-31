@@ -8,6 +8,7 @@ const LIMITS: &str = "admin-panel/src/lib/testcase-limits.ts";
 
 pub fn prepare(doc: &mut Doc, panel_limits: &str) -> Result<(), String> {
     resolve_active_db_profile(doc)?;
+    validate_proxy_mode(doc)?;
     let cms_domain = doc
         .get("core", "CMS_DOMAIN")
         .unwrap_or("cms.local")
@@ -22,6 +23,16 @@ pub fn prepare(doc: &mut Doc, panel_limits: &str) -> Result<(), String> {
         doc.set(section, key, &resolved);
     }
     derive_proxy_body_size(doc, panel_limits)
+}
+
+fn validate_proxy_mode(doc: &Doc) -> Result<(), String> {
+    let mode = doc.get("infra", "PROXY_MODE").unwrap_or("caddy");
+    match mode {
+        "caddy" | "external" => Ok(()),
+        other => Err(format!(
+            "PROXY_MODE='{other}' is not caddy or external; use caddy for the default edge or external for an operator-owned proxy"
+        )),
+    }
 }
 
 /// `[core] ACTIVE_DATABASE` names a `[db_<name>]` profile whose `POSTGRES_*` values replace the

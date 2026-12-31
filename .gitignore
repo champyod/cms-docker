@@ -59,6 +59,9 @@ admin-panel/.env
 config/funnel.htpasswd
 config/grader.nginx.conf
 config/letsencrypt/
+# Caddy edge: operator drop-ins and rendered route/global fragments are local state.
+config/proxy/sites.d/*.caddy
+config/proxy/generated/*.caddy
 # DNS provider credentials: secret, never committed.
 config/acme-credentials/
 config/monitor_targets.json

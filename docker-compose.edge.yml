@@ -1,0 +1,134 @@
+# Default edge proxy stack: Caddy + CrowdSec LAPI + inline AppSec.
+# Usage: make edge
+# WHY no digest on our own images: ${IMG_TAG} is the deploy selector, and the digest lives in the registry manifest it resolves to.
+
+x-logging: &cms-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # One-shot stand-in certificate for a fresh checkout; the default edge reads the
+  # same certificate store certbot later renews.
+  edge-cert-bootstrap:
+    logging: *cms-logging
+    image: nginx:alpine@sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb
+    container_name: cms-edge-cert-bootstrap
+    restart: "no"
+    entrypoint: >
+      /bin/sh -c 'LINEAGE="$${CERT_LINEAGE_DOMAIN:-}";
+      [ -n "$$LINEAGE" ] || LINEAGE="$${DOMAIN_NAME:-}";
+      [ -n "$$LINEAGE" ] || LINEAGE="$${ADMIN_DOMAIN:-}";
+      [ -n "$$LINEAGE" ] || LINEAGE="$${OJ_DOMAIN:-}";
+      [ -n "$$LINEAGE" ] || LINEAGE="$${RANKING_DOMAIN:-}";
+      if [ -n "$$LINEAGE" ] && [ ! -f "/etc/letsencrypt/live/$$LINEAGE/fullchain.pem" ]; then
+        command -v openssl >/dev/null 2>&1 || apk add --no-cache openssl >/dev/null 2>&1 || true;
+        mkdir -p "/etc/letsencrypt/live/$$LINEAGE";
+        openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout "/etc/letsencrypt/live/$$LINEAGE/privkey.pem" -out "/etc/letsencrypt/live/$$LINEAGE/fullchain.pem" -subj "/CN=$$LINEAGE/O=CMS/ST=Bootstrap" 2>/dev/null;
+      fi;
+      exit 0'
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:-}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+      OJ_DOMAIN: ${OJ_DOMAIN:-}
+      RANKING_DOMAIN: ${RANKING_DOMAIN:-}
+      CERT_LINEAGE_DOMAIN: ${CERT_LINEAGE_DOMAIN:-}
+    volumes:
+      - ./config/letsencrypt:/etc/letsencrypt
+
+  crowdsec:
+    logging: *cms-logging
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
+    container_name: cms-crowdsec
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      COLLECTIONS: "crowdsecurity/caddy crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules"
+      APPSEC_CONFIGS: "crowdsecurity/appsec-default"
+      BOUNCER_KEY_CADDY: ${CROWDSEC_BOUNCER_KEY:-}
+      DISABLE_ONLINE_API: "true"
+    volumes:
+      - crowdsec-data:/var/lib/crowdsec/data
+      - crowdsec-config:/etc/crowdsec
+      - ./config/proxy/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - caddy-logs:/var/log/caddy:ro
+    networks:
+      - cms-network
+    healthcheck:
+      test: ["CMD-SHELL", "cscli lapi status >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+
+  caddy:
+    logging: *cms-logging
+    build:
+      context: ./docker/caddy
+      dockerfile: Dockerfile
+    image: ghcr.io/champyod/cms-docker-caddy:${IMG_TAG:-unpinned}
+    container_name: cms-caddy
+    restart: unless-stopped
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      edge-cert-bootstrap:
+        condition: service_completed_successfully
+      crowdsec:
+        condition: service_healthy
+    environment:
+      PROXY_MODE: ${PROXY_MODE:-caddy}
+      CROWDSEC_API_KEY: ${CROWDSEC_BOUNCER_KEY:-}
+      CERT_LINEAGE_DOMAIN: ${CERT_LINEAGE_DOMAIN:-${DOMAIN_NAME:-cms.local}}
+      FORWARDED_TRUST_MARKER: ${FORWARDED_TRUST_MARKER:-}
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-31536000}
+      HSTS_PRELOADED: ${HSTS_PRELOADED:-0}
+    volumes:
+      - ./config/proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./config/proxy/generated:/etc/caddy/generated:ro
+      - ./config/proxy/sites.d:/etc/caddy/sites.d:ro
+      - ./config/letsencrypt:/etc/letsencrypt:ro
+      - ./config/letsencrypt/www:/var/www/certbot:ro
+      - caddy-data:/data
+      - caddy-config:/config
+      - caddy-logs:/var/log/caddy
+    networks:
+      - cms-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${DOMAIN_NGINX_BIND_IP:-}:${DOMAIN_NGINX_HTTP_PORT:-80}:8080"
+      - "${DOMAIN_NGINX_BIND_IP:-}:${DOMAIN_NGINX_HTTPS_PORT:-443}:8443"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+volumes:
+  crowdsec-data:
+    name: cms-crowdsec-data
+  crowdsec-config:
+    name: cms-crowdsec-config
+  caddy-data:
+    name: cms-caddy-data
+  caddy-config:
+    name: cms-caddy-config
+  caddy-logs:
+    name: cms-caddy-logs
+
+networks:
+  cms-network:
+    name: cms-network
+    driver: bridge

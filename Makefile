@@ -28,7 +28,7 @@ GENERATED_COMPOSE_FLAGS = $(foreach f,$(wildcard docker-compose.*.generated.yml)
 # WHY waf carries --profile core only: grader-waf's BACKEND is http://grader-nginx-proxy:80, the domain stack's
 WAF_UP_PROFILES      := --profile core --profile waf
 
-.PHONY: expose funnel-auth setup audit help verify-images env core admin contest worker infra domain waf cert-timer-install proxy proxy-stop proxy-clean core-stop admin-stop contest-stop contest-down worker-stop infra-stop domain-stop waf-stop core-clean admin-clean contest-clean worker-clean infra-clean domain-clean waf-clean security-agent security-state security-unban security-up security-off security-check security-dry-run security-verify security-print db-clean clean pull pull-core pull-admin pull-contest pull-worker pull-infra core-img admin-img contest-img worker-img infra-img admin-dev admin-dev-stop contest-down cms-init admin-create prisma-sync lint test smoke-test preflight backup db-reset icons icons-check
+.PHONY: expose funnel-auth setup audit help verify-images env core admin contest worker infra domain waf edge edge-render edge-stop edge-clean cert-timer-install proxy proxy-stop proxy-clean core-stop admin-stop contest-stop contest-down worker-stop infra-stop domain-stop waf-stop core-clean admin-clean contest-clean worker-clean infra-clean domain-clean waf-clean security-agent security-state security-unban security-up security-off security-check security-dry-run security-verify security-print db-clean clean pull pull-core pull-admin pull-contest pull-worker pull-infra core-img admin-img contest-img worker-img infra-img admin-dev admin-dev-stop contest-down cms-init admin-create prisma-sync lint test smoke-test preflight backup db-reset icons icons-check
 
 # Regenerate the bind override from .env before a stack comes up. The funnel's auth file is built
 # first and in the same step: every stack target depends on this one, so the file the proxy mounts
@@ -71,6 +71,9 @@ help:
 	@echo "  make worker         - Deploy worker fleet (pull/build + per-shard deploy)"
 	@echo "  make infra          - Build+start monitor profile (alias: infra → monitor)"
 	@echo "  make domain         - Start domain stack: grader-nginx-proxy (host 80/443) + certbot + redis-rate-limit"
+	@echo "  make edge           - Start the default edge: Caddy + CrowdSec + AppSec (host 80/443; PROXY_MODE=external prints the header contract)"
+	@echo "  make edge-stop      - Stop the default edge stack"
+	@echo "  make edge-clean     - Remove the default edge stack and its volumes"
 	@echo "  make waf            - Start WAF profile on top of the domain stack (OWASP CRS, DetectionOnly by default)"
 	@echo "  make security-up    - Start the security stack (monitoring + security + security-signal) WITHOUT touching a running container"
 	@echo "  make security-dry-run - Print the container set, ports, volumes and image digests it would use; no side effects"
@@ -259,6 +262,18 @@ domain:
 # Install the certificate-renewal timer from THIS checkout.
 cert-timer-install:
 	@bash scripts/__cert_timer.sh --apply
+
+edge: expose
+	@bash scripts/__edge.sh up
+
+edge-render:
+	@bash scripts/__edge.sh render
+
+edge-stop:
+	@bash scripts/__edge.sh down
+
+edge-clean:
+	@bash scripts/__edge.sh clean
 
 waf:
 	@if [ "$${WAF_ENABLED:-0}" != "1" ]; then \

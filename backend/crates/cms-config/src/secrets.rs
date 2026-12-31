@@ -10,7 +10,7 @@ const SECTIONS: [&str; 7] = [
     "core", "admin", "contest", "worker", "infra", "rpc", "backup",
 ];
 const PASSWORD_KEYS: [&str; 2] = ["POSTGRES_PASSWORD", "POSTGRES_BACKUP_PASSWORD"];
-const HEX_KEYS: [&str; 13] = [
+const HEX_KEYS: [&str; 14] = [
     "AUTH_SECRET",
     "SECRET_KEY",
     "CMS_SECRET_KEY",
@@ -24,6 +24,7 @@ const HEX_KEYS: [&str; 13] = [
     "GRAFANA_PASSWORD",
     "VAULT_TOKEN",
     "HSM_PIN",
+    "CROWDSEC_BOUNCER_KEY",
 ];
 
 /// Returns how many keys were generated, and rewrites `text` in place so the caller can write it back.
