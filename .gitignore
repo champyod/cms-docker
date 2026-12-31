@@ -128,6 +128,10 @@ CLAUDE.local.md
 # Keep the root agent rules trackable despite the global excludes file
 !/AGENTS.md
 
+# Local linked worktrees and generated scan output
+.worktrees/
+/sbom.json
+
 # AgentTeams local state — machine-specific, never published
 .agent-teams/
 
