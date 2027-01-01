@@ -111,7 +111,7 @@ export function UserBulkCreateCsv({ isOpen, onClose, onSuccess, contests, canRea
       }}
       title="Bulk Add Users (CSV)"
       description={navigation.people.users.label}
-      className="sm:max-w-6xl"
+      className="sm:max-w-[672px]"
     >
       <div className="space-y-4">
         <div className="flex items-center gap-2">
