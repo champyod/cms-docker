@@ -74,7 +74,7 @@ async function renderDashboard(locale: string): Promise<string> {
     },
     recentActivity: [],
   });
-  vi.mocked(loadServiceStatus).mockResolvedValue({ status: 'ok', running: 3, total: 3 });
+  vi.mocked(loadServiceStatus).mockResolvedValue({ status: 'ok', running: 3, total: 3, services: [] });
   const element = await DashboardPage({ params: Promise.resolve({ locale }) });
   return renderToStaticMarkup(element);
 }

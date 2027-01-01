@@ -11,7 +11,7 @@ import {
 import { loadDashboard } from '@/lib/api/server/dashboard';
 import { loadServiceStatus } from '@/lib/api/server/services';
 import { PageSurface } from '@/components/core/PageSurface';
-import { StatusBadge, StatusType } from '@/components/core/StatusBadge';
+import { ServiceStatusTable } from '@/components/resources/ServiceStatusTable';
 import { Grid, Stack } from '@/components/core/Layout';
 import { Text } from '@/components/core/Typography';
 import { EmptyState } from '@/components/core/EmptyState';
@@ -96,13 +96,9 @@ export default async function DashboardPage({
           </Stack>
         </Card>
 
-        <Card className="p-6 flex flex-col gap-4 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <Activity className="w-24 h-24" />
-          </div>
-          <StatusBadge status={serviceStatus.status as StatusType} running={serviceStatus.running} total={serviceStatus.total} />
-        </Card>
       </Grid>
+
+      <ServiceStatusTable data={serviceStatus} copy={dict.dashboard.serviceStatus} />
 
       <Stack gap={4}>
         <Text variant="h2">Recent Activity</Text>
