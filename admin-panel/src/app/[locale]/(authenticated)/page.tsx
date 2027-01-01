@@ -18,6 +18,8 @@ import { EmptyState } from '@/components/core/EmptyState';
 // Why the bare form: this page is a server component, so the activity row cannot read the
 // reviewer's own zone from a client context; the zone of record is the one this process renders in.
 import { formatInZone } from '@/lib/timezone';
+import { TrendChart } from '@/components/core/charts/TrendChart';
+import { loadDashboardActivity } from '@/lib/api/server/dashboard';
 
 export default async function DashboardPage({
   params: paramsPromise,
@@ -28,7 +30,7 @@ export default async function DashboardPage({
   const dict = await getDictionary(locale);
   // No guard: the registry declares this route open to every signed-in admin.
 
-  const [dashboard, serviceStatus] = await Promise.all([loadDashboard(), loadServiceStatus()]);
+  const [dashboard, serviceStatus, activity] = await Promise.all([loadDashboard(), loadServiceStatus(), loadDashboardActivity()]);
   const { stats, recentActivity } = dashboard;
 
   return (
@@ -99,6 +101,15 @@ export default async function DashboardPage({
       </Grid>
 
       <ServiceStatusTable data={serviceStatus} copy={dict.dashboard.serviceStatus} />
+
+      <Card className="p-4">
+        <h2 className="text-base font-semibold">{dict.dashboard.activity.title}</h2>
+        <TrendChart
+          label={dict.dashboard.activity.label}
+          points={activity.samples.map((sample) => sample.submissions)}
+          formatValue={(value) => `${value} ${dict.dashboard.activity.unit}`}
+        />
+      </Card>
 
       <Stack gap={4}>
         <Text variant="h2">Recent Activity</Text>

@@ -32,7 +32,10 @@ vi.mock('@/lib/navigation/page-authorization', () => ({
 
 vi.mock('@/lib/api/server/contests', () => ({ loadContestsPage: vi.fn() }));
 vi.mock('@/lib/api/server/tasks', () => ({ loadTasksPage: vi.fn() }));
-vi.mock('@/lib/api/server/dashboard', () => ({ loadDashboard: vi.fn() }));
+vi.mock('@/lib/api/server/dashboard', () => ({
+  loadDashboard: vi.fn(),
+  loadDashboardActivity: vi.fn(async () => ({ samples: [] })),
+}));
 vi.mock('@/lib/api/server/services', () => ({ loadServiceStatus: vi.fn() }));
 
 vi.mock('@/components/contests/ContestList', () => ({ ContestList: vi.fn(() => null) }));

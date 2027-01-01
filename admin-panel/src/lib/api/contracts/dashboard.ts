@@ -25,3 +25,14 @@ export const dashboardResponseSchema = z.object({
   stats: dashboardStatsSchema,
   recentActivity: z.array(dashboardActivityRowSchema),
 });
+
+export const dashboardActivitySampleSchema = z.object({
+  bucketStart: z.string(),
+  activeContests: z.number().int(),
+  submissions: z.number().int(),
+});
+
+export const dashboardActivityResponseSchema = z.object({
+  success: z.literal(true),
+  samples: z.array(dashboardActivitySampleSchema),
+});

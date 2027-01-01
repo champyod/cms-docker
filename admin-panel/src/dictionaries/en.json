@@ -277,6 +277,11 @@
       "totalUsers": "Total Users",
       "totalContests": "Total Contests",
       "totalSubmissions": "Total Submissions"
+    },
+    "activity": {
+      "title": "Submissions, last 24 hours",
+      "label": "Submissions per 5-minute bucket, last 24 hours",
+      "unit": "submissions"
     }
   },
   "errors": {
