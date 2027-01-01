@@ -1,6 +1,7 @@
 'use client';
 
 import { useContext, useMemo, useState } from 'react';
+import { Globe, Lock } from 'lucide-react';
 import { DictionaryContext } from '@/hooks/useDictionary';
 import type { Dictionary } from '@/lib/dictionary';
 import { Button } from '@/components/core/Button';
@@ -106,7 +107,16 @@ export function DatasetTestcaseTable({ testcases, onTogglePublic, onDeleteTestca
               <td className="px-2 py-1 font-mono text-xs">{row.codename}</td>
               <td className="px-2 py-1">{row.public ? copy.publicYes : copy.publicNo}</td>
               <td className="px-2 py-1">
-                <Button variant="secondary" size="sm" onClick={() => onTogglePublic(row.id)}>{copy.togglePublic}</Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  iconOnly
+                  icon={row.public ? Globe : Lock}
+                  tooltip={row.public ? 'Make testcase private' : 'Make testcase public'}
+                  aria-label={row.public ? 'Make testcase private' : 'Make testcase public'}
+                  className={`size-11 ${row.public ? 'text-success' : 'text-muted-foreground'}`}
+                  onClick={() => onTogglePublic(row.id)}
+                />
                 <Button variant="ghost" size="sm" onClick={() => onDeleteTestcase(row.id)}>{copy.delete}</Button>
               </td>
             </tr>

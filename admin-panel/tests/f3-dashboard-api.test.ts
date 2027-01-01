@@ -53,7 +53,7 @@ describe('the dashboard and service status loaders', () => {
   it('loads the service status summary', async () => {
     fetchStub.mockResolvedValue(reply({ success: true, status: 'degraded', running: 2, total: 3 }));
 
-    expect(await loadServiceStatus()).toEqual({ status: 'degraded', running: 2, total: 3 });
+    expect(await loadServiceStatus()).toEqual({ status: 'degraded', running: 2, total: 3, services: [] });
     expect(fetchStub.mock.calls[0][0]).toBe('http://cms-admin-api:8889/api/services/status');
   });
 
