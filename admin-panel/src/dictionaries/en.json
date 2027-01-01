@@ -266,6 +266,11 @@
     }
   },
   "contests": {
+    "recordSave": {
+      "unsaved": "Unsaved changes",
+      "discard": "Discard",
+      "save": "Save"
+    },
     "title": "Contests Management",
     "subtitle": "Create and manage programming contests.",
     "allContests": "All Contests",

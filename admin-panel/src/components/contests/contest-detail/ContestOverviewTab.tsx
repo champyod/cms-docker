@@ -1,6 +1,7 @@
 'use client';
 
-import { SaveButton } from '@/components/core/SaveButton';
+import { hasEffectivePermission, ACTION_PERMISSIONS } from '@/lib/permission-engine';
+import { useRegisterContestSave } from './ContestSaveContext';
 import type { ContestData } from '@/lib/contest-validation';
 import type { ContestOverviewData } from '@/lib/api/contracts';
 import { ContestStatusCard } from './ContestStatusCard';
@@ -24,11 +25,13 @@ function buildOverviewPayload(form: ContestSettingsFormState): Partial<ContestDa
 }
 
 export function ContestOverviewTab({ data }: ContestOverviewTabProps): React.JSX.Element {
-  const { formData, updateForm, saving, justSaved, timeErrors, handleSave } = useContestSettingsState(
+  const canEdit = hasEffectivePermission(new Set(data.permissionKeys), ACTION_PERMISSIONS.updateContest);
+  const { formData, updateForm, saving, timeErrors, dirty, handleSave, discard } = useContestSettingsState(
     data.contest.id,
     toOverviewFormState(data.contest),
     buildOverviewPayload,
   );
+  useRegisterContestSave(canEdit ? { dirty, saving, save: handleSave, discard } : null);
   return (
     <div className="space-y-6">
       <ContestStatusCard
@@ -37,9 +40,6 @@ export function ContestOverviewTab({ data }: ContestOverviewTabProps): React.JSX
         onChange={(patch) => updateForm(patch)}
         timeErrors={timeErrors}
       />
-      <div className="flex justify-end">
-        <SaveButton saving={saving} justSaved={justSaved} idleLabel="Save Changes" disabled={saving} onClick={() => { void handleSave(); }} />
-      </div>
     </div>
   );
 }

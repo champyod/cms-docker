@@ -116,14 +116,21 @@ export function useContestSettingsState(
   saving: boolean;
   justSaved: boolean;
   timeErrors: Record<string, string>;
+  dirty: boolean;
   handleSave: () => Promise<void>;
+  discard: () => void;
 } {
   const [formData, setFormData] = useState(initial);
+  const [baseline, setBaseline] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [timeErrors, setTimeErrors] = useState<Record<string, string>>({});
   const { justSaved, flashSaved } = useJustSavedFlag();
   const runAction = useActionFeedback();
   const refresh = useTabRefresh();
+  const dirty = useMemo(
+    () => JSON.stringify(formData) !== JSON.stringify(baseline),
+    [formData, baseline],
+  );
 
   // Why: changing the zone re-projects the four wall clocks to the same instants, so the pickers
   // follow the live timezone field and never re-read the old digits as a new wall clock.
@@ -145,6 +152,7 @@ export function useContestSettingsState(
         () => updateContestSettings(contestId, toZoneInstants(buildPayload(formData), formData.timezone)),
       );
       if (result?.success) {
+        setBaseline(formData);
         flashSaved();
         refresh();
       }
@@ -153,5 +161,10 @@ export function useContestSettingsState(
     }
   };
 
-  return { formData, updateForm, saving, justSaved, timeErrors, handleSave };
+  const discard = (): void => {
+    setFormData(baseline);
+    setTimeErrors({});
+  };
+
+  return { formData, updateForm, saving, justSaved, timeErrors, dirty, handleSave, discard };
 }

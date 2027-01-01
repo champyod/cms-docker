@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { SaveButton } from '@/components/core/SaveButton';
+import { useRegisterContestSave } from './ContestSaveContext';
 import type { ContestData } from '@/lib/contest-validation';
 import { hasEffectivePermission } from '@/lib/permission-engine';
 import type { ContestSettingsData } from '@/lib/api/contracts';
@@ -41,11 +41,12 @@ export function ContestSettingsTab({ data }: ContestSettingsTabProps): React.JSX
   // Why: the settings reader carries only contest:read — without
   // contest:update the form locks and the save affordance never appears.
   const canEdit = hasEffectivePermission(new Set(data.permissionKeys), 'contest:update');
-  const { formData, updateForm, saving, justSaved, handleSave } = useContestSettingsState(
+  const { formData, updateForm, saving, dirty, handleSave, discard } = useContestSettingsState(
     data.contestId,
     toSettingsFormState(data.fields),
     buildSettingsPayload,
   );
+  useRegisterContestSave(canEdit ? { dirty, saving, save: handleSave, discard } : null);
   return (
     <div className="space-y-6">
       <ContestSettingsSection
@@ -55,11 +56,6 @@ export function ContestSettingsTab({ data }: ContestSettingsTabProps): React.JSX
         onToggle={() => setExpanded((previous) => !previous)}
         onChange={(patch) => updateForm(patch)}
       />
-      {canEdit && (
-        <div className="flex justify-end">
-          <SaveButton saving={saving} justSaved={justSaved} idleLabel="Save Changes" disabled={saving} onClick={() => { void handleSave(); }} />
-        </div>
-      )}
     </div>
   );
 }

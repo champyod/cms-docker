@@ -11,6 +11,11 @@ import { DetailSurface, type DetailSurfaceProps } from '@/components/core/Detail
 import { loadContestSummary } from '@/lib/api/server/contests';
 import { parseRecordId, readRecordOrNotFound } from '@/lib/queries/record-access';
 import { ContestRecordHeader } from '@/components/contests/contest-detail/ContestRecordHeader';
+import {
+  ContestSaveActions,
+  ContestSaveProvider,
+  ContestTitleWithSaveState,
+} from '@/components/contests/contest-detail/ContestSaveContext';
 import { TimezoneProvider } from '@/components/layout/TimezoneProvider';
 import { RecordTabRefreshRegistrar } from '@/hooks/useRecordTabRefresh';
 
@@ -72,9 +77,14 @@ export default async function ContestDetailLayout({
   const summary = await readRecordOrNotFound(() => loadContestSummary(contestId));
   const props = {
     breadcrumbs: recordBreadcrumbs(locale, 'workbench', 'contests.record', 'contests.list', dictionary),
-    title: summary.name,
+    title: <ContestTitleWithSaveState name={summary.name} />,
     description: summary.description,
-    actions: <ContestRecordHeader contestId={summary.id} name={summary.name} description={summary.description} isActive={summary.is_active} permissionKeys={summary.permissionKeys} />,
+    actions: (
+      <>
+        <ContestSaveActions />
+        <ContestRecordHeader contestId={summary.id} name={summary.name} description={summary.description} isActive={summary.is_active} permissionKeys={summary.permissionKeys} />
+      </>
+    ),
     tabs: buildContestTabs(locale, summary.id, effective, dictionary),
     children,
     className: 'space-y-6',
@@ -84,7 +94,9 @@ export default async function ContestDetailLayout({
   return (
     <TimezoneProvider timezone={summary.timezone}>
       <RecordTabRefreshRegistrar />
-      <DetailSurface {...props} />
+      <ContestSaveProvider>
+        <DetailSurface {...props} />
+      </ContestSaveProvider>
     </TimezoneProvider>
   );
 }

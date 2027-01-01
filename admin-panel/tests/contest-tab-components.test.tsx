@@ -50,9 +50,9 @@ describe('Contest tab components', () => {
     expect(html).toContain('A row here decides for this contest');
   });
 
-  it('renders settings fields and save action', () => {
+  it('renders settings fields without a per-block save action', () => {
     const html = renderToStaticMarkup(<ContestSettingsTab data={settings} />);
     expect(html).toContain('Contest Settings');
-    expect(html).toContain('Save Changes');
+    expect(html).not.toContain('Save Changes');
   });
 });
