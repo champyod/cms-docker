@@ -29,13 +29,13 @@ export const ADMINISTRATION_ROUTE_IDS = [
 ] as const satisfies readonly RouteId[];
 
 export const NAVIGATION_GROUPS: readonly NavigationGroupDescriptor[] = [
-  { id: 'direct', labelKey: 'navigation.groups.direct', routeIds: ['home', 'contests.list', 'tasks.list'] },
+  { id: 'workbench', labelKey: 'navigation.groups.workbench', routeIds: ['home', 'contests.list', 'tasks.list'] },
   { id: 'people', labelKey: 'navigation.groups.people', routeIds: ['people.users', 'people.teams'] },
   { id: 'evaluation', labelKey: 'navigation.groups.evaluation', routeIds: ['evaluation.submissions', 'evaluation.lanes'] },
   { id: 'administration', labelKey: 'navigation.groups.administration', routeIds: [...ADMINISTRATION_ROUTE_IDS] },
   { id: 'security', labelKey: 'navigation.groups.security', routeIds: [...SECURITY_ROUTE_IDS] },
   { id: 'infrastructure', labelKey: 'navigation.groups.infrastructure', routeIds: ['infrastructure.deployments', 'infrastructure.containers', 'infrastructure.resources', 'infrastructure.services'] },
-  { id: 'ranking', labelKey: 'navigation.groups.ranking', routeIds: ['ranking.board', 'ranking.users', 'ranking.settings', 'ranking.appearance', 'ranking.credits'] },
+  { id: 'ranking', labelKey: 'navigation.groups.ranking', routeIds: ['ranking.board', 'ranking.users', 'ranking.appearance', 'ranking.credits'] },
   { id: 'system', labelKey: 'navigation.groups.system', routeIds: ['system.appearance', 'system.maintenance', 'system.backup-restore', 'system.settings', 'system.docs', 'system.about'] },
 ];
 

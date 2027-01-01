@@ -71,7 +71,7 @@ export default async function ContestDetailLayout({
 
   const summary = await readRecordOrNotFound(() => loadContestSummary(contestId));
   const props = {
-    breadcrumbs: recordBreadcrumbs(locale, 'direct', 'contests.record', 'contests.list', dictionary),
+    breadcrumbs: recordBreadcrumbs(locale, 'workbench', 'contests.record', 'contests.list', dictionary),
     title: summary.name,
     description: summary.description,
     actions: <ContestRecordHeader contestId={summary.id} name={summary.name} description={summary.description} isActive={summary.is_active} permissionKeys={summary.permissionKeys} />,

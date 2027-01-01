@@ -128,15 +128,14 @@ describe('shell navigation is safe for every permission combination', () => {
     expect(() => buildShellSections(new Set(['all:all']), 'palette', 'en', en)).not.toThrow();
   });
 
-  it('omits the heading for the direct group and renders the rest', () => {
+  it('renders the heading for the Workbench group and the rest', () => {
     const sections = buildShellSections(new Set(['all:all']), 'sidebar', 'en', en);
-    const direct = sections.find((section) => section.groupId === 'direct');
-    expect(direct).toBeDefined();
-    expect(direct?.label).toBeNull();
-    expect(direct?.items.length).toBeGreaterThan(0);
+    const workbench = sections.find((section) => section.groupId === 'workbench');
+    expect(workbench).toBeDefined();
+    expect(workbench?.label).toBe('Workbench');
+    expect(workbench?.items.length).toBeGreaterThan(0);
 
-    const labelled = sections.filter((section) => section.label !== null);
-    expect(labelled.every((section) => section.groupId !== 'direct')).toBe(true);
+    expect(sections.every((section) => section.label !== null)).toBe(true);
   });
 
   it('resolves the Thai locale for every surface that renders labels', () => {

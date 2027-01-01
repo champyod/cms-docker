@@ -1643,7 +1643,7 @@
   },
   "navigation": {
     "groups": {
-      "direct": "Direct",
+      "workbench": "Workbench",
       "people": "People",
       "evaluation": "Evaluation",
       "administration": "Administration",

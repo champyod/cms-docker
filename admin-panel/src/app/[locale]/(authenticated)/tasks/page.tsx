@@ -25,7 +25,7 @@ export default async function TasksPage({
 
   return (
     <PageSurface
-      breadcrumbs={listBreadcrumbs(locale, 'direct', 'tasks.list', dict)}
+      breadcrumbs={listBreadcrumbs(locale, 'workbench', 'tasks.list', dict)}
       title={dict.tasks.title}
       description={dict.tasks.subtitle}
     >

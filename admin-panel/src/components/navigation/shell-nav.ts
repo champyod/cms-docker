@@ -98,17 +98,6 @@ const SHELL_ADDRESSABLE_KINDS: ReadonlySet<RouteKind> = new Set<RouteKind>([
   'search',
 ]);
 
-/**
- * The group whose heading is deliberately not rendered.
- *
- * Why: Home, Contests, and Tasks are the shell's primary destinations, and the
- * sidebar has never labelled them as a section — a heading there adds a word that
- * means nothing to a reader. The Thai value of `navigation.groups.direct` also
- * collides semantically with the Contests label, so a translated heading would be
- * actively confusing rather than merely redundant.
- */
-const UNLABELLED_GROUP_ID = 'direct';
-
 export type ShellGroupId = NavigationGroupDescriptor['id'];
 
 export interface ShellNavItem {
@@ -201,7 +190,7 @@ export function buildShellSections(
     if (groupItems.length === 0) return [];
     return [{
       groupId: group.id,
-      label: group.id === UNLABELLED_GROUP_ID ? null : resolveLabel(dictionary, group.labelKey),
+      label: resolveLabel(dictionary, group.labelKey),
       items: groupItems,
     }];
   });

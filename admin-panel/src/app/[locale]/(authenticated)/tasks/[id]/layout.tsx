@@ -69,7 +69,7 @@ export default async function TaskDetailLayout({
   // Why: the summary carries `id` while the header contract takes
   // `taskId`, so the record fields map explicitly instead of spreading.
   const props = {
-    breadcrumbs: recordBreadcrumbs(locale, 'direct', 'tasks.record', 'tasks.list', dictionary),
+    breadcrumbs: recordBreadcrumbs(locale, 'workbench', 'tasks.record', 'tasks.list', dictionary),
     title: summary.title,
     description: summary.name,
     actions: <TaskRecordHeader taskId={summary.id} name={summary.name} contest={summary.contest} permissionKeys={summary.permissionKeys} />,

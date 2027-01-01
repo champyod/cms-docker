@@ -33,7 +33,7 @@ export default async function DashboardPage({
 
   return (
     <PageSurface
-      breadcrumbs={listBreadcrumbs(locale, 'direct', 'home', dict)}
+      breadcrumbs={listBreadcrumbs(locale, 'workbench', 'home', dict)}
       title={dict.dashboard.welcome}
       description={dict.dashboard.description}
     >

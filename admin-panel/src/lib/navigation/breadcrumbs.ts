@@ -13,17 +13,6 @@ export type BreadcrumbGroupId = NavigationGroupDescriptor['id'];
 
 const HOME_ROUTE_ID: RouteId = 'home';
 
-/**
- * The group the shell never renders a heading for.
- *
- * Why: the same reason `shell-nav` withholds it — Home, Contests, and Tasks are
- * primary destinations rather than a section, and the Thai value of the group
- * label collides with the Contests label, so a crumb reading "Direct" above a
- * "Contests" heading would confuse rather than orient. The current page's own
- * name belongs in the heading, which is the only place this trail may show it.
- */
-const UNLABELLED_GROUP_ID: BreadcrumbGroupId = 'direct';
-
 function descriptorFor(routeId: RouteId): RouteDescriptor {
   const descriptor = ROUTE_REGISTRY.find((route) => route.id === routeId);
   if (!descriptor) throw new Error(`Unknown route: ${routeId}`);
@@ -81,10 +70,7 @@ function homeCrumb(
   return { label: routeLabel(dictionary, HOME_ROUTE_ID), href: buildRoute(locale, HOME_ROUTE_ID) };
 }
 
-// Why the omission: an unlabelled group would put a word in the trail that means
-// nothing to the reader, directly above a heading that already names the page.
 function groupCrumb(groupId: BreadcrumbGroupId, dictionary: Dictionary): BreadcrumbItem | null {
-  if (groupId === UNLABELLED_GROUP_ID) return null;
   // Why plain text and not a link: a navigation group is a section of the shell
   // with no page of its own, so there is no URL to point it at. The asymmetry with
   // the list crumb beside it is deliberate — that one is a real page.

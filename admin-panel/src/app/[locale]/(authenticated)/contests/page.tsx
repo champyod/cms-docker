@@ -25,7 +25,7 @@ export default async function ContestsPage({
 
   return (
     <PageSurface
-      breadcrumbs={listBreadcrumbs(locale, 'direct', 'contests.list', dict)}
+      breadcrumbs={listBreadcrumbs(locale, 'workbench', 'contests.list', dict)}
       title={dict.contests.title}
       description={dict.contests.subtitle}
     >

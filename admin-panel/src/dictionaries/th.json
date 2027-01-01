@@ -1643,7 +1643,7 @@
   },
   "navigation": {
     "groups": {
-      "direct": "การแข่งขัน",
+      "workbench": "โต๊ะทำงาน",
       "people": "บุคคล",
       "evaluation": "การประเมิน",
       "administration": "การดูแลระบบ",

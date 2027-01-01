@@ -95,7 +95,7 @@ export interface RouteDescriptor {
 }
 
 export interface NavigationGroupDescriptor {
-  readonly id: 'direct' | 'people' | 'evaluation' | 'administration' | 'security' | 'infrastructure' | 'ranking' | 'system';
+  readonly id: 'workbench' | 'people' | 'evaluation' | 'administration' | 'security' | 'infrastructure' | 'ranking' | 'system';
   readonly labelKey: string;
   readonly routeIds: readonly RouteId[];
 }

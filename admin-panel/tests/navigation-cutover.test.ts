@@ -70,7 +70,7 @@ describe('final navigation cutover', () => {
       const palette = visibleRoutes(effective, 'palette').map((route) => route.id);
       const shortcuts = visibleRoutes(effective, 'shortcuts').map((route) => route.id);
       const sidebarBeyondDirect = sidebar.filter(
-        (id) => groupOf(id) !== 'direct',
+        (id) => groupOf(id) !== 'workbench',
       );
       expect(more).toEqual(expect.arrayContaining(sidebarBeyondDirect));
       for (const id of palette) {
@@ -84,7 +84,7 @@ describe('final navigation cutover', () => {
 
   it('keeps the approved groups and excludes Search from primary surfaces', () => {
     expect(NAVIGATION_GROUPS.map((group) => group.id)).toEqual([
-      'direct',
+      'workbench',
       'people',
       'evaluation',
       'administration',

@@ -20,7 +20,7 @@ export const PLATFORM_ROUTES: readonly RouteDescriptor[] = [
   enabledPageRoute('infrastructure.services', '/infrastructure/services', { all: ['container:control'] }, []),
   enabledPageRoute('ranking.board', '/ranking', { all: ['ranking:list', 'ranking:read'] }, ['/infrastructure/ranking']),
   enabledPageRoute('ranking.users', '/ranking/users', { all: ['ranking:list', 'ranking:read'] }, [], GROUP_PAGE_SURFACES_WITHOUT_CHORD),
-  enabledPageRoute('ranking.settings', '/ranking/settings', { all: ['ranking:list', 'ranking:read'] }, [], GROUP_PAGE_SURFACES_WITHOUT_CHORD),
+  enabledPageRoute('ranking.settings', '/ranking/settings', { all: ['ranking:list', 'ranking:read'] }, [], []),
   enabledPageRoute('ranking.appearance', '/ranking/appearance', { all: ['ranking:list', 'ranking:read'] }, [], GROUP_PAGE_SURFACES_WITHOUT_CHORD),
   enabledPageRoute('ranking.credits', '/ranking/credits', { all: ['ranking:list', 'ranking:read'] }, [], GROUP_PAGE_SURFACES_WITHOUT_CHORD),
 
