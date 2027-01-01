@@ -35,7 +35,7 @@ function stateWord(state: RowState, copy: Copy): string {
   return copy.running;
 }
 
-function stateClass(state: RowState, copy: Copy): string {
+function stateClass(state: RowState): string {
   return state === 'ok' ? 'inline-flex items-center justify-end gap-2' : cn('inline-flex items-center justify-end gap-2');
 }
 
@@ -88,7 +88,7 @@ export function ServiceStatusTable({ data, copy }: { data: ServiceStatus; copy: 
                 </span>
                 <LatencyBar row={row} />
                 <span className="text-right font-mono text-xs">{row.latencyMs === null ? '—' : `${row.latencyMs} ms`}</span>
-                <span className={stateClass(row.status, copy)}>
+                <span className={stateClass(row.status)}>
                   {row.status === 'ok' ? (
                     <span className="sr-only">{copy.running}</span>
                   ) : (
