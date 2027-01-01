@@ -832,6 +832,17 @@
         "unreadable": "{title} อ่านไม่ได้"
       },
       "results": {
+        "testcaseTable": {
+          "caption": "ผลรายการทดสอบ",
+          "testcase": "รายการทดสอบ",
+          "verdict": "ผล",
+          "time": "เวลา (จำกัด 2.0 วิ)",
+          "source": "ซอร์สโค้ด",
+          "input": "อินพุต",
+          "expected": "คำตอบที่คาด",
+          "actual": "คำตอบจริง",
+          "close": "ปิด"
+        },
         "emptyTitle": "ยังไม่มีผลลัพธ์",
         "emptyDescription": "ผลลัพธ์จะปรากฏเมื่อระบบตัดสินการส่งงานนี้แล้ว",
         "dataset": "ชุดข้อมูล #{id}",

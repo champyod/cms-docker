@@ -832,6 +832,17 @@
         "unreadable": "{title} not readable"
       },
       "results": {
+        "testcaseTable": {
+          "caption": "Testcase results",
+          "testcase": "Testcase",
+          "verdict": "Verdict",
+          "time": "Time (2.0 s limit)",
+          "source": "Source",
+          "input": "Input",
+          "expected": "Expected",
+          "actual": "Actual",
+          "close": "Close"
+        },
         "emptyTitle": "No results yet",
         "emptyDescription": "Results appear once the submission has been judged.",
         "dataset": "Dataset #{id}",

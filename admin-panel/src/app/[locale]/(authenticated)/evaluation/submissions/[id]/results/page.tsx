@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { SubmissionResultsTab } from '@/components/submissions/SubmissionResultsTab';
-import { loadSubmissionResults } from '@/lib/api/server/submissions';
+import { loadSubmissionEvaluation, loadSubmissionResults } from '@/lib/api/server/submissions';
 import { isRoutePermitted } from '@/lib/navigation/permissions';
 import { ROUTE_REGISTRY } from '@/lib/navigation/registry';
 import type { RouteId } from '@/lib/navigation/types';
@@ -26,6 +26,9 @@ export default async function SubmissionResultsPage({ params }: { params: Promis
   const id = parseRecordId(rawId);
   if (id === null) notFound();
   await authorizeSubmissionTab('evaluation.submission-tabs.results');
-  const model = await readRecordOrNotFound(() => loadSubmissionResults(id));
-  return <SubmissionResultsTab model={model} />;
+  const [model, evaluation] = await Promise.all([
+    readRecordOrNotFound(() => loadSubmissionResults(id)),
+    readRecordOrNotFound(() => loadSubmissionEvaluation(id)),
+  ]);
+  return <SubmissionResultsTab model={model} evaluations={evaluation.evaluations} />;
 }
