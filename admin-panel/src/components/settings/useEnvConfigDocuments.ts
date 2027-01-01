@@ -19,6 +19,7 @@ export interface EnvConfigDocuments {
   error: string;
   loadData: () => Promise<void>;
   handleChange: (filename: string, key: string, value: string) => void;
+  resetToOriginal: () => void;
   setSaving: (saving: boolean) => void;
   setOriginalData: (updater: (prev: EnvFilesData) => EnvFilesData) => void;
 }
@@ -63,6 +64,7 @@ export function useEnvConfigDocuments(): EnvConfigDocuments {
 
   const handleChange = (filename: string, key: string, value: string): void =>
     setData(prev => updateFileValue(prev, filename, key, value));
+  const resetToOriginal = (): void => setData(originalData);
 
-  return { data, originalData, databaseProfiles, loading, saving, error, loadData, handleChange, setSaving, setOriginalData };
+  return { data, originalData, databaseProfiles, loading, saving, error, loadData, handleChange, resetToOriginal, setSaving, setOriginalData };
 }

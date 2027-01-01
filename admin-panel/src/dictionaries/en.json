@@ -1110,6 +1110,13 @@
     }
   },
   "settings": {
+    "sectionNav": {
+      "title": "Configuration",
+      "filter": "Filter keys",
+      "dirty": "Unsaved changes",
+      "save": "Save",
+      "discard": "Discard"
+    },
     "title": "System Settings",
     "subtitle": "Configure environment files and service restarts.",
     "deploymentMode": {
