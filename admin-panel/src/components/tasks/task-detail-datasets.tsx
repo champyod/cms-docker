@@ -13,6 +13,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { useTaskConfirmationCopy, useTaskTabRefresh } from './task-detail/useTaskTabRefresh';
 import { buildRoute } from '@/lib/navigation/routes';
 import type { Dictionary } from '@/lib/dictionary';
+import { DatasetTestcaseTable } from './DatasetTestcaseTable';
 
 interface Dataset {
   id: number;
@@ -143,27 +144,11 @@ export function DatasetsSection({
                     </Button>
                   </div>
                   {dataset.testcases.length === 0 ? <p className="text-muted-foreground text-xs">No testcases yet.</p> : (
-                    <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
-                      {dataset.testcases.slice(0, 12).map((tc) => (
-                        <div key={tc.id} className="px-2 py-1 bg-muted/40 rounded text-xs text-muted-foreground flex items-center justify-between group">
-                          <span className="truncate">{tc.codename}</span>
-                          <div className="flex shrink-0 items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              iconOnly
-                              icon={tc.public ? Globe : Lock}
-                              tooltip={tc.public ? 'Public' : 'Private'}
-                              aria-label={tc.public ? 'Make testcase private' : 'Make testcase public'}
-                              onClick={() => onTogglePublic(tc.id)}
-                              className={cn('rounded-md', tc.public ? 'text-success' : 'text-muted-foreground')}
-                            />
-                            <button onClick={() => onDeleteTestcase(tc.id)} title="Delete testcase" aria-label="Delete testcase" className="flex size-11 items-center justify-center rounded-md text-destructive transition-colors hover:bg-destructive/10">×</button>
-                          </div>
-                        </div>
-                      ))}
-                      {dataset.testcases.length > 12 && <div className="px-2 py-1 bg-muted/40 rounded text-xs text-muted-foreground">+{dataset.testcases.length - 12} more</div>}
-                    </div>
+                    <DatasetTestcaseTable
+                      testcases={dataset.testcases.map((tc) => ({ ...tc, subtask: null }))}
+                      onTogglePublic={onTogglePublic}
+                      onDeleteTestcase={onDeleteTestcase}
+                    />
                   )}
                 </div>
               </div>

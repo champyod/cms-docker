@@ -329,6 +329,21 @@
     }
   },
   "tasks": {
+    "testcaseTable": {
+      "caption": "Testcases",
+      "name": "Testcase",
+      "public": "Public",
+      "actions": "Actions",
+      "publicYes": "Yes",
+      "publicNo": "No",
+      "togglePublic": "Toggle",
+      "delete": "Delete",
+      "range": "Showing {from}–{to} of {total}",
+      "previous": "Prev",
+      "next": "Next",
+      "subtaskPoints": "Subtask points",
+      "allSubtasks": "All"
+    },
     "title": "Tasks",
     "subtitle": "Manage programming tasks, statements, and test cases.",
     "allTasks": "All Tasks",
