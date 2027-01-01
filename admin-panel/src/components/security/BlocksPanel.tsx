@@ -53,10 +53,23 @@ export function BlocksPanel({ banned, lockouts, exemptions, activity, captcha, c
   const locked = (title: string, headers: readonly string[]): React.JSX.Element => (
     <LockedSection title={title} headers={headers} />
   );
+  const recentFailures = activity !== null && activity.ok
+    ? activity.rows.reduce((sum, row) => sum + row.failures, 0)
+    : 0;
+  const activityRows = activity !== null && activity.ok ? activity.rows : [];
+  const maxFailures = Math.max(1, ...activityRows.map((row) => row.failures));
 
   return (
     <div className="space-y-4">
       {prompt.feedback !== null && <p className="text-sm text-muted-foreground">{prompt.feedback}</p>}
+
+      <div className="flex flex-wrap items-center gap-3 border border-border bg-card p-3 text-sm">
+        <span className="font-semibold">{captchaCopy.blockRateTitle}</span>
+        <span className="flex-1 min-w-32 h-2 bg-muted" aria-hidden="true">
+          <span className="block h-full bg-primary" style={{ width: `${Math.min(100, (recentFailures / maxFailures) * 100)}%` }} />
+        </span>
+        <span className="font-mono text-xs">{captchaCopy.blockRateValue.replace('{count}', String(recentFailures))}</span>
+      </div>
 
       {banned === null ? (
         locked('Banned addresses', ['Address', 'Jail', 'Banned'])

@@ -1537,7 +1537,9 @@
       "captchaProvider": "Provider",
       "captchaHealth": "Health",
       "enabledOn": "on",
-      "enabledOff": "off"
+      "enabledOff": "off",
+      "blockRateTitle": "Login failures (24h)",
+      "blockRateValue": "{count} failures"
     },
     "overview": {
       "cards": {

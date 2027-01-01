@@ -1537,7 +1537,9 @@
       "captchaProvider": "ผู้ให้บริการ",
       "captchaHealth": "สุขภาพ",
       "enabledOn": "เปิด",
-      "enabledOff": "ปิด"
+      "enabledOff": "ปิด",
+      "blockRateTitle": "ล้มเหลวเข้าสู่ระบบ (24 ชม.)",
+      "blockRateValue": "{count} ครั้ง"
     },
     "overview": {
       "cards": {
