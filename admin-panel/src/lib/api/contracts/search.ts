@@ -16,6 +16,17 @@ export const searchResultSchema = z.object({
   admins: z.array(
     z.object({ id: z.number().int(), username: z.string(), name: z.string() }),
   ),
+  submissions: z
+    .array(
+      z.object({
+        id: z.number().int(),
+        task_name: z.string(),
+        username: z.string(),
+        verdict: z.string().nullable().optional(),
+      }),
+    )
+    .default([]),
+  truncated: z.boolean().default(false),
 });
 
 export type SearchResult = z.infer<typeof searchResultSchema>;

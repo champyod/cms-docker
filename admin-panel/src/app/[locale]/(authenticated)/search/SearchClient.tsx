@@ -4,7 +4,7 @@ import { useSearchParams, usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { searchAll } from '@/lib/api/search';
 import { buildRoute } from '@/lib/navigation/routes';
-import { Users, Trophy, ClipboardList, Shield, SearchX } from 'lucide-react';
+import { Users, Trophy, ClipboardList, Shield, SearchX, FileCode } from 'lucide-react';
 import Link from 'next/link';
 import { SearchResultCard, SectionHeader } from '@/components/search/SearchComponents';
 import { SkeletonText } from '@/components/core/Skeleton';
@@ -89,8 +89,22 @@ export default function SearchClient() {
                     </div>
                 </section>
             )}
+
+            {results.submissions.length > 0 && (
+                <section>
+                    <SectionHeader title="Submissions" count={results.submissions.length} icon={FileCode} iconColor="text-info" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {results.submissions.map((s: SearchResults['submissions'][number]) => (
+                            <Link href={buildRoute(locale, 'evaluation.submission-tabs.summary', { id: s.id })} key={s.id}>
+                                <SearchResultCard title={`#${s.id} · ${s.task_name}`} subtitle={`${s.username}${s.verdict ? ` · ${s.verdict}` : ''}`} />
+                            </Link>
+                        ))}
+                    </div>
+                    {results.truncated && <p className="text-sm text-muted-foreground mt-2">Showing the first matches.</p>}
+                </section>
+            )}
             
-            {results.users.length === 0 && results.tasks.length === 0 && results.contests.length === 0 && results.admins.length === 0 && (
+            {results.users.length === 0 && results.tasks.length === 0 && results.contests.length === 0 && results.admins.length === 0 && results.submissions.length === 0 && (
                 <EmptyState icon={SearchX} title="No results found." />
             )}
         </div>

@@ -1,9 +1,10 @@
 import { getContests } from '@/lib/api/contests';
 import { getTasks } from '@/lib/api/tasks';
 import { getTeams } from '@/lib/api/teams';
+import { searchAll } from '@/lib/api/search';
 import { apiClient, type ApiResponse } from '@/lib/apiClient';
 import { buildRoute } from '@/lib/navigation/routes';
-import { MAX_RESULTS_PER_ENTITY } from './search-scheduler';
+import { MAX_RESULTS_PER_ENTITY, MIN_QUERY_LENGTH } from './search-scheduler';
 import { filterTeams, isNumericQuery, type NavVisibility } from './palette-data';
 
 export interface EntityHit {
@@ -95,9 +96,24 @@ function buildSubmissionSearcher(locale: string): EntitySearcher {
   };
 }
 
+function buildSubmissionFamilySearcher(locale: string): EntitySearcher {
+  return async (query, signal) => {
+    const trimmed = query.trim();
+    if (trimmed.length < MIN_QUERY_LENGTH || signal.aborted) return [];
+    const results = await searchAll(trimmed);
+    if (signal.aborted) return [];
+    return results.submissions.slice(0, MAX_RESULTS_PER_ENTITY).map((submission) => ({
+      key: `submission-search-${submission.id}`,
+      label: `#${submission.id} · ${submission.task_name}`,
+      detail: [submission.username, submission.verdict].filter(Boolean).join(' · '),
+      path: buildRoute(locale, 'evaluation.submission-tabs.summary', { id: submission.id }),
+    }));
+  };
+}
+
 export function buildEntitySearchers(visibility: NavVisibility, locale: string): EntitySearcher[] {
   const searchers: EntitySearcher[] = [];
-  if (visibility.contests) searchers.push(buildContestSearcher(locale), buildSubmissionSearcher(locale));
+  if (visibility.contests) searchers.push(buildContestSearcher(locale), buildSubmissionSearcher(locale), buildSubmissionFamilySearcher(locale));
   if (visibility.tasks) searchers.push(buildTaskSearcher(locale));
   if (visibility.users) searchers.push(buildUserSearcher(locale), buildTeamSearcher(locale));
   return searchers;
