@@ -21,7 +21,7 @@ interface DatasetTestcaseTableProps {
 
 const PAGE_SIZE = 50;
 
-function copyOf(dictionary: Dictionary | null): Dictionary['tasks']['testcaseTable'] {
+function copyOf(dictionary: Dictionary | null | undefined): Dictionary['tasks']['testcaseTable'] {
   return (dictionary ?? (en as unknown as Dictionary)).tasks.testcaseTable;
 }
 
