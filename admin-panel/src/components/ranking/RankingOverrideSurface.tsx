@@ -93,7 +93,7 @@ export function RankingOverrideSurface(props: RankingOverrideSurfaceProps): Reac
   });
   const read = useImpactRead(props.contestId, draft);
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div id="ranking-override-editor" className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <RankingOverrideForm
         copy={props.copy}
         contestId={String(props.contestId)}

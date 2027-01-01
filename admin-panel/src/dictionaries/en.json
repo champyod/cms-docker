@@ -1018,6 +1018,8 @@
     },
     "overrides": {
       "title": "Manual ranking overrides",
+      "editOverride": "Edit override",
+      "addOverride": "Add override",
       "hint": "A row here changes what the scoreboard shows without touching the contest data. Ending one keeps its history.",
       "contestId": "Contest id",
       "chooseContest": "Select a contest",

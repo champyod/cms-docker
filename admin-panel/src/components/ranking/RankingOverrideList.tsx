@@ -207,6 +207,26 @@ function EndSelectedBar({ copy, selection, onEnd }: EndSelectedBarProps): React.
       clearLabel={copy.selectionClear}
       onClear={selection.clear}
     >
+      {selection.selectedCount === 1 && (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={(): void => {
+            document.getElementById('ranking-override-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+        >
+          {copy.editOverride}
+        </Button>
+      )}
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={(): void => {
+          document.getElementById('ranking-override-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      >
+        {copy.addOverride}
+      </Button>
       <Button
         variant="negative"
         size="sm"
