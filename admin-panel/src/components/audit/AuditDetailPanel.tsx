@@ -50,6 +50,7 @@ export function AuditDetailPanel({
         onClose();
       }}
       title={entry === undefined ? dict.expandedDetails : `${entry.verb} · ${entry.entity_name ?? entry.entity}`}
+      className="w-[min(1024px,100vw)] max-w-[1024px]"
     >
       {loading && <div className="text-sm text-muted-foreground">Loading details…</div>}
       {error !== null && (

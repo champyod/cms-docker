@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import type { AuditDetailRow } from '@/lib/api/contracts';
 import type { AuditDict } from './auditTypes';
@@ -38,6 +39,12 @@ export function AuditJsonValue({ value, label, copiedField, onCopy }: AuditJsonV
 }
 
 export function AuditDetailContent({ detail, dict, copiedField, onCopy }: AuditDetailContentProps): React.JSX.Element {
+  const [showRaw, setShowRaw] = useState(false);
+  const before = (detail.before_values ?? {}) as Record<string, unknown>;
+  const after = (detail.after_values ?? {}) as Record<string, unknown>;
+  const keys = Array.from(new Set([...Object.keys(before), ...Object.keys(after)])).sort();
+  const format = (value: unknown): string =>
+    value === undefined ? '—' : typeof value === 'string' ? value : JSON.stringify(value);
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
@@ -77,20 +84,60 @@ export function AuditDetailContent({ detail, dict, copiedField, onCopy }: AuditD
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-            {dict.beforeValues}
-          </h4>
-          <AuditJsonValue value={detail.before_values} label="before" copiedField={copiedField} onCopy={onCopy} />
+      <table className="w-full text-sm border-collapse">
+        <caption className="sr-only">{dict.expandedDetails}</caption>
+        <thead>
+          <tr className="border-b border-border text-left text-xs text-muted-foreground">
+            <th scope="col" className="py-2 pr-3 font-semibold">{dict.diffField}</th>
+            <th scope="col" className="py-2 pr-3 font-semibold">{dict.beforeValues}</th>
+            <th scope="col" className="py-2 pr-3 font-semibold">{dict.afterValues}</th>
+            <th scope="col" className="py-2 font-semibold">{dict.diffChanged}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((key) => {
+            const changed = JSON.stringify(before[key]) !== JSON.stringify(after[key]);
+            return (
+              <tr key={key} className={`border-b border-border ${changed ? '' : 'text-muted-foreground'}`}>
+                <td className="py-2 pr-3 font-mono text-xs">{key}</td>
+                <td className="py-2 pr-3 font-mono text-xs whitespace-pre-wrap break-all">
+                  {changed ? `- ${format(before[key])}` : format(before[key])}
+                </td>
+                <td className="py-2 pr-3 font-mono text-xs whitespace-pre-wrap break-all">
+                  {changed ? `+ ${format(after[key])}` : format(after[key])}
+                </td>
+                <td className="py-2 text-xs">{changed ? dict.diffChanged : dict.diffSame}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <details className="mt-4" open={showRaw}>
+        <summary
+          className="cursor-pointer text-xs font-semibold text-muted-foreground"
+          onClick={(event) => {
+            event.preventDefault();
+            setShowRaw((value) => !value);
+          }}
+        >
+          {dict.rawJson}
+        </summary>
+        <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+              {dict.beforeValues}
+            </h4>
+            <AuditJsonValue value={detail.before_values} label="before" copiedField={copiedField} onCopy={onCopy} />
+          </div>
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
+              {dict.afterValues}
+            </h4>
+            <AuditJsonValue value={detail.after_values} label="after" copiedField={copiedField} onCopy={onCopy} />
+          </div>
         </div>
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">
-            {dict.afterValues}
-          </h4>
-          <AuditJsonValue value={detail.after_values} label="after" copiedField={copiedField} onCopy={onCopy} />
-        </div>
-      </div>
+      </details>
     </>
   );
 }

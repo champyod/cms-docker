@@ -35,6 +35,10 @@ export interface AuditDict {
   detailLoadFailed: string;
   beforeValues: string;
   afterValues: string;
+  diffField?: string;
+  diffChanged?: string;
+  diffSame?: string;
+  rawJson?: string;
   ip: string;
   sessionId: string;
   entryHash: string;
