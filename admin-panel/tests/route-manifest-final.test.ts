@@ -62,12 +62,12 @@ describe('final route manifest and filesystem parity', () => {
     expect(missing).toEqual([]);
   });
 
-  it('declares every enabled page route in a navigation group except Search', () => {
+  it('declares every enabled page route in a navigation group except Search and the ranking settings redirect', () => {
     const grouped = new Set(NAVIGATION_GROUPS.flatMap((group) => group.routeIds));
     const ungrouped = ENABLED_ROUTES
       .filter((route) => route.kind === 'page')
       .map((route) => route.id)
-      .filter((id) => id !== 'system.search' && !grouped.has(id));
+      .filter((id) => id !== 'system.search' && id !== 'ranking.settings' && !grouped.has(id));
     expect(ungrouped).toEqual([]);
   });
 

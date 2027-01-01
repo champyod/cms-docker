@@ -8,6 +8,7 @@ export interface CallApiOptions<T> {
   readonly schema: ZodType<T>;
   readonly query?: Readonly<Record<string, string | number | boolean | null | undefined>>;
   readonly skipAuthHandling?: boolean;
+  readonly signal?: AbortSignal;
 }
 
 export type EndpointResult<T> = { success: true; data: T } | { success: false; error: string };
@@ -31,6 +32,7 @@ export async function callApi<T>(path: string, options: CallApiOptions<T>): Prom
     body: options.body,
     schema: options.schema,
     skipAuthHandling: options.skipAuthHandling,
+    signal: options.signal,
   });
 }
 

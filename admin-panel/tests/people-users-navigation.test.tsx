@@ -69,7 +69,7 @@ const USER_ROW = {
 } as unknown as UsersPageRow;
 
 async function hitsFor(locale: string): Promise<EntityHit[]> {
-  const searcher = buildEntitySearchers({ contests: false, tasks: false, users: true }, locale)
+  const searcher = buildEntitySearchers({ contests: false, tasks: false, users: true, submissions: false }, locale)
     .find((candidate) => candidate.length > 0);
   if (!searcher) throw new Error('Missing entity searcher for the users surface');
   return searcher('ada', new AbortController().signal);

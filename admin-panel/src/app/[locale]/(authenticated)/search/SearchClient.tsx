@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { SearchResultCard, SectionHeader } from '@/components/search/SearchComponents';
 import { SkeletonText } from '@/components/core/Skeleton';
 import { EmptyState } from '@/components/core/EmptyState';
+import { useDictionary } from '@/hooks/useDictionary';
 
 type SearchResults = Awaited<ReturnType<typeof searchAll>>;
 
@@ -16,6 +17,7 @@ export default function SearchClient() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const locale = pathname.split('/')[1] || 'en';
+  const dictionary = useDictionary();
   const query = searchParams.get('q') || '';
   const [resultForQuery, setResultForQuery] = useState<{ query: string; data: SearchResults } | null>(null);
 
@@ -92,7 +94,7 @@ export default function SearchClient() {
 
             {results.submissions.length > 0 && (
                 <section>
-                    <SectionHeader title="Submissions" count={results.submissions.length} icon={FileCode} iconColor="text-info" />
+                    <SectionHeader title={dictionary.searchPage.submissions} count={results.submissions.length} icon={FileCode} iconColor="text-info" />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {results.submissions.map((s: SearchResults['submissions'][number]) => (
                             <Link href={buildRoute(locale, 'evaluation.submission-tabs.summary', { id: s.id })} key={s.id}>
@@ -100,9 +102,10 @@ export default function SearchClient() {
                             </Link>
                         ))}
                     </div>
-                    {results.truncated && <p className="text-sm text-muted-foreground mt-2">Showing the first matches.</p>}
                 </section>
             )}
+
+            {results.truncated && <p className="text-sm text-muted-foreground">{dictionary.searchPage.truncated}</p>}
             
             {results.users.length === 0 && results.tasks.length === 0 && results.contests.length === 0 && results.admins.length === 0 && results.submissions.length === 0 && (
                 <EmptyState icon={SearchX} title="No results found." />

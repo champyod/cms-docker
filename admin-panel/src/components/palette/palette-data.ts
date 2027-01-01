@@ -4,6 +4,7 @@ export interface NavVisibility {
   contests: boolean;
   tasks: boolean;
   users: boolean;
+  submissions: boolean;
 }
 
 /**
@@ -20,6 +21,9 @@ export function buildNavVisibility(permissionKeys: readonly string[]): NavVisibi
     contests: hasEffectivePermission(effective, 'contest:list'),
     tasks: hasEffectivePermission(effective, 'task:list'),
     users: hasEffectivePermission(effective, 'user:list'),
+    submissions:
+      hasEffectivePermission(effective, 'submission:list') ||
+      hasEffectivePermission(effective, 'submission:read'),
   };
 }
 

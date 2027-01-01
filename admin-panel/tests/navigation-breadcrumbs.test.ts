@@ -146,13 +146,13 @@ describe('list breadcrumb trail', () => {
     ]);
   });
 
-  it.each(LOCALES)('shows only the Workbench group crumb on the dashboard in %s', (locale, dictionary) => {
+  it.each(LOCALES)('leaves the dashboard with no crumb in %s', (locale, dictionary) => {
     // Why empty and not a Dashboard crumb: the dashboard is the root, so the one
     // route above it is itself — a trail that named it would put "Dashboard" over
     // the "Dashboard" heading, which is the defect the rule exists to remove.
     const crumbs = listBreadcrumbs(locale, 'workbench', 'home', dictionary);
 
-    expect(crumbs).toEqual([{ label: dictionary.navigation.groups.workbench }]);
+    expect(crumbs).toEqual([]);
     expect(labelsOf(crumbs)).not.toContain(dictionary.navigation.home.label);
   });
 

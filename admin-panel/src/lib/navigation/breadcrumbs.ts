@@ -99,6 +99,7 @@ export function listBreadcrumbs(
   dictionary: Dictionary,
 ): readonly BreadcrumbItem[] {
   if (currentRouteId === null) return crumbs([homeCrumb(locale, currentRouteId, dictionary)]);
+  if (currentRouteId === 'home') return [];
   assertGroupOwns(groupId, currentRouteId);
   return crumbs([homeCrumb(locale, currentRouteId, dictionary), groupCrumb(groupId, dictionary)]);
 }

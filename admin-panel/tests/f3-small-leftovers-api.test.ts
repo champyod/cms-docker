@@ -11,6 +11,8 @@ const SEARCH = {
   tasks: [{ id: 5, name: 'sum', title: 'Sum' }],
   contests: [{ id: 3, name: 'Autumn Open', description: 'Main contest' }],
   admins: [{ id: 1, username: 'root', name: 'Root' }],
+  submissions: [],
+  truncated: false,
 };
 
 let fetchStub: ReturnType<typeof vi.fn>;

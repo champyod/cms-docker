@@ -1641,6 +1641,10 @@
       "unreadable": "A backup reading could not be taken, so this card does not claim the backups are healthy."
     }
   },
+  "searchPage": {
+    "submissions": "Submissions",
+    "truncated": "Showing the first matches."
+  },
   "navigation": {
     "groups": {
       "workbench": "Workbench",

@@ -23,12 +23,13 @@ describe('buildNavVisibility', () => {
       contests: false,
       tasks: false,
       users: false,
+      submissions: false,
     });
   });
 
   it('grants full visibility through the superadmin bypass', () => {
     const visibility = buildNavVisibility(ALL_PERMISSIONS);
-    expect(visibility).toEqual({ contests: true, tasks: true, users: true });
+    expect(visibility).toEqual({ contests: true, tasks: true, users: true, submissions: true });
   });
 
   it('maps granular permissions without the superadmin bypass', () => {
@@ -36,7 +37,14 @@ describe('buildNavVisibility', () => {
       contests: true,
       tasks: false,
       users: false,
+      submissions: true,
     });
+  });
+
+  it('gates submissions on submission:list or submission:read, not contest:list', () => {
+    expect(buildNavVisibility(['contest:list']).submissions).toBe(false);
+    expect(buildNavVisibility(['submission:list']).submissions).toBe(true);
+    expect(buildNavVisibility(['submission:read']).submissions).toBe(true);
   });
 });
 

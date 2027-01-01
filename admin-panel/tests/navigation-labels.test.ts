@@ -3,7 +3,7 @@ import en from '@/dictionaries/en.json';
 import th from '@/dictionaries/th.json';
 
 const DIRECT_LABEL_CASES = [
-  { labelKey: 'navigation.groups.direct', en: 'Direct', th: 'การแข่งขัน' },
+  { labelKey: 'navigation.groups.workbench', en: 'Workbench', th: 'โต๊ะทำงาน' },
   { labelKey: 'navigation.home.label', en: 'Dashboard', th: 'แดชบอร์ด' },
   { labelKey: 'navigation.contests.list.label', en: 'Contests', th: 'การแข่งขัน' },
   { labelKey: 'navigation.tasks.list.label', en: 'Tasks', th: 'งาน' },
