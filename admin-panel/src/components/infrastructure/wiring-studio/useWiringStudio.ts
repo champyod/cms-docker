@@ -73,7 +73,13 @@ export function useWiringStudio(initialGraph: BackboneGraph, route: string, allo
     restored: restoredDraft,
   }, initDraft);
   const [restoredNotice, setRestoredNotice] = useState(restoredDraft !== null);
-  const [view, setView] = useState<'canvas' | 'table'>('canvas');
+  const [view, setView] = useState<'canvas' | 'table'>(() =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 1279px)').matches
+      ? 'table'
+      : 'canvas',
+  );
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [dryRun, setDryRun] = useState<DryRunResult | null>(null);
